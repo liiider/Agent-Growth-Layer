@@ -1,0 +1,158 @@
+{
+  "gift_refund": {
+    "question": "本次交易中礼品卡是否用于抵扣货款？",
+    "values": {
+      "redeemed": {
+        "description": "用过礼品卡余额支付全部或部分货款",
+        "action": "ledger"
+      },
+      "purchased": {
+        "description": "仅购买礼品卡，未用礼品卡余额付款",
+        "action": "standard"
+      }
+    }
+  },
+  "locker_delay": {
+    "question": "物流到达了哪一步？",
+    "values": {
+      "transit": {
+        "description": "已延误，仍在运输途中",
+        "action": "ticket"
+      },
+      "deposited": {
+        "description": "已经放入取件柜，未收到开柜凭证",
+        "action": "locker"
+      }
+    }
+  },
+  "invoice_split": {
+    "question": "本次首次开票的一笔付款涉及几个不同的发票抬头？",
+    "values": {
+      "one": {
+        "description": "只有一个抬头",
+        "action": "portal"
+      },
+      "many": {
+        "description": "有两个或更多不同抬头",
+        "action": "split"
+      }
+    }
+  },
+  "contract_check": {
+    "question": "这次变更对外部调用者可见的 API 请求或响应结构有什么影响？",
+    "values": {
+      "changed": {
+        "description": "对外请求或响应的字段结构有变",
+        "action": "contract"
+      },
+      "unchanged": {
+        "description": "对外请求和响应的结构均保持不变",
+        "action": "unit"
+      }
+    }
+  },
+  "schema_change": {
+    "question": "改动的是哪类对象？",
+    "values": {
+      "local": {
+        "description": "只改内存里的临时对象，不改数据库表",
+        "action": "check"
+      },
+      "persisted": {
+        "description": "已有数据库表的列被移除或改名",
+        "action": "shadow"
+      }
+    }
+  },
+  "time_boundary": {
+    "question": "这次日期处理具体改了什么？",
+    "values": {
+      "boundary": {
+        "description": "改变了依据用户时区判断属于哪一天的逻辑",
+        "action": "clock"
+      },
+      "display": {
+        "description": "仅更改显示格式，日期归属逻辑不变",
+        "action": "regular"
+      }
+    }
+  },
+  "policy_version": {
+    "question": "待判断的事项是何时发生的？",
+    "values": {
+      "past": {
+        "description": "要追溯过去某日发生的事项",
+        "action": "old"
+      },
+      "current": {
+        "description": "今天开始办理的新事项",
+        "action": "new"
+      }
+    }
+  },
+  "report_source": {
+    "question": "正式金额所对应的期间处于哪种状态？",
+    "values": {
+      "open": {
+        "description": "该期间还在进行，尚未封账",
+        "action": "dash"
+      },
+      "closed": {
+        "description": "该期间已经封账",
+        "action": "erp"
+      }
+    }
+  },
+  "name_collision": {
+    "question": "同名项目的身份信息是否完整？",
+    "values": {
+      "missing": {
+        "description": "没有提供能唯一定位项目的编号",
+        "action": "clarify"
+      },
+      "present": {
+        "description": "提供了唯一的项目编号",
+        "action": "latest"
+      }
+    }
+  },
+  "meeting_zone": {
+    "question": "参会人的时区和所写时间的时区是什么情况？",
+    "values": {
+      "same": {
+        "description": "所有人均在团队的默认时区",
+        "action": "base"
+      },
+      "unspecified": {
+        "description": "成员跨时区，时间未说明所属地区",
+        "action": "ask"
+      }
+    }
+  },
+  "shipment_pack": {
+    "question": "运输过程中货物自身的控温要求是什么？",
+    "values": {
+      "required": {
+        "description": "货物实际需要全程保持 2 到 8 摄氏度",
+        "action": "cold"
+      },
+      "printed": {
+        "description": "纸质材料只印有温度说明，本身不要求控温",
+        "action": "paper"
+      }
+    }
+  },
+  "approval_change": {
+    "question": "实际采购整单含税金额处于哪个区间？",
+    "values": {
+      "lower": {
+        "description": "整单含税总额低于 5000 元",
+        "action": "lead"
+      },
+      "upper": {
+        "description": "整单含税总额为 5000 元或更高",
+        "action": "finance"
+      }
+    }
+  }
+}
