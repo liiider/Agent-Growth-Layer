@@ -1,6 +1,5 @@
 """Append-only local publications and decision receipts. Opt-in additive schema."""
 
-import json
 import sqlite3
 from typing import Any
 
@@ -113,8 +112,17 @@ def correction(
     return item
 
 
-def record(db: sqlite3.Connection, scope: Scope, request: Request) -> Decision:
-    decision = decide(_active(db, scope), request)
+def record_many(
+    db: sqlite3.Connection, scope: Scope, requests: list[Request],
+) -> list[Decision]:
+    # BEGIN IMMEDIATE pins the publication until every receipt is committed or rolled back.
+    active = _active(db, scope)
+    return [_record(db, scope, job, decide(active, job)) for job in requests]
+
+
+def _record(
+    db: sqlite3.Connection, scope: Scope, request: Request, decision: Decision,
+) -> Decision:
     old = receipt(db, scope, request)
     if old is not None:
         if old != decision:
@@ -133,7 +141,7 @@ def record(db: sqlite3.Connection, scope: Scope, request: Request) -> Decision:
 
 def trace(db: sqlite3.Connection, scope: Scope, run_id: str) -> dict[str, Any]:
     row = db.execute(
-        """SELECT d.result, d.role, d.created_at, p.definition, p.review_id, p.exam_id
+        """SELECT d.result, d.revision, d.role, d.created_at, p.definition, p.review_id, p.exam_id
            FROM standard_decisions d LEFT JOIN standard_publications p
            ON p.revision=d.revision AND p.agent_id=d.agent_id AND p.domain=d.domain
            AND p.intent=d.intent
@@ -142,7 +150,11 @@ def trace(db: sqlite3.Connection, scope: Scope, run_id: str) -> dict[str, Any]:
     ).fetchone()
     if not row:
         raise NotFoundError("Decision not found in this workflow.")
-    data = {**json.loads(row["result"]), "role": row["role"], "created_at": row["created_at"]}
+    result = Decision.model_validate_json(row["result"])
+    if (run_id != result.run_id or result.revision != row["revision"]
+            or bool(result.revision) != bool(row["definition"])):
+        raise ConflictError("Historical receipt is inconsistent.")
+    data = {**result.model_dump(), "role": row["role"], "created_at": row["created_at"]}
     if row["definition"]:
         draft = Proposal.model_validate_json(row["definition"])
         if draft.scope != scope or draft.revision != data["revision"]:

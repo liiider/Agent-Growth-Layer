@@ -150,9 +150,17 @@ class StandardBook:
 
     def decide(self, **values: Any) -> Decision:
         """Use a fresh run_id for every new task. Retry only identical requests."""
-        request = Request.model_validate(values)
+        return self.decide_many([values])[0]
+
+    def decide_many(self, items: list[dict[str, Any]]) -> list[Decision]:
+        """Decide 1–64 jobs in input order. A conflict aborts all new receipts."""
+        if not isinstance(items, list) or not 1 <= len(items) <= 64:
+            raise ValueError("Supply 1–64 requests.")
+        jobs = [Request.model_validate(item) for item in items]
+        if len({job.run_id for job in jobs}) != len(jobs):
+            raise ValueError("A batch must have distinct run IDs.")
         with self._open(write=True) as db:
-            return standards.record(db, self.scope, request)
+            return standards.record_many(db, self.scope, jobs)
 
     def trace(self, run_id: str) -> dict[str, Any]:
         """Local owner audit. A historical receipt does not authorize execution."""

@@ -355,3 +355,48 @@ def test_rejected_or_stale_receipt_cannot_authorize_a_publication(tmp_path):
     with pytest.raises(ConflictError):
         book.activate(candidate, review_id=review, previous=current.revision)
     assert decide(book, "current", allowed_actions=["record"]).action == "record"
+
+
+def test_batch_decisions_preserve_per_item_authority_order_and_freshness(tmp_path):
+    book = open_book(tmp_path / "batch.db")
+    old, _ = install(book)
+    request = dict(actor="chris", role="quality", facts={"stage": "sent"},
+                   allowed_actions=["inspect", "queue", "hold"])
+    changes: list[dict[str, Any]] = [
+        {}, {"role": "visitor"}, {"facts": {}}, {"facts": {"stage": "arrived"}},
+        {"risk_level": "high"}, {"allowed_actions": []}, {"facts": {"stage": "outside"}},
+    ]
+    items = [{**request, "run_id": f"job{i}", **rule} for i, rule in enumerate(changes)]
+    result = book.decide_many(items)
+    assert [r.action for r in result] == ["queue", None, None, "inspect", None, None, None]
+    assert [r.reason for r in result] == [
+        "matched", "restricted", "unknown", "matched", "restricted", "restricted", "unknown",
+    ]
+    assert book.decide_many(items[::-1]) == result[::-1]
+    assert all(r == book.decide(**item) for r, item in zip(result, items, strict=True))
+    for response in result:
+        assert book.trace(response.run_id)["revision"] == response.revision
+    install(book, "-new", "hold", old.revision)
+    with pytest.raises(ConflictError):
+        book.decide_many([{**request, "run_id": "fresh"}, *items])
+    with pytest.raises(NotFoundError):
+        book.trace("fresh")
+    assert book.decide_many([{**request, "run_id": "fresh"}])[0].action == "hold"
+
+
+def test_batch_validation_and_conflict_leave_no_partial_receipts(tmp_path):
+    book = open_book(tmp_path / "atomic.db")
+    install(book)
+    request = dict(run_id="request", actor="chris", role="quality", facts={"stage": "sent"},
+                   allowed_actions=["inspect", "queue"])
+    group = [{**request, "run_id": f"batch-{i}"} for i in range(65)]
+    for jobs in [[], [request] * 2, group, [request, {**request, "role": " quality"}]]:
+        with pytest.raises(ValueError):
+            book.decide_many(jobs)
+    with pytest.raises(NotFoundError):
+        book.trace("request")
+    assert len(book.decide_many(group[:64])) == 64
+    with pytest.raises(ConflictError):
+        book.decide_many([request, {**group[25], "actor": "other"}])
+    with pytest.raises(NotFoundError):
+        book.trace("request")
