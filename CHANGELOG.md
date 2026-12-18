@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 developer preview
+
+- Added a project-bound `agl` CLI, six optional stdio MCP tools and an installable Codex Skill. Project exams require a separate review. See the [trial guide](docs/developer-preview.md).
+- Added opt-in SQLite FTS5 retrieval, mandatory guidance retention, a shared SDK prompt budget, exact duplicate handling, rebuild support and trace diagnostics. Scoped recency remains the default.
+- Shipped the embedded Python `GrowthEngine`, eight packaged seed templates and grouped, read-only evaluation through both SDKs. The HTTP service now uses the `server` or `dev` extra. The base install is sufficient for embedded use.
+- Added [preview evidence](docs/testing/v0.5/README.md) separating task execution, lexical simulations, local model choices and public evidence retrieval. Back up existing stores and test the [schema 3 upgrade](docs/quickstart.md#upgrading-an-existing-database) on a private copy.
+
 ## 0.3.1 (unreleased)
 
 - Linked tasks, attempts, selected rule versions, host-confirmed injections and feedback. Event replays are scoped and conflict on changed content.

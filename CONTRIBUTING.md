@@ -9,6 +9,7 @@ python -m pip install -e ".[dev]"
 python -m pytest
 python -m ruff check .
 python -m compileall server sdk examples
+python -m build
 ```
 
 For the JavaScript SDK:
@@ -28,6 +29,9 @@ Use `npm.cmd` on Windows if PowerShell blocks `npm.ps1`.
 - Candidate guidance must include `status`, `weight`, and `evidence_refs`.
 - Verified guidance must have exam or manual validation evidence.
 - Quarantined skills must never enter guidance.
+- Keep embedded execution independent of FastAPI, ambient server settings and model credentials.
+- Bind MCP once to the launch directory. Expose no path selector, approval or code execution tool.
+- Keep project state, execution logs and model files private. Use a new database for each trial.
 
 ## Verification Before Completion
 
@@ -39,12 +43,18 @@ python -m ruff check .
 python -m compileall server sdk examples
 ```
 
+Run the full test suite from the repository. For a package or CLI change, install
+the wheel in a separate environment and run the [offline example](examples/embedded_growth.py)
+included in the source distribution against a fresh file. Check
+`agl doctor` and the optional MCP host with [these steps](docs/developer-preview.md).
+
 If JS SDK files changed, also run:
 
 ```powershell
 cd sdk/javascript
 npm.cmd ci
 npm.cmd run build
+npm.cmd test
 ```
 
 If Docker Desktop is running, also run:

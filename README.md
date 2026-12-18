@@ -2,21 +2,37 @@
 
 [![CI](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg)](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml)
 
-Agent Growth Layer is an open-source runtime guidance layer for AI agents.
+**V0.5 developer preview** · [中文试用指南](docs/developer-preview.md) · [Validation results](docs/testing/v0.5/README.md)
 
-It helps an agent start with reusable seed guidance, learn from real task feedback, and promote useful lessons into verified guidance that can be injected back into the agent prompt.
+Agent Growth Layer records a task correction, tests a proposed rule against execution
+evidence and shows which version reached a later task. It runs locally with SQLite.
+The host chooses what to inject and reports what actually happened.
 
-In plain terms:
+### Try it without a running service
 
-```text
-Agent makes a mistake
--> you record the experience
--> Agent Growth Layer extracts a reusable lesson
--> the lesson becomes candidate guidance
--> useful guidance passes an exam and review
--> future agent runs receive verified guidance
--> compare later outcomes to see whether the same mistake recurs
+From a checkout in a fresh Python 3.11+ environment, run the [offline example](examples/embedded_growth.py).
+It uses synthetic review evidence in a new database.
+
+```powershell
+python -m pip install .
+python examples/embedded_growth.py ("data/embedded-" + [guid]::NewGuid().ToString("N") + ".db")
 ```
+
+To use the CLI, change to a **new, trusted trial project** and initialize it once.
+
+```powershell
+agl --version
+agl init
+agl doctor
+agl guide --task-id change-1 --run-id attempt-1 --message "Check a code change" --risk-level medium
+agl evidence run attempt-1
+agl report
+```
+
+For Codex, `agl skill install` adds a project-local [Skill](skills/agent-growth/SKILL.md).
+The optional `.[mcp]` extra provides `agl mcp` over stdio. Read the [full workflow](docs/developer-preview.md)
+before recording private tasks. Use a different run ID for each new attempt. The preview
+defaults to scoped recency. BM25 is opt-in while behavioral evidence is incomplete.
 
 ## Why This Exists
 
@@ -32,7 +48,8 @@ Agent Growth Layer gives that improvement loop a small, inspectable API:
 - `verified skill`: guidance that passed validation and can be trusted more.
 - `audit`: evidence showing where a skill came from.
 
-This is not a model fine-tuning system. It improves AI memory at runtime by turning real experience into reusable, verifiable, prompt-injectable guidance.
+The model weights stay unchanged. The trace distinguishes guidance returned by AGL,
+injection confirmed by the host and the final task outcome.
 
 ## Who Should Try It
 
@@ -44,17 +61,17 @@ Use this project if you are building:
 - workflow agents that repeat similar tasks
 - internal assistants that need policy, permission, or process discipline
 
-The MVP is designed to prove a narrow claim:
+The evaluation asks whether an agent repeats fewer mistakes without losing previously
+correct exceptions. Check results by task type and model before enabling a rule.
 
-> Agent Growth Layer can help agents reduce repeated mistakes in high-frequency scenarios by learning from experience and injecting verified runtime guidance.
+## What the preview includes
 
-It does not claim to prove value for every developer, every company, or every AI task.
-
-## What The MVP Includes
-
-- FastAPI service
+- Embedded Python `GrowthEngine` with `guide`, `learn` and grouped `evaluate`
+- Project-bound CLI, six optional MCP tools and a Codex Skill
+- Scope and risk checks, optional SQLite FTS5 ranking and a prompt budget
+- Optional FastAPI service
 - SQLite local storage
-- Docker Compose startup
+- Docker Compose configuration
 - seed skill YAML templates
 - `POST /v1/guidance`
 - `guidance.to_prompt()`
@@ -73,16 +90,19 @@ It does not claim to prove value for every developer, every company, or every AI
 - deterministic local defaults
 - optional BYOK OpenAI-compatible LLM adapter for extraction, prompt import, and `llm_judge`
 
-## Quickstart
+## HTTP quickstart
 
 Use a trusted local machine. This development version upgrades SQLite on first open.
 For an existing project, start on a copy and follow the [upgrade notes](docs/quickstart.md#upgrading-an-existing-database).
-The [V0.3.1 validation report](docs/testing/v0.3.1/README.md) separates a real command
-trace, simulated tasks and [two local model trials](docs/testing/v0.3.1/models/README.md).
-Both small models made fewer correct choices with full guidance than with either control
-in this constrained experiment. Keep permission checks in the host application.
+The [V0.5 report](docs/testing/v0.5/README.md) distinguishes the two-session coding
+trial from simulations, controlled model choices and retrieval scores. In the
+three-scenario trial both small models answered fewer tasks correctly with AGL
+than with either control, as in the [earlier baseline](docs/testing/v0.3.1/models/README.md).
+In a separate comparison, BM25 missed a rule and Gemma chose a simulated disclosure
+on a request it had refused with recency. Keep permission checks in the host application.
 
-Start the API:
+Install the `.[server]` extra for a [local Uvicorn process](docs/quickstart.md).
+The Compose configuration passed validation. Container startup remains untested for this preview.
 
 ```powershell
 docker compose up --build
@@ -309,11 +329,12 @@ It covers:
 
 ## Local Verification
 
-Check a real project test and recompute the recorded simulated baseline without a running API or model credentials.
+From the repository with the `dev` extra installed, run a real project test and
+recompute the archived preview results without a running service or model credentials.
 
 ```powershell
 python -m scripts.verify_trace
-python -m scripts.behavior_baseline --replay docs/testing/v0.3.1/behavior-baseline.json
+python -m scripts.verify_preview
 ```
 
 Run the basic MVP chain:
@@ -339,6 +360,7 @@ python -m compileall server sdk examples scripts
 ## API Surface
 
 - `POST /v1/guidance`
+- `POST /v1/evaluate`
 - `GET /v1/seed-skills`
 - `GET /v1/seed-skills/{id}`
 - `POST /v1/experiences`
@@ -396,9 +418,12 @@ AGL_LLM_BASE_URL=
 AGL_LLM_API_KEY=
 AGL_LLM_MODEL=
 AGL_LLM_TIMEOUT_SECONDS=30
+AGL_RETRIEVAL_STRATEGY=recency
+AGL_RETRIEVAL_LIMIT=10
+AGL_PROMPT_BUDGET=2048
 ```
 
-`AGL_AUDIT_TOKEN` optionally protects the audit, version, feedback-read and exam-evidence routes.
+`AGL_AUDIT_TOKEN` optionally protects evaluation, audit, version, feedback-read and exam-evidence routes.
 Other routes, including raw experience reads and writes, assume a trusted local caller.
 Keep the service on loopback. See [API access](docs/api.md#access-and-scope).
 
@@ -410,7 +435,8 @@ See [docs/llm-config.md](docs/llm-config.md).
 
 ```text
 server/                   FastAPI app, API routers, core services, models, storage
-sdk/python/agent_growth/   Python SDK
+sdk/python/agent_growth/   Embedded and HTTP SDKs, CLI, project binding, MCP stdio
+skills/agent-growth/       Installable Codex Skill
 sdk/javascript/            JavaScript/TypeScript SDK source
 templates/seed_skills/     Built-in seed skill YAML files
 docs/                      Documentation and validation plans
@@ -424,7 +450,7 @@ scripts/                   Local MVP verification scripts
 
 ## Current Boundaries
 
-The current MVP intentionally does not implement:
+The following features remain outside this preview.
 
 - Redis
 - a separate worker process

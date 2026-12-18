@@ -1,6 +1,13 @@
 # Documentation
 
-Start here:
+## V0.5 developer preview
+
+- [试用指南](developer-preview.md) covers CLI, offline Python, project-local skills, MCP and rollback.
+- [Delivery evidence](testing/v0.5/README.md) separates host behavior, retrieval and constrained choices.
+- [Retrieval](handoffs/2026-12-18-v0.4-retrieval.md) and [embedded runtime](handoffs/2026-12-18-v0.4.1-embedded.md) describe migration, packaging and the test environment.
+- [V0.5 engineering handoff](handoffs/2026-12-18-v0.5-developer-preview.md) lists tested commits, reproducible checks and open acceptance items.
+
+## Reference and earlier checkpoints
 
 - `quickstart.md`: Local startup and first guidance request.
 - `api.md`: REST API request and response examples.

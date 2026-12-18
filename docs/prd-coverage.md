@@ -1,6 +1,16 @@
 # PRD Coverage
 
-Updated 2026-12-17. V0.3.1 is a local development milestone pending independent acceptance.
+Updated 2026-12-18. V0.5 is a local developer preview. The [evidence report](testing/v0.5/README.md) lists outstanding acceptance criteria.
+
+## Current delivery
+
+| PRD area | What is available | Evidence |
+| --- | --- | --- |
+| §26.2 retrieval | Exact scope and risk checks, optional SQLite FTS5, rebuild and fallback, prompt budgeting and recorded selection reasons | [Comparison](handoffs/2026-12-18-v0.4-retrieval.md), [final replay](testing/v0.5/retrieval-final.json) |
+| §26.3 embedding | Offline wheel and source build, shared engine, grouped reports, template packaging, side-by-side migration | [Core handoff](handoffs/2026-12-18-v0.4.1-embedded.md), [HTTP parity tests](../tests/test_embedded_engine.py) |
+| §26.4 project tools | Project-bound CLI, six stdio tools, installable Codex Skill, separate maintenance decisions | [Usage](developer-preview.md), [stdio test](../tests/test_project_mcp.py), [CLI regression](../tests/test_project_cli.py) |
+
+The preview retains recency by default. Selection tests cannot establish real reductions in repeated mistakes or editing. V0.6 historical expansion and V0.9 team authorization remain outside this delivery.
 
 ## Implemented
 
@@ -66,7 +76,7 @@ V0.3:
 The [§26.2 step 1 refund baseline](testing/retrieval/README.md) reproduces the old-rule
 miss and irrelevant selections. The default policy still selects recent eligible skills
 within the same scope. A [local comparison on two small models](testing/v0.3.1/models/README.md)
-recorded fewer correct choices with the current AGL prompt than with either control.
+recorded fewer correct choices with the V0.3.1 AGL prompt than with either control.
 The experiment used a bounded menu. Real user outcomes, team authorization and release
 approval remain open.
 
@@ -81,8 +91,8 @@ These choices preserve local-first operation and stable tests.
 
 ## Earlier verification recorded in May 2026
 
-The following results refer to the earlier checkout. See the [current evidence](testing/v0.3.1/README.md)
-for the scope of the V0.3.1 run.
+The following results refer to the earlier checkout. Later work is documented separately
+for [V0.3.1](testing/v0.3.1/README.md) and [V0.5](testing/v0.5/README.md).
 
 - `docker compose up --build -d`
 - Docker container health check

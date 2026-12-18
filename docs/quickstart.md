@@ -1,5 +1,8 @@
 # Quickstart
 
+For the local CLI, embedded Python and Codex workflow, start with the
+[V0.5 preview guide](developer-preview.md). These steps start an independent HTTP service.
+
 Run from the repository root on a trusted local machine. The service migrates its
 configured SQLite database on first open. For an existing project, read the
 [upgrade steps](#upgrading-an-existing-database) first.
@@ -7,7 +10,7 @@ configured SQLite database on first open. For an existing project, read the
 Use a new database for a first trial. In PowerShell, leave this terminal running.
 
 ```powershell
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[server]"
 $env:AGL_DATABASE_URL = "sqlite:///./data/trial-" + [guid]::NewGuid().ToString("N") + ".db"
 $env:AGL_LLM_PROVIDER = "deterministic"
 python -m uvicorn server.main:app --host 127.0.0.1 --port 8000
@@ -70,5 +73,10 @@ for execution records and review.
    process and restart the previous code against the unchanged original. Keep any writes
    to the trial copy separate for reconciliation. Never open the upgraded file in an older server.
 
-The audit token protects selected read routes only. The current service assumes one trusted
+Schema 3 adds a rebuildable local index and diagnostic fields. For a trusted,
+backed-up service database use `python -m scripts.rebuild_index path/to/service.db`.
+For a project initialized by `agl init`, run `agl index rebuild` from its root.
+Keep those stores separate.
+
+The audit token protects evaluation and selected read routes. The current service assumes one trusted
 project and has no team-level access controls. [Details](api.md#access-and-scope).
