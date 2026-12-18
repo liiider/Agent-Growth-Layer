@@ -24,6 +24,7 @@ from scripts.value import (
     fact_baseline,
     field_replay,
     folds,
+    gaps,
     handover,
     hosts,
     impact,
@@ -296,7 +297,17 @@ class Checks:
             report[name] = row
         return {"folds": report}
 
+    def gaps(self) -> Row:
+        trial = self.read("gaps")
+        expected = gaps.study(self.read("ranking"), self.read("adaptive"))
+        check(canonical(trial) == canonical(expected), "Missing evidence check changed")
+        summary = trial["summary"]
+        return {"missing": sum(v["missing"] for v in summary.values()),
+                "reviewed": sum(v["limit"] for v in summary.values()),
+                "signal": sorted(k for k, v in summary.items() if v["signal"])}
+
     def costs(self) -> Row:
+        self.gaps()
         fixed, variable, explained = {}, {}, {}
         for name in FILES:
             trial = self.read(name + "-cost")
@@ -312,6 +323,10 @@ class Checks:
                 name, self.read("ranking"), self.read("budgets"), self.read("adaptive"),
                 self.read(name + "-answers"), trial, adjusted,
             )
+            explained[name]["gaps"] = gaps.cross(
+                self.read("gaps")["summary"][name], self.read("ranking")["studies"][name],
+                self.read("adaptive")["studies"][name]["links"], adjusted["rows"],
+            )
         return {"fixed_calls": sum(v["calls"] for v in fixed.values()),
                 "impact": explained,
                 "adaptive_calls": sum(v["calls"] for v in variable.values()),
@@ -323,7 +338,7 @@ class Checks:
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
-    "sensitivity", "donors", "splits",
+    "sensitivity", "donors", "splits", "gaps",
 )
 
 

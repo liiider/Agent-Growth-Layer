@@ -25,6 +25,7 @@ python -B -m scripts.value.verify
 | `inbox` | [本地接口](sdk-review-plan.md)重放 2Wiki 的展示内确认、额外候选、后续检索位置和撤回计数 |
 | `challenge`、`lookup` | [等量历史、误判及预算](challenge-plan.md)和[精确查找](lookup-plan.md)的跨轮一致性、计时 |
 | `splits` | 依据无内容编号重建[五组问题分配和五组标题分配](split-plan.md)，复算每轮校准、接手题位置、补证和隔离计数。验证标题及题目编号的上游内容需要原始公开文件 |
+| `gaps` | 对[原候选缺证](gaps-plan.md)按五种简单对照、校准选优和相近历史重新排队。与短答的交集在 `costs` 结果的 `impact` 下逐来源记录 |
 | `roles`、`donors` | 比较[19 个模拟岗位](role-plan.md)的分岗、合用和历史缺失，复算[分别只保留与去掉一个岗位补证](donors-plan.md)的接手变化 |
 | `recipient`、`drafts` | 4B 选择、岗位建议交付、纠正草稿和无解输入 |
 | `single` | [一次历史观察](single-plan.md)的 36 种排列组合、接手模型和例外比例。使用与 `drafts` 相同的原始选择 |
@@ -85,7 +86,10 @@ $first = Get-AglRun "$base/robust_study"
 $second = Get-AglRun "$base/adaptive_study"
 $third = Get-AglRun "$base/effect_study"
 $fourth = Get-AglRun "$base/queue_study"
+Invoke-AglStudy gaps @("--out","$base/gaps")
 ```
+
+`gaps` 只重用本报告中封存的数值和缺证标记，无需训练库。其它步骤需要上面的原始数据或各步骤指定的依赖。
 
 四个输入目录分别包含独立的问题资料文件和判卷文件。输入文件中的候选片段按问题截取。原始语料、标注或排序发生变化会导致校验失败。对于本轮短答，生成端先逐题落盘，在关闭对应的模型进程以后才加载判卷文件。这里只是评测程序的数据分离，没有操作系统级答案隔离。
 
