@@ -27,6 +27,7 @@ from scripts.value import (
     impact,
     memory,
     models,
+    peer_trial,
     preference,
     queue_answers,
     queue_study,
@@ -133,6 +134,14 @@ class Checks:
                 "reviewed": sum(v["arms"]["shown"]["reviewed"] for v in result.values()),
                 "exposure": tasks,
                 "signal": sorted(k for k, v in result.items() if v["signal"])}
+
+    def inbox(self) -> Row:
+        data = self.read("peer")
+        result = peer_trial.replay(data, self.read("ranking"), self.read("review"))
+        require_result(data, result)
+        return {k: result[k] for k in (
+            "history", "used", "overlap", "retired", "reviews", "signal", "unauthorized",
+        )}
 
     def recipient(self) -> Row:
         data, spec = self.read("semantic"), strong.fields()
@@ -252,7 +261,7 @@ class Checks:
 
 
 GROUPS = (
-    "small", "workflow", "retrieval", "matched", "queues", "recipient", "drafts",
+    "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "short", "costs", "effects", "followup", "sensitivity",
 )
 

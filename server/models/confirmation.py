@@ -1,6 +1,6 @@
 """Source judgements are annotations for offline review, never prompt instructions."""
 
-from typing import Any, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -84,3 +84,44 @@ class Artifact(Record):
         if len(self.dependencies) != len({v.label.cognition_id for v in self.dependencies}):
             raise ValueError("Use each source confirmation once per artifact.")
         return self
+
+
+Score = Annotated[int, Field(strict=True, ge=0, le=1000)]
+
+
+class ReviewTask(Record):
+    receipt: Shortlist
+    model: Revision
+    trained_by: tuple[Code, ...] = Field(min_length=1)
+    authorized: tuple[Identifier, ...]
+    scores: dict[Identifier, Score] = Field(max_length=256)
+
+    @model_validator(mode="after")
+    def peer_predictions(self) -> Self:
+        if (self.receipt.actor in self.trained_by
+                or len(self.trained_by) != len(set(self.trained_by))):
+            raise ValueError("Supply the distinct other contributors to these predictions.")
+        if not self.scores.keys() <= set(self.receipt.candidates):
+            raise ValueError("Cannot score outside the original shortlist.")
+        return self
+
+
+class ReviewBatch(Record):
+    tasks: tuple[ReviewTask, ...]
+    limit: int = Field(strict=True, ge=1)
+
+    @model_validator(mode="after")
+    def comparable(self) -> Self:
+        if (len({t.receipt.run_id for t in self.tasks}) != len(self.tasks)
+                or len({t.receipt.revision for t in self.tasks}) > 1):
+            raise ValueError("Supply distinct runs for a single retrieval revision.")
+        return self
+
+
+class ReviewSuggestion(Record):
+    run_id: Identifier
+    actor: Code
+    role: Code
+    source: Identifier
+    score: Score
+    model: Revision

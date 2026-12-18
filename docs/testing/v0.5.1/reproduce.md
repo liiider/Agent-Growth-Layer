@@ -22,6 +22,7 @@ python -B -m scripts.value.verify
 | `workflow` | 换岗、撤回、多人意见、批量回执和仓库任务的操作记录 |
 | `retrieval` | 五套公开检索的相关位置、折分计数、校准策略、跨来源和标注稀疏性对照、上下文预算 |
 | `matched`、`queues` | 等量替换、逐次审核与隔离计数，有限复核次数下的命中和下游检索变化 |
+| `inbox` | [本地接口](sdk-review-plan.md)重放 2Wiki 的展示内确认、额外候选、后续检索位置和撤回计数 |
 | `recipient`、`drafts` | 4B 选择、岗位建议交付、纠正草稿和无解输入 |
 | `short`、`costs`、`effects` | 短答逐题配对，精确匹配、词项 F1、时长、token、资料集齐和新增错误 |
 | `followup` | [有限复核后续验证](queue-answers-plan.md)中五个本地模型的依赖复查和 200 题配对短答 |
@@ -72,7 +73,8 @@ $env:OMP_NUM_THREADS = "2"
 $env:OPENBLAS_NUM_THREADS = "1"
 $env:MKL_NUM_THREADS = "1"
 foreach ($module in @("transfer_evidence","robust_study","budgets","sparse",
-                       "amend_study","review_study","adaptive_study","effect_study","queue_study")) {
+                       "amend_study","review_study","adaptive_study","effect_study","queue_study",
+                       "peer_trial")) {
     Invoke-AglStudy $module @("--out","$base/$module")
 }
 $first = Get-AglRun "$base/robust_study"

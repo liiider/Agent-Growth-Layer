@@ -31,7 +31,7 @@ def _digest(approval: str) -> str:
 def _preview(path: Path, receipt: Shortlist, current: list[str]) -> list[str]:
     # A new local recipient rechecks training permission and the validity of the evidence.
     book = GrowthEngine(path).confirmations(**SCOPE)
-    available = book.approved(receipt, authorized=current)
+    available = [note for note in book.approved(receipt, authorized=current) if note.missed]
     baseline = [k for k in SOURCES if k in current][:5]
     if not available:
         return baseline
@@ -61,13 +61,23 @@ def example(database: Path) -> dict[str, Any]:
     engine = GrowthEngine(database)
     inbox = engine.confirmations(**SCOPE)
     receipt = original(engine)
-    report = inbox.confirm(receipt, actor="demo_a", source="ledger", evidence="demo-audit-id")
+    # All reviewers, authorizations and peer scores here are fictional.
+    owner = GrowthEngine(database).confirmations(**SCOPE)
+    seen = inbox.confirm(receipt, actor="demo_a", source="policy", evidence="demo-first")
+    owner.approve(receipt, seen, reviewer="demo_owner", event_id="approve-visible")
+    task = {"receipt": receipt, "trained_by": ["demo_b", "demo_c"],
+            "model": hashlib.sha256(b"demo-peer-scores").hexdigest(),
+            "scores": {"policy": 996, "ledger": 820}, "authorized": SOURCES}
+    suggestion, = owner.review_queue([task])
+    denied = owner.review_queue([{**task, "authorized": SOURCES[:-1]}])
+    # Only the authenticated original worker can report what they actually checked.
+    report = inbox.confirm(receipt, actor="demo_a", source=suggestion.source,
+                           evidence="demo-audit-id")
+    repeated = owner.review_queue([task])
     pending = inbox.pending(receipt)
     before = _preview(database, receipt, SOURCES)
-    # All reviewers and authorizations are fictional. Never simulate these in a live workflow.
-    owner = GrowthEngine(database).confirmations(**SCOPE)
     owner.approve(receipt, report, reviewer="demo_owner", event_id="approve-source")
-    active = owner.approved(receipt, authorized=SOURCES)
+    active = [v for v in owner.approved(receipt, authorized=SOURCES) if v.missed]
     label, = active
     use = {"receipt": receipt, "label": label, "authorized": SOURCES}
     artifact = owner.register_artifact(_digest(label.review_id), dependencies=[use])
@@ -83,6 +93,8 @@ def example(database: Path) -> dict[str, Any]:
     )
     return {
         "simulation": True, "pending": len(pending), "matched": len(active),
+        "suggested_for_review": suggestion.source, "without_permission": len(denied),
+        "repeat_suggestions": len(repeated),
         "before": before, "reviewed": reviewed, "restricted": restricted,
         "artifact": artifact, "artifact_allowed": eligible, "after_permission_loss": permission,
         "after_withdrawal": inbox.artifact_current(artifact, dependencies=[use]),

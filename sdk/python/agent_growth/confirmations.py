@@ -17,7 +17,9 @@ from server.models.confirmation import (
     Claim,
     Confirmation,
     ConfirmationApproval,
+    ReviewBatch,
     ReviewedSource,
+    ReviewSuggestion,
     Shortlist,
     SourceKey,
 )
@@ -27,7 +29,7 @@ from server.storage import artifact_sources, confirmations
 from server.storage.events import digest
 from server.storage.sqlite import busy_timeout, connect
 
-__all__ = ["Confirmation", "EvidenceInbox", "ReviewedSource", "Shortlist"]
+__all__ = ["Confirmation", "EvidenceInbox", "ReviewedSource", "ReviewSuggestion", "Shortlist"]
 
 
 class _ReviewEngine(Protocol):
@@ -116,6 +118,14 @@ class EvidenceInbox:
         allowed = TypeAdapter(list[Identifier]).validate_python(authorized)
         with self._open() as db:
             return confirmations.approved(db, self.scope, receipt, set(allowed))
+
+    def review_queue(
+        self, tasks: list[dict[str, Any]], *, limit: int = 50,
+    ) -> tuple[ReviewSuggestion, ...]:
+        """Rank one authorized, unseen document per original worker and task for review."""
+        batch = ReviewBatch.model_validate({"tasks": tasks, "limit": limit})
+        with self._open() as db:
+            return confirmations.queue(db, self.scope, batch)
 
     def register_artifact(self, revision: str, *, dependencies: list[dict[str, Any]]) -> str:
         """Bind the host's model digest to the exact approved feedback it used."""

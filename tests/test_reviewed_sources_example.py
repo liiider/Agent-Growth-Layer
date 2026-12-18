@@ -10,6 +10,9 @@ def test_one_missing_reference_can_be_reviewed_and_stopped_on_a_new_run(tmp_path
     path = tmp_path / "experience.db"
     result = example(path)
     assert result["simulation"] is True
+    assert result["suggested_for_review"] == "ledger"
+    assert result["without_permission"] == 0
+    assert result["repeat_suggestions"] == 0
     assert result["pending"] == 1
     assert result["before"] == result["restricted"] == result["revoked"]
     assert "ledger" not in result["revoked"]

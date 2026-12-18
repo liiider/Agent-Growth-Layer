@@ -4,8 +4,16 @@ import json
 import sqlite3
 
 from server.core.errors import ConflictError, NotFoundError
-from server.models.confirmation import Claim, Confirmation, ReviewedSource, Shortlist
+from server.models.confirmation import (
+    Claim,
+    Confirmation,
+    ReviewBatch,
+    ReviewedSource,
+    ReviewSuggestion,
+    Shortlist,
+)
 from server.models.standard import Scope
+from server.storage.events import digest
 from server.storage.sources import eligible_sources
 
 
@@ -83,8 +91,15 @@ def reports(
 def approved(
     db: sqlite3.Connection, scope: Scope, item: Shortlist, authorized: set[str],
 ) -> tuple[ReviewedSource, ...]:
+    return _verified(db, item, authorized, reports(db, scope, item))
+
+
+def _verified(
+    db: sqlite3.Connection, item: Shortlist, authorized: set[str],
+    records: list[tuple[Confirmation, str]],
+) -> tuple[ReviewedSource, ...]:
     result = {}
-    for report, status in reports(db, scope, item):
+    for report, status in records:
         if report.source not in authorized or status != "verified":
             continue
         review = db.execute(
@@ -99,3 +114,25 @@ def approved(
                 **report.model_dump(), review_id=review["id"],
             ))
     return tuple(result.values())
+
+
+def queue(
+    db: sqlite3.Connection, scope: Scope, batch: ReviewBatch,
+) -> tuple[ReviewSuggestion, ...]:
+    result = []
+    for task in batch.tasks:
+        item = task.receipt
+        records = reports(db, scope, item)
+        if any(row.missed for row, _ in records):
+            continue
+        allowed = set(task.authorized)
+        unseen = (task.scores.keys() & allowed).difference(item.shown)
+        if not unseen or not _verified(db, item, allowed, records):
+            continue
+        candidate = min(unseen, key=lambda d: (-task.scores[d], d))
+        result.append(ReviewSuggestion(
+            run_id=item.run_id, actor=item.actor, role=item.role,
+            source=candidate, score=task.scores[candidate], model=task.model,
+        ))
+    result.sort(key=lambda row: (-row.score, digest(["review-task", row.run_id])))
+    return tuple(result[:batch.limit])
