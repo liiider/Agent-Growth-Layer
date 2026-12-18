@@ -19,9 +19,11 @@ from server.models.standard import (
     Code,
     Contribution,
     Decision,
+    HistoryQuery,
     Proposal,
     Publication,
     ReceiptKey,
+    ReceiptPage,
     Request,
     Scope,
     ValidationCase,
@@ -30,7 +32,7 @@ from server.models.tracking import Identifier
 from server.storage import standard_proof, standards
 from server.storage.sqlite import busy_timeout, connect
 
-__all__ = ["ChangeSet", "Decision", "Proposal", "StandardBook"]
+__all__ = ["ChangeSet", "Decision", "Proposal", "ReceiptPage", "StandardBook"]
 
 
 class _LocalEngine(Protocol):
@@ -183,3 +185,12 @@ class StandardBook:
         key = ReceiptKey(run_id=run_id)
         with self._open() as db:
             return standards.trace(db, self.scope, key.run_id)
+
+    def receipts(
+        self, revision: str, *, after: str | None = None, limit: int = 50,
+    ) -> ReceiptPage:
+        """Owner audit in recording order. Receipts do not prove that anyone acted."""
+        query = HistoryQuery(revision=revision, after=after, limit=limit)
+        with self._open() as db:
+            db.execute("BEGIN")
+            return standards.receipts(db, self.scope, query)

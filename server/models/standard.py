@@ -155,3 +155,19 @@ class Decision(ReceiptKey):
     action: Code | None
     revision: Revision | None
     reason: Literal["matched", "unavailable", "restricted", "unknown"]
+
+
+class HistoryQuery(Record):
+    revision: Revision
+    after: Identifier | None = None
+    limit: int = Field(default=50, strict=True, ge=1, le=64)
+
+
+class HistoricalDecision(Decision):
+    role: Code
+    created_at: str
+
+
+class ReceiptPage(Record):
+    items: tuple[HistoricalDecision, ...]
+    next_after: Identifier | None

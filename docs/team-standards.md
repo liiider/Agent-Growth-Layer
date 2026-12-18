@@ -21,6 +21,8 @@ python examples/reviewed_sources.py ("data/sources-" + [guid]::NewGuid().ToStrin
 | `exception` | `check_payment` | 保留只购卡这一分支 |
 | `unknown`、`withdrawn` | `null` | 缺失事实或当前版本被隔离后，交回宿主处理 |
 | `corrected_runs` | `["refund-1"]` | 可查到触发修订的原任务 |
+| `suggestions_to_review` | `["refund-2", "only"]` | 隔离后可以按版本查到收到建议的后续任务 |
+| `without_suggestion` | `["missing"]` | 此任务使用了该版本检查条件，但没有得到动作建议 |
 
 ```python
 from agent_growth import GrowthEngine
@@ -48,6 +50,24 @@ audit = book.trace(job["run_id"])
 6. 停用时隔离确切的技能版本。下一次决定重新查验证据、审核与版本，不回落到更旧的表。`trace` 仍返回历史版本、来源、考试、审核与关联纠正。要恢复规则需要另行复核并发布新的有效版本。
 
 有多项同流程输入时可用 `book.decide_many([job1, job2])`。每批 1 至 64 项，各有独立角色、事实和权限。整批在单次写事务内固定一个版本。运行 ID 冲突会回滚本批新增回执，不为凑批推迟单件请求。
+
+### 版本出错后怎样复查
+
+先隔离版本，再由本地负责人按记录顺序查询。下例中的 `revision` 是 `activate` 返回的完整指纹。同一次重试只有一张回执。只取收到过动作建议的任务，随后用运行 ID 去宿主核对真实执行记录。缺失事实的回执保留为 `unknown`。权限不符、风险过高和已经停用时没有绑定该版本的回执。
+
+```python
+after = None
+while True:
+    page = book.receipts(revision, after=after, limit=50)
+    for item in page.items:
+        if item.reason == "matched":
+            print(item.run_id, item.role, item.action)
+    after = page.next_after
+    if after is None:
+        break
+```
+
+每页最多 64 项，游标只能用于同一工作流和版本。已记录的动作可能对应多个事实。没有宿主日志时，不能从建议推断当时的原始输入、交易状态或真实事故数。
 
 ## 2. 员工补出漏掉的依据
 

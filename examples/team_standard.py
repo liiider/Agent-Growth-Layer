@@ -79,11 +79,14 @@ def example(database: Path) -> dict[str, Any]:
         object_id=revised.skill_id, skill_version=revised.version, notes="End of simulation.",
     )
     withdrawn = other.decide(**{**next_job, "run_id": "after"})
+    affected = owner.receipts(current)
     return {
         "simulation": True, "original_revision": original, "next_revision": current,
         "first": first.action, "before_review": before.action, "after_review": after.action,
         "exception": exception.action, "unknown": unknown.action, "withdrawn": withdrawn.action,
         "corrected_runs": owner.trace("refund-2")["corrected_runs"],
+        "suggestions_to_review": [r.run_id for r in affected.items if r.reason == "matched"],
+        "without_suggestion": [r.run_id for r in affected.items if r.reason == "unknown"],
     }
 
 

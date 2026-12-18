@@ -482,3 +482,56 @@ def test_no_stale_or_unendorsed_update_after_source_rejection(tmp_path):
     book.engine.review(object_type="skill", object_id=old.skill_id, decision="quarantine",
                        reviewer="owner", event_id="withdraw")
     assert book.pending_changes() is None
+
+
+def test_owner_finds_affected_runs_without_retaining_facts_or_claiming_execution(tmp_path):
+    path = tmp_path / "lookback.db"
+    book = open_book(path)
+    draft, _ = install(book)
+    assert not book.receipts(draft.revision).items
+    for run in ("ticket-z", "ticket-a", "ticket-b", "ticket-a"):
+        decide(book, run, role="quality")
+    decide(book, "unknown", facts={})
+    decide(book, "blocked", role="other")
+    decide(book, "high", risk_level="high")
+    book.engine.review(
+        object_type="skill", object_id=draft.skill_id, decision="quarantine", reviewer="owner",
+        event_id="stop",
+    )
+    assert not decide(book, "after").action
+    owner = open_book(path)
+    first = owner.receipts(draft.revision, limit=2)
+    assert [r.run_id for r in first.items] == ["ticket-z", "ticket-a"]
+    assert first.next_after == "ticket-a" and first.items[1].role == "quality"
+    second = owner.receipts(draft.revision, limit=2, after=first.next_after)
+    assert second.next_after is None
+    assert [(x.run_id, x.reason) for x in second.items] == [
+        ("ticket-b", "matched"), ("unknown", "unknown"),
+    ]
+    assert all(key not in first.model_dump_json() for key in ("chris", "stage", "executed"))
+    with pytest.raises(NotFoundError):
+        open_book(path, domain="other").receipts(draft.revision)
+    with pytest.raises(NotFoundError):
+        owner.receipts(draft.revision, after="blocked")
+    for limit in (True, 0, 65):
+        with pytest.raises(ValueError):
+            owner.receipts(draft.revision, limit=limit)
+
+
+def test_lookup_blocks_foreign_cursors_and_invalid_recorded_actions(tmp_path):
+    path = tmp_path / "lookback.db"
+    book = open_book(path)
+    previous, _ = install(book)
+    decide(book, "original")
+    newer, _ = install(book, "-second", "hold", previous.revision)
+    decide(book, "replacement")
+    with pytest.raises(NotFoundError):
+        book.receipts(previous.revision, after="replacement")
+    assert book.receipts(newer.revision).items[0].action == "hold"
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("UPDATE standard_decisions SET result=replace(result,?,?) WHERE run_id=?",
+                   ("hold", "other", "replacement"))
+    with pytest.raises(ConflictError):
+        book.receipts(newer.revision)
+    with pytest.raises(ConflictError):
+        book.trace("replacement")

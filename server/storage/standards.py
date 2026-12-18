@@ -11,8 +11,11 @@ from server.models.standard import (
     ChangeSet,
     Contribution,
     Decision,
+    HistoricalDecision,
+    HistoryQuery,
     Origin,
     Proposal,
+    ReceiptPage,
     Request,
     Scope,
 )
@@ -42,6 +45,10 @@ def initialize(db: sqlite3.Connection) -> None:
           result TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
           PRIMARY KEY (agent_id, domain, intent, run_id)
         )"""
+    )
+    db.execute(
+        """CREATE INDEX IF NOT EXISTS decisions_revision
+           ON standard_decisions(agent_id,domain,intent,revision)"""
     )
 
 
@@ -160,6 +167,54 @@ def _record(
     return decision
 
 
+def _check_history(decision: Decision, role: str, draft: Proposal) -> None:
+    known = decision.reason == "matched" and decision.action in {
+        example.correction for example in draft.examples
+    }
+    unknown = decision.reason == "unknown" and decision.action is None
+    if (decision.revision != draft.revision or role not in draft.roles
+            or not (known or unknown)):
+        raise ConflictError("Receipt does not agree with its historical publication.")
+
+
+def receipts(db: sqlite3.Connection, scope: Scope, query: HistoryQuery) -> ReceiptPage:
+    key = (*scope.key, query.revision)
+    version = db.execute(
+        """SELECT definition FROM standard_publications
+           WHERE agent_id=? AND domain=? AND intent=? AND revision=?""", key,
+    ).fetchone()
+    if not version:
+        raise NotFoundError("No such publication in this workflow.")
+    draft = Proposal.model_validate_json(version["definition"])
+    if draft.scope != scope or draft.revision != query.revision:
+        raise ConflictError("Historical publication is inconsistent.")
+    offset = 0
+    if query.after is not None:
+        cursor = db.execute(
+            """SELECT rowid FROM standard_decisions WHERE agent_id=? AND domain=?
+               AND intent=? AND revision=? AND run_id=?""", (*key, query.after),
+        ).fetchone()
+        if not cursor:
+            raise NotFoundError("Unknown cursor for this publication.")
+        offset = cursor[0]
+    rows = db.execute(
+        """SELECT run_id,role,result,created_at FROM standard_decisions
+           WHERE agent_id=? AND domain=? AND intent=? AND revision=? AND rowid>?
+           ORDER BY rowid LIMIT ?""", (*key, offset, query.limit + 1),
+    ).fetchall()
+    items = []
+    for row in rows[:query.limit]:
+        result = Decision.model_validate_json(row["result"])
+        _check_history(result, row["role"], draft)
+        if row["run_id"] != result.run_id:
+            raise ConflictError("Historical run identifier changed.")
+        items.append(HistoricalDecision(
+            **result.model_dump(), role=row["role"], created_at=row["created_at"],
+        ))
+    after = items[-1].run_id if len(rows) > query.limit else None
+    return ReceiptPage(items=tuple(items), next_after=after)
+
+
 def trace(db: sqlite3.Connection, scope: Scope, run_id: str) -> dict[str, Any]:
     row = db.execute(
         """SELECT d.result, d.revision, d.role, d.created_at, p.definition, p.review_id, p.exam_id
@@ -180,6 +235,7 @@ def trace(db: sqlite3.Connection, scope: Scope, run_id: str) -> dict[str, Any]:
         draft = Proposal.model_validate_json(row["definition"])
         if draft.scope != scope or draft.revision != data["revision"]:
             raise ConflictError("Historical publication is inconsistent.")
+        _check_history(result, row["role"], draft)
         data.update(skill_id=draft.skill_id, version=draft.version, review_id=row["review_id"],
                     exam_id=row["exam_id"], sources=[r.cognition_id for r in draft.examples],
                     corrected_runs=[r.origin.run_id for r in draft.examples if r.origin])

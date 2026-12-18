@@ -16,6 +16,8 @@ def test_demo_denies_missing_facts_and_leaves_the_isolated_skill_withdrawn(tmp_p
     assert data["exception"] == "check_payment"
     assert data["unknown"] is None and data["withdrawn"] is None
     assert data["corrected_runs"] == ["refund-1"]
+    assert data["suggestions_to_review"] == ["refund-2", "only"]
+    assert data["without_suggestion"] == ["missing"]
     assert data["original_revision"] != data["next_revision"]
     with pytest.raises(FileExistsError):
         example(path)
