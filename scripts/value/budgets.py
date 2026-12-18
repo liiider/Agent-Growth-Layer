@@ -25,7 +25,7 @@ def _hit(row: Row, arm: str, budget: int) -> Hit:
     return sum(p <= budget for p in positions), row["needed"], budget
 
 
-def _stats(rows: list[Hit]) -> Row:
+def stats(rows: list[Hit]) -> Row:
     return {"all": fmean(n == total for n, total, _ in rows),
             "recall": fmean(n / total for n, total, _ in rows),
             "documents": sum(k for _, _, k in rows)}
@@ -34,8 +34,8 @@ def _stats(rows: list[Hit]) -> Row:
 def plan(rows: list[Row], held: int, fixed: str) -> Row:
     _, _, validation, _ = crossfit(held)
     subset = [r for r in rows if r["fold"] == validation]
-    fixed_curve = [_stats([_hit(r, fixed, k) for r in subset]) for k in range(1, 6)]
-    team_curve = [_stats([_hit(r, "calibration", k) for r in subset]) for k in range(1, 5)]
+    fixed_curve = [stats([_hit(r, fixed, k) for r in subset]) for k in range(1, 6)]
+    team_curve = [stats([_hit(r, "calibration", k) for r in subset]) for k in range(1, 5)]
     reference = fixed_curve[-1]
 
     def matches(item: Row, margin: float) -> bool:
@@ -48,7 +48,7 @@ def plan(rows: list[Row], held: int, fixed: str) -> Row:
             "baseline": b, "candidate": k, "reference": fixed_curve, "team": team_curve}
 
 
-def _paired(base: list[Hit], other: list[Hit]) -> Row:
+def paired(base: list[Hit], other: list[Hit]) -> Row:
     pairs = [(a == ac, b == bc) for (a, ac, _), (b, bc, _) in zip(base, other, strict=True)]
     return {"gained": sum(not a and b for a, b in pairs),
             "lost": sum(a and not b for a, b in pairs)}
@@ -65,19 +65,20 @@ def assess(rows: list[Row], selection: list[Row]) -> Row:
         hits["D"].append(_hit(row, "team", k) if k else base)
         hits["L"].append(_hit(row, rule["fixed"], k) if k else base)
         hits["S"].append(_hit(row, rule["fixed"], 5))
-    scores = {key: _stats(values) for key, values in hits.items()}
+    scores = {key: stats(values) for key, values in hits.items()}
     return {"plans": plans, "proposed": sum(p["candidate"] is not None for p in plans),
             "total": len(rows), "arms": scores,
-            "vs": {k: _paired(hits[k], hits["D"]) for k in "BLS"},
+            "vs": {k: paired(hits[k], hits["D"]) for k in "BLS"},
             "evidence_preserved": all(scores["D"][k] >= scores["B"][k] for k in ("all", "recall"))}
 
 
-def link(root: Path, name: str, original: Row) -> list[Row]:
+def link(root: Path, name: str, original: Row, *, offset: int = 0) -> list[Row]:
     check(verify(root, name) == original["studies"][name]["sha256"], "Unexpected files")
     labels = [case.id for _, cases in batches(root, name) for case in cases if not case.skip]
     index = {key: i for i, key in enumerate(labels)}
     check(len(labels) == len(original["studies"][name]["rows"]), "Different coverage")
-    return [{"id": identity(name, key), "index": index[key]} for key in select(name, labels)]
+    return [{"id": identity(name, key), "index": index[key]}
+            for key in select(name, labels, offset=offset)]
 
 
 def replay(payload: Row, original: Row, controls: Row) -> Row:

@@ -93,19 +93,26 @@ def diagnostics(
     return rows, dict(sizes)
 
 
-def reproduce(items: list[Entry], recorded: Row) -> list[dict[str, list[int]]]:
+def reproduce(
+    items: list[Entry], recorded: Row, *,
+    scores: dict[tuple[int, int], dict[int, int]] | None = None,
+) -> list[dict[str, list[int]]]:
     """Restore predicted order for the short answers and compare all original predictions."""
     rankings = [{"R": entry.pool.order["raw"]} for entry in items]
     calls = 0
 
     def track(training, targets):
         nonlocal calls
-        predictions, audit = learn(training, targets)
         held, arm = divmod(calls, 2)
+        outputs = [] if arm and scores is not None else None
+        predictions, audit = learn(training, targets, scores_out=outputs)
         calls += 1
         _, _, valid, _ = crossfit(held)
         selected = [i for i, row in enumerate(items)
                     if row.fold == held or (arm and row.fold == valid)]
+        if scores is not None and outputs is not None:
+            for index, values in zip(selected, outputs, strict=True):
+                scores[held, index] = values
         for idx, pool, ids in zip(selected, targets, predictions, strict=True):
             check(items[idx].pool is pool, "Wrong paired input")
             if items[idx].fold == held:

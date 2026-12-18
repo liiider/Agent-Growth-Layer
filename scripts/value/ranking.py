@@ -29,7 +29,9 @@ PARAMS = {
 }
 
 
-def learn(train: list[Entry], targets: list[Pool]) -> tuple[list[list[int]], Row]:
+def learn(
+    train: list[Entry], targets: list[Pool], *, scores_out: list[dict[int, int]] | None = None,
+) -> tuple[list[list[int]], Row]:
     # Optional study dependencies. Replay and the application do not require them.
     for library, wanted in PACKAGES.items():
         check(import_module(library).__version__ == wanted, "Use the pinned ranker packages")
@@ -53,6 +55,8 @@ def learn(train: list[Entry], targets: list[Pool]) -> tuple[list[list[int]], Row
         size = len(pool.ids)
         pairs = zip(pool.ids, scores[offset:offset + size], strict=True)
         ranked = sorted(pairs, key=lambda pair: (-pair[1], pair[0]))
+        if scores_out is not None:
+            scores_out.append({idx: int(float(score) * 1000) for idx, score in ranked})
         orders.append([d for d, _ in ranked[:10]])
         offset += size
     check(offset == len(scores), "Missing predictions")

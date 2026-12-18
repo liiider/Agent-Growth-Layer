@@ -49,7 +49,7 @@ def thresholds(base: Row, new: Row, preserved: bool) -> bool:
     )
 
 
-def _increment(candidate: Row, reference: Row, delta: float) -> bool:
+def increment(candidate: Row, reference: Row, delta: float) -> bool:
     return (candidate["em"] + 1e-12 >= reference["em"] + delta
             and candidate["f1"] >= reference["f1"])
 
@@ -94,8 +94,8 @@ def measure(rule: Row, original: list[Row], new: list[Row]) -> Row:
     totals = {arm: summarize(rows, with_clips=False) for arm, rows in overall.items()}
     compressed = {arm: summarize(rows, with_clips=False) for arm, rows in groups.items() if rows}
     savings = thresholds(totals["B"], totals["D"], rule["evidence_preserved"])
-    learned = bool(compressed) and _increment(compressed["D"], compressed["L"], 0.05)
-    shared = bool(compressed) and _increment(compressed["D"], compressed["I"], 0.02)
+    learned = bool(compressed) and increment(compressed["D"], compressed["L"], 0.05)
+    shared = bool(compressed) and increment(compressed["D"], compressed["I"], 0.02)
     return {
         "n": len(overall["D"]), "eligible": len(repeated), "calls": len(new),
         "overall": totals, "compressed": compressed, "savings": savings,
