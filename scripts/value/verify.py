@@ -32,6 +32,8 @@ from scripts.value import (
     models,
     peer_trial,
     preference,
+    procedure_inputs,
+    procedure_scores,
     queue_answers,
     queue_study,
     review_audit,
@@ -308,6 +310,15 @@ class Checks:
                 "reviewed": sum(v["limit"] for v in summary.values()),
                 "signal": sorted(k for k, v in summary.items() if v["signal"])}
 
+    def procedures(self) -> Row:
+        studies = {key: self.read("robustness" if key == "answers" else key)["studies"]
+                   for key in procedure_inputs.SOURCES}
+        files = {f"{s}-{k}" for s, k, _, _ in procedure_inputs.TRIALS.values()}
+        return procedure_scores.replay(
+            self.read("procedures"), self.read("procedure-scores"), studies,
+            {name: self.read(name) for name in sorted(files)},
+        )
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -350,7 +361,7 @@ class Checks:
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
-    "sensitivity", "donors", "splits", "gaps", "calendar",
+    "sensitivity", "donors", "splits", "gaps", "calendar", "procedures",
 )
 
 
