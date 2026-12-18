@@ -24,6 +24,7 @@ python -B -m scripts.value.verify
 | `matched`、`queues` | 等量替换、逐次审核与隔离计数，有限复核次数下的命中和下游检索变化 |
 | `recipient`、`drafts` | 4B 选择、岗位建议交付、纠正草稿和无解输入 |
 | `short`、`costs`、`effects` | 短答逐题配对，精确匹配、词项 F1、时长、token、资料集齐和新增错误 |
+| `followup` | [有限复核后续验证](queue-answers-plan.md)中五个本地模型的依赖复查和 200 题配对短答 |
 | `sensitivity` | 逐批接手的改善、退化和[去掉一折后的变化](fold-plan.md)。完整明细在清单的 `results.sensitivity.folds` |
 
 **能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
@@ -71,15 +72,16 @@ $env:OMP_NUM_THREADS = "2"
 $env:OPENBLAS_NUM_THREADS = "1"
 $env:MKL_NUM_THREADS = "1"
 foreach ($module in @("transfer_evidence","robust_study","budgets","sparse",
-                       "amend_study","review_study","adaptive_study","effect_study")) {
+                       "amend_study","review_study","adaptive_study","effect_study","queue_study")) {
     Invoke-AglStudy $module @("--out","$base/$module")
 }
 $first = Get-AglRun "$base/robust_study"
 $second = Get-AglRun "$base/adaptive_study"
 $third = Get-AglRun "$base/effect_study"
+$fourth = Get-AglRun "$base/queue_study"
 ```
 
-`robust_study`、`adaptive_study` 与 `effect_study` 分别生成独立的问题资料文件和判卷文件。输入文件中的候选片段按问题而非答案截取。原始语料、标注或排序发生变化会导致校验失败。对于本轮短答，生成端先逐题落盘，在关闭对应的模型进程以后才加载判卷文件。这里只是评测程序的数据分离，没有操作系统级答案隔离。
+四个输入目录分别包含独立的问题资料文件和判卷文件。输入文件中的候选片段按问题截取。原始语料、标注或排序发生变化会导致校验失败。对于本轮短答，生成端先逐题落盘，在关闭对应的模型进程以后才加载判卷文件。这里只是评测程序的数据分离，没有操作系统级答案隔离。
 
 ### 模型与记忆库
 
@@ -131,11 +133,12 @@ foreach ($name in @("hotpotqa","2wikimultihopqa","musique","locomo","longmemeval
                                 "--weights",$model,"--inputs",$first,"--out","$base/cost")
 }
 Invoke-AglStudy adaptive_answers @("--weights",$model,"--inputs",$second,"--out","$base/adaptive")
+Invoke-AglStudy queue_answers @("--weights",$model,"--inputs",$fourth,"--out","$base/queue")
 ```
 
 每种来源、每个实验只接受完整的一轮记录。若进程失败，保留未完成的目录并按原条件重新开始受影响的整组。不能只挑错误题补跑。统一预算试验仅新增与原来不同的调用，用 `--original` 锁定同一批的基线。在某个来源不缩短且没有新调用时也输出计分文件。
 
-本机复核使用 `scripts.value.local_answers` 比对**同一次**运行的本地原件和公开副本，再用独立的 Unicode 分词、整数交集和分数比较逐题计分。示例命令为 `python -B -m scripts.value.local_answers --stage answers --inputs $first --out "$base/answers"`，另有 `effect`、`cost` 与 `adaptive`。新实验的时长和审核 ID 等会变化，用新实验与本次公开副本比较应当报错。公开复算无法替代这一步。
+本机复核使用 `scripts.value.local_answers` 比对**同一次**运行的本地原件和公开副本，再用独立的 Unicode 分词、整数交集和分数比较逐题计分。示例命令为 `python -B -m scripts.value.local_answers --stage answers --inputs $first --out "$base/answers"`，另有 `effect`、`cost`、`adaptive` 与 `queue`。新实验的时长和审核 ID 等会变化，用新实验与本次公开副本比较应当报错。公开复算无法替代这一步。
 
 ## 实测环境与限制
 

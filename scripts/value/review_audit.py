@@ -55,6 +55,27 @@ def _changes(rows: list[Row], arm: str) -> Row:
     return {"gained": gained, "lost": lost}
 
 
+def exposure(rows: list[Row], trial: Row, arm: str) -> Row:
+    """Reconstruct global task indices from overlapping historical selections."""
+    seen, useful = set(), set()
+    outside = 0
+    net = []
+    for held, audit in enumerate(trial["log"]):
+        _, workers, _, _ = crossfit(held)
+        original = [i for i, r in enumerate(rows) if r["fold"] in workers]
+        for item in audit["groups"][arm]:
+            index = original[item["i"]]
+            seen.add(index)
+            if item["accepted"]:
+                useful.add(index)
+                outside += item["rank"] is None
+        cohort = [{**r, "positions": p} for r, p in zip(rows, trial["positions"], strict=True)
+                  if r["fold"] == held]
+        changes = _changes(cohort, arm)
+        net.append(changes["gained"] - changes["lost"])
+    return {"distinct": len(seen), "useful": len(useful), "net": net, "outside_trace": outside}
+
+
 def measure(rows: list[Row], plans: list[Row], prior: Row, trial: Row) -> Row:
     check(len(trial["log"]) == FOLDS, "Missing review round")
     paired = []

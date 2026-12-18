@@ -9,7 +9,7 @@ from pathlib import Path
 
 from benchmark.datasets import FILES
 from benchmark.protocol import check, hash_value
-from scripts.value import adaptive_answers, answers, costing, effect
+from scripts.value import adaptive_answers, answers, costing, effect, queue_study
 from scripts.value.decisions import Row
 from scripts.value.robust_study import RESULTS
 
@@ -53,14 +53,15 @@ def inspect_calls(
 
 
 def inspect_source(name: str, stage: str, inputs: Path, capture: Path) -> int:
-    selector = {"adaptive": "adaptive.json", "effect": "effect.json"}.get(stage, "robustness.json")
+    selector = {"adaptive": "adaptive.json", "effect": "effect.json",
+                "queue": "queue.json"}.get(stage, "robustness.json")
     host = json.loads((RESULTS / selector).read_bytes())
     locks = host["studies"][name]
     items = answers.verified(inputs / f"{name}-inputs.json", locks["inputs"])
     refs = answers.verified(inputs / f"{name}-references.json", locks["references"])
     if stage == "adaptive":
         requests = adaptive_answers.schedule(items, host["summary"][name])
-    elif stage == "effect":
+    elif stage in ("effect", "queue"):
         requests = effect.schedule(items)
     elif stage == "cost":
         policy = json.loads((RESULTS / "budgets.json").read_bytes())
@@ -83,10 +84,13 @@ def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--inputs", type=Path, required=True)
     cli.add_argument("--out", type=Path, required=True)
-    cli.add_argument("--stage", choices=("answers", "cost", "adaptive", "effect"), required=True)
+    cli.add_argument("--stage", choices=("answers", "cost", "adaptive", "effect", "queue"),
+                     required=True)
     cli.add_argument("--source", choices=FILES, nargs="+")
     args = cli.parse_args()
     expected = list(effect.SIZES if args.stage == "effect" else FILES)
+    if args.stage == "queue":
+        expected = [queue_study.NAME]
     targets = args.source or expected
     check(len(set(targets)) == len(targets) and set(targets) <= set(expected), "Invalid sources")
     total = 0

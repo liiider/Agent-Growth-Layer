@@ -27,6 +27,9 @@ from scripts.value import (
     impact,
     memory,
     models,
+    queue_answers,
+    queue_study,
+    review_audit,
     review_study,
     robust_study,
     semantic,
@@ -117,11 +120,17 @@ class Checks:
 
     def queues(self) -> Row:
         trial = self.read("review")
+        sources = self.read("ranking")["studies"]
         result = require_result(
             trial, review_study.replay(trial, self.read("ranking"), self.read("amend")),
         )
+        tasks = {
+            name: {arm: review_audit.exposure(sources[name]["rows"], trial["studies"][name], arm)
+                   for arm in report["arms"]} for name, report in result.items()
+        }
         return {"verified": sum(v["verified"] for v in result.values()),
                 "reviewed": sum(v["arms"]["shown"]["reviewed"] for v in result.values()),
+                "exposure": tasks,
                 "signal": sorted(k for k, v in result.items() if v["signal"])}
 
     def recipient(self) -> Row:
@@ -178,6 +187,17 @@ class Checks:
                 passed.append(name)
         return {"calls": count, "signal": passed}
 
+    def followup(self) -> Row:
+        name = queue_study.NAME
+        inputs = self.read("queue")
+        refs = queue_study.replay(inputs, self.read("ranking"), self.read("review"))
+        require_result(inputs, refs)
+        result = self.read(name + "-queue")
+        stats = require_result(result, queue_answers.replay(result, inputs))
+        checks = inputs["studies"][name]["reviews"]
+        return {"calls": stats["calls"], "signal": stats["signal"], "models": len(checks),
+                "withdrawn": sum(r["retired"] for r in checks)}
+
     def sensitivity(self) -> Row:
         ranking, policy = self.read("ranking"), self.read("budgets")
         report = {}
@@ -198,6 +218,9 @@ class Checks:
             if name in effect_study.SIZES:
                 third = self.read("effect")["studies"][name]["links"]
                 row["effect"] = folds.analyze(source, third, self.read(name + "-effect"), "M", "VS")
+            if name == queue_study.NAME:
+                fourth = self.read("queue")["studies"][name]["links"]
+                row["queue"] = folds.analyze(source, fourth, self.read(name + "-queue"), "M", "VS")
             report[name] = row
         return {"folds": report}
 
@@ -227,7 +250,7 @@ class Checks:
 
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "recipient", "drafts",
-    "short", "costs", "effects", "sensitivity",
+    "short", "costs", "effects", "followup", "sensitivity",
 )
 
 
@@ -251,7 +274,7 @@ def main() -> None:
     elif not args.group:
         check_manifest(result, json.loads((RESULTS / "manifest.json").read_bytes()))
     print(len(result["files"]), "public files checked")
-    print(canonical({k: {p: q for p, q in v.items() if p not in ("impact", "folds")}
+    print(canonical({k: {p: q for p, q in v.items() if p not in ("impact", "folds", "exposure")}
                      for k, v in result["results"].items()}))
 
 

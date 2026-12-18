@@ -56,7 +56,7 @@ def assignments(known: dict[int, Support]) -> tuple[dict[str, Marks], dict[str, 
 
 def reviewed(
     engine: GrowthEngine, name: str, held: int, start: str, field: str,
-    past: list[Entry], supplements: Marks,
+    past: list[Entry], supplements: Marks, *, dependencies: list[Row] | None = None,
 ) -> tuple[Marks, list[Row], Callable[[], int]]:
     """Only fabricated host, contributor and independent reviewer identities."""
     scope = {"agent_id": "sim_sources", "domain": name, "intent": f"{start}-{held}"}
@@ -83,6 +83,8 @@ def reviewed(
         blocked = not inbox.approved(batch, authorized=list(batch.shown))
         evidence, = inbox.approved(batch, authorized=permission)
         check(blocked and evidence.review_id == approval, "Unauthorized label or stale approval")
+        if dependencies is not None:
+            dependencies.append({"receipt": batch, "label": evidence, "authorized": permission})
         verified[i] = int(evidence.source)
         approvals.append({"fingerprint": batch.fingerprint, "review": approval,
                           "event": report.cognition_id, "blocked": blocked,

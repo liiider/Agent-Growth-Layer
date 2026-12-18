@@ -4,7 +4,7 @@ import pytest
 
 from scripts.value.candidates import Pool
 from scripts.value.ranking import Entry
-from scripts.value.review_audit import measure, validate
+from scripts.value.review_audit import exposure, measure, validate
 from scripts.value.review_queue import (
     METHODS,
     Offer,
@@ -115,6 +115,9 @@ def test_recount_restores_the_exact_history_and_requires_retraction():
     trial = {"log": logs, "positions": [positions] * 5}
     result = measure(rows, plans, old, trial)
     assert result["verified"] == 15 and not result["signal"]
+    report = exposure(rows, trial, "shown")
+    assert report == {"distinct": 5, "useful": 5, "net": [1, 1, 1, 1, 1], "outside_trace": 0}
+    assert exposure(rows, trial, "sixth")["useful"] == 0
     assert result["arms"]["sixth"]["per_hit"] is None
     assert result["arms"]["shown"]["gained"] == 5
     logs[-1]["retired"] = 2

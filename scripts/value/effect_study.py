@@ -99,20 +99,20 @@ def _audit(study: Row, prior: Row) -> None:
 
 def cases(
     links: list[Row], count: int, earlier: list[Row], rows: list[Row], plans: list[Row],
-    matched: list[Row],
+    matched: list[Row], *, offset: int = OFFSET, review: bool = False,
 ) -> list[Row]:
     ids = [v["id"] for v in earlier + links]
     indices = [v["index"] for v in earlier + links]
-    check(ids == sorted(set(ids)) and len(earlier) == OFFSET
-          and len(set(indices)) == len(ids) == count + OFFSET
+    check(ids == sorted(set(ids)) and len(earlier) == offset
+          and len(set(indices)) == len(ids) == count + offset
           and all(type(i) is int and 0 <= i < len(rows) for i in indices), "Bad question sample")
     result = []
     for record in links:
         idx = record["index"]
         row = rows[idx]
         fixed = plans[row["fold"]]["fixed"]
-        arms = {"S": row["positions"][fixed], "V": matched[idx]["visible"],
-                "M": matched[idx]["n20"]}
+        arms = {"S": matched[idx]["gap"] if review else row["positions"][fixed],
+                "V": matched[idx]["visible"], "M": matched[idx]["shown" if review else "n20"]}
         hits = {arm: sum(p <= 5 for p in pos) == row["needed"] for arm, pos in arms.items()}
         result.append({"id": record["id"], **hits})
     return result
