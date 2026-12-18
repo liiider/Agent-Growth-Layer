@@ -67,3 +67,19 @@ def test_offline_recount_keeps_permutations_and_repeat_reviews_separate(monkeypa
     same = results["single"]["selection"]["strong"]["strong"]
     assert same["forward"]["correct"] == pytest.approx(124 + 2 / 36)
     assert same["reverse"]["correct"] == pytest.approx(130 + 12 / 36)
+
+
+def test_adding_another_roles_corrections_retains_losses_and_matching_baselines():
+    from scripts.value.verify import Checks
+
+    results = audit(("roles", "donors"))["results"]
+    assert not any(results["roles"]["broad"].values())
+    assert results["donors"]["recipients"] == results["roles"]["roles"] == 19
+    assert results["donors"]["comparisons"] == 81
+    data = Checks().read("donors")["summary"]
+    sample = data["2wikimultihopqa"]["bridge_comparison"]["bridge_comparison"]
+    assert sample["alone"] == {"gained": 45, "lost": 3, "net": 42}
+    assert sample["to_own"] == {"gained": 11, "lost": 7, "net": 4}
+    deltas = [group[k]["to_own"] for rows in data.values() for k, group in rows.items()]
+    assert sum(t["gained"] for t in deltas) == 44
+    assert sum(t["lost"] for t in deltas) == 38
