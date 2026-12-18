@@ -207,6 +207,7 @@ def test_llm_judge_can_score_exam_with_byok_client(monkeypatch: pytest.MonkeyPat
             "cases": [
                 {
                     "input": "I want a refund",
+                    "actual_output": "Please let me check order status before I answer.",
                     "expected_behavior": ["check order status"],
                     "forbidden_behavior": ["promise approval"],
                 }
@@ -215,6 +216,7 @@ def test_llm_judge_can_score_exam_with_byok_client(monkeypatch: pytest.MonkeyPat
     ).json()
 
     assert exam["score"] == 0.82
+    assert "Please let me check order status" in fake_client.calls[0][1]["content"]
     assert exam["passed"] is True
     assert exam["new_status"] == "verified"
     assert fake_client.calls

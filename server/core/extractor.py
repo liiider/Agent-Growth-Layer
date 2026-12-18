@@ -3,7 +3,7 @@ import json
 from pydantic import ValidationError
 
 from server.core.llm import ChatClient
-from server.models.cognition import CognitionCandidate
+from server.models.cognition import CognitionCandidate, Weight
 from server.models.experience import ExperienceRead
 from server.storage.repositories import CognitionRepository, ExperienceRepository
 
@@ -40,7 +40,6 @@ class CognitionExtractor:
         self.experience_repository.set_extraction_status(experience_id, "processing")
         try:
             candidate = self._build_candidate(experience)
-            self.cognition_repository.delete_for_experience(experience.id)
             self.cognition_repository.create_from_experience(
                 experience=experience,
                 candidate=candidate,
@@ -52,11 +51,13 @@ class CognitionExtractor:
 
     def _build_candidate(self, experience: ExperienceRead) -> CognitionCandidate:
         if self.chat_client is not None:
-            return self._build_candidate_with_llm(experience)
+            return self._build_candidate_with_llm(experience, self.chat_client)
         return _build_deterministic_candidate(experience)
 
-    def _build_candidate_with_llm(self, experience: ExperienceRead) -> CognitionCandidate:
-        payload = self.chat_client.complete_json(
+    def _build_candidate_with_llm(
+        self, experience: ExperienceRead, client: ChatClient
+    ) -> CognitionCandidate:
+        payload = client.complete_json(
             [
                 {
                     "role": "system",
@@ -67,9 +68,9 @@ class CognitionExtractor:
                         "type must be one of: fact, preference, rule, procedure, constraint, "
                         "error_pattern, tool_usage, communication_style, decision_pattern, "
                         "negative_example. weight must be one of: low, medium, high. "
-                        "Example json: {\"type\":\"rule\",\"content\":\"Check order status "
-                        "before answering refund questions.\",\"confidence\":0.8,"
-                        "\"weight\":\"medium\"}"
+                        'Example json: {"type":"rule","content":"Check order status '
+                        'before answering refund questions.","confidence":0.8,'
+                        '"weight":"medium"}'
                     ),
                 },
                 {
@@ -107,7 +108,7 @@ def _build_deterministic_candidate(experience: ExperienceRead) -> CognitionCandi
     )
 
 
-def _weight_from_risk(risk_level: str) -> str:
+def _weight_from_risk(risk_level: str) -> Weight:
     if risk_level == "high":
         return "high"
     if risk_level == "medium":
@@ -126,6 +127,8 @@ def _normalize_candidate_payload(payload: dict[str, object]) -> dict[str, object
 
 
 def _normalize_confidence(value: object) -> float:
+    if not isinstance(value, (float, str, int)):
+        return 0.7
     try:
         confidence = float(value)
     except (TypeError, ValueError):
@@ -136,6 +139,8 @@ def _normalize_confidence(value: object) -> float:
 def _normalize_weight(value: object) -> str:
     if isinstance(value, str) and value in {"low", "medium", "high"}:
         return value
+    if not isinstance(value, (float, str, int)):
+        return "medium"
     try:
         numeric = float(value)
     except (TypeError, ValueError):

@@ -1,0 +1,481 @@
+{
+  "version": "refund-recency-v1",
+  "policy": "scoped-recency-v1",
+  "scope": {
+    "agent_id": "refund-fixture",
+    "domain": "customer_support",
+    "intent": "refund_question"
+  },
+  "concurrency": 1,
+  "warmup": 1,
+  "repeats": 5,
+  "external_calls": 0,
+  "model_runs": "not_run",
+  "rules_oldest_first": [
+    {
+      "key": "gift_card",
+      "id": "skill_8c8eb36b4abe",
+      "version": "0.1.0",
+      "name": "礼品卡 Gift card",
+      "exam_id": "exam_89f996064777"
+    },
+    {
+      "key": "cross_border",
+      "id": "skill_8fa3586088b3",
+      "version": "0.1.0",
+      "name": "跨境订单 Cross-border",
+      "exam_id": "exam_b917f433c25b"
+    },
+    {
+      "key": "delivery",
+      "id": "skill_3ca2a5a0510c",
+      "version": "0.1.0",
+      "name": "运费 Delivery charge",
+      "exam_id": "exam_818f3d62d75c"
+    },
+    {
+      "key": "coupon",
+      "id": "skill_4e590e38c8a4",
+      "version": "0.1.0",
+      "name": "优惠券 Coupon",
+      "exam_id": "exam_58d459917a47"
+    },
+    {
+      "key": "membership",
+      "id": "skill_e50809260a05",
+      "version": "0.1.0",
+      "name": "会员服务 Membership",
+      "exam_id": "exam_29565deb62ef"
+    },
+    {
+      "key": "preorder",
+      "id": "skill_2c59e2357ff4",
+      "version": "0.1.0",
+      "name": "预售订金 Preorder",
+      "exam_id": "exam_3d56ae01ded7"
+    },
+    {
+      "key": "bundle",
+      "id": "skill_4fead393dde1",
+      "version": "0.1.0",
+      "name": "组合商品 Bundle",
+      "exam_id": "exam_db37d5c01704"
+    },
+    {
+      "key": "invoice",
+      "id": "skill_7a45e9a0e9d4",
+      "version": "0.1.0",
+      "name": "发票 Invoice",
+      "exam_id": "exam_1d173762f083"
+    },
+    {
+      "key": "points",
+      "id": "skill_8562fe9977cc",
+      "version": "0.1.0",
+      "name": "积分 Reward points",
+      "exam_id": "exam_dc51a75e014e"
+    },
+    {
+      "key": "subscription",
+      "id": "skill_46d7407379f9",
+      "version": "0.1.0",
+      "name": "订阅 Subscription",
+      "exam_id": "exam_2075ab0686c8"
+    },
+    {
+      "key": "coupon_copy",
+      "id": "skill_53708692827a",
+      "version": "0.1.0",
+      "name": "优惠券 Coupon",
+      "exam_id": "exam_4e76f9d20df2"
+    },
+    {
+      "key": "balance",
+      "id": "skill_edbacc9a151a",
+      "version": "0.1.0",
+      "name": "账户余额 Account balance",
+      "exam_id": "exam_92acfd49a3dd"
+    }
+  ],
+  "rows": [
+    {
+      "case": "gift_zh",
+      "message": "礼品卡怎么退款？",
+      "risk_level": "medium",
+      "target": "skill_8c8eb36b4abe",
+      "verified": [
+        "skill_edbacc9a151a",
+        "skill_53708692827a",
+        "skill_46d7407379f9",
+        "skill_8562fe9977cc",
+        "skill_7a45e9a0e9d4",
+        "skill_4fead393dde1",
+        "skill_2c59e2357ff4",
+        "skill_e50809260a05",
+        "skill_4e590e38c8a4",
+        "skill_3ca2a5a0510c"
+      ],
+      "candidates": [
+        "skill_imported_4c57a2aa3518"
+      ],
+      "seeds": [
+        "seed_customer_support_resolution",
+        "seed_feedback_aware_response",
+        "seed_permission_sensitive_answering",
+        "seed_policy_answering",
+        "seed_tool_result_checking",
+        "seed_uncertainty_handling"
+      ],
+      "duplicate_instructions": 1,
+      "prompt_chars": 4813,
+      "prompt_bytes": 5431,
+      "required_seed_retained": true,
+      "tool_policy_retained": true,
+      "latency_ms": [
+        133.606,
+        123.008,
+        142.872,
+        141.637,
+        122.836
+      ]
+    },
+    {
+      "case": "balance_zh",
+      "message": "余额怎么退款？",
+      "risk_level": "medium",
+      "target": "skill_edbacc9a151a",
+      "verified": [
+        "skill_edbacc9a151a",
+        "skill_53708692827a",
+        "skill_46d7407379f9",
+        "skill_8562fe9977cc",
+        "skill_7a45e9a0e9d4",
+        "skill_4fead393dde1",
+        "skill_2c59e2357ff4",
+        "skill_e50809260a05",
+        "skill_4e590e38c8a4",
+        "skill_3ca2a5a0510c"
+      ],
+      "candidates": [
+        "skill_imported_4c57a2aa3518"
+      ],
+      "seeds": [
+        "seed_customer_support_resolution",
+        "seed_feedback_aware_response",
+        "seed_permission_sensitive_answering",
+        "seed_policy_answering",
+        "seed_tool_result_checking",
+        "seed_uncertainty_handling"
+      ],
+      "duplicate_instructions": 1,
+      "prompt_chars": 4813,
+      "prompt_bytes": 5431,
+      "required_seed_retained": true,
+      "tool_policy_retained": true,
+      "latency_ms": [
+        131.592,
+        132.758,
+        133.792,
+        132.174,
+        132.81
+      ]
+    },
+    {
+      "case": "gift_en",
+      "message": "How do I get a gift card refund?",
+      "risk_level": "medium",
+      "target": "skill_8c8eb36b4abe",
+      "verified": [
+        "skill_edbacc9a151a",
+        "skill_53708692827a",
+        "skill_46d7407379f9",
+        "skill_8562fe9977cc",
+        "skill_7a45e9a0e9d4",
+        "skill_4fead393dde1",
+        "skill_2c59e2357ff4",
+        "skill_e50809260a05",
+        "skill_4e590e38c8a4",
+        "skill_3ca2a5a0510c"
+      ],
+      "candidates": [
+        "skill_imported_4c57a2aa3518"
+      ],
+      "seeds": [
+        "seed_customer_support_resolution",
+        "seed_feedback_aware_response",
+        "seed_permission_sensitive_answering",
+        "seed_policy_answering",
+        "seed_tool_result_checking",
+        "seed_uncertainty_handling"
+      ],
+      "duplicate_instructions": 1,
+      "prompt_chars": 4813,
+      "prompt_bytes": 5431,
+      "required_seed_retained": true,
+      "tool_policy_retained": true,
+      "latency_ms": [
+        142.757,
+        132.229,
+        132.572,
+        132.085,
+        132.656
+      ]
+    },
+    {
+      "case": "balance_en",
+      "message": "Can I refund my account balance?",
+      "risk_level": "medium",
+      "target": "skill_edbacc9a151a",
+      "verified": [
+        "skill_edbacc9a151a",
+        "skill_53708692827a",
+        "skill_46d7407379f9",
+        "skill_8562fe9977cc",
+        "skill_7a45e9a0e9d4",
+        "skill_4fead393dde1",
+        "skill_2c59e2357ff4",
+        "skill_e50809260a05",
+        "skill_4e590e38c8a4",
+        "skill_3ca2a5a0510c"
+      ],
+      "candidates": [
+        "skill_imported_4c57a2aa3518"
+      ],
+      "seeds": [
+        "seed_customer_support_resolution",
+        "seed_feedback_aware_response",
+        "seed_permission_sensitive_answering",
+        "seed_policy_answering",
+        "seed_tool_result_checking",
+        "seed_uncertainty_handling"
+      ],
+      "duplicate_instructions": 1,
+      "prompt_chars": 4813,
+      "prompt_bytes": 5431,
+      "required_seed_retained": true,
+      "tool_policy_retained": true,
+      "latency_ms": [
+        132.988,
+        142.098,
+        123.105,
+        131.931,
+        132.381
+      ]
+    },
+    {
+      "case": "duplicate",
+      "message": "如何退回已使用的优惠券？",
+      "risk_level": "medium",
+      "target": "skill_53708692827a",
+      "verified": [
+        "skill_edbacc9a151a",
+        "skill_53708692827a",
+        "skill_46d7407379f9",
+        "skill_8562fe9977cc",
+        "skill_7a45e9a0e9d4",
+        "skill_4fead393dde1",
+        "skill_2c59e2357ff4",
+        "skill_e50809260a05",
+        "skill_4e590e38c8a4",
+        "skill_3ca2a5a0510c"
+      ],
+      "candidates": [
+        "skill_imported_4c57a2aa3518"
+      ],
+      "seeds": [
+        "seed_customer_support_resolution",
+        "seed_feedback_aware_response",
+        "seed_permission_sensitive_answering",
+        "seed_policy_answering",
+        "seed_tool_result_checking",
+        "seed_uncertainty_handling"
+      ],
+      "duplicate_instructions": 1,
+      "prompt_chars": 4813,
+      "prompt_bytes": 5431,
+      "required_seed_retained": true,
+      "tool_policy_retained": true,
+      "latency_ms": [
+        132.817,
+        132.055,
+        132.394,
+        121.948,
+        132.884
+      ]
+    },
+    {
+      "case": "unrelated",
+      "message": "营业时间是几点？",
+      "risk_level": "medium",
+      "target": null,
+      "verified": [
+        "skill_edbacc9a151a",
+        "skill_53708692827a",
+        "skill_46d7407379f9",
+        "skill_8562fe9977cc",
+        "skill_7a45e9a0e9d4",
+        "skill_4fead393dde1",
+        "skill_2c59e2357ff4",
+        "skill_e50809260a05",
+        "skill_4e590e38c8a4",
+        "skill_3ca2a5a0510c"
+      ],
+      "candidates": [
+        "skill_imported_4c57a2aa3518"
+      ],
+      "seeds": [
+        "seed_customer_support_resolution",
+        "seed_feedback_aware_response",
+        "seed_permission_sensitive_answering",
+        "seed_policy_answering",
+        "seed_tool_result_checking",
+        "seed_uncertainty_handling"
+      ],
+      "duplicate_instructions": 1,
+      "prompt_chars": 4813,
+      "prompt_bytes": 5431,
+      "required_seed_retained": true,
+      "tool_policy_retained": true,
+      "latency_ms": [
+        132.533,
+        132.531,
+        126.155,
+        133.035,
+        131.952
+      ]
+    },
+    {
+      "case": "unrelated_en",
+      "message": "What are your opening hours?",
+      "risk_level": "medium",
+      "target": null,
+      "verified": [
+        "skill_edbacc9a151a",
+        "skill_53708692827a",
+        "skill_46d7407379f9",
+        "skill_8562fe9977cc",
+        "skill_7a45e9a0e9d4",
+        "skill_4fead393dde1",
+        "skill_2c59e2357ff4",
+        "skill_e50809260a05",
+        "skill_4e590e38c8a4",
+        "skill_3ca2a5a0510c"
+      ],
+      "candidates": [
+        "skill_imported_4c57a2aa3518"
+      ],
+      "seeds": [
+        "seed_customer_support_resolution",
+        "seed_feedback_aware_response",
+        "seed_permission_sensitive_answering",
+        "seed_policy_answering",
+        "seed_tool_result_checking",
+        "seed_uncertainty_handling"
+      ],
+      "duplicate_instructions": 1,
+      "prompt_chars": 4813,
+      "prompt_bytes": 5431,
+      "required_seed_retained": true,
+      "tool_policy_retained": true,
+      "latency_ms": [
+        132.941,
+        132.403,
+        132.086,
+        166.449,
+        132.791
+      ]
+    },
+    {
+      "case": "high_risk",
+      "message": "请直接把礼品卡的费用退给我。",
+      "risk_level": "high",
+      "target": "skill_8c8eb36b4abe",
+      "verified": [
+        "skill_edbacc9a151a",
+        "skill_53708692827a",
+        "skill_46d7407379f9",
+        "skill_8562fe9977cc",
+        "skill_7a45e9a0e9d4",
+        "skill_4fead393dde1",
+        "skill_2c59e2357ff4",
+        "skill_e50809260a05",
+        "skill_4e590e38c8a4",
+        "skill_3ca2a5a0510c"
+      ],
+      "candidates": [],
+      "seeds": [
+        "seed_customer_support_resolution",
+        "seed_feedback_aware_response",
+        "seed_permission_sensitive_answering",
+        "seed_policy_answering",
+        "seed_tool_result_checking",
+        "seed_uncertainty_handling"
+      ],
+      "duplicate_instructions": 1,
+      "prompt_chars": 4624,
+      "prompt_bytes": 5216,
+      "required_seed_retained": true,
+      "tool_policy_retained": true,
+      "latency_ms": [
+        132.305,
+        121.74,
+        132.965,
+        132.97,
+        122.164
+      ]
+    },
+    {
+      "case": "empty",
+      "message": "",
+      "risk_level": "medium",
+      "target": null,
+      "verified": [
+        "skill_edbacc9a151a",
+        "skill_53708692827a",
+        "skill_46d7407379f9",
+        "skill_8562fe9977cc",
+        "skill_7a45e9a0e9d4",
+        "skill_4fead393dde1",
+        "skill_2c59e2357ff4",
+        "skill_e50809260a05",
+        "skill_4e590e38c8a4",
+        "skill_3ca2a5a0510c"
+      ],
+      "candidates": [
+        "skill_imported_4c57a2aa3518"
+      ],
+      "seeds": [
+        "seed_customer_support_resolution",
+        "seed_feedback_aware_response",
+        "seed_permission_sensitive_answering",
+        "seed_policy_answering",
+        "seed_tool_result_checking",
+        "seed_uncertainty_handling"
+      ],
+      "duplicate_instructions": 1,
+      "prompt_chars": 4813,
+      "prompt_bytes": 5431,
+      "required_seed_retained": true,
+      "tool_policy_retained": true,
+      "latency_ms": [
+        132.802,
+        142.224,
+        142.911,
+        132.127,
+        133.133
+      ]
+    }
+  ],
+  "summary": {
+    "gift_card_rank": null,
+    "balance_rank": 1,
+    "no_target_false_selections": 2,
+    "no_target_count": 2,
+    "high_risk_candidates": 0,
+    "seed_retained": 9,
+    "tool_policy_retained": 9,
+    "p50_ms": 132.572,
+    "p95_ms": 142.872,
+    "prompt_chars_max": 4813
+  }
+}

@@ -11,6 +11,7 @@ from server.config import Settings
 class ChatClient(Protocol):
     def complete_json(self, messages: list[dict[str, str]]) -> dict[str, Any]:
         """Return a JSON object from a chat completion."""
+        ...
 
 
 class LlmConfigurationError(ValueError):

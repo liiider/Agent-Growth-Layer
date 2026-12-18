@@ -1,2 +1,2 @@
-export { AgentGrowthClient, ExperiencesResource, SkillsResource } from './client'
-export { Guidance, GuidanceResource } from './guidance'
+export * from './client.js'
+export * from './guidance.js'

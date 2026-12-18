@@ -61,6 +61,37 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 status : ok
 ```
 
+## 最推荐的开始方式：运行内置价值验证 Demo
+
+如果你现在只是想开始验证，不想先设计自己的企业数据集，先运行这个 demo：
+
+```powershell
+python examples\value_validation\run.py --base-url http://127.0.0.1:8000
+```
+
+这个 demo 使用一个客服退款场景：
+
+```text
+Before：Agent 直接套用通用退款规则。
+Experience：人工纠正它，要求先确认地区和订单状态。
+After：新的 guidance 进入 Agent prompt，Agent 改为先询问必要信息。
+```
+
+你会看到四组结果：
+
+- `baseline`：不使用 Agent Growth Layer。
+- `seed`：只使用项目自带 seed guidance。
+- `candidate`：提交 experience 后得到的候选 guidance。
+- `verified`：通过 exam 和人工审核后的 verified guidance。
+
+重点看：
+
+- `repeated_error_rate` 是否下降。
+- `manual_edit_rate` 是否下降。
+- `candidate` 和 `verified` 是否比 `baseline` 更好。
+
+这个 demo 不依赖真实 LLM。它的目的不是证明某个模型更聪明，而是证明项目能把一次人工纠正转成运行时 guidance，并让同类任务的 Agent 行为发生变化。
+
 ## 路径 A：开发者价值验证
 
 这条路径验证：你能不能把它接进自己的 Agent，而且接入后确实有用。

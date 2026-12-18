@@ -1,0 +1,47 @@
+Runtime Guidance
+
+Verified Skills:
+1. Refund checks [Verified, exam score: 0.90]
+Use when: Region unknown
+Use when: Order missing
+Instructions:
+- Check region.
+- Check status.
+Constraints:
+- Never promise approval.
+Evidence:
+- cog_b
+- cog_a
+
+2. Card policy [Verified]
+Instructions:
+- Verify the card.
+Evidence:
+- cog_c
+
+Candidate Skills:
+Candidate Skills are unverified. Use them cautiously.
+
+1. 礼品卡 [Caution: unverified, low weight]
+Instructions:
+- 确认礼品卡的来源。
+Constraints:
+- 不要推测。
+Evidence:
+- exp_7
+
+Seed Skills:
+1. Uncertainty
+Instructions:
+- Ask first.
+Constraints:
+- Do not invent.
+
+Error Patterns to Avoid:
+- Denying without checking.
+
+Output Guidance:
+- State missing details first.
+
+Tool Policy:
+- Read only.

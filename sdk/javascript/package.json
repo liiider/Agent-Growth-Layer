@@ -1,11 +1,13 @@
 {
   "name": "@agent-growth-layer/sdk",
-  "version": "0.1.0",
+  "version": "0.3.1",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit --strict --module NodeNext --target ES2022 test/contract.ts",
+    "test": "npm run typecheck && node --test test/guidance.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.0.0"

@@ -1,58 +1,54 @@
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from server.api.access import require_audit_access
 from server.config import Settings, get_settings
 from server.models.audit import AuditResponse
-from server.storage.repositories import CognitionRepository, SkillRepository
+from server.storage.audit import AuditRepository
 
-router = APIRouter(prefix="/v1/audit", tags=["audit"])
-
-
-def get_cognition_repository(
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> CognitionRepository:
-    return CognitionRepository(settings.database_url)
+router = APIRouter(prefix="/v1/audit", tags=["audit"], dependencies=[Depends(require_audit_access)])
 
 
-def get_skill_repository(
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> SkillRepository:
-    return SkillRepository(settings.database_url)
+def get_audit_repository(settings: Annotated[Settings, Depends(get_settings)]) -> AuditRepository:
+    return AuditRepository(settings.database_url)
+
+
+@router.get("/migrations")
+def migration_reviews(
+    agent_id: str,
+    domain: str,
+    intent: str,
+    repository: Annotated[AuditRepository, Depends(get_audit_repository)],
+) -> list[dict[str, Any]]:
+    return repository.migration_reviews((agent_id, domain, intent))
+
+
+@router.get("/summary")
+def get_summary(
+    agent_id: str,
+    domain: str,
+    intent: str,
+    repository: Annotated[AuditRepository, Depends(get_audit_repository)],
+) -> dict[str, int]:
+    return repository.summary((agent_id, domain, intent))
 
 
 @router.get("/{object_type}/{object_id}", response_model=AuditResponse)
 def get_audit(
     object_type: str,
     object_id: str,
-    cognition_repository: Annotated[CognitionRepository, Depends(get_cognition_repository)],
-    skill_repository: Annotated[SkillRepository, Depends(get_skill_repository)],
+    repository: Annotated[AuditRepository, Depends(get_audit_repository)],
+    agent_id: str | None = None,
+    domain: str | None = None,
+    intent: str | None = None,
+    version: str | None = None,
 ) -> AuditResponse:
-    if object_type == "skill":
-        skill = skill_repository.get(object_id)
-        if skill is None:
-            raise HTTPException(status_code=404, detail="Skill not found.")
-        cognitions = [
-            cognition.model_dump()
-            for cognition_id in skill.evidence_refs
-            if (cognition := cognition_repository.get(cognition_id)) is not None
-        ]
-        return AuditResponse(
-            object_type=object_type,
-            object_id=object_id,
-            evidence_refs=skill.evidence_refs,
-            sources={"cognitions": cognitions},
-        )
-
-    if object_type == "cognition":
-        cognition = cognition_repository.get(object_id)
-        if cognition is None:
-            raise HTTPException(status_code=404, detail="Cognition not found.")
-        return AuditResponse(
-            object_type=object_type,
-            object_id=object_id,
-            evidence_refs=cognition.evidence_refs,
-            sources={"experiences": [{"id": ref} for ref in cognition.evidence_refs]},
-        )
-
-    raise HTTPException(status_code=404, detail="Unsupported audit object type.")
+    scope = None
+    if agent_id and domain and intent:
+        scope = (agent_id, domain, intent)
+    elif object_type == "run" or any(x is not None for x in (agent_id, domain, intent)):
+        raise HTTPException(status_code=422, detail="Supply agent_id, domain and intent together.")
+    if version is not None and object_type != "skill":
+        raise HTTPException(status_code=422, detail="Only skill audits accept version.")
+    return repository.trace(object_type, object_id, scope, version)

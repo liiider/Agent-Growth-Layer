@@ -106,5 +106,6 @@ def test_candidate_cognition_enters_next_guidance() -> None:
     candidate_skills = guidance_response.json()["guidance"]["candidate_skills"]
     assert candidate_skills
     assert candidate_skills[0]["status"] == "candidate"
-    assert candidate_skills[0]["weight"] == "medium"
+    # PRD 13.3 lowers the runtime weight of unverified medium-risk cognition.
+    assert candidate_skills[0]["weight"] == "low"
     assert candidate_skills[0]["evidence_refs"] == [experience_id]

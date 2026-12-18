@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from scripts.verify_llm_provider import LlmProviderVerifier
 
 
@@ -41,6 +43,7 @@ class FakeClient:
         if url.endswith("/v1/skills/skill_1/exam"):
             return FakeResponse(
                 {
+                    "completed": True,
                     "score": 0.82,
                     "passed": True,
                     "new_status": "verified",
@@ -92,3 +95,24 @@ def test_llm_provider_verifier_exercises_all_llm_paths() -> None:
     exam_body = fake_client.posts[-1][1]
     assert exam_body["evaluator"] == "llm_judge"
     assert "score" not in exam_body
+    assert exam_body["cases"][0]["actual_output"]
+
+
+def test_incomplete_grading_is_a_failed_provider_verification(monkeypatch):
+    verifier = LlmProviderVerifier("http://example.test")
+    verifier.client.close()
+
+    def fake_post(path, body):
+        if path.endswith("/build"):
+            return {"skill": {"id": "skill_1"}}
+        return {
+            "completed": False,
+            "score": None,
+            "passed": False,
+            "new_status": "failed",
+            "failures": ["Judge timeout."],
+        }
+
+    monkeypatch.setattr(verifier, "post", fake_post)
+    with pytest.raises(RuntimeError, match="incomplete"):
+        verifier.verify_llm_judge("cog_1")

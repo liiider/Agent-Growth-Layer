@@ -6,11 +6,12 @@ from server.config import Settings, get_settings
 from server.core.guidance_builder import GuidanceBuilder
 from server.core.seed_skills import SeedSkillRepository
 from server.models.guidance import GuidanceRequest, GuidanceResponse
+from server.storage.guidance import record_guidance
 from server.storage.repositories import (
     CognitionRepository,
     ImportedSkillRepository,
-    SkillRepository,
 )
+from server.storage.skills import SkillRepository
 
 router = APIRouter(prefix="/v1", tags=["guidance"])
 
@@ -32,5 +33,6 @@ def get_guidance_builder(settings: Annotated[Settings, Depends(get_settings)]) -
 def create_guidance(
     request: GuidanceRequest,
     builder: Annotated[GuidanceBuilder, Depends(get_guidance_builder)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> GuidanceResponse:
-    return builder.build(request)
+    return record_guidance(settings.database_url, request, builder.build)

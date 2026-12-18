@@ -50,7 +50,7 @@ def update_cognition_status(
     request: CognitionStatusUpdate,
     repository: Annotated[CognitionRepository, Depends(get_cognition_repository)],
 ) -> CognitionRead:
-    cognition = repository.update_status(cognition_id, request.status)
+    cognition = repository.update_status(cognition_id, request)
     if cognition is None:
         raise HTTPException(status_code=404, detail="Cognition not found.")
     return cognition

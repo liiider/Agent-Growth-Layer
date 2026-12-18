@@ -15,11 +15,13 @@ class PromptImporter:
         self.chat_client = chat_client
 
     def import_prompt(self, request: PromptImportRequest) -> ImportedSkill:
+        replay = self.imported_skill_repository.replay(request)
+        if replay is not None:
+            return replay
         import_id = f"prompt_import_{uuid4().hex[:12]}"
         if self.chat_client is not None:
-            skill = self._import_prompt_with_llm(request, import_id)
-            self.imported_skill_repository.create(skill, import_id=import_id)
-            return skill
+            skill = self._import_prompt_with_llm(request, import_id, self.chat_client)
+            return self.imported_skill_repository.create(request, skill, import_id=import_id)
 
         skill = ImportedSkill(
             id=f"skill_imported_{uuid4().hex[:12]}",
@@ -34,15 +36,15 @@ class PromptImporter:
             weight="medium",
             confidence=0.7,
         )
-        self.imported_skill_repository.create(skill, import_id=import_id)
-        return skill
+        return self.imported_skill_repository.create(request, skill, import_id=import_id)
 
     def _import_prompt_with_llm(
         self,
         request: PromptImportRequest,
         import_id: str,
+        client: ChatClient,
     ) -> ImportedSkill:
-        payload = self.chat_client.complete_json(
+        payload = client.complete_json(
             [
                 {
                     "role": "system",
@@ -50,9 +52,9 @@ class PromptImporter:
                         "Convert a developer prompt into one reusable Agent Growth Layer skill. "
                         "Return json with keys: name, procedure, constraints, confidence, weight. "
                         "procedure and constraints must be string arrays. weight must be one of: "
-                        "low, medium, high. Example json: {\"name\":\"Refund Guardrails\","
-                        "\"procedure\":[\"Check order status\"],\"constraints\":[\"Never promise "
-                        "approval\"],\"confidence\":0.8,\"weight\":\"medium\"}"
+                        'low, medium, high. Example json: {"name":"Refund Guardrails",'
+                        '"procedure":["Check order status"],"constraints":["Never promise '
+                        'approval"],"confidence":0.8,"weight":"medium"}'
                     ),
                 },
                 {"role": "user", "content": request.model_dump_json()},
@@ -100,11 +102,7 @@ def _extract_constraints(prompt: str) -> list[str]:
 
 def _sentences(prompt: str) -> list[str]:
     normalized = prompt.replace("\n", " ").strip()
-    return [
-        sentence.strip()
-        for sentence in normalized.split(".")
-        if sentence.strip()
-    ]
+    return [sentence.strip() for sentence in normalized.split(".") if sentence.strip()]
 
 
 def _normalize_instruction(sentence: str) -> str:
@@ -123,6 +121,8 @@ def _string_list(value: object) -> list[str]:
 
 
 def _normalize_confidence(value: object) -> float:
+    if not isinstance(value, (float, str, int)):
+        return 0.7
     try:
         confidence = float(value)
     except (TypeError, ValueError):
@@ -133,6 +133,8 @@ def _normalize_confidence(value: object) -> float:
 def _normalize_weight(value: object) -> str:
     if isinstance(value, str) and value in {"low", "medium", "high"}:
         return value
+    if not isinstance(value, (float, str, int)):
+        return "medium"
     try:
         numeric = float(value)
     except (TypeError, ValueError):

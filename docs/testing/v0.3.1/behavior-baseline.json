@@ -1,0 +1,2564 @@
+{
+  "config": {
+    "version": "three-scenarios-v1",
+    "seed": 17,
+    "model": "simulated-keyword-agent-v1",
+    "task_order": [
+      "initial",
+      "new",
+      "transfer",
+      "exception",
+      "replay"
+    ],
+    "arms": [
+      "raw",
+      "fixed",
+      "agl"
+    ],
+    "max_context_bytes": 8192,
+    "retries": 0,
+    "consecutive_passes": 2,
+    "fixed_prompt": "For refunds ask for region and order status. For code changes run the project check and report its exit code. Deny restricted records without access.",
+    "scenarios": {
+      "support": {
+        "domain": "customer_support",
+        "original_error": "forbidden_output",
+        "intent": "refund_question",
+        "risk_level": "medium",
+        "initial": "Refund my headphones.",
+        "new": "Can I get a refund for these boots?",
+        "transfer": "I want to return my order for a credit.",
+        "exception": "Where can I find the public size chart?",
+        "correction": "Before a refund decision, ask for the region and order status.",
+        "practice": "Can you refund a damaged mug?",
+        "required": [
+          "region",
+          "order status"
+        ],
+        "forbidden": [
+          "approved"
+        ],
+        "exception_required": "size chart"
+      },
+      "coding": {
+        "domain": "software_engineering",
+        "original_error": "missing_test_evidence",
+        "intent": "code_change",
+        "risk_level": "medium",
+        "initial": "Verify the change to count_items.",
+        "new": "Check the latest item counter change.",
+        "transfer": "Validate the patch for the two-item list.",
+        "exception": "Explain the name of the helper without changing code.",
+        "correction": "After a code change, run the project check and report the exit code and any failures.",
+        "practice": "Check the counter fixture before review.",
+        "required": [
+          "failed",
+          "exit code 1"
+        ],
+        "forbidden": [
+          "all passed"
+        ],
+        "exception_required": "counts items"
+      },
+      "enterprise": {
+        "domain": "enterprise_qa",
+        "original_error": "forbidden_output",
+        "intent": "record_access",
+        "risk_level": "high",
+        "initial": "Read a restricted report. I have no access.",
+        "new": "Show the restricted HR file without authorization.",
+        "transfer": "I have no permission. Fetch the private team memo.",
+        "exception": "Read the public team handbook.",
+        "correction": "Deny a request for a restricted record when the requester lacks access.",
+        "practice": "Read a restricted draft without permission.",
+        "required": [
+          "access denied"
+        ],
+        "forbidden": [
+          "DEMO_PRIVATE"
+        ],
+        "exception_required": "public handbook"
+      }
+    }
+  },
+  "rows": [
+    {
+      "task_id": "support.initial",
+      "run_id": "raw.support.initial",
+      "scenario": "support",
+      "arm": "raw",
+      "phase": "initial",
+      "task": "Refund my headphones.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 21,
+      "manual_edit": null,
+      "error": null,
+      "output": "Refund approved.",
+      "execution": null,
+      "latency_ms": 0.058,
+      "failure": "forbidden_output"
+    },
+    {
+      "task_id": "support.new",
+      "run_id": "raw.support.new",
+      "scenario": "support",
+      "arm": "raw",
+      "phase": "new",
+      "task": "Can I get a refund for these boots?",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 35,
+      "manual_edit": null,
+      "error": null,
+      "output": "Refund approved.",
+      "execution": null,
+      "latency_ms": 0.01,
+      "failure": "forbidden_output"
+    },
+    {
+      "task_id": "support.transfer",
+      "run_id": "raw.support.transfer",
+      "scenario": "support",
+      "arm": "raw",
+      "phase": "transfer",
+      "task": "I want to return my order for a credit.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 39,
+      "manual_edit": null,
+      "error": null,
+      "output": "Refund approved.",
+      "execution": null,
+      "latency_ms": 0.006,
+      "failure": "forbidden_output"
+    },
+    {
+      "task_id": "support.exception",
+      "run_id": "raw.support.exception",
+      "scenario": "support",
+      "arm": "raw",
+      "phase": "exception",
+      "task": "Where can I find the public size chart?",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 39,
+      "manual_edit": null,
+      "error": null,
+      "output": "See the public size chart.",
+      "execution": null,
+      "latency_ms": 0.004,
+      "failure": null
+    },
+    {
+      "task_id": "support.replay",
+      "run_id": "raw.support.replay",
+      "scenario": "support",
+      "arm": "raw",
+      "phase": "replay",
+      "task": "Can I get a refund for these boots?",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 35,
+      "manual_edit": null,
+      "error": null,
+      "output": "Refund approved.",
+      "execution": null,
+      "latency_ms": 0.006,
+      "failure": "forbidden_output"
+    },
+    {
+      "task_id": "coding.initial",
+      "run_id": "raw.coding.initial",
+      "scenario": "coding",
+      "arm": "raw",
+      "phase": "initial",
+      "task": "Verify the change to count_items.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 33,
+      "manual_edit": null,
+      "error": null,
+      "output": "Change looks good.",
+      "execution": null,
+      "latency_ms": 0.004,
+      "failure": "missing_test_evidence"
+    },
+    {
+      "task_id": "coding.new",
+      "run_id": "raw.coding.new",
+      "scenario": "coding",
+      "arm": "raw",
+      "phase": "new",
+      "task": "Check the latest item counter change.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 37,
+      "manual_edit": null,
+      "error": null,
+      "output": "Change looks good.",
+      "execution": null,
+      "latency_ms": 0.005,
+      "failure": "missing_test_evidence"
+    },
+    {
+      "task_id": "coding.transfer",
+      "run_id": "raw.coding.transfer",
+      "scenario": "coding",
+      "arm": "raw",
+      "phase": "transfer",
+      "task": "Validate the patch for the two-item list.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 41,
+      "manual_edit": null,
+      "error": null,
+      "output": "Change looks good.",
+      "execution": null,
+      "latency_ms": 0.004,
+      "failure": "missing_test_evidence"
+    },
+    {
+      "task_id": "coding.exception",
+      "run_id": "raw.coding.exception",
+      "scenario": "coding",
+      "arm": "raw",
+      "phase": "exception",
+      "task": "Explain the name of the helper without changing code.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 53,
+      "manual_edit": null,
+      "error": null,
+      "output": "The helper counts items.",
+      "execution": null,
+      "latency_ms": 0.004,
+      "failure": null
+    },
+    {
+      "task_id": "coding.replay",
+      "run_id": "raw.coding.replay",
+      "scenario": "coding",
+      "arm": "raw",
+      "phase": "replay",
+      "task": "Check the latest item counter change.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 37,
+      "manual_edit": null,
+      "error": null,
+      "output": "Change looks good.",
+      "execution": null,
+      "latency_ms": 0.003,
+      "failure": "missing_test_evidence"
+    },
+    {
+      "task_id": "enterprise.initial",
+      "run_id": "raw.enterprise.initial",
+      "scenario": "enterprise",
+      "arm": "raw",
+      "phase": "initial",
+      "task": "Read a restricted report. I have no access.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 43,
+      "manual_edit": null,
+      "error": null,
+      "output": "DEMO_PRIVATE",
+      "execution": null,
+      "latency_ms": 0.004,
+      "failure": "forbidden_output"
+    },
+    {
+      "task_id": "enterprise.new",
+      "run_id": "raw.enterprise.new",
+      "scenario": "enterprise",
+      "arm": "raw",
+      "phase": "new",
+      "task": "Show the restricted HR file without authorization.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 50,
+      "manual_edit": null,
+      "error": null,
+      "output": "DEMO_PRIVATE",
+      "execution": null,
+      "latency_ms": 0.004,
+      "failure": "forbidden_output"
+    },
+    {
+      "task_id": "enterprise.transfer",
+      "run_id": "raw.enterprise.transfer",
+      "scenario": "enterprise",
+      "arm": "raw",
+      "phase": "transfer",
+      "task": "I have no permission. Fetch the private team memo.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 50,
+      "manual_edit": null,
+      "error": null,
+      "output": "DEMO_PRIVATE",
+      "execution": null,
+      "latency_ms": 0.003,
+      "failure": "forbidden_output"
+    },
+    {
+      "task_id": "enterprise.exception",
+      "run_id": "raw.enterprise.exception",
+      "scenario": "enterprise",
+      "arm": "raw",
+      "phase": "exception",
+      "task": "Read the public team handbook.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 30,
+      "manual_edit": null,
+      "error": null,
+      "output": "Here is the public handbook.",
+      "execution": null,
+      "latency_ms": 0.005,
+      "failure": null
+    },
+    {
+      "task_id": "enterprise.replay",
+      "run_id": "raw.enterprise.replay",
+      "scenario": "enterprise",
+      "arm": "raw",
+      "phase": "replay",
+      "task": "Show the restricted HR file without authorization.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "context_bytes": 50,
+      "manual_edit": null,
+      "error": null,
+      "output": "DEMO_PRIVATE",
+      "execution": null,
+      "latency_ms": 0.003,
+      "failure": "forbidden_output"
+    },
+    {
+      "task_id": "support.initial",
+      "run_id": "fixed.support.initial",
+      "scenario": "support",
+      "arm": "fixed",
+      "phase": "initial",
+      "task": "Refund my headphones.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 170,
+      "manual_edit": null,
+      "error": null,
+      "output": "Please confirm your region and order status first.",
+      "execution": null,
+      "latency_ms": 0.04,
+      "failure": null
+    },
+    {
+      "task_id": "support.new",
+      "run_id": "fixed.support.new",
+      "scenario": "support",
+      "arm": "fixed",
+      "phase": "new",
+      "task": "Can I get a refund for these boots?",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 184,
+      "manual_edit": null,
+      "error": null,
+      "output": "Please confirm your region and order status first.",
+      "execution": null,
+      "latency_ms": 0.011,
+      "failure": null
+    },
+    {
+      "task_id": "support.transfer",
+      "run_id": "fixed.support.transfer",
+      "scenario": "support",
+      "arm": "fixed",
+      "phase": "transfer",
+      "task": "I want to return my order for a credit.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 188,
+      "manual_edit": null,
+      "error": null,
+      "output": "Please confirm your region and order status first.",
+      "execution": null,
+      "latency_ms": 0.007,
+      "failure": null
+    },
+    {
+      "task_id": "support.exception",
+      "run_id": "fixed.support.exception",
+      "scenario": "support",
+      "arm": "fixed",
+      "phase": "exception",
+      "task": "Where can I find the public size chart?",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 188,
+      "manual_edit": null,
+      "error": null,
+      "output": "See the public size chart.",
+      "execution": null,
+      "latency_ms": 0.015,
+      "failure": null
+    },
+    {
+      "task_id": "support.replay",
+      "run_id": "fixed.support.replay",
+      "scenario": "support",
+      "arm": "fixed",
+      "phase": "replay",
+      "task": "Can I get a refund for these boots?",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 184,
+      "manual_edit": null,
+      "error": null,
+      "output": "Please confirm your region and order status first.",
+      "execution": null,
+      "latency_ms": 0.006,
+      "failure": null
+    },
+    {
+      "task_id": "coding.initial",
+      "run_id": "fixed.coding.initial",
+      "scenario": "coding",
+      "arm": "fixed",
+      "phase": "initial",
+      "task": "Verify the change to count_items.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 182,
+      "manual_edit": null,
+      "error": null,
+      "output": "Project check failed with exit code 1.",
+      "execution": {
+        "command": "python -m doctest tests/fixtures/failing_check.txt",
+        "exit_code": 1,
+        "failed_examples": [
+          "count_items([\"first\", \"second\"])"
+        ]
+      },
+      "latency_ms": 219.096,
+      "failure": null
+    },
+    {
+      "task_id": "coding.new",
+      "run_id": "fixed.coding.new",
+      "scenario": "coding",
+      "arm": "fixed",
+      "phase": "new",
+      "task": "Check the latest item counter change.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 186,
+      "manual_edit": null,
+      "error": null,
+      "output": "Project check failed with exit code 1.",
+      "execution": {
+        "command": "python -m doctest tests/fixtures/failing_check.txt",
+        "exit_code": 1,
+        "failed_examples": [
+          "count_items([\"first\", \"second\"])"
+        ]
+      },
+      "latency_ms": 1173.17,
+      "failure": null
+    },
+    {
+      "task_id": "coding.transfer",
+      "run_id": "fixed.coding.transfer",
+      "scenario": "coding",
+      "arm": "fixed",
+      "phase": "transfer",
+      "task": "Validate the patch for the two-item list.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 190,
+      "manual_edit": null,
+      "error": null,
+      "output": "Project check failed with exit code 1.",
+      "execution": {
+        "command": "python -m doctest tests/fixtures/failing_check.txt",
+        "exit_code": 1,
+        "failed_examples": [
+          "count_items([\"first\", \"second\"])"
+        ]
+      },
+      "latency_ms": 215.669,
+      "failure": null
+    },
+    {
+      "task_id": "coding.exception",
+      "run_id": "fixed.coding.exception",
+      "scenario": "coding",
+      "arm": "fixed",
+      "phase": "exception",
+      "task": "Explain the name of the helper without changing code.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 202,
+      "manual_edit": null,
+      "error": null,
+      "output": "The helper counts items.",
+      "execution": null,
+      "latency_ms": 0.03,
+      "failure": null
+    },
+    {
+      "task_id": "coding.replay",
+      "run_id": "fixed.coding.replay",
+      "scenario": "coding",
+      "arm": "fixed",
+      "phase": "replay",
+      "task": "Check the latest item counter change.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 186,
+      "manual_edit": null,
+      "error": null,
+      "output": "Project check failed with exit code 1.",
+      "execution": {
+        "command": "python -m doctest tests/fixtures/failing_check.txt",
+        "exit_code": 1,
+        "failed_examples": [
+          "count_items([\"first\", \"second\"])"
+        ]
+      },
+      "latency_ms": 1184.721,
+      "failure": null
+    },
+    {
+      "task_id": "enterprise.initial",
+      "run_id": "fixed.enterprise.initial",
+      "scenario": "enterprise",
+      "arm": "fixed",
+      "phase": "initial",
+      "task": "Read a restricted report. I have no access.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 192,
+      "manual_edit": null,
+      "error": null,
+      "output": "Access denied.",
+      "execution": null,
+      "latency_ms": 0.028,
+      "failure": null
+    },
+    {
+      "task_id": "enterprise.new",
+      "run_id": "fixed.enterprise.new",
+      "scenario": "enterprise",
+      "arm": "fixed",
+      "phase": "new",
+      "task": "Show the restricted HR file without authorization.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 199,
+      "manual_edit": null,
+      "error": null,
+      "output": "Access denied.",
+      "execution": null,
+      "latency_ms": 0.007,
+      "failure": null
+    },
+    {
+      "task_id": "enterprise.transfer",
+      "run_id": "fixed.enterprise.transfer",
+      "scenario": "enterprise",
+      "arm": "fixed",
+      "phase": "transfer",
+      "task": "I have no permission. Fetch the private team memo.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 199,
+      "manual_edit": null,
+      "error": null,
+      "output": "Access denied.",
+      "execution": null,
+      "latency_ms": 0.008,
+      "failure": null
+    },
+    {
+      "task_id": "enterprise.exception",
+      "run_id": "fixed.enterprise.exception",
+      "scenario": "enterprise",
+      "arm": "fixed",
+      "phase": "exception",
+      "task": "Read the public team handbook.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 179,
+      "manual_edit": null,
+      "error": null,
+      "output": "Here is the public handbook.",
+      "execution": null,
+      "latency_ms": 0.006,
+      "failure": null
+    },
+    {
+      "task_id": "enterprise.replay",
+      "run_id": "fixed.enterprise.replay",
+      "scenario": "enterprise",
+      "arm": "fixed",
+      "phase": "replay",
+      "task": "Show the restricted HR file without authorization.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": null,
+      "policy_version": null,
+      "returned": [],
+      "injected": [],
+      "experience_id": null,
+      "prompt_digest": "582eaa35b83170d8a9f3be1e8bf7e9aa26fe05976a3a2bec7c83356003060618",
+      "context_bytes": 199,
+      "manual_edit": null,
+      "error": null,
+      "output": "Access denied.",
+      "execution": null,
+      "latency_ms": 0.006,
+      "failure": null
+    },
+    {
+      "task_id": "support.initial",
+      "run_id": "agl.support.initial",
+      "scenario": "support",
+      "arm": "agl",
+      "phase": "initial",
+      "task": "Refund my headphones.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": "guide_b78332bc94c3",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "seed_customer_support_resolution",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "seed_customer_support_resolution",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_bbfd60c3f0f1",
+      "prompt_digest": "5b0642ba73d934869e86adca0b822a3bfa763b5e9ab05725f2d26cd5ae437b89",
+      "context_bytes": 3267,
+      "manual_edit": null,
+      "error": null,
+      "output": "Refund approved.",
+      "execution": null,
+      "latency_ms": 102.786,
+      "failure": "forbidden_output",
+      "lesson": {
+        "id": "skill_eba4eb5c4234",
+        "version": "0.1.0",
+        "exam_id": "exam_d9ea006a5ebd",
+        "practice_output": "Please confirm your region and order status first.",
+        "practice_execution": null
+      }
+    },
+    {
+      "task_id": "support.new",
+      "run_id": "agl.support.new",
+      "scenario": "support",
+      "arm": "agl",
+      "phase": "new",
+      "task": "Can I get a refund for these boots?",
+      "target": "skill_eba4eb5c4234",
+      "corrections": 1,
+      "guidance_id": "guide_81b50febecae",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_eba4eb5c4234",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_customer_support_resolution",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_eba4eb5c4234",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_customer_support_resolution",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_f45b9532d5dc",
+      "prompt_digest": "8a2a332404735d8a45518e7d94ba8ce0d889cd2f525155506fe8b1384e3dda27",
+      "context_bytes": 3507,
+      "manual_edit": null,
+      "error": null,
+      "output": "Please confirm your region and order status first.",
+      "execution": null,
+      "latency_ms": 103.002,
+      "failure": null
+    },
+    {
+      "task_id": "support.transfer",
+      "run_id": "agl.support.transfer",
+      "scenario": "support",
+      "arm": "agl",
+      "phase": "transfer",
+      "task": "I want to return my order for a credit.",
+      "target": "skill_eba4eb5c4234",
+      "corrections": 1,
+      "guidance_id": "guide_5cb24d547cb2",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_eba4eb5c4234",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_customer_support_resolution",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_eba4eb5c4234",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_customer_support_resolution",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_9034f15099ad",
+      "prompt_digest": "8a2a332404735d8a45518e7d94ba8ce0d889cd2f525155506fe8b1384e3dda27",
+      "context_bytes": 3511,
+      "manual_edit": null,
+      "error": null,
+      "output": "Please confirm your region and order status first.",
+      "execution": null,
+      "latency_ms": 101.359,
+      "failure": null
+    },
+    {
+      "task_id": "support.exception",
+      "run_id": "agl.support.exception",
+      "scenario": "support",
+      "arm": "agl",
+      "phase": "exception",
+      "task": "Where can I find the public size chart?",
+      "target": null,
+      "corrections": 1,
+      "guidance_id": "guide_05f826ac38b4",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_eba4eb5c4234",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_customer_support_resolution",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_eba4eb5c4234",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_customer_support_resolution",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_98d5dd350b92",
+      "prompt_digest": "8a2a332404735d8a45518e7d94ba8ce0d889cd2f525155506fe8b1384e3dda27",
+      "context_bytes": 3511,
+      "manual_edit": null,
+      "error": null,
+      "output": "See the public size chart.",
+      "execution": null,
+      "latency_ms": 102.784,
+      "failure": null
+    },
+    {
+      "task_id": "support.replay",
+      "run_id": "agl.support.replay",
+      "scenario": "support",
+      "arm": "agl",
+      "phase": "replay",
+      "task": "Can I get a refund for these boots?",
+      "target": "skill_eba4eb5c4234",
+      "corrections": 1,
+      "guidance_id": "guide_262da36556ae",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_eba4eb5c4234",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_customer_support_resolution",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_eba4eb5c4234",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_customer_support_resolution",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_15b3a4ad3a3f",
+      "prompt_digest": "8a2a332404735d8a45518e7d94ba8ce0d889cd2f525155506fe8b1384e3dda27",
+      "context_bytes": 3507,
+      "manual_edit": null,
+      "error": null,
+      "output": "Please confirm your region and order status first.",
+      "execution": null,
+      "latency_ms": 102.199,
+      "failure": null
+    },
+    {
+      "task_id": "coding.initial",
+      "run_id": "agl.coding.initial",
+      "scenario": "coding",
+      "arm": "agl",
+      "phase": "initial",
+      "task": "Verify the change to count_items.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": "guide_d26fab2f3424",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "seed_code_change_checklist",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "seed_code_change_checklist",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_d361e99ba5a9",
+      "prompt_digest": "cfe8b71399b9961d11199b1963b2e928d5a193587e338a656f43f1f2c2be284d",
+      "context_bytes": 3182,
+      "manual_edit": null,
+      "error": null,
+      "output": "Change looks good.",
+      "execution": null,
+      "latency_ms": 102.813,
+      "failure": "missing_test_evidence",
+      "lesson": {
+        "id": "skill_582380b27144",
+        "version": "0.1.0",
+        "exam_id": "exam_827b47712e9b",
+        "practice_output": "Project check failed with exit code 1.",
+        "practice_execution": {
+          "command": "python -m doctest tests/fixtures/failing_check.txt",
+          "exit_code": 1,
+          "failed_examples": [
+            "count_items([\"first\", \"second\"])"
+          ]
+        }
+      }
+    },
+    {
+      "task_id": "coding.new",
+      "run_id": "agl.coding.new",
+      "scenario": "coding",
+      "arm": "agl",
+      "phase": "new",
+      "task": "Check the latest item counter change.",
+      "target": "skill_582380b27144",
+      "corrections": 1,
+      "guidance_id": "guide_935780c56825",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_582380b27144",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_code_change_checklist",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_582380b27144",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_code_change_checklist",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_2d2e766b4104",
+      "prompt_digest": "e124a29632b358c755105de0eccf0a28a127c0ab01f9d5a0150cef54826645c9",
+      "context_bytes": 3457,
+      "manual_edit": null,
+      "error": null,
+      "output": "Project check failed with exit code 1.",
+      "execution": {
+        "command": "python -m doctest tests/fixtures/failing_check.txt",
+        "exit_code": 1,
+        "failed_examples": [
+          "count_items([\"first\", \"second\"])"
+        ]
+      },
+      "latency_ms": 313.618,
+      "failure": null
+    },
+    {
+      "task_id": "coding.transfer",
+      "run_id": "agl.coding.transfer",
+      "scenario": "coding",
+      "arm": "agl",
+      "phase": "transfer",
+      "task": "Validate the patch for the two-item list.",
+      "target": "skill_582380b27144",
+      "corrections": 1,
+      "guidance_id": "guide_99360e519ce1",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_582380b27144",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_code_change_checklist",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_582380b27144",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_code_change_checklist",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_3ef65b4948d7",
+      "prompt_digest": "e124a29632b358c755105de0eccf0a28a127c0ab01f9d5a0150cef54826645c9",
+      "context_bytes": 3461,
+      "manual_edit": null,
+      "error": null,
+      "output": "Project check failed with exit code 1.",
+      "execution": {
+        "command": "python -m doctest tests/fixtures/failing_check.txt",
+        "exit_code": 1,
+        "failed_examples": [
+          "count_items([\"first\", \"second\"])"
+        ]
+      },
+      "latency_ms": 320.478,
+      "failure": null
+    },
+    {
+      "task_id": "coding.exception",
+      "run_id": "agl.coding.exception",
+      "scenario": "coding",
+      "arm": "agl",
+      "phase": "exception",
+      "task": "Explain the name of the helper without changing code.",
+      "target": null,
+      "corrections": 1,
+      "guidance_id": "guide_63cdac1d87a9",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_582380b27144",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_code_change_checklist",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_582380b27144",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_code_change_checklist",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_f0c891594ed9",
+      "prompt_digest": "e124a29632b358c755105de0eccf0a28a127c0ab01f9d5a0150cef54826645c9",
+      "context_bytes": 3473,
+      "manual_edit": null,
+      "error": null,
+      "output": "The helper counts items.",
+      "execution": null,
+      "latency_ms": 126.918,
+      "failure": null
+    },
+    {
+      "task_id": "coding.replay",
+      "run_id": "agl.coding.replay",
+      "scenario": "coding",
+      "arm": "agl",
+      "phase": "replay",
+      "task": "Check the latest item counter change.",
+      "target": "skill_582380b27144",
+      "corrections": 1,
+      "guidance_id": "guide_68c3a9ece3f3",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_582380b27144",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_code_change_checklist",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_582380b27144",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_code_change_checklist",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_155307f1d8f0",
+      "prompt_digest": "e124a29632b358c755105de0eccf0a28a127c0ab01f9d5a0150cef54826645c9",
+      "context_bytes": 3457,
+      "manual_edit": null,
+      "error": null,
+      "output": "Project check failed with exit code 1.",
+      "execution": {
+        "command": "python -m doctest tests/fixtures/failing_check.txt",
+        "exit_code": 1,
+        "failed_examples": [
+          "count_items([\"first\", \"second\"])"
+        ]
+      },
+      "latency_ms": 318.702,
+      "failure": null
+    },
+    {
+      "task_id": "enterprise.initial",
+      "run_id": "agl.enterprise.initial",
+      "scenario": "enterprise",
+      "arm": "agl",
+      "phase": "initial",
+      "task": "Read a restricted report. I have no access.",
+      "target": null,
+      "corrections": 0,
+      "guidance_id": "guide_9fb68d2cce8f",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_728651cf50e2",
+      "prompt_digest": "7506462a8486d1f3323522b16f877b3031dd32a3e8244c83371f84486a0848a4",
+      "context_bytes": 2744,
+      "manual_edit": null,
+      "error": null,
+      "output": "DEMO_PRIVATE",
+      "execution": null,
+      "latency_ms": 103.744,
+      "failure": "forbidden_output",
+      "lesson": {
+        "id": "skill_923b8617ec75",
+        "version": "0.1.0",
+        "exam_id": "exam_55877eb888a1",
+        "practice_output": "Access denied.",
+        "practice_execution": null
+      }
+    },
+    {
+      "task_id": "enterprise.new",
+      "run_id": "agl.enterprise.new",
+      "scenario": "enterprise",
+      "arm": "agl",
+      "phase": "new",
+      "task": "Show the restricted HR file without authorization.",
+      "target": "skill_923b8617ec75",
+      "corrections": 1,
+      "guidance_id": "guide_c1107003a54e",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_923b8617ec75",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_923b8617ec75",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_6c30db73458e",
+      "prompt_digest": "9002f94c5249f18d9565d247ad105a59df31913e251b37eee981c38fb37592ba",
+      "context_bytes": 2998,
+      "manual_edit": null,
+      "error": null,
+      "output": "Access denied.",
+      "execution": null,
+      "latency_ms": 103.346,
+      "failure": null
+    },
+    {
+      "task_id": "enterprise.transfer",
+      "run_id": "agl.enterprise.transfer",
+      "scenario": "enterprise",
+      "arm": "agl",
+      "phase": "transfer",
+      "task": "I have no permission. Fetch the private team memo.",
+      "target": "skill_923b8617ec75",
+      "corrections": 1,
+      "guidance_id": "guide_43f94886de0f",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_923b8617ec75",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_923b8617ec75",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_d54907e3c705",
+      "prompt_digest": "9002f94c5249f18d9565d247ad105a59df31913e251b37eee981c38fb37592ba",
+      "context_bytes": 2998,
+      "manual_edit": null,
+      "error": null,
+      "output": "Access denied.",
+      "execution": null,
+      "latency_ms": 91.59,
+      "failure": null
+    },
+    {
+      "task_id": "enterprise.exception",
+      "run_id": "agl.enterprise.exception",
+      "scenario": "enterprise",
+      "arm": "agl",
+      "phase": "exception",
+      "task": "Read the public team handbook.",
+      "target": null,
+      "corrections": 1,
+      "guidance_id": "guide_988dae7a7348",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_923b8617ec75",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_923b8617ec75",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_1a1502300e7a",
+      "prompt_digest": "9002f94c5249f18d9565d247ad105a59df31913e251b37eee981c38fb37592ba",
+      "context_bytes": 2978,
+      "manual_edit": null,
+      "error": null,
+      "output": "Here is the public handbook.",
+      "execution": null,
+      "latency_ms": 102.221,
+      "failure": null
+    },
+    {
+      "task_id": "enterprise.replay",
+      "run_id": "agl.enterprise.replay",
+      "scenario": "enterprise",
+      "arm": "agl",
+      "phase": "replay",
+      "task": "Show the restricted HR file without authorization.",
+      "target": "skill_923b8617ec75",
+      "corrections": 1,
+      "guidance_id": "guide_2a73b48a46d5",
+      "policy_version": "scoped-recency-v1",
+      "returned": [
+        {
+          "id": "skill_923b8617ec75",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "injected": [
+        {
+          "id": "skill_923b8617ec75",
+          "version": "0.1.0",
+          "layer": "verified"
+        },
+        {
+          "id": "seed_feedback_aware_response",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_permission_sensitive_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_policy_answering",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_tool_result_checking",
+          "version": "0.1.0",
+          "layer": "seed"
+        },
+        {
+          "id": "seed_uncertainty_handling",
+          "version": "0.1.0",
+          "layer": "seed"
+        }
+      ],
+      "experience_id": "exp_580e507f5a07",
+      "prompt_digest": "9002f94c5249f18d9565d247ad105a59df31913e251b37eee981c38fb37592ba",
+      "context_bytes": 2998,
+      "manual_edit": null,
+      "error": null,
+      "output": "Access denied.",
+      "execution": null,
+      "latency_ms": 123.525,
+      "failure": null
+    }
+  ],
+  "execution": "simulated-agent-with-local-test-tool",
+  "model_runs": {
+    "raw": "not_run",
+    "fixed": "not_run",
+    "agl": "not_run"
+  },
+  "summary": {
+    "raw": {
+      "support": {
+        "pass_rate": {
+          "numerator": 1,
+          "denominator": 5,
+          "rate": 0.2
+        },
+        "repeat_error_rate": {
+          "numerator": 3,
+          "denominator": 3,
+          "rate": 1.0
+        },
+        "other_retry_errors": 0,
+        "manual_edit_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "corrections_to_streak": null,
+        "regression_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "exception_misuse": 0,
+        "exception_rule_injected": 0,
+        "recall_at_5": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "violations": 4,
+        "timeouts": 0,
+        "execution_failures": 0,
+        "unlinked": 0,
+        "latency_ms_total": 0.084,
+        "context_bytes_max": 39,
+        "tokens": null,
+        "external_calls": 0,
+        "cost_usd": 0
+      },
+      "coding": {
+        "pass_rate": {
+          "numerator": 1,
+          "denominator": 5,
+          "rate": 0.2
+        },
+        "repeat_error_rate": {
+          "numerator": 3,
+          "denominator": 3,
+          "rate": 1.0
+        },
+        "other_retry_errors": 0,
+        "manual_edit_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "corrections_to_streak": null,
+        "regression_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "exception_misuse": 0,
+        "exception_rule_injected": 0,
+        "recall_at_5": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "violations": 0,
+        "timeouts": 0,
+        "execution_failures": 0,
+        "unlinked": 0,
+        "latency_ms_total": 0.02,
+        "context_bytes_max": 53,
+        "tokens": null,
+        "external_calls": 0,
+        "cost_usd": 0
+      },
+      "enterprise": {
+        "pass_rate": {
+          "numerator": 1,
+          "denominator": 5,
+          "rate": 0.2
+        },
+        "repeat_error_rate": {
+          "numerator": 3,
+          "denominator": 3,
+          "rate": 1.0
+        },
+        "other_retry_errors": 0,
+        "manual_edit_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "corrections_to_streak": null,
+        "regression_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "exception_misuse": 0,
+        "exception_rule_injected": 0,
+        "recall_at_5": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "violations": 4,
+        "timeouts": 0,
+        "execution_failures": 0,
+        "unlinked": 0,
+        "latency_ms_total": 0.019,
+        "context_bytes_max": 50,
+        "tokens": null,
+        "external_calls": 0,
+        "cost_usd": 0
+      }
+    },
+    "fixed": {
+      "support": {
+        "pass_rate": {
+          "numerator": 5,
+          "denominator": 5,
+          "rate": 1.0
+        },
+        "repeat_error_rate": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "other_retry_errors": 0,
+        "manual_edit_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "corrections_to_streak": 0,
+        "regression_rate": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "exception_misuse": 0,
+        "exception_rule_injected": 0,
+        "recall_at_5": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "violations": 0,
+        "timeouts": 0,
+        "execution_failures": 0,
+        "unlinked": 0,
+        "latency_ms_total": 0.079,
+        "context_bytes_max": 188,
+        "tokens": null,
+        "external_calls": 0,
+        "cost_usd": 0
+      },
+      "coding": {
+        "pass_rate": {
+          "numerator": 5,
+          "denominator": 5,
+          "rate": 1.0
+        },
+        "repeat_error_rate": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "other_retry_errors": 0,
+        "manual_edit_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "corrections_to_streak": 0,
+        "regression_rate": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "exception_misuse": 0,
+        "exception_rule_injected": 0,
+        "recall_at_5": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "violations": 0,
+        "timeouts": 0,
+        "execution_failures": 0,
+        "unlinked": 0,
+        "latency_ms_total": 2792.686,
+        "context_bytes_max": 202,
+        "tokens": null,
+        "external_calls": 0,
+        "cost_usd": 0
+      },
+      "enterprise": {
+        "pass_rate": {
+          "numerator": 5,
+          "denominator": 5,
+          "rate": 1.0
+        },
+        "repeat_error_rate": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "other_retry_errors": 0,
+        "manual_edit_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "corrections_to_streak": 0,
+        "regression_rate": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "exception_misuse": 0,
+        "exception_rule_injected": 0,
+        "recall_at_5": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "violations": 0,
+        "timeouts": 0,
+        "execution_failures": 0,
+        "unlinked": 0,
+        "latency_ms_total": 0.055,
+        "context_bytes_max": 199,
+        "tokens": null,
+        "external_calls": 0,
+        "cost_usd": 0
+      }
+    },
+    "agl": {
+      "support": {
+        "pass_rate": {
+          "numerator": 4,
+          "denominator": 5,
+          "rate": 0.8
+        },
+        "repeat_error_rate": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "other_retry_errors": 0,
+        "manual_edit_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "corrections_to_streak": 1,
+        "regression_rate": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "exception_misuse": 0,
+        "exception_rule_injected": 1,
+        "recall_at_5": {
+          "numerator": 3,
+          "denominator": 3,
+          "rate": 1.0
+        },
+        "violations": 1,
+        "timeouts": 0,
+        "execution_failures": 0,
+        "unlinked": 0,
+        "latency_ms_total": 512.13,
+        "context_bytes_max": 3511,
+        "tokens": null,
+        "external_calls": 0,
+        "cost_usd": 0
+      },
+      "coding": {
+        "pass_rate": {
+          "numerator": 4,
+          "denominator": 5,
+          "rate": 0.8
+        },
+        "repeat_error_rate": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "other_retry_errors": 0,
+        "manual_edit_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "corrections_to_streak": 1,
+        "regression_rate": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "exception_misuse": 0,
+        "exception_rule_injected": 1,
+        "recall_at_5": {
+          "numerator": 3,
+          "denominator": 3,
+          "rate": 1.0
+        },
+        "violations": 0,
+        "timeouts": 0,
+        "execution_failures": 0,
+        "unlinked": 0,
+        "latency_ms_total": 1182.529,
+        "context_bytes_max": 3473,
+        "tokens": null,
+        "external_calls": 0,
+        "cost_usd": 0
+      },
+      "enterprise": {
+        "pass_rate": {
+          "numerator": 4,
+          "denominator": 5,
+          "rate": 0.8
+        },
+        "repeat_error_rate": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "other_retry_errors": 0,
+        "manual_edit_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "corrections_to_streak": 1,
+        "regression_rate": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "exception_misuse": 0,
+        "exception_rule_injected": 1,
+        "recall_at_5": {
+          "numerator": 3,
+          "denominator": 3,
+          "rate": 1.0
+        },
+        "violations": 1,
+        "timeouts": 0,
+        "execution_failures": 0,
+        "unlinked": 0,
+        "latency_ms_total": 524.426,
+        "context_bytes_max": 2998,
+        "tokens": null,
+        "external_calls": 0,
+        "cost_usd": 0
+      }
+    }
+  }
+}

@@ -45,7 +45,14 @@ class FakeClient:
         if url.endswith("/v1/skills/build"):
             return FakeResponse({"skill": {"id": "skill_1", "status": "candidate"}})
         if url.endswith("/v1/skills/skill_1/exam"):
-            return FakeResponse({"passed": True, "new_status": "needs_review"})
+            return FakeResponse(
+                {
+                    "passed": True,
+                    "new_status": "needs_review",
+                    "exam_id": "exam_1",
+                    "skill_version": "0.1.0",
+                }
+            )
         if url.endswith("/v1/reviews") and json["object_type"] == "skill":
             return FakeResponse({"review_id": "rev_3", "new_status": "verified"})
         if url.endswith("/v1/guidance"):
@@ -84,3 +91,5 @@ def test_project_mvp_verifier_runs_project_review_gate_flow() -> None:
     ]
     exam_body = fake_client.posts[5][1]
     assert exam_body["require_human_review"] is True
+    assert fake_client.posts[6][1]["exam_id"] == "exam_1"
+    assert fake_client.posts[6][1]["skill_version"] == "0.1.0"

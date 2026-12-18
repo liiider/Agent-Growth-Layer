@@ -1,10 +1,9 @@
 from pydantic import BaseModel, Field
 
+from server.models.tracking import ScopedRequest
 
-class PromptImportRequest(BaseModel):
-    agent_id: str = Field(min_length=1)
-    domain: str = Field(min_length=1)
-    intent: str = Field(min_length=1)
+
+class PromptImportRequest(ScopedRequest):
     prompt: str = Field(min_length=1)
 
 

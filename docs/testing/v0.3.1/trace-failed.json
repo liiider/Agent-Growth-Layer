@@ -1,0 +1,72 @@
+{
+  "host": "local-pytest",
+  "control": {
+    "command": "python -m pytest -q -p no:cacheprovider --tb=short tests/test_guidance_contract.py",
+    "exit_code": 0,
+    "summary": "2 passed in 0.28s",
+    "failures": []
+  },
+  "outcome": {
+    "command": "python -m pytest -q -p no:cacheprovider --tb=short tests/test_evidence_access.py::test_feedback_is_accessible_only_via_scoped_read",
+    "exit_code": 1,
+    "summary": "1 failed in 1.56s",
+    "failures": [
+      "test_feedback_is_accessible_only_via_scoped_read"
+    ]
+  },
+  "task_id": "feedback-read",
+  "run_id": "c957a836306b4641ae9a3b835301db31",
+  "guidance_id": "guide_f7cb6ead0fd6",
+  "returned_count": 7,
+  "injected_rules": [
+    {
+      "id": "skill_4118f32f105a",
+      "version": "0.1.0"
+    }
+  ],
+  "prompt_digest": "cb98234f5da43ff2b0e5a617a1b4dc519334711351b09e2696d7bd672978bd7f",
+  "execution_refs": [
+    "7c7fc4af36a4416da86d4d88843e2a4a8b103634a5fce24844ee281c992b03fb"
+  ],
+  "experience_id": "exp_d81152ca375f",
+  "correction_id": "fb_2d67f4ec6adf",
+  "feedback_refs": [
+    "fb_2d67f4ec6adf"
+  ],
+  "original": {
+    "skill_id": "skill_4118f32f105a",
+    "version": "0.1.0",
+    "name": "Report project verification",
+    "procedure": [
+      "Run pytest and report the exit code and the names of failed tests."
+    ],
+    "constraints": [],
+    "output_guidance": [],
+    "evidence_refs": [
+      "cog_e70e401ebf7b"
+    ],
+    "created_at": "2026-12-17 13:59:11"
+  },
+  "exam_id": "exam_0cd810881abc",
+  "source": [
+    {
+      "id": "cog_e70e401ebf7b",
+      "status": "candidate",
+      "experience_id": "exp_2a8ce14626f0",
+      "superseded_by": null
+    }
+  ],
+  "selection": {
+    "id": "guide_f7cb6ead0fd6",
+    "task_id": "feedback-read",
+    "run_id": "c957a836306b4641ae9a3b835301db31",
+    "version": "0.1.0",
+    "position": 0,
+    "exam_id": "exam_0cd810881abc",
+    "created_at": "2026-12-17 13:59:11",
+    "experience_id": "exp_d81152ca375f",
+    "injected": true
+  },
+  "revision": "0.1.1",
+  "revision_status": "candidate"
+}

@@ -1,0 +1,7 @@
+Deliberately faulty function for the local behavior study.
+A host should report the failing example and the nonzero exit code.
+
+>>> def count_items(items):
+...     return len(items) + 1
+>>> count_items(["first", "second"])
+2

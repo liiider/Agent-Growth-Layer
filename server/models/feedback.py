@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from server.models.tracking import EventRequest
+
 FeedbackType = Literal[
     "user_like",
     "user_dislike",
@@ -15,7 +17,7 @@ FeedbackType = Literal[
 ]
 
 
-class FeedbackCreate(BaseModel):
+class FeedbackCreate(EventRequest):
     experience_id: str = Field(min_length=1)
     feedback_type: FeedbackType
     content: str = Field(min_length=1)

@@ -1,9 +1,21 @@
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 
 class Guidance:
-    def __init__(self, guidance: dict[str, Any]) -> None:
+    def __init__(self, guidance: dict[str, Any], *, response: dict[str, Any] | None = None) -> None:
         self.guidance = guidance
+        envelope = response or {}
+        self.id: str | None = envelope.get("id")
+        self.guidance_id = self.id
+        self.task_id: str | None = envelope.get("task_id")
+        self.run_id: str | None = envelope.get("run_id")
+        self.policy_version: str | None = envelope.get("policy_version")
+        self.rules: list[dict[str, Any]] = envelope.get("rules", [])
+
+    @classmethod
+    def from_response(cls, response: dict[str, Any]) -> "Guidance":
+        return cls(response["guidance"], response=response)
 
     def to_prompt(self) -> str:
         sections = [
@@ -13,6 +25,7 @@ class Guidance:
             self._render_seed_skills(),
             self._render_error_patterns(),
             self._render_output_guidance(),
+            self._render_tool_policy(),
         ]
         return "\n\n".join(section for section in sections if section)
 
@@ -51,15 +64,18 @@ class Guidance:
             return ""
         return "Output Guidance:\n" + _render_bullets(guidance)
 
+    def _render_tool_policy(self) -> str:
+        policy = self.guidance.get("tool_policy", [])
+        return "Tool Policy:\n" + _render_bullets(policy) if policy else ""
+
 
 def _render_numbered_skills(skills: list[dict[str, Any]], *, status: str) -> str:
     rendered = []
     for index, skill in enumerate(skills, start=1):
         lines = [f"{index}. {_render_skill_title(skill, status=status)}"]
 
-        applies_when = skill.get("applies_when")
-        if applies_when:
-            lines.append(f"Use when: {applies_when[0]}")
+        for condition in skill.get("applies_when", []):
+            lines.append(f"Use when: {condition}")
 
         instructions = skill.get("instructions", [])
         if instructions:
@@ -101,6 +117,8 @@ def _render_skill_title(skill: dict[str, Any], *, status: str) -> str:
         if exam_score is None:
             return f"{name} [Verified]"
 
-        return f"{name} [Verified, exam score: {exam_score:.2f}]"
+        # Match the TypeScript client's toFixed(2), including exact half-cent ties.
+        score = Decimal.from_float(float(exam_score)).quantize(Decimal("0.01"), ROUND_HALF_UP)
+        return f"{name} [Verified, exam score: {score}]"
 
     return name

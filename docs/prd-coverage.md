@@ -1,6 +1,6 @@
 # PRD Coverage
 
-Date: 2026-05-03
+Updated 2026-12-17. V0.3.1 is a local development milestone pending independent acceptance.
 
 ## Implemented
 
@@ -53,15 +53,36 @@ V0.3:
 - Python SDK V0.1-V0.3 resource surface:
   guidance, experiences, feedback, cognitions, skills, exams, and audit
 
+### V0.3.1 implementation
+
+| PRD area | Local implementation | Verification |
+| --- | --- | --- |
+| §8.8 task tracking | Scope, task, run, guidance selection, event receipts, confirmed injections, feedback and history | [Tracking tests](../tests/test_task_tracking.py) and [real pytest trace](testing/v0.3.1/trace-failed.json) |
+| §10.9 exams | Captured output or tool evidence, completed flag, manual rationale, version-specific grades and reviews, concurrent withdrawal checks | [Exam tests](../tests/test_trusted_exams.py) |
+| §24 comparisons | Three scenarios, three isolated arms, practice cases and replayable per-task records | [Baseline report and limitations](testing/v0.3.1/README.md) |
+| §26.1 SDK compatibility | Top-level ID, rule versions, order, provenance, warnings and prompt text from one shared fixture | [Python](../tests/test_guidance_contract.py) and [TypeScript / Node](../sdk/javascript/test/guidance.test.mjs) |
+| §26.1 migration | SQLite schema versions 1 and 2, original exam history, legacy review list, private-copy preview | [Upgrade steps](quickstart.md#upgrading-an-existing-database) and [rollback tests](../tests/test_upgrade.py) |
+
+The [§26.2 step 1 refund baseline](testing/retrieval/README.md) reproduces the old-rule
+miss and irrelevant selections. The default policy still selects recent eligible skills
+within the same scope. A [local comparison on two small models](testing/v0.3.1/models/README.md)
+recorded fewer correct choices with the current AGL prompt than with either control.
+The experiment used a bounded menu. Real user outcomes, team authorization and release
+approval remain open.
+
 ## Implemented With Deterministic Local Defaults
 
 - Cognition extraction uses deterministic local extraction unless `AGL_LLM_PROVIDER=openai_compatible`.
 - Prompt import uses deterministic sentence parsing unless `AGL_LLM_PROVIDER=openai_compatible`.
-- Exam supports deterministic manual score. `llm_judge` calls the configured BYOK client only when no manual score is supplied.
+- Local exams use literal `checks` or evidence-backed manual scoring. `llm_judge` requires
+  a configured provider. Neither automated evaluator accepts a supplied score.
 
 These choices preserve local-first operation and stable tests.
 
-## Verified In This Environment
+## Earlier verification recorded in May 2026
+
+The following results refer to the earlier checkout. See the [current evidence](testing/v0.3.1/README.md)
+for the scope of the V0.3.1 run.
 
 - `docker compose up --build -d`
 - Docker container health check
@@ -71,7 +92,7 @@ These choices preserve local-first operation and stable tests.
 - Human review gate for experience/cognition/skill decisions
 - Project-level MVP scenario harness through `scripts/verify_project_mvp.py`
 
-## Not Yet Fully Verified In This Environment
+## Earlier verification gap
 
 - Real external GLM behavior. DeepSeek OpenAI-compatible behavior is verified.
 

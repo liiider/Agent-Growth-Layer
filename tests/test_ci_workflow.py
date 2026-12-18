@@ -32,3 +32,4 @@ def test_ci_workflow_contains_required_jobs_and_commands() -> None:
     ]
     assert "npm ci" in node_commands
     assert "npm run build" in node_commands
+    assert "npm test" in node_commands

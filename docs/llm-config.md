@@ -9,7 +9,7 @@ only used by:
 
 - cognition extraction after `POST /v1/experiences`
 - prompt import through `POST /v1/skills/import_prompt`
-- `llm_judge` exams when no manual score is supplied
+- `llm_judge` exams with recorded outputs or tool results
 
 ## Default Local Mode
 
@@ -21,8 +21,10 @@ AGL_LLM_MODEL=
 AGL_LLM_TIMEOUT_SECONDS=30
 ```
 
-This mode uses deterministic local parsing and scoring. It is the default for tests,
-quickstart, and offline development.
+This mode uses deterministic local parsing. Use the `checks` evaluator for literal
+assertions, or `manual_score` with a reviewer, rationale and recorded execution.
+An `llm_judge` request without a configured provider records an incomplete exam.
+See the [exam contract](api.md#run-exam).
 
 ## OpenAI-Compatible BYOK
 
@@ -79,6 +81,9 @@ AGL_LLM_TIMEOUT_SECONDS=30
 
 ## Failure Behavior
 
-- Invalid LLM configuration fails the request that needs an LLM client.
+- Invalid LLM configuration blocks extraction and import requests that need a provider.
 - LLM extraction schema errors mark the experience extraction as `failed`.
-- Manual score exams are still supported without any LLM configuration.
+- A timeout, malformed grade or unavailable judge returns an incomplete exam with a reason
+  and no score. Automated evaluators reject caller-supplied scores.
+- The provider may receive experience content, practice output or tool results. Use
+  sanitized evidence and an approved endpoint. The deterministic checks stay local.

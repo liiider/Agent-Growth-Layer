@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from agent_growth.http import HttpResource
+from agent_growth.http import HttpResource, optional_fields
 
 
 class CognitionsClient(HttpResource):
@@ -14,7 +14,7 @@ class CognitionsClient(HttpResource):
         intent: str | None = None,
         status: str | None = None,
         limit: int = 50,
-    ) -> dict[str, Any]:
+    ) -> list[dict[str, Any]]:
         return self.request(
             "GET",
             "/v1/cognitions",
@@ -30,9 +30,11 @@ class CognitionsClient(HttpResource):
     def get(self, cognition_id: str) -> dict[str, Any]:
         return self.request("GET", f"/v1/cognitions/{cognition_id}")
 
-    def update_status(self, cognition_id: str, status: str) -> dict[str, Any]:
+    def update_status(
+        self, cognition_id: str, status: str, *, event_id: str | None = None
+    ) -> dict[str, Any]:
         return self.request(
             "PATCH",
             f"/v1/cognitions/{cognition_id}/status",
-            json={"status": status},
+            json={"status": status, **optional_fields(event_id=event_id)},
         )

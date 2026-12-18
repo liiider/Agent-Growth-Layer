@@ -1,6 +1,8 @@
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from server.models.tracking import EventRequest, Identifier, ScopedRequest
 
 SkillStatus = Literal[
     "seed",
@@ -14,18 +16,23 @@ SkillStatus = Literal[
 ]
 
 
-class SkillBuildRequest(BaseModel):
-    agent_id: str = Field(min_length=1)
-    domain: str = Field(min_length=1)
-    intent: str = Field(min_length=1)
-    name: str = Field(min_length=1)
-    cognition_ids: list[str] = Field(min_length=1)
+RuleText = Annotated[str, StringConstraints(min_length=1, pattern=r"\S")]
+
+
+class SkillBuildRequest(ScopedRequest):
+    name: RuleText
+    cognition_ids: list[Identifier] = Field(min_length=1, max_length=100)
 
 
 class LatestExam(BaseModel):
     exam_id: str
     evaluator: str
-    score: float
+    skill_version: str
+    completed: bool
+    case_version: str
+    reviewer: str | None
+    evidence_refs: list[str]
+    score: float | None
     passed: bool
     status_before: str
     status_after: str
@@ -43,6 +50,7 @@ class SkillRead(BaseModel):
     weight: str
     confidence: float
     version: str
+    review_required: bool = False
     procedure: list[str]
     constraints: list[str]
     error_patterns: list[str]
@@ -60,13 +68,17 @@ class SkillBuildResponse(BaseModel):
     skill: SkillRead
 
 
-class SkillUpdateRequest(BaseModel):
-    name: str | None = None
-    procedure: list[str] | None = None
-    constraints: list[str] | None = None
-    output_guidance: list[str] | None = None
+class SkillUpdateRequest(EventRequest):
+    model_config = ConfigDict(extra="forbid")
+
+    skill_version: Identifier | None = None
+    name: RuleText | None = None
+    procedure: list[RuleText] | None = Field(default=None, min_length=1)
+    constraints: list[RuleText] | None = None
+    output_guidance: list[RuleText] | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
-class SkillStatusUpdate(BaseModel):
+class SkillStatusUpdate(EventRequest):
+    skill_version: Identifier | None = None
     status: SkillStatus

@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from server.models.experience import RiskLevel
+from server.models.tracking import EventRequest
 
 CognitionType = Literal[
     "fact",
@@ -17,7 +18,7 @@ CognitionType = Literal[
     "negative_example",
 ]
 
-CognitionStatus = Literal["candidate", "verified", "deprecated", "quarantined"]
+CognitionStatus = Literal["candidate", "needs_review", "verified", "deprecated", "quarantined"]
 Weight = Literal["low", "medium", "high"]
 
 
@@ -37,7 +38,7 @@ class CognitionRead(BaseModel):
     updated_at: str
 
 
-class CognitionStatusUpdate(BaseModel):
+class CognitionStatusUpdate(EventRequest):
     status: CognitionStatus
 
 

@@ -6,6 +6,8 @@ from typing import Any
 
 import yaml
 
+from server.storage.migrations import SCHEMA_VERSION, migrate
+
 
 def initialize_database(database_url: str) -> None:
     if not database_url.startswith("sqlite:///"):
@@ -16,7 +18,13 @@ def initialize_database(database_url: str) -> None:
     if database_path.parent != Path("."):
         database_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with sqlite3.connect(database_path) as connection:
+    with connect(database_url) as connection:
+        if connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION:
+            return
+        connection.execute("BEGIN IMMEDIATE")
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        if version > SCHEMA_VERSION:
+            raise ValueError("Database schema is newer than this server.")
         connection.execute(
             """
             CREATE TABLE IF NOT EXISTS guidance_requests (
@@ -159,6 +167,7 @@ def initialize_database(database_url: str) -> None:
             )
             """
         )
+        migrate(connection, version)
 
 
 def sqlite_path_from_url(database_url: str) -> Path:
@@ -169,15 +178,21 @@ def sqlite_path_from_url(database_url: str) -> Path:
 
 
 @contextmanager
-def connect(database_url: str) -> Iterator[sqlite3.Connection]:
+def connect(database_url: str, *, write: bool = False) -> Iterator[sqlite3.Connection]:
     database_path = sqlite_path_from_url(database_url)
     if database_path.parent != Path("."):
         database_path.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(database_path)
     connection.row_factory = sqlite3.Row
     try:
+        connection.execute("PRAGMA foreign_keys = ON")
+        if write:
+            connection.execute("BEGIN IMMEDIATE")
         yield connection
         connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
     finally:
         connection.close()
 

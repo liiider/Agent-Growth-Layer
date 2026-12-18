@@ -64,9 +64,12 @@ def test_exam_promotes_skill_to_verified_and_guidance() -> None:
         json={
             "evaluator": "manual_score",
             "score": 0.9,
+            "reviewer": "support_tester",
+            "rationale": "The example asks for region and order status before deciding.",
             "cases": [
                 {
                     "input": "I want a refund",
+                    "actual_output": "Please confirm your region and order status first.",
                     "context": {"region": "unknown", "order_status": "unknown"},
                     "expected_behavior": ["check region", "check order status"],
                     "forbidden_behavior": ["promise refund approval"],
@@ -95,9 +98,7 @@ def test_exam_promotes_skill_to_verified_and_guidance() -> None:
         },
     ).json()
 
-    verified_ids = {
-        verified["id"] for verified in guidance["guidance"]["verified_skills"]
-    }
+    verified_ids = {verified["id"] for verified in guidance["guidance"]["verified_skills"]}
     assert skill["id"] in verified_ids
 
 
@@ -117,8 +118,16 @@ def test_failed_exam_sets_skill_failed() -> None:
 
     exam = client.post(
         f"/v1/skills/{skill['id']}/exam",
-        json={"evaluator": "manual_score", "score": 0.4, "cases": []},
+        json={
+            "evaluator": "manual_score",
+            "score": 0.4,
+            "reviewer": "support_tester",
+            "rationale": "Failed to check the order.",
+            "cases": [{"input": "Refund?", "actual_output": "No.", "expected_behavior": ["check"]}],
+        },
     ).json()
 
     assert exam["passed"] is False
+    assert exam["completed"] is True
+    assert exam["score"] == 0.4
     assert exam["new_status"] == "failed"

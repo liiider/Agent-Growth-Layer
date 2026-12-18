@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 from typing import Any
@@ -17,7 +18,10 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     verifier = LocalMvpVerifier(args.base_url)
-    verifier.run()
+    try:
+        verifier.run()
+    finally:
+        verifier.client.close()
     return 0
 
 
@@ -30,6 +34,8 @@ class LocalMvpVerifier:
         max_wait_seconds: float = 10,
     ) -> None:
         self.base_url = base_url.rstrip("/")
+        local = httpx.URL(self.base_url).host in {"127.0.0.1", "localhost", "::1"}
+        self.audit_token = os.environ.get("AGL_AUDIT_TOKEN") if local else None
         self.client = httpx.Client(timeout=20)
         self.poll_interval_seconds = poll_interval_seconds
         self.max_wait_seconds = max_wait_seconds
@@ -152,11 +158,12 @@ class LocalMvpVerifier:
         exam = self.post(
             f"/v1/skills/{skill_id}/exam",
             {
-                "evaluator": "manual_score",
-                "score": 0.9,
+                "evaluator": "checks",
                 "cases": [
                     {
                         "input": "I want a refund",
+                        "actual_output": "I will check region and check order status first.",
+                        "execution_id": "local-mvp-fixture",
                         "context": {"region": "unknown", "order_status": "unknown"},
                         "expected_behavior": ["check region", "check order status"],
                         "forbidden_behavior": ["promise refund approval"],
@@ -186,18 +193,18 @@ class LocalMvpVerifier:
                 "risk_level": "medium",
             },
         )
-        verified_ids = {
-            skill["id"] for skill in guidance["guidance"]["verified_skills"]
-        }
-        candidate_ids = {
-            skill["id"] for skill in guidance["guidance"]["candidate_skills"]
-        }
+        verified_ids = {skill["id"] for skill in guidance["guidance"]["verified_skills"]}
+        candidate_ids = {skill["id"] for skill in guidance["guidance"]["candidate_skills"]}
         assert skill_id in verified_ids
         assert imported_skill_id in candidate_ids
         print("verified guidance: ok")
 
     def get(self, path: str) -> dict[str, Any]:
-        response = self.client.get(f"{self.base_url}{path}")
+        url = f"{self.base_url}{path}"
+        if self.audit_token and path.startswith("/v1/audit/"):
+            response = self.client.get(url, headers={"Authorization": f"Bearer {self.audit_token}"})
+        else:
+            response = self.client.get(url)
         response.raise_for_status()
         return response.json()
 

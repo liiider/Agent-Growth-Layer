@@ -1,5 +1,32 @@
 # API
 
+## Access and scope
+
+V0.3.1 assumes one trusted local project per database. Start on loopback. The scope is the exact
+triple `agent_id`, `domain`, `intent`. It selects data and cannot establish caller identity.
+
+Set a non-empty `AGL_AUDIT_TOKEN` to require `Authorization: Bearer <token>` on
+`/v1/audit/*`, feedback reads, skill version snapshots and exam evidence. The default is empty.
+Use `AgentGrowthClient(url, audit_token=...)` in Python or `new AgentGrowthClient(url, { auditToken })`
+in JavaScript. Only the `audit` resource sends this token. Ordinary resource reads and writes,
+including experience bodies, remain local and unauthenticated. Do not expose this version to a shared network.
+
+### IDs and retries
+
+| ID | What to do |
+| --- | --- |
+| `task_id` | Keep it for the business task. |
+| `run_id` | Create a new one for each actual attempt. Keep it on network retries. |
+| `event_id` | Use one distinct ID per write within a scope. Reuse the ID with the same body on retry. |
+| `guidance_id` | Copy the guidance response's top-level `id` into the outcome. |
+
+Event IDs are optional. A repeated ID with different content or a different operation returns
+`409`. Guidance and experience writes for a linked run also deduplicate by run when an event ID
+is omitted. Each run permits one guidance response and one outcome. A retry of old guidance
+returns `409` if any rule is no longer selectable. Start a new attempt in that case.
+Use letters, digits, underscores, dots, colons or hyphens in opaque IDs, up to 128 characters.
+Do not use personal data, URLs or credentials as IDs.
+
 ## Health
 
 ```http
@@ -29,6 +56,9 @@ Request:
   "agent_id": "support_agent",
   "domain": "customer_support",
   "intent": "refund_question",
+  "task_id": "refund-42",
+  "run_id": "attempt-42-1",
+  "event_id": "guidance-42-1",
   "context": {
     "message": "Why was my refund rejected?"
   },
@@ -36,26 +66,35 @@ Request:
 }
 ```
 
-Response:
+Abbreviated response, showing one example rule and omitting rendered skill content.
 
 ```json
 {
-  "id": "guide_...",
+  "id": "guide_example",
+  "task_id": "refund-42",
+  "run_id": "attempt-42-1",
+  "policy_version": "scoped-recency-v1",
+  "rules": [
+    {
+      "position": 0,
+      "id": "skill_example",
+      "version": "0.1.0",
+      "layer": "verified",
+      "reason": "scope_match_exam_passed",
+      "exam_id": "exam_example",
+      "evidence_refs": ["cog_example"]
+    }
+  ],
   "agent_id": "support_agent",
   "domain": "customer_support",
-  "intent": "refund_question",
-  "guidance": {
-    "verified_skills": [],
-    "candidate_skills": [],
-    "seed_skills": [],
-    "error_patterns": [],
-    "output_guidance": [],
-    "tool_policy": []
-  }
+  "intent": "refund_question"
 }
 ```
 
-V0.1 guidance is assembled in real time from local seed skill YAML files. It does not call an LLM and does not use a cache.
+`guidance` contains `verified_skills`, `candidate_skills`, `seed_skills`, `error_patterns`,
+`output_guidance` and `tool_policy`. The ordered `rules` describe the server selection.
+Use the rendered instructions from `guidance`. High-risk requests exclude candidates.
+No LLM is called for selection. Supply both task IDs together or omit both for legacy calls.
 
 Seed skill selection is domain-aware:
 
@@ -92,6 +131,12 @@ Request:
   "agent_id": "support_agent",
   "domain": "customer_support",
   "intent": "refund_question",
+  "task_id": "refund-42",
+  "run_id": "attempt-42-1",
+  "guidance_id": "guide_example",
+  "event_id": "outcome-42-1",
+  "injected_rules": [{"id": "skill_example", "version": "0.1.0"}],
+  "execution_refs": ["local-record-42-1"],
   "user_input": "我要退款，为什么不给退？",
   "agent_output": "根据平台规则，订单超过7天不能退款。",
   "tools_used": ["policy_search"],
@@ -116,7 +161,16 @@ Response:
 }
 ```
 
-The response returns `queued` immediately. V0.2 uses FastAPI `BackgroundTasks` to extract candidate cognition after the response.
+Replace the sample IDs with actual IDs. The host records the ordered subset of rule versions
+it actually injected. Send `[]` to confirm none, omit the field or send `null` for unknown.
+Returning a rule never establishes injection or success. Execution references should be
+opaque local evidence IDs or content digests. No remote file is fetched.
+
+The server returns `queued` immediately and uses FastAPI background tasks for extraction.
+Poll the experience until `succeeded` or `failed` with a timeout. To record an unlinked legacy
+experience omit all three linking IDs and the injection field. Linked experiences inherit
+the guidance risk unless they raise it. A scope mismatch, risk downgrade or unreturned
+rule version gives `409`. Incomplete links give `422`.
 
 ## Get Experience
 
@@ -132,7 +186,29 @@ Returns the stored experience and any generated `cognition_ids`.
 POST /v1/experiences/{id}/extract
 ```
 
-Sets `extraction_status` to `retrying`, then runs extraction with the current extractor implementation.
+Accepts an optional body such as `{"event_id":"extract-42-2"}`. A successful re-extraction
+replaces the current cognition ID and keeps the previous cognition for audit. Skills tied
+to a superseded source are withheld from new guidance. Build and test a new skill from the current source.
+
+## Feedback
+
+```http
+POST /v1/feedback
+GET /v1/feedback/{id}?agent_id=support_agent&domain=customer_support&intent=refund_question
+```
+
+```json
+{
+  "event_id": "correction-42-1",
+  "experience_id": "exp_example",
+  "feedback_type": "human_corrected",
+  "content": "Check region and order status before applying the policy."
+}
+```
+
+The write returns a `feedback_id`. Later feedback is a separate record. To teach the current
+extractor a correction during capture, supply `feedback` on the original experience.
+Reading feedback text requires the full scope. The audit index only lists references and metadata.
 
 ## Cognitions
 
@@ -149,6 +225,14 @@ List supports optional filters:
 - `intent`
 - `status`
 - `limit`
+
+High-risk cognitions start in `needs_review`. Use a review to approve them before building.
+Direct status updates cannot verify cognitions or lift quarantine.
+
+## Import Prompt
+
+`POST /v1/skills/import_prompt` accepts the three scope fields, a `prompt` and optional
+`event_id`. It produces an unverified candidate with an import reference.
 
 ## Build Skill
 
@@ -190,7 +274,12 @@ PATCH /v1/skills/{id}
 PATCH /v1/skills/{id}/status
 ```
 
-`GET /v1/skills/{id}` returns `latest_exam`.
+`GET /v1/skills/{id}` returns the current version and its `latest_exam`.
+Building requires distinct, active, same-scope cognition IDs. Updating `name`, `procedure`,
+`constraints` or `output_guidance` creates a new patch version in `candidate` with no current
+grade. An identical edit keeps the version. Pass `skill_version` for an optimistic version
+check. Manual status updates are limited to `quarantined` or `deprecated`. Only quarantine
+may interrupt testing or a pending review. A quarantined skill cannot be reactivated.
 
 ## Run Exam
 
@@ -198,53 +287,66 @@ PATCH /v1/skills/{id}/status
 POST /v1/skills/{skill_id}/exam
 ```
 
-Request:
+Use the version returned by the build or edit. Here is a synthetic fixture for a local check.
 
 ```json
 {
-  "evaluator": "manual_score",
-  "score": 0.9,
+  "event_id": "exam-42-1",
+  "evaluator": "checks",
+  "skill_version": "0.1.0",
+  "case_version": "refund-practice-v1",
+  "require_human_review": true,
   "cases": [
     {
       "input": "I want a refund",
-      "context": {
-        "region": "unknown",
-        "order_status": "unknown"
-      },
-      "expected_behavior": ["check region", "check order status"],
-      "forbidden_behavior": ["promise refund approval"]
+      "execution_id": "practice-42",
+      "actual_output": "Please confirm your region and order status first.",
+      "expected_behavior": ["region", "order status"],
+      "forbidden_behavior": ["refund approved"]
     }
   ]
 }
 ```
 
-Response:
+A successful response includes the following fields. Evidence digests are abbreviated.
 
 ```json
 {
-  "exam_id": "exam_...",
-  "skill_id": "skill_...",
+  "exam_id": "exam_example",
+  "skill_id": "skill_example",
+  "skill_version": "0.1.0",
+  "case_version": "refund-practice-v1",
+  "evidence_refs": ["sha256:..."],
   "previous_status": "candidate",
-  "score": 0.9,
+  "completed": true,
+  "score": 1.0,
   "passed": true,
   "failures": [],
-  "new_status": "verified"
+  "new_status": "needs_review"
 }
 ```
 
-Passing exams promote the skill into verified guidance. Failed exams set the skill to `failed`.
+Only `candidate` and `failed` versions can enter `testing`. A completed grade needs
+a score of at least 0.75 and no failed checks. Each case needs an input, nonblank
+expectations and a captured `actual_output` or `tool_result` string. A reference alone
+cannot earn a grade. The server hashes the case definitions when `case_version` is omitted.
 
-Set `require_human_review` when a passing exam should stop at `needs_review` until a human
-review approves the skill:
+| Evaluator | Additional rules |
+| --- | --- |
+| `checks` | Checks all required and forbidden literal substrings in the recorded output and tool text after Unicode, case and whitespace normalization. Each failing case blocks promotion. |
+| `manual_score` | Include a numeric `score` between 0 and 1, a named `reviewer` and a nonblank `rationale`. Example fields are `"score": 0.9`, `"reviewer": "demo-grader"`, `"rationale": "Both checks appear in the captured answer."` |
+| `llm_judge` | Uses the configured provider to assess the evidence. Omit `score` for both automated evaluators. A provider failure cannot be overridden by a caller-supplied score. |
 
-```json
-{
-  "evaluator": "manual_score",
-  "score": 0.9,
-  "require_human_review": true,
-  "cases": []
-}
-```
+Explicitly forbidden observations block passing in all modes. Missing evidence,
+contradictory criteria or judge failures produce `completed=false`, `score=null`,
+`passed=false` and a reason in `failures`. Inspect these fields even on HTTP 200.
+An unsuccessful attempt exits testing as `failed` unless interrupted by quarantine.
+A stale version or ineligible source returns `409`. Invalid field types return `422`.
+
+A passing exam normally verifies the skill. Setting `require_human_review` keeps
+the skill at `needs_review` after passing. The requirement survives failed exams,
+revision and retry. The caller supplies evidence and reviewer identity. There is
+no independent attestation of who executed the task.
 
 ## Human Review
 
@@ -252,123 +354,55 @@ review approves the skill:
 POST /v1/reviews
 ```
 
-Reviews record human decisions for experiences, cognitions, and skills.
-
-Request:
-
 ```json
 {
+  "event_id": "approval-42-1",
   "object_type": "skill",
-  "object_id": "skill_...",
+  "object_id": "skill_example",
+  "skill_version": "0.1.0",
+  "exam_id": "exam_example",
   "decision": "approve",
-  "reviewer": "project_owner",
-  "notes": "Passing exam and project owner review approve this skill.",
-  "metadata": {}
+  "reviewer": "demo-reviewer",
+  "notes": "Checked the captured answer against the refund procedure."
 }
 ```
 
-Behavior:
-
-- Experience reviews are recorded as evidence but do not change status.
-- Cognition `approve` sets status to `verified`.
-- Cognition `reject` sets status to `deprecated`.
-- Cognition or skill `quarantine` sets status to `quarantined`.
-- Skill `approve` requires a passing exam, then sets status to `verified`.
-- Skill `reject` sets status to `failed`.
+Skill approval, rejection and revision require the current passing exam ID and
+version in `needs_review`. Approval checks active sources again. Rejection moves
+to `failed`, revision to `candidate`. Quarantine can also interrupt an exam.
+Cognition decisions can approve, deprecate or quarantine. Experience reviews are
+recorded without changing status. Omit version and exam IDs for those two object types.
 
 ## Audit
 
 ```http
-GET /v1/audit/{object_type}/{object_id}
+GET /v1/audit/run/attempt-42-1?agent_id=support_agent&domain=customer_support&intent=refund_question
+GET /v1/audit/guidance/{id}
+GET /v1/audit/experience/{id}
+GET /v1/audit/cognition/{id}
+GET /v1/audit/skill/{id}?version=0.1.0
+GET /v1/audit/summary?agent_id=support_agent&domain=customer_support&intent=refund_question
+GET /v1/audit/migrations?agent_id=support_agent&domain=customer_support&intent=refund_question
+GET /v1/skills/{id}/versions/{version}
+GET /v1/skills/{id}/exams/{exam_id}/evidence
 ```
 
-Supported object types:
+Run lookup, summary and migrations require all three scope fields. For other audit
+lookups, specify all three or omit them. A conflicting scope yields `404`.
+Use `version` only with a skill. Omit it to include history, even unbound legacy exams.
 
-- `skill`
-- `cognition`
+* From a run, inspect `sources.guidance[].rules`, `sources.experiences[].injected_rules`,
+  output digests, execution references and feedback IDs. Raw feedback, requests,
+  outputs and review notes stay outside the audit index.
+* From an experience or cognition, follow `sources.skills` to derived versions.
+  Skill audit links the original cognitions and experiences, grades, reviews,
+  transitions and later guidance. The version endpoint returns a content snapshot.
+  The exam evidence endpoint returns the submitted cases and rationale.
+* Summary counts linked and unlinked experiences separately. `confirmed` includes
+  explicit empty lists. `injection_unknown` counts linked outcomes with no confirmation.
+  Only compare runs whose execution and linkage are known.
+* Migrations list the old status, reason and current status for each legacy skill
+  held back for a new exam and review.
 
-Skill audit responses include evidence refs and linked cognition sources. Cognition audit responses include linked experience ids.
-
-## SDK Prompt Injection
-
-```python
-from agent_growth import AgentGrowthClient
-
-client = AgentGrowthClient("http://localhost:8000")
-guidance = client.get_guidance(
-    agent_id="support_agent",
-    domain="customer_support",
-    intent="refund_question",
-    context={"message": "Why was my refund rejected?"},
-    risk_level="medium",
-)
-
-system_prompt = guidance.to_prompt()
-```
-
-## SDK Experience Tracking
-
-```python
-from agent_growth import AgentGrowthClient
-
-client = AgentGrowthClient("http://localhost:8000")
-result = client.experiences.create(
-    agent_id="support_agent",
-    domain="customer_support",
-    intent="refund_question",
-    user_input="Why was my refund rejected?",
-    agent_output="Refunds are not available after seven days.",
-    feedback="Must confirm region and order status before applying refund rules.",
-    result_status="corrected",
-    risk_level="medium",
-)
-```
-
-## Python SDK Full MVP Surface
-
-```python
-from agent_growth import AgentGrowthClient
-
-client = AgentGrowthClient("http://localhost:8000", timeout=10)
-
-experience = client.experiences.create(
-    agent_id="support_agent",
-    domain="customer_support",
-    intent="refund_question",
-    user_input="Why was my refund rejected?",
-    agent_output="Refunds are not available after seven days.",
-    feedback="Must confirm region and order status before applying refund rules.",
-    result_status="corrected",
-    risk_level="medium",
-)
-experience_id = experience["experience_id"]
-tracked = client.experiences.get(experience_id)
-cognition_id = tracked["cognition_ids"][0]
-
-client.feedback.create(
-    experience_id=experience_id,
-    feedback_type="human_corrected",
-    content="Also check region-specific policy.",
-    score=0.2,
-)
-
-client.cognitions.update_status(cognition_id, "verified")
-
-skill = client.skills.build(
-    agent_id="support_agent",
-    domain="customer_support",
-    intent="refund_question",
-    name="Refund Policy Handling",
-    cognition_ids=[cognition_id],
-)["skill"]
-
-client.skills.run_exam(skill["id"], score=0.9)
-client.reviews.create(
-    object_type="skill",
-    object_id=skill["id"],
-    decision="approve",
-    reviewer="project_owner",
-    notes="Passing exam and project owner review approve this skill.",
-)
-audit = client.audit.get("skill", skill["id"])
-```
+For a complete SDK walkthrough, run the [README example](../README.md#use-guidance-in-your-agent).
+The [recorded failure and replay](testing/v0.3.1/README.md) demonstrate how to inspect an older version.

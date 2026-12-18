@@ -56,3 +56,7 @@ jobs:
       - name: Build
         working-directory: sdk/javascript
         run: npm run build
+
+      - name: Test SDK guidance contract
+        working-directory: sdk/javascript
+        run: npm test

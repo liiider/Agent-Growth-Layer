@@ -1,0 +1,137 @@
+{
+  "id": "guide_contract",
+  "agent_id": "support",
+  "domain": "customer_support",
+  "intent": "refund",
+  "task_id": "order-check",
+  "run_id": "attempt-1",
+  "policy_version": "scoped-recency-v1",
+  "guidance": {
+    "verified_skills": [
+      {
+        "id": "skill_b",
+        "version": "0.1.1",
+        "name": "Refund checks",
+        "status": "verified",
+        "latest_exam": {
+          "exam_id": "exam_1",
+          "score": 0.9
+        },
+        "applies_when": [
+          "Region unknown",
+          "Order missing"
+        ],
+        "instructions": [
+          "Check region.",
+          "Check status."
+        ],
+        "constraints": [
+          "Never promise approval."
+        ],
+        "evidence_refs": [
+          "cog_b",
+          "cog_a"
+        ]
+      },
+      {
+        "id": "skill_a",
+        "version": "0.1.0",
+        "name": "Card policy",
+        "status": "verified",
+        "instructions": [
+          "Verify the card."
+        ],
+        "constraints": [],
+        "evidence_refs": [
+          "cog_c"
+        ]
+      }
+    ],
+    "candidate_skills": [
+      {
+        "id": "cog_2",
+        "version": "1",
+        "name": "礼品卡",
+        "status": "candidate",
+        "weight": "low",
+        "instructions": [
+          "确认礼品卡的来源。"
+        ],
+        "constraints": [
+          "不要推测。"
+        ],
+        "evidence_refs": [
+          "exp_7"
+        ]
+      }
+    ],
+    "seed_skills": [
+      {
+        "id": "seed_1",
+        "version": "0.1.0",
+        "name": "Uncertainty",
+        "status": "seed",
+        "instructions": [
+          "Ask first."
+        ],
+        "constraints": [
+          "Do not invent."
+        ]
+      }
+    ],
+    "error_patterns": [
+      "Denying without checking."
+    ],
+    "output_guidance": [
+      "State missing details first."
+    ],
+    "tool_policy": [
+      "Read only."
+    ]
+  },
+  "rules": [
+    {
+      "id": "skill_b",
+      "version": "0.1.1",
+      "position": 0,
+      "layer": "verified",
+      "reason": "scope_match_exam_passed",
+      "evidence_refs": [
+        "cog_b",
+        "cog_a"
+      ],
+      "exam_id": "exam_1"
+    },
+    {
+      "id": "skill_a",
+      "version": "0.1.0",
+      "position": 1,
+      "layer": "verified",
+      "reason": "scope_match_exam_passed",
+      "evidence_refs": [
+        "cog_c"
+      ],
+      "exam_id": null
+    },
+    {
+      "id": "cog_2",
+      "version": "1",
+      "position": 2,
+      "layer": "candidate",
+      "reason": "scope_match_unverified",
+      "evidence_refs": [
+        "exp_7"
+      ],
+      "exam_id": null
+    },
+    {
+      "id": "seed_1",
+      "version": "0.1.0",
+      "position": 3,
+      "layer": "seed",
+      "reason": "domain_seed",
+      "evidence_refs": [],
+      "exam_id": null
+    }
+  ]
+}

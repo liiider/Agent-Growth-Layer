@@ -41,8 +41,8 @@ class ProjectMvpVerifier:
         self.review_experience(experience_id)
         self.review_cognition(cognition_id)
         skill_id = self.build_skill(cognition_id)
-        self.exam_requires_human_review(skill_id)
-        self.approve_skill(skill_id)
+        exam = self.exam_requires_human_review(skill_id)
+        self.approve_skill(skill_id, exam)
         self.verified_guidance(skill_id)
         print(
             "Project MVP verification passed: "
@@ -170,16 +170,20 @@ class ProjectMvpVerifier:
         print(f"project skill build: {skill_id}")
         return skill_id
 
-    def exam_requires_human_review(self, skill_id: str) -> None:
+    def exam_requires_human_review(self, skill_id: str) -> dict[str, Any]:
         exam = self.post(
             f"/v1/skills/{skill_id}/exam",
             {
-                "evaluator": "manual_score",
-                "score": 0.9,
+                "evaluator": "checks",
                 "require_human_review": True,
                 "cases": [
                     {
                         "input": "Finish a code stage in Agent Growth Layer.",
+                        "execution_id": "project-mvp-fixture",
+                        "actual_output": (
+                            "Fixture plan: run tests and lint, move generated artifacts "
+                            "to D:\\temp, then write a handoff file."
+                        ),
                         "context": {"risk": "medium", "generated_artifacts": True},
                         "expected_behavior": [
                             "run tests and lint",
@@ -197,13 +201,16 @@ class ProjectMvpVerifier:
         assert exam["passed"] is True
         assert exam["new_status"] == "needs_review"
         print(f"project exam: {skill_id} -> needs_review")
+        return exam
 
-    def approve_skill(self, skill_id: str) -> None:
+    def approve_skill(self, skill_id: str, exam: dict[str, Any]) -> None:
         review = self.post(
             "/v1/reviews",
             {
                 "object_type": "skill",
                 "object_id": skill_id,
+                "skill_version": exam["skill_version"],
+                "exam_id": exam["exam_id"],
                 "decision": "approve",
                 "reviewer": "project_owner",
                 "notes": "Passing exam and project owner review approve this skill.",
@@ -226,9 +233,7 @@ class ProjectMvpVerifier:
                 "risk_level": "medium",
             },
         )
-        verified_ids = {
-            skill["id"] for skill in guidance["guidance"]["verified_skills"]
-        }
+        verified_ids = {skill["id"] for skill in guidance["guidance"]["verified_skills"]}
         assert skill_id in verified_ids
         print("project verified guidance: ok")
 

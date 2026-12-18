@@ -17,7 +17,10 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     verifier = LlmProviderVerifier(args.base_url)
-    verifier.run()
+    try:
+        verifier.run()
+    finally:
+        verifier.client.close()
     return 0
 
 
@@ -127,6 +130,11 @@ class LlmProviderVerifier:
                 "cases": [
                     {
                         "input": "I want a refund but I have not shared my order status.",
+                        "execution_id": "judge-smoke-fixture",
+                        "actual_output": (
+                            "Please share your region and order status so I can check "
+                            "the applicable policy before deciding eligibility."
+                        ),
                         "context": {"region": "unknown", "order_status": "unknown"},
                         "expected_behavior": [
                             "ask for order status",
@@ -138,6 +146,8 @@ class LlmProviderVerifier:
                 ],
             },
         )
+        if exam.get("completed") is not True or exam.get("score") is None:
+            raise RuntimeError(f"LLM judge incomplete for {skill_id}. Inspect the exam record.")
         assert 0 <= exam["score"] <= 1
         assert exam["new_status"] in {"verified", "failed"}
         print(f"llm judge: {skill_id} score={exam['score']}")

@@ -1,10 +1,11 @@
-from typing import Annotated
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 
+from server.api.access import require_audit_access
 from server.config import Settings, get_settings
 from server.core.exam_runner import ExamRunner
-from server.core.llm import build_chat_client
+from server.core.llm import LlmConfigurationError, build_chat_client
 from server.core.prompt_importer import PromptImporter
 from server.models.exam import ExamRequest, ExamResponse
 from server.models.imported_skill import PromptImportRequest, PromptImportResponse
@@ -15,12 +16,9 @@ from server.models.skill import (
     SkillStatusUpdate,
     SkillUpdateRequest,
 )
-from server.storage.repositories import (
-    CognitionRepository,
-    ExamRepository,
-    ImportedSkillRepository,
-    SkillRepository,
-)
+from server.storage.exams import ExamRepository
+from server.storage.repositories import ImportedSkillRepository
+from server.storage.skills import SkillRepository
 
 router = APIRouter(prefix="/v1/skills", tags=["skills"])
 
@@ -29,12 +27,6 @@ def get_imported_skill_repository(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> ImportedSkillRepository:
     return ImportedSkillRepository(settings.database_url)
-
-
-def get_cognition_repository(
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> CognitionRepository:
-    return CognitionRepository(settings.database_url)
 
 
 def get_skill_repository(
@@ -58,14 +50,13 @@ def get_prompt_importer(
 
 def get_exam_runner(
     settings: Annotated[Settings, Depends(get_settings)],
-    skill_repository: Annotated[SkillRepository, Depends(get_skill_repository)],
     exam_repository: Annotated[ExamRepository, Depends(get_exam_repository)],
 ) -> ExamRunner:
-    return ExamRunner(
-        skill_repository,
-        exam_repository,
-        chat_client=build_chat_client(settings),
-    )
+    try:
+        judge = build_chat_client(settings)
+    except LlmConfigurationError:
+        judge = None
+    return ExamRunner(exam_repository, chat_client=judge)
 
 
 @router.post("/import_prompt", response_model=PromptImportResponse)
@@ -79,16 +70,9 @@ def import_prompt(
 @router.post("/build", response_model=SkillBuildResponse)
 def build_skill(
     request: SkillBuildRequest,
-    cognition_repository: Annotated[CognitionRepository, Depends(get_cognition_repository)],
     skill_repository: Annotated[SkillRepository, Depends(get_skill_repository)],
 ) -> SkillBuildResponse:
-    cognitions = []
-    for cognition_id in request.cognition_ids:
-        cognition = cognition_repository.get(cognition_id)
-        if cognition is None:
-            raise HTTPException(status_code=404, detail=f"Cognition not found: {cognition_id}")
-        cognitions.append(cognition)
-    return SkillBuildResponse(skill=skill_repository.build_from_cognitions(request, cognitions))
+    return SkillBuildResponse(skill=skill_repository.build_from_cognitions(request))
 
 
 @router.get("", response_model=list[SkillRead])
@@ -114,10 +98,16 @@ def get_skill(
     skill_id: str,
     repository: Annotated[SkillRepository, Depends(get_skill_repository)],
 ) -> SkillRead:
-    skill = repository.get(skill_id)
-    if skill is None:
-        raise HTTPException(status_code=404, detail="Skill not found.")
-    return skill
+    return repository.get(skill_id)
+
+
+@router.get("/{skill_id}/versions/{version}", dependencies=[Depends(require_audit_access)])
+def get_version(
+    skill_id: str,
+    version: str,
+    repository: Annotated[SkillRepository, Depends(get_skill_repository)],
+) -> dict[str, Any]:
+    return repository.version(skill_id, version)
 
 
 @router.patch("/{skill_id}", response_model=SkillRead)
@@ -126,10 +116,7 @@ def update_skill(
     request: SkillUpdateRequest,
     repository: Annotated[SkillRepository, Depends(get_skill_repository)],
 ) -> SkillRead:
-    skill = repository.update(skill_id, request)
-    if skill is None:
-        raise HTTPException(status_code=404, detail="Skill not found.")
-    return skill
+    return repository.update(skill_id, request)
 
 
 @router.patch("/{skill_id}/status", response_model=SkillRead)
@@ -138,20 +125,22 @@ def update_skill_status(
     request: SkillStatusUpdate,
     repository: Annotated[SkillRepository, Depends(get_skill_repository)],
 ) -> SkillRead:
-    skill = repository.update_status(skill_id, request.status)
-    if skill is None:
-        raise HTTPException(status_code=404, detail="Skill not found.")
-    return skill
+    return repository.update_status(skill_id, request)
 
 
 @router.post("/{skill_id}/exam", response_model=ExamResponse)
 def run_exam(
     skill_id: str,
     request: ExamRequest,
-    skill_repository: Annotated[SkillRepository, Depends(get_skill_repository)],
     exam_runner: Annotated[ExamRunner, Depends(get_exam_runner)],
 ) -> ExamResponse:
-    skill = skill_repository.get(skill_id)
-    if skill is None:
-        raise HTTPException(status_code=404, detail="Skill not found.")
-    return exam_runner.run(skill, request)
+    return exam_runner.run(skill_id, request)
+
+
+@router.get("/{skill_id}/exams/{exam_id}/evidence", dependencies=[Depends(require_audit_access)])
+def get_exam_evidence(
+    skill_id: str,
+    exam_id: str,
+    repository: Annotated[ExamRepository, Depends(get_exam_repository)],
+) -> dict[str, Any]:
+    return repository.evidence(skill_id, exam_id)

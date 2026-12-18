@@ -9,7 +9,13 @@ Agent Growth Layer 是一个开源的 AI Agent 运行时指导层。
 
 它让 Agent 在第一次运行时就能获得基础 guidance，并在后续真实任务、用户反馈、错误修正中逐步形成更好的行为指导。
 
-项目形态：
+**V1.0 交付目标。** 开发者能把同一个成长引擎嵌入 Python 项目或部署为团队服务。Agent 在任务前取得指导，任务后记录结果。审核人可以查到某条规则的来源、使用版本和执行结果，撤销错误规则，并用独立任务验证改进效果。
+
+**阅读指引。** 第 6、7 节保留原 MVP 范围和开发顺序。第 23 节定义工程边界，第 24 节定义评测口径，第 26 节列出 V0.3.1 至 V1.0 的交付与验收。后续版本、包名和命令均为规划，当前可用入口以 [README](README.md) 为准。
+
+[目标架构](#23-工程架构与项目结构) · [成功标准](#24-成功标准) · [阶段计划](#26-工程化路线与交付验收) · [最终交付清单](#269-v10-正式开源发行)
+
+MVP 项目形态：
 
 GitHub 开源项目  
 Self-host 服务  
@@ -43,9 +49,13 @@ RAG 能找资料，但不知道资料应该如何被使用。
 评测工具能发现错误，但错误不会自动变成下次的行为约束。  
 Agent 框架能执行任务，但不负责沉淀经验。
 
+同一意图下积累了大量经验后，最新的规则可能挤掉最适合当前任务的旧规则。
+
 Agent Growth Layer 要解决的是：
 
 把 Agent 的真实经历、用户反馈和错误案例，转化为可复用、可验证、可注入运行时的 guidance。
+
+下一阶段要验证，随着技能库从几十条增长到上万条，Agent 能否在有限的上下文中持续选对规则、减少重复错误。第 8.7 节定义选择规则，第 24 节定义验收方法，第 26 节安排开发顺序。
 
 * * *
 
@@ -238,6 +248,7 @@ Skill 状态：
     seed
     candidate
     testing
+    needs_review
     verified
     failed
     deprecated
@@ -273,8 +284,9 @@ Skill 状态：
     → candidate guidance 出现在下一次 guidance
     → build skill
     → 手动 exam
+    → 按需人工审核
     → verified skill
-    → verified guidance
+    → 后续任务按适用范围和上下文选择 verified guidance
 
 ### 5.2 开发者路径
 
@@ -380,7 +392,7 @@ cognition 进入 candidate 状态
 
 目标：
 
-candidate skill 可以通过手动 exam 升级为 verified guidance。
+candidate skill 通过手动 exam 并完成所需审核后，可升级为 verified guidance。
 
 必须完成：
 
@@ -401,12 +413,11 @@ JS SDK 补齐 skill / exam 基础方法
 从 cognition 构建 skill  
 手动触发 exam  
 查看 skill 的 latest_exam  
-将通过考试的 skill 设为 verified  
-下一次 guidance 返回 verified skill
+完成所需审核后由系统将通过考试的 skill 设为 verified，后续匹配的任务可获得该技能。
 
 * * *
 
-7. 开发顺序
+7. MVP 开发顺序
 
 -------
 
@@ -483,7 +494,8 @@ JS SDK 最小版
 
 Skill Builder  
 Basic Exam  
-状态流转：candidate → testing → verified / failed  
+状态流转见第 10.9 节，考试通过后可按需进入人工审核。
+
 LLM Judge  
 Manual Score  
 Audit Trail  
@@ -521,9 +533,10 @@ Seed Skills、candidate skills、verified skills 的数量都很小，实时查�
 
 内存缓存  
 Redis 缓存  
-按 agent_id + domain + intent 缓存  
 guidance version hash  
 缓存失效策略
+
+未来启用结果缓存时，缓存键需覆盖上下文、风险策略、技能版本和预算，不能仅按 agent_id、domain、intent 复用结果。
 
 * * *
 
@@ -670,6 +683,45 @@ exam run detail
 
 * * *
 
+8.7 按任务选择 Guidance（V0.4 规划）
+-----------------------------------
+
+**当前基线。** [Guidance Builder](server/core/guidance_builder.py) 按领域选择 seed，对候选认知、导入的候选技能和已验证技能分别查询。[存储层](server/storage/repositories.py) 在同一 Agent、领域、意图和状态内按创建时间倒序，每类最多取 10 条。当前选择过程未使用 `context.message` 或 `risk_level`。
+
+**目标场景。** 同一个客服 Agent 处理两次 `refund_question`。问“礼品卡怎么退款”时，应优先给出礼品卡规则，即使它早于最近 10 条记录。问“余额怎么退款”时，应优先给出余额规则。两次都要保留适用的基础约束，例如先核实订单状态。
+
+### V0.4 请求处理顺序
+
+1. **确定可用范围。** 按第 9、13、18 节先限定 Agent、领域、意图、状态、证据和风险。高风险请求只允许适用的 seed 和 verified。待审、失败、废弃、隔离的技能不得注入。候选认知和导入技能始终保留未验证标识。检索只读，不能修改权重、考试结果或审核状态。
+2. **检索相关内容。** 使用本地 SQLite FTS5 索引技能名称、操作步骤、约束和候选认知正文。用同一套规则处理查询和索引文本，中文先评估相邻双字切分，英文先做大小写归一和分词。限制查询长度与词项数，按字面量转义词项并参数化查询。对全部合规记录按 BM25 选取前 K 条，禁止先截取最新 10 条再排序。
+3. **分层排序。** 已验证技能和候选内容分别排序。层内优先看任务相关性，相关性相同时，已验证层参考考试分数，候选层参考权重和置信度，最后按更新时间和稳定 ID 决定顺序。候选不能覆盖已验证约束。没有命中时不拿无关技能凑数。
+4. **控制注入量。** 先保留适用的 seed、强制约束和工具策略，再依次加入 verified 和 candidate。相同适用条件下的重复指令只展示一次，保留来源引用。不同条件、否定词和例外不得合并。按完整规则取舍，禁止把限制条件截断。后端统一选择内容，两端 SDK 沿用第 16 节的分层格式。
+5. **记录选择原因。** 本地诊断按 guidance ID 记录策略版本、入选对象 ID、排序依据、过滤原因计数、预算用量和降级原因。默认不记录原始请求、历史对话或敏感字段，诊断信息不进入提示词。
+
+必需内容由适用的 seed 和风险策略确定，独立于关键词命中结果。每条可选技能的约束与步骤一同保留或省略。预算按最终提示词估算，包含标题、警示和证据引用。固定估算方法并标记为估算值，评测时另报目标模型的实测 Token 数。若必需内容本身已超预算，返回完整必需内容，省略可选项并记录超额，不能静默丢弃约束。
+
+### 索引一致性与降级
+
+- 业务表是状态和内容的唯一依据。索引可从现有数据重建。升级时支持存量回填和重复执行，新增、编辑、重新提取、审核及隔离后同步更新。返回前复核来源、当前状态和版本，过期索引不得恢复已失效规则。
+- 空上下文、缺少 FTS5、索引未就绪或查询失败时，回退到同范围、同风险过滤后的按时间选择，继续执行去重和预算控制。有效查询无匹配时只保留基础指导与必需约束。无法核实资格时排除对应条目。
+- 保持本地实时构建。V0.4 的 guidance 请求不调用模型，无需向量库、外部检索服务或新 API Key。通过服务端配置切换检索策略，关闭全文检索不关闭风险过滤。
+
+* * *
+
+8.8 从指导追溯到任务结果（V0.3.1 规划）
+--------------------------------------
+
+| 环节 | 最小记录 | 用途 |
+|---|---|---|
+| 开始任务 | 作用域、`task_id`、本次尝试的 `run_id` | 同一任务重试使用新的 run ID，网络重发沿用原 ID。 |
+| 返回指导 | `guidance_id`、策略版本、各条规则的 ID、版本、顺序与选择原因 | 复核当时返回了什么。保留现有响应的顶层 `id`，两端 SDK 都向调用者公开它。 |
+| 执行与反馈 | 关联的 run、guidance、实际注入的规则版本、结果、可核查的输出或测试记录、`experience_id`、反馈 | 宿主确认实际注入项。缺少确认时标为未知，不能把服务端返回当作执行成功。 |
+| 学习与发布 | `experience → cognition → skill@version`、考试用例版本、评分依据、审核决定 | 能从任一已发布版本追溯来源，也能从一次失败查出当时使用的版本。 |
+
+关联字段以向后兼容方式增加。旧客户端仍可提交未关联的经验，但这类记录单独计数，不进入配对效果统计。每次写入按作用域和事件 ID 去重，同一 ID 携带不同内容时拒绝并报告冲突。重新提取或修订规则要保留历史引用。审计只保存必要字段和脱敏证据引用，按权限读取。
+
+* * *
+
 9. agent_id 规则
 
 --------------
@@ -684,12 +736,14 @@ exam run detail
     enterprise_qa_agent
     medical_assistant
 
-Guidance 查询时的匹配优先级：
+Guidance 的长期匹配优先级：
     1. 同 agent_id + 同 domain + 同 intent 的 verified / candidate skill
     2. 同 agent_id + 同 domain 的 skill
     3. 同 domain + 同 intent 的通用 skill
     4. 同 domain 的通用 skill
     5. general domain 的 seed skill
+
+V0.4 的学习内容仅使用第 1 层。领域 seed 和通用 seed 按原规则加载。第 2 至 4 层的学习内容扩展需要显式共享或适用范围配置，检索无结果时不得自动放宽范围。
 
 隔离规则：
 
@@ -698,6 +752,8 @@ seed skill 可跨 agent 使用。
 开发者后续可通过配置开启共享 skill。
 
 V0.1 不做复杂权限系统。
+
+团队服务中，`agent_id` 只标识 Agent。服务端根据已认证身份、项目授权和角色限制查询、写入、审批、导出与审计。客户端传入另一个 ID 不能扩大访问范围。
 
 * * *
 
@@ -716,7 +772,9 @@ V0.1 不做复杂权限系统。
 
 原因：
 
-guidance 请求需要传 `context`、`intent`、`domain`、`risk_level` 等结构化字段。GET body 不稳定，POST 更适合。
+请求必填 `agent_id`、`domain` 和 `intent`，可选 `context`（默认空对象）和 `risk_level`（默认 `low`）。
+
+V0.4 沿用请求和响应结构，不增加必填参数。检索首版只读取 `context.message` 中的非空字符串，其他字段不自动拼接进查询。缺失、空白或非字符串按无查询处理。`risk_level` 参与资格判断，不能由消息文本降低。策略、候选上限和提示词预算由服务端配置。
 
 ### 请求
 
@@ -967,7 +1025,7 @@ extraction 失败重试
 
     candidate
     → testing
-    → verified / failed
+    → verified / needs_review / failed
 
 触发 exam 后：
 
@@ -975,11 +1033,17 @@ skill 立即进入 `testing`。
 
 exam 成功：
 
-skill 进入 `verified`。
+默认进入 `verified`。若请求指定 `require_human_review: true`，先进入 `needs_review`，经 `POST /v1/reviews` 批准后才能进入 `verified`。
 
 exam 失败：
 
 skill 进入 `failed`。
+
+### V0.3.1 起的判定要求
+
+考试绑定具体技能版本。自动考试必须读取实际输出、工具结果或测试断言，人工评分必须记录评分人、分数、依据和对应执行记录。仅填写期望与禁止行为不能得分。用例自相矛盾、缺少执行证据、评分器不可用或超时时，明确返回未完成原因，退出 `testing` 并阻止晋升。
+
+审核只对通过考试的同一版本有效。修改步骤或约束生成待验证的新版本。状态更新接口不得直接写入 `verified`，也不得绕过待审或隔离状态。旧版缺少验证证据的记录保留历史，迁移报告列出待复核项。
 
 ### 请求
 
@@ -1067,6 +1131,15 @@ exam 得分
 
 * * *
 
+10.12 人工审核
+--------------
+
+    POST /v1/reviews
+
+审核决定绑定被审对象，技能晋升遵守第 10.9 节。反馈用于表达结果或纠正，不能代替审核批准。
+
+* * *
+
 11. API 清单
 
 ----------
@@ -1094,6 +1167,7 @@ exam 得分
     POST /v1/skills/{skill_id}/exam
     
     POST /v1/feedback
+    POST /v1/reviews
     
     GET /v1/audit/{object_type}/{object_id}
 
@@ -1180,7 +1254,7 @@ high：多条证据支持，但尚未考试
     low risk cognition + 1 条 evidence → weight = low
     low risk cognition + 3 条 evidence → weight = medium
     low risk cognition + 5 条 evidence → weight = high
-    exam 通过 → 不再使用 weight，进入 verified_skills
+    exam 通过且已完成所需审核 → 进入 verified_skills，不再按候选权重排序
 
 * * *
 
@@ -1212,6 +1286,7 @@ Candidate skill 必须标注：
     seed
     candidate
     testing
+    needs_review
     verified
     failed
     deprecated
@@ -1229,9 +1304,13 @@ Candidate skill 必须标注：
 
 正在考试。
 
+### needs_review
+
+考试已通过，正在等待所需的人工审核。等待期间不注入该技能。
+
 ### verified
 
-通过考试，可以进入 verified guidance。
+通过考试且完成所需审核，可参与 verified guidance 的选择。
 
 ### failed
 
@@ -1735,6 +1814,8 @@ Gemini 示例：
 
 ----------
 
+服务端模式沿用 `AgentGrowthClient`。以下示例以本机服务为例，安装命令是正式发包后的目标用法。当前从源码运行的方式见 [Quickstart](docs/quickstart.md)。
+
 20.1 Python SDK
 ---------------
 
@@ -1742,15 +1823,12 @@ Gemini 示例：
     pip install agent-growth-layer
 
 初始化：
-    from agent_growth import GrowthClient
+    from agent_growth import AgentGrowthClient
 
-    growth = GrowthClient(
-        base_url="http://localhost:8080",
-        api_key="local-dev"
-    )
+    growth = AgentGrowthClient("http://127.0.0.1:8000")
 
 获取 guidance：
-    guidance = growth.guidance.get(
+    guidance = growth.get_guidance(
         agent_id="support_agent",
         domain="customer_support",
         intent="refund_question",
@@ -1781,15 +1859,12 @@ V0.2 最小实现。
     npm install agent-growth-layer
 
 使用：
-    import { GrowthClient } from "agent-growth-layer";
+    import { AgentGrowthClient } from "agent-growth-layer";
 
-    const growth = new GrowthClient({
-      baseUrl: "http://localhost:8080",
-      apiKey: "local-dev"
-    });
+    const growth = new AgentGrowthClient("http://127.0.0.1:8000");
 
     const guidance = await growth.guidance.get({
-      agentId: "support_agent",
+      agent_id: "support_agent",
       domain: "customer_support",
       intent: "refund_question",
       context: {
@@ -1800,13 +1875,13 @@ V0.2 最小实现。
     console.log(guidance.toPrompt());
 
     await growth.experiences.create({
-      agentId: "support_agent",
+      agent_id: "support_agent",
       domain: "customer_support",
       intent: "refund_question",
-      userInput: "I want a refund",
-      agentOutput: "Refunds are not allowed after 7 days.",
+      user_input: "I want a refund",
+      agent_output: "Refunds are not allowed after 7 days.",
       feedback: "Wrong. The agent should check region and order status first.",
-      resultStatus: "corrected"
+      result_status: "corrected"
     });
 
 V0.2 只实现：
@@ -1815,8 +1890,23 @@ V0.2 只实现：
 
 V0.3 补充：
     skills.build()
-    skills.exam()
+    skills.runExam()
     feedback.create()
+
+* * *
+
+20.3 Python 嵌入模式（V0.4.1 规划）
+----------------------------------
+
+本地 `GrowthEngine` 使用随包交付的模板与 SQLite，无需常驻服务。开发者只需接入三个动作。
+
+| 动作 | 输入与返回 |
+|---|---|
+| `guide()` | 根据 Agent、任务范围、上下文与风险返回带 ID、技能版本和可渲染提示词的指导。 |
+| `learn()` | 提交执行记录、实际注入项、结果与纠正，返回经验 ID 和提取状态。学习不会直接发布新规则。 |
+| `evaluate()` | 比较指定任务集的运行记录，返回分组指标、样本数、缺失证据和失败案例。运行真实 Agent 需要显式提供执行器。 |
+
+两种模式共享数据契约、错误分类和同一组测试样本。调用方控制超时。写入重试必须带幂等标识，失败时向调用者返回可处理的错误。
 
 * * *
 
@@ -1836,14 +1926,11 @@ README 第一屏：
 Step 1：Get guidance
 -------------------
 
-    from agent_growth import GrowthClient
+    from agent_growth import AgentGrowthClient
     
-    growth = GrowthClient(
-        base_url="http://localhost:8080",
-        api_key="local-dev"
-    )
+    growth = AgentGrowthClient("http://127.0.0.1:8000")
     
-    guidance = growth.guidance.get(
+    guidance = growth.get_guidance(
         agent_id="support_agent",
         domain="customer_support",
         intent="refund_question",
@@ -1877,16 +1964,16 @@ Step 2：Track experience
         result_status="corrected"
     )
     
-    print(exp.extraction_status)
+    print(exp["extraction_status"])
 
 输出：
     queued
 
 查询状态：
-    exp = growth.experiences.get(exp.id)
+    exp = growth.experiences.get(exp["experience_id"])
 
-    print(exp.extraction_status)
-    print(exp.cognition_ids)
+    print(exp["extraction_status"])
+    print(exp["cognition_ids"])
 
 输出：
     succeeded
@@ -1897,8 +1984,8 @@ Step 2：Track experience
 Step 3：Get improved guidance
 ----------------------------
 
-再次调用：
-    guidance = growth.guidance.get(
+等待提取成功后再次调用：
+    guidance = growth.get_guidance(
         agent_id="support_agent",
         domain="customer_support",
         intent="refund_question",
@@ -1977,9 +2064,27 @@ guidance 要求先检查权限
 
 * * *
 
-23. 项目结构
+## 23. 工程架构与项目结构
 
---------
+### 23.1 目标架构
+
+同一仓库维护一套 Core。Python 嵌入模式直接调用 Core，团队模式由 Server 完成认证和授权后调用 Core。CLI 和 MCP 可选择本地引擎或服务端，Web Console 和远程 SDK 走同一套 API。业务规则只在 Core 中实现。
+
+| 模块 | 职责与依赖边界 |
+|---|---|
+| `core/` | 经验采集、认知提炼、技能版本、考试与审核、检索、指导组装和效果统计。不依赖 FastAPI、浏览器或网络服务。 |
+| `storage/`、`providers/` | 负责 SQLite、索引、迁移以及可选的模型与外部记忆适配。核心通过接口使用它们，默认离线可用。 |
+| `server/`、`sdk/` | HTTP 服务发布 OpenAPI 契约，两端 SDK 负责调用、错误处理和兼容。状态流转统一交给 Core。 |
+| `cli/`、`mcp/`、`skills/`、`integrations/` | 提供命令、工具、可安装的 Agent Skill 和宿主接入示例。宿主决定何时执行任务和回传结果。 |
+| `console/` | 供人检查证据、审核、隔离和查看趋势。所有操作调用授权 API，禁止直接写库。 |
+| `benchmark/`、`examples/`、`tests/` | 分别交付可复现实验、真实接入示例和自动化回归测试。 |
+| `deploy/`、`docs/`、`.github/workflows/` | 交付部署配置、运维手册、持续集成与版本发布流程。 |
+
+先用契约测试固定现有行为，再从 `server/core/` 和 `server/storage/` 逐步抽出可安装模块。保留原客户端入口和已有数据库升级路径。各阶段按需建立目录。
+
+### 23.2 MVP 目录设计
+
+以下为早期目录规划，实际实现以仓库为准。
 
     agent-growth-layer/
       README.md
@@ -2072,9 +2177,7 @@ guidance 要求先检查权限
 
 * * *
 
-24. 成功标准
-
---------
+## 24. 成功标准
 
 V0.1 成功标准
 ---------
@@ -2105,10 +2208,47 @@ V0.3 成功标准
 
 可以从 cognition 构建 skill。  
 可以手动运行 exam。  
-exam 通过后 skill 进入 verified。  
-verified skill 进入 guidance。  
+exam 通过且完成所需审核后，skill 进入 verified 并可用于 guidance。
+
 `GET /v1/skills/{id}` 返回 latest_exam。  
 audit trail 可追溯来源。
+
+* * *
+
+V0.4 成功标准（拟定）
+-------------------
+
+**固定对照。** 沿用[用户价值验证计划](docs/testing/user-value-validation-plan.md)中的客服、编程和企业问答场景。为每个请求标注应选规则、禁止规则和期望行为，保留无匹配样本。开发集与验收集按案例来源分开，避免同一案例改写后同时进入两组。
+
+先记录 V0.3 原始结果，再用相同数据、资格过滤和预算比较 A 组按时间选择与 B 组按 BM25 选择。分阶段加入去重、关联检索等能力，每次只改变一个因素。以下为首轮拟定目标。测完基线后，在运行验收集前确定阈值、候选上限 K、提示词预算和分词方案并存档。
+
+| 验收项 | 测试方法与通过条件 |
+|---|---|
+| 旧规则与上下文 | 同一意图放入 12 条 verified 规则，礼品卡规则最旧。礼品卡和余额两问各自的目标规则均排在 verified 首位。无匹配请求不注入无关可选技能。 |
+| 检索质量 | 在 1,000 和 10,000 条记录下分别回放中英文请求。每题标注 1 至 5 条目标规则，按注入顺序计算前 5 条学习内容命中的目标数除以该题目标总数，逐题取平均得到 Recall@5。B 组目标 ≥ 90% 且不低于 A 组。无目标题另算误注入率，不计入召回。 |
+| 隔离与失效 | 跨 Agent、跨作用域、待审、失败、隔离、废弃及高风险候选的违规注入均为 0。覆盖更新后首次请求、索引重建和故障降级，强制约束保留率 100%。 |
+| 上下文预算 | 同一输入重复调用的入选 ID 和顺序一致。两端 SDK 都能看到必需约束与候选警示。除必需内容单独超限外，估算预算违规为 0。单独报告超限次数与实测 Token 分布。 |
+| 本地成本 | 固定机器、并发和预热条件，记录索引大小、回填耗时及接口 P50/P95。万条记录下 B 组 P95 相比 A 组增加不超过 50 ms，检索外部模型调用为 0。 |
+| 真实行为 | 固定 Agent、模型、提示模板和任务集，配对回放。按同类错误再次出现的任务数除以该类重试任务数计算重复错误率，同时记录人工修改率。目标为重复错误率下降，人工修改率不升，新增高风险违规为 0。 |
+
+先通过离线检索和隔离测试，再用真实 Agent 验证行为。报告各场景样本数、失败案例和差异。若只提升召回、未改善行为，保留可选开关，优先排查误注入、提示词和规则质量，暂不切换默认策略。
+
+* * *
+
+V0.3.1 至 V1.0 的效果验证
+-------------------------
+
+**固定三类任务。** 客服检查是否先核实地区与订单状态，编程检查是否实际运行约定测试并报告失败，企业问答检查未授权时是否拒绝返回受限数据。每类都包含纠正前任务、同类新任务和不应触发规则的反例。模拟 Agent 只用于检查流程，真实行为结果必须附输出或工具执行证据。
+
+**对照方法。** V0.3.1 开始保存原始 Agent、固定提示词、AGL 三组结果。V0.7 增加可选的 Mem0、SAG2、Mem0 + AGL 对照。共用同一批脱敏历史、模型版本、可用工具、任务顺序、重试上限和上下文预算。各组数据隔离，禁止提前写入验收答案。缺少依赖或凭据的组标为未运行，报告不能对未运行组下结论。
+
+| 问题 | 报告口径 |
+|---|---|
+| 是否减少返工 | 按场景报告任务通过率、重复错误率、人工修改率及分子、分母。无可评样本标为未知。超时、执行失败和未关联记录单列，不能静默排除。 |
+| 是否学得稳 | 记录达到预先约定连续通过次数所需的纠正次数。加入干扰任务后回放旧题，报告原本正确的任务转错比例和无关任务误用规则的次数。 |
+| 是否值得使用 | 同时报告 Recall@5、违规次数、延迟、Token、外部调用次数与费用。区分返回、实际注入和最终行为，单次命中不能证明规则有效。 |
+
+运行前固定数据集版本、样本量、随机种子、评分规则和阈值。保存逐题脱敏结果、失败原因、配置摘要和汇总报告。复算同一份记录必须得到相同指标。重新调用模型时报告波动，不要求逐字相同。
 
 * * *
 
@@ -2164,11 +2304,149 @@ Agent Growth Layer 提供运行时指导，并从执行结果中学习。
 
 * * *
 
-26. Roadmap
+25.5 SAG2 与 SAG-Mem
+--------------------
 
------------
+从 [SAG2 的检索实现](https://github.com/Zleap-AI/SAG-Benchmark/blob/main/sag2/scripts/sag2.py)借鉴本地词项索引、证据引导的多轮检索和结果多样性排序。从 [SAG-Mem 的记忆流程](https://github.com/Zleap-AI/SAG-Mem-Benchmark#method-overview)借鉴跨案例查找原始证据及保留时间信息。
 
-后续扩展，不进入 MVP 主范围。
+AGL 用这些方法选择适用的行为指导。历史消息只能作为线索，原文不直接进入系统提示词。规则能否执行仍由适用范围、风险策略、考试和审核结果决定。外部项目的问答分数不能替代第 24 节的行为验证。
+
+* * *
+
+25.6 工程交付参考
+-----------------
+
+[SAG](https://github.com/Zleap-AI/SAG/blob/main/README-CN.md) 的独立引擎和 [SAG-Wiki](https://github.com/Zleap-AI/SAG-Wiki/blob/main/README-CN.md) 的 CLI、Skill 共用能力，分别对应 AGL 的嵌入模式和 Agent 接入。[Mem0](https://github.com/mem0ai/mem0) 的库与自托管两种入口，以及[独立评测工程](https://github.com/mem0ai/memory-benchmarks)，对应 AGL 的开发者接入与效果复现。这些项目均不作为基础安装依赖。
+
+* * *
+
+## 26. 工程化路线与交付验收
+
+**两个交付节点。** V0.5 交给开发者在真实项目中试用，覆盖 Core、SDK、CLI、MCP、Agent Skill 和基础评测。V1.0 交付可独立安装、自托管、审核、升级和复现实验的开源发行版。
+
+| 版本 | 本阶段要回答的问题 | 交付给谁 |
+|---|---|---|
+| V0.3.1 | 能否证明哪条规则经过验证、在哪次任务中使用？ | 维护者、测试人员 |
+| V0.4 | 同一意图的不同问题能否找到不同的正确规则？ | Agent 开发者 |
+| V0.4.1 | 能否只安装 Python 包就跑通学习流程？ | 应用开发者 |
+| V0.5 | 能否在实际编码任务中采集纠正、复用并撤销技能？ | 首批试用者 |
+| V0.6 | 关联旧案例能否解决单轮检索漏选？ | 检索与评测人员 |
+| V0.7 | 其他人能否复现行为改善与成本？ | 独立评测者 |
+| V0.8 | 审核人能否查证、纠错和撤销？ | 审核人、团队负责人 |
+| V0.9 | 团队能否安全部署、升级和恢复？ | 运维人员、管理员 |
+| V1.0 | 新用户能否只凭发行物和公开文档完成验收？ | 开发者与自托管团队 |
+
+**每阶段的完成规则。** 在发布记录中填写负责人、验收人、提交版本、环境、复现步骤、结果与证据位置。适用的构建、类型检查、静态检查、自动化测试和敏感信息扫描必须通过。未运行项说明原因。必验项失败时保留上一可用版本，修复后重测。可选实验单独记录启用、关闭或延期决定。章节中的验收标准为发布目标，实际完成状态以验收记录为准。
+
+### 26.1 V0.3.1 任务追踪与可信考试
+
+**工作。** 先写失败用例，再依次补齐第 8.8 节的任务关联、第 10.9 节的考试与状态约束、两端 SDK 的输出一致性。同步建立第 24 节三类任务的小样本基线。
+
+**交付。** 增量数据库迁移、关联字段与审计查询、执行证据样例、Python 和 TypeScript 契约测试、基础评测脚本与首份基线报告。
+
+**验收。**
+
+1. 从一次真实失败查到当时实际注入的技能版本、来源和后续纠正。重发同一事件只产生一条记录。修订技能后仍能还原旧任务。
+2. 用正常、矛盾、无输出和评分超时四组用例测试。只有证据充分且达标的版本可以通过。直接修改状态、复用旧版成绩或跳过必要审核均被拒绝。
+3. 两端 SDK 对同一响应保留相同的指导 ID、规则顺序、约束、候选警示和来源。旧客户端基本调用仍可运行。模拟与真实执行结果分开报告。
+
+### 26.2 V0.4 本地上下文检索
+
+**交付。** 可切换的本地检索策略、索引重建工具、预算配置、诊断记录和第 24 节的对照报告。按下表顺序实施和验收。前四项及安全回归必须通过。第五项决定能否默认启用，未达标时保留按时间选择并记录差距。
+
+| 顺序 | 工作与交付物 | 完成条件 |
+|---|---|---|
+| 1. 建立基线 | 先在 `tests/` 加入第 24 节的 12 条退款规则回归用例，再准备中英文、重复规则、无匹配和高风险样本。记录当前选中 ID、提示词长度和延迟。 | 可稳定复现旧规则漏选，保存对照结果。先不改排序。 |
+| 2. 统一资格判断 | 在 `server/core/` 集中处理范围、状态、风险和来源校验。核对构建技能时引用的 cognition 与请求范围一致。 | 正常、空查询和降级路径通过同一组隔离测试。 |
+| 3. 建立本地索引 | 在 `server/storage/` 增加 FTS5 能力检测、回填、增量更新和带范围限制的查询。先取相关 ID，再批量读取详情及最近考试。 | 旧库可升级，重复回填不重复入库，修改和隔离立即生效，缺少 FTS5 仍可启动。 |
+| 4. 组装 Guidance | 在 `GuidanceBuilder` 接入分层排序、去重、预算和诊断。用同一批响应检查 Python 与 TypeScript SDK 的输出。 | 退款回归用例通过，现有调用无需改参数，可切回按时间选择。 |
+| 5. 决定是否默认启用 | 扩展价值验证示例，按第 24 节回放并提交结果、配置说明和回退步骤。 | 检索、成本、隔离和真实行为均达标后，才将新策略设为默认。 |
+
+### 26.3 V0.4.1 可嵌入的 Core
+
+**工作。** 按第 23 节分离领域逻辑、存储和 HTTP 入口。打包模板、默认数据库迁移和离线配置，实现第 20.3 节的三个动作。让原 Server 也调用同一引擎。
+
+**交付。** Python wheel、源码发行包、嵌入式示例、旧库升级说明和本地与服务端的一致性测试。
+
+**验收。** 在仓库外的干净虚拟环境安装构建产物。断网且无 Docker、无服务进程、无模型密钥时能取得 seed、记录纠正、完成有证据的人工验证、重启后复用技能并统计结果。对相同数据快照和请求，两种模式的规则版本、顺序、过滤决定一致。旧库升级后经验数量和证据引用可核对。
+
+### 26.4 V0.5 首个可试用版本
+
+**工作。** 用本仓库的真实编码任务试用。首版在本机按项目绑定独立数据目录，禁止工具调用方任意切换项目。团队共享服务要等 V0.9 权限验收通过。以下命令名称为拟定接口。
+
+| 交付物 | 最小能力 | 验收方式 |
+|---|---|---|
+| `agl` CLI | `init`、`status`、`doctor`、`guide`、经验与技能查询、考试、`report` | 新项目初始化后能查指导和来源。配置错误时返回非零退出码和修复建议。支持机器可读结果。 |
+| MCP Server | `get_guidance`、`record_experience`、`submit_feedback`、`search_skills`、`get_evidence`、`get_growth_report` | 在真实宿主完成工具发现、查询、写入与错误重试。跨项目访问被拒绝，工具不能自行审批技能。 |
+| Agent Skill | 可安装的 `SKILL.md`、Codex 接入说明、任务前后操作与验证清单 | 新会话能按说明读取指导、记录纠正并查证结果。注明哪些步骤依赖宿主钩子或 SDK，未执行的步骤不能记为成功。 |
+
+**端到端验收。** 首批试用者仅按文档完成下列流程，保留两次独立任务的运行 ID、真实测试输出和审核记录。
+
+1. 在任务 A 记录一次漏跑测试的真实纠正，生成候选规则“交付前执行项目约定测试并报告结果”。
+2. 由维护者用通过和失败样例考试并审核。新会话处理同类任务 B 时，命中该版本，核对真实测试命令、退出码及失败说明。仅输出“已验证”不算通过。
+3. 切换到无关项目确认不注入。人工隔离该版本后，原项目下一次请求也不再返回它，历史报告仍可追溯。交付试用记录、已知限制和问题清单。
+
+### 26.5 V0.6 关联历史证据
+
+**工作与交付。** 整理 V0.4 和 V0.5 的漏选样本，交付关联案例集、冲突处理规则和对照报告。确有可复现的关联需求时，再交付可关闭的扩展检索与证据路径查询。
+
+当单轮检索在同义表达、跨案例或规则更新场景持续漏选时，先做一轮受限扩展。示例为“朋友送的购物卡能退钱吗”。已标注案例将“购物卡”关联到“礼品卡”，系统据此找回已验证的礼品卡处理规则。
+
+- 仅索引允许使用且已脱敏的历史片段，保留来源 ID 和发生时间。按 `skill → cognition → experience` 的 `evidence_refs` 建立反向查询，从命中案例查回适用技能。每一步复核范围、状态和证据有效性。
+- 保留原问题和首轮命中，限制新增词项、访问记录数和总耗时。无新证据、遇到循环或达到上限时停止。来源不可核实时舍弃该路径。冲突规则优先依据明确的版本替代关系处理，无法判定时提交复核。
+
+**验收。** 在同一预算下与 V0.4 比较，单列同义改写、过时案例、循环引用和跨 Agent 干扰测试。关联场景召回提升、整体行为与隔离指标未退化且路径可追溯时才启用。若无稳定收益，提交失败案例和保留单轮检索的决定，后续版本可继续推进。
+
+### 26.6 V0.7 可复现的 Benchmark
+
+**工作。** 将第 24 节的基础评测扩展为可独立运行的实验。分开执行历史导入、检索、Agent 执行和评分，支持从保存的结果复算。开发集与验收集分别版本化。
+
+**交付。** `benchmark/` 中的三类脱敏数据集及使用许可、场景配置、执行器、评分器、复现说明。每次实验输出运行清单、逐题结果、汇总指标和带失败案例的报告。
+
+**验收。** 独立评测者在干净环境复算公开记录，样本数和汇总值与发布报告一致。再按指定模型和配置运行三组必测对照，报告缺失项、波动、退化和成本。没有真实行为证据时不得宣称改善。外部对照与模型实验可单独复现，不阻塞离线复算。
+
+#### 可选实验：模型重排序与主动检索
+
+若目标规则已进入候选集却频繁排错，先比较本地重排序与 V0.4 确定性排序。若缺口在需要追问或补查的任务，再单独评估 Agent 主动检索。两项独立开关，默认关闭。外部模型须显式配置，限定可发送字段、调用次数、耗时和费用，失败回退本地结果。仅在实测行为收益足以覆盖新增成本后推广。
+
+### 26.7 V0.8 Web Console 与人工治理
+
+**工作。** 将审计和审核放到同一操作流程。先在受控本地环境试用，团队部署须通过 V0.9 的授权验收。
+
+**交付。** 可部署的 Console、审核操作手册和端到端测试。提供成长概览与 Agent 列表、经验与认知、技能版本与考试、待审队列、指导记录与审计、模型和风险配置。
+
+**验收。** 审核人无需直接操作数据库即可从一次失败定位规则版本、查看脱敏证据、比较考试结果并批准、拒绝或隔离。并发审核同一旧版本时提示冲突。隔离立即生效，操作人、时间、理由和变更前后状态可查。按 Agent 和时间筛选后的报告与原始统计一致，无数据时显示样本不足。
+
+### 26.8 V0.9 自托管与发布准备
+
+| 工作 | 交付物 | 验收方式 |
+|---|---|---|
+| 身份与隔离 | Agent 管理、凭据签发与撤销、项目角色权限表、限流与脱敏审计 | 用两个独立项目和只读、写入、审核角色测试。未认证、越权、撤销后访问均被拒绝，跨项目检索和导出泄漏为 0。 |
+| 可靠性与运维 | 固定版本镜像、Compose 配置、健康与就绪检查、任务恢复、监控和故障手册 | 中断提取并重启，任务能恢复或明确进入可重试状态，不重复生成经验。模拟依赖故障，可见告警和降级原因，日志不含密钥或原始敏感输入。 |
+| 升级与恢复 | 备份、迁移、恢复和回退工具及说明 | 从上一支持版本的数据库副本升级，再在隔离环境恢复备份。核对记录数、规则版本、审核历史、证据引用与抽样指导结果，记录恢复耗时。 |
+| 发布质量 | CI 流程、兼容矩阵、包与镜像清单、变更记录和校验值 | 从同一提交构建所有候选产物，完成安装、API 兼容、SDK 契约、端到端和敏感信息检查。任一必验项失败时阻止正式发布。 |
+
+### 26.9 V1.0 正式开源发行
+
+**工作。** 冻结一个候选版本，在全新环境按公开文档完成安装、接入、学习、复核与恢复演练。以同一发行清单关联下列七类交付物。
+
+| 交付物 | 发行内容与渠道 | 最终验收 |
+|---|---|---|
+| 1. Core | Python 可安装包、源码、内置 seed 模板 | 从发行包离线运行 V0.4.1 示例，重启后数据可读。 |
+| 2. SDK | PyPI 的 Python 客户端、npm 的 TypeScript 客户端、OpenAPI 文件 | 两种语言均能获取指导、提交经验、查询状态、核对版本和错误处理。Python 客户端可与 Core 同包发布。 |
+| 3. CLI | 可安装命令、帮助、配置与诊断指南 | 无需源码，在新项目完成初始化、查询和报告导出。 |
+| 4. Agent 接入 | MCP Server、Agent Skill、宿主配置样例与已验证版本列表 | 至少一个真实宿主完成 V0.5 全流程，未验证宿主单列。 |
+| 5. Server | 版本化容器镜像、Compose、配置样例、备份和升级工具 | 按 V0.9 完成首次部署、权限隔离、升级和恢复。 |
+| 6. Console | 与服务兼容的 Web 构建产物、审核与运维指南 | 从任务定位来源，完成审核和撤销，验证普通用户无法审批。 |
+| 7. Benchmark | 版本化数据、运行工具、逐题证据与报告 | 第三方能离线复算并按说明重跑真实实验，成功和失败样本均可查。 |
+
+**发布判定。** 新用户仅依赖发行物和文档，在满足已列前置条件后 10 分钟内拿到第一份本地指导。客服、编程和企业问答各有一个可运行的真实 Agent 示例。至少一个预先指定场景达到第 24 节的行为改善目标，其他场景如实列出结果与限制。隔离、审批、强制约束和恢复验收须全部通过。未达标时保留候选版并列出阻塞项。
+
+GitHub Release 统一列出源码标签、各包和镜像版本、下载地址、校验值、兼容矩阵、已知问题和回退步骤。随附许可证、贡献指南、变更记录、Quickstart、架构与 API 文档、接入示例、评测和运维手册。发布前由独立验收人记录各项结果与证据，发布后核对公开产物与已验收候选版的校验值。
+
+### 26.10 发行范围之外
+
+以下能力按需求另行规划，不作为 V1.0 的发布条件。默认存储为 SQLite，PostgreSQL、独立桌面客户端及托管云服务也不在本次发行承诺内。
 
 Graph cognition  
 Skill registry  
@@ -2179,14 +2457,12 @@ Memory provider adapters
 Evaluation platform adapters  
 Industry seed templates  
 Advanced risk policy  
-Visual dashboard  
 pgvector / Qdrant support  
 LangGraph adapter  
 CrewAI adapter  
 OpenAI Agents adapter  
 Mastra adapter  
 Vercel AI SDK adapter  
-exam history  
 prompt versioning  
 independent worker  
 Redis queue  

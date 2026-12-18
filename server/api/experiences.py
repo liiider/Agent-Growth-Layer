@@ -11,6 +11,7 @@ from server.models.experience import (
     ExperienceRead,
     ExperienceRetryResponse,
 )
+from server.models.tracking import EventRequest
 from server.storage.repositories import CognitionRepository, ExperienceRepository
 
 router = APIRouter(prefix="/v1/experiences", tags=["experiences"])
@@ -47,8 +48,9 @@ def create_experience(
     experience_repository: Annotated[ExperienceRepository, Depends(get_experience_repository)],
     extractor: Annotated[CognitionExtractor, Depends(get_extractor)],
 ) -> ExperienceCreateResponse:
-    experience_id = experience_repository.create(request)
-    background_tasks.add_task(extractor.extract, experience_id)
+    experience_id, created = experience_repository.create(request)
+    if created:
+        background_tasks.add_task(extractor.extract, experience_id)
     return ExperienceCreateResponse(
         experience_id=experience_id,
         status="received",
@@ -73,13 +75,14 @@ def retry_extraction(
     background_tasks: BackgroundTasks,
     experience_repository: Annotated[ExperienceRepository, Depends(get_experience_repository)],
     extractor: Annotated[CognitionExtractor, Depends(get_extractor)],
+    event: EventRequest | None = None,
 ) -> ExperienceRetryResponse:
     experience = experience_repository.get(experience_id)
     if experience is None:
         raise HTTPException(status_code=404, detail="Experience not found.")
 
-    experience_repository.set_extraction_status(experience_id, "retrying")
-    background_tasks.add_task(extractor.extract, experience_id)
+    if experience_repository.retry(experience, event or EventRequest()):
+        background_tasks.add_task(extractor.extract, experience_id)
     return ExperienceRetryResponse(
         experience_id=experience_id,
         extraction_status="retrying",

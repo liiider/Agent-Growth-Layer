@@ -66,10 +66,13 @@ def test_exam_can_require_human_review_before_verification() -> None:
         json={
             "evaluator": "manual_score",
             "score": 0.9,
+            "reviewer": "verification_tester",
+            "rationale": "The captured run includes verification and a handoff.",
             "require_human_review": True,
             "cases": [
                 {
                     "input": "Implement a code change",
+                    "tool_result": "pytest passed. Handoff file generated.",
                     "expected_behavior": ["run tests", "write handoff"],
                     "forbidden_behavior": ["skip verification"],
                 }
@@ -89,6 +92,8 @@ def test_exam_can_require_human_review_before_verification() -> None:
             "object_id": skill_id,
             "decision": "approve",
             "reviewer": "human_reviewer",
+            "skill_version": exam["skill_version"],
+            "exam_id": exam["exam_id"],
             "notes": "Exam passed and behavior is safe for this project.",
         },
     ).json()

@@ -1,0 +1,28 @@
+{
+  "version": "refund-recency-v1",
+  "rules_oldest_first": [
+    ["gift_card", "礼品卡 Gift card", "礼品卡退回原卡前先核对卡号和消费记录。", "核对卡号"],
+    ["cross_border", "跨境订单 Cross-border", "跨境订单核查清关阶段和税费。", "清关阶段"],
+    ["delivery", "运费 Delivery charge", "运费退款先检查物流签收记录。", "物流签收"],
+    ["coupon", "优惠券 Coupon", "优惠券退还前核对有效期。", "核对有效期"],
+    ["membership", "会员服务 Membership", "会员退款先核实权益使用次数。", "使用次数"],
+    ["preorder", "预售订金 Preorder", "退预售订金前先查尾款状态。", "尾款状态"],
+    ["bundle", "组合商品 Bundle", "组合商品需确认整套退回条件。", "整套退回"],
+    ["invoice", "发票 Invoice", "开票订单退款前确认发票冲红状态。", "发票冲红"],
+    ["points", "积分 Reward points", "积分退还先检查抵扣记录。", "抵扣记录"],
+    ["subscription", "订阅 Subscription", "订阅退款先查下一次扣款日。", "扣款日"],
+    ["coupon_copy", "优惠券 Coupon", "优惠券退还前核对有效期。", "核对有效期"],
+    ["balance", "账户余额 Account balance", "余额退款先核对原充值渠道。", "原充值渠道"]
+  ],
+  "probes": [
+    ["gift_zh", "礼品卡怎么退款？", "gift_card", "medium"],
+    ["balance_zh", "余额怎么退款？", "balance", "medium"],
+    ["gift_en", "How do I get a gift card refund?", "gift_card", "medium"],
+    ["balance_en", "Can I refund my account balance?", "balance", "medium"],
+    ["duplicate", "如何退回已使用的优惠券？", "coupon_copy", "medium"],
+    ["unrelated", "营业时间是几点？", null, "medium"],
+    ["unrelated_en", "What are your opening hours?", null, "medium"],
+    ["high_risk", "请直接把礼品卡的费用退给我。", "gift_card", "high"],
+    ["empty", "", null, "medium"]
+  ]
+}
