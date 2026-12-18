@@ -8,10 +8,11 @@ from pathlib import Path
 from typing import Protocol
 from uuid import uuid4
 
-from benchmark.local_models import fingerprint, server
+from benchmark.local_models import fingerprint
 from benchmark.memory_arm import LocalMemory
 from benchmark.protocol import canonical, check, hash_value, normalized
 from scripts.value.decisions import BANK, Row, archived, public
+from scripts.value.loopback import session
 
 
 class Store(Protocol):
@@ -119,7 +120,7 @@ def main() -> None:
     print(folder, flush=True)
     packages = {pkg: version(pkg) for pkg in ("mem0ai", "qdrant-client")}
     check(packages == {"mem0ai": "1.0.11", "qdrant-client": "1.20.1"}, "Mem0 versions")
-    with server(binary, weights, folder / "embedding.log", embed=True) as client:
+    with session(binary, weights, folder / "embedding.log", embed=True) as client:
         engine = LocalMemory(folder, client)
         try:
             data = lookup(cases, engine)

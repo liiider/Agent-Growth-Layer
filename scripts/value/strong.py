@@ -2,8 +2,6 @@
 
 import argparse
 import json
-import os
-import secrets
 from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -13,7 +11,7 @@ from uuid import uuid4
 import httpx
 
 from benchmark.calibration import ORDERS, task_text
-from benchmark.local_models import fingerprint, server
+from benchmark.local_models import fingerprint
 from benchmark.measure import Recorder
 from benchmark.protocol import canonical, check, hash_value
 from scripts.value.decisions import (
@@ -31,6 +29,7 @@ from scripts.value.decisions import (
     prompt_hash,
     public,
 )
+from scripts.value.loopback import session
 from scripts.value.memory import corpus, runtime
 from scripts.value.models import Choose, Menu, Prompt, compare, diagnose
 from scripts.value.semantic import score
@@ -163,20 +162,8 @@ def replay(bundle: Row, data: Row, spec: Row) -> Row:
 def recipient(root: Path, weights: Path, folder: Path) -> Iterator[httpx.Client]:
     binary, _ = runtime(root, "qwen")
     check(fingerprint(weights) == MODEL, "Unexpected 4B weights")
-    token = secrets.token_urlsafe(32)
-    previous = os.environ.get("LLAMA_API_KEY")
-    os.environ["LLAMA_API_KEY"] = token
-    try:
-        with server(binary, weights, folder / "model.log") as client:
-            check(client.get("/props").status_code == 401, "Authentication not enabled")
-            client.headers["Authorization"] = "Bearer " + token
-            client.get("/props").raise_for_status()
-            yield client
-    finally:
-        if previous is None:
-            os.environ.pop("LLAMA_API_KEY", None)
-        else:
-            os.environ["LLAMA_API_KEY"] = previous
+    with session(binary, weights, folder / "model.log") as client:
+        yield client
 
 
 def run(root: Path, weights: Path, out: Path, data: Row, spec: Row) -> Row:

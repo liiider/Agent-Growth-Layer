@@ -6,7 +6,6 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from benchmark.local_models import server
 from benchmark.measure import Recorder
 from benchmark.protocol import canonical, check, hash_value
 from scripts.behavior_metrics import CONFIG
@@ -21,6 +20,7 @@ from scripts.value.decisions import (
     public,
 )
 from scripts.value.drafts import STRESS, align, prompts
+from scripts.value.loopback import session
 from scripts.value.memory import runtime
 from scripts.value.models import Choose, Menu, Prompt
 from scripts.value.routing import clauses
@@ -153,7 +153,7 @@ def run(root: Path, name: str, out: Path, weights: Path | None, data: Row, spec:
         context = recipient(root, weights, folder)
     else:
         binary, local = runtime(root, name)
-        context = server(binary, local, folder / "model.log")
+        context = session(binary, local, folder / "model.log")
     with context as client, (folder / "calls.jsonl").open("x", encoding="utf8") as journal:
         recorder = Recorder(client, journal)
 

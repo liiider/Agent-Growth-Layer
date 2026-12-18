@@ -1,6 +1,7 @@
 """Pinned, transient loopback encoder. Never downloads or runs user-supplied executables."""
 
 import os
+import secrets
 import socket
 import subprocess
 import time
@@ -13,6 +14,7 @@ import httpx
 from benchmark.local_models import fingerprint
 from benchmark.protocol import check, hash_value
 from scripts.value.decisions import Row
+from scripts.value.loopback import authenticate
 from scripts.value.memory import runtime
 from scripts.value.routing import unit
 
@@ -32,11 +34,13 @@ def encoder(
         "--no-webui", "--parallel", "1", "--ctx-size", "512", "--threads", "6",
         "--threads-batch", "6", "--embedding", "--pooling", "cls",
     ]
+    token = secrets.token_urlsafe(32)
     with (folder / "encoder.log").open("xb") as output, httpx.Client(
         base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=45,
     ) as client:
         process = subprocess.Popen(
             args, cwd=folder, stdout=output, stderr=subprocess.STDOUT,
+            env={**os.environ, "LLAMA_API_KEY": token},
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
         try:
@@ -52,6 +56,7 @@ def encoder(
                 time.sleep(0.15)
             else:
                 raise TimeoutError("Local encoder did not start")
+            authenticate(client, token)
             yield client
         finally:
             if process.poll() is None:

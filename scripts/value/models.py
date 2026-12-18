@@ -8,7 +8,6 @@ from pathlib import Path
 from uuid import uuid4
 
 from benchmark.calibration import task_text
-from benchmark.local_models import server
 from benchmark.measure import Recorder
 from benchmark.protocol import canonical, check, hash_value, qualification
 from scripts.value.decisions import (
@@ -26,6 +25,7 @@ from scripts.value.decisions import (
     prompt_hash,
     public,
 )
+from scripts.value.loopback import session
 from scripts.value.memory import corpus, runtime, verify
 
 ARMS = "MLK"
@@ -147,7 +147,7 @@ def run(model: str, memory: Row, root: Path, out: Path) -> Row:
     folder = out / uuid4().hex
     folder.mkdir(parents=True)
     print(folder, flush=True)
-    with server(binary, weights, folder / "model.log") as client, (
+    with session(binary, weights, folder / "model.log") as client, (
         folder / "events.jsonl"
     ).open("x", encoding="utf8") as journal:
         engine = Recorder(client, journal)
