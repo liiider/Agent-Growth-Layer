@@ -54,7 +54,7 @@ def increment(candidate: Row, reference: Row, delta: float) -> bool:
             and candidate["f1"] >= reference["f1"])
 
 
-def _aligned(rule: Row, original: list[Row], new: list[Row]) -> Iterator[tuple[Row, Row]]:
+def aligned(rule: Row, original: list[Row], new: list[Row]) -> Iterator[tuple[Row, Row]]:
     by_id: dict[str, Row] = {}
     for row in original:
         by_id.setdefault(row["id"], {})[row["arm"]] = row
@@ -82,7 +82,7 @@ def measure(rule: Row, original: list[Row], new: list[Row]) -> Row:
     groups: dict[str, list[Row]] = {arm: [] for arm in ARMS}
     overall: dict[str, list[Row]] = {"B": [], "D": []}
     repeated = []
-    for old, group in _aligned(rule, original, new):
+    for old, group in aligned(rule, original, new):
         reference = group.get("B", old["S"])
         overall["B"].append(reference)
         overall["D"].append(group.get("D", reference))

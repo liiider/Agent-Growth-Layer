@@ -21,6 +21,7 @@ from scripts.value import (
     field_replay,
     handover,
     hosts,
+    impact,
     memory,
     models,
     robust_study,
@@ -150,7 +151,7 @@ class Checks:
                 and not harm}
 
     def costs(self) -> Row:
-        fixed, variable = {}, {}
+        fixed, variable, explained = {}, {}, {}
         for name in FILES:
             trial = self.read(name + "-cost")
             adjusted = self.read(name + "-adaptive")
@@ -161,7 +162,12 @@ class Checks:
             variable[name] = require_result(
                 adjusted, adaptive_answers.replay(adjusted, self.read("adaptive")),
             )
+            explained[name] = impact.explain(
+                name, self.read("ranking"), self.read("budgets"), self.read("adaptive"),
+                self.read(name + "-answers"), trial, adjusted,
+            )
         return {"fixed_calls": sum(v["calls"] for v in fixed.values()),
+                "impact": explained,
                 "adaptive_calls": sum(v["calls"] for v in variable.values()),
                 "fixed": [k for k, v in fixed.items() if v["savings"]],
                 "adaptive": [k for k, v in variable.items() if v["savings"]["B"]],
@@ -191,7 +197,8 @@ def main() -> None:
     elif not args.group:
         check_manifest(result, json.loads((RESULTS / "manifest.json").read_bytes()))
     print(len(result["files"]), "public files checked")
-    print(canonical(result["results"]))
+    print(canonical({k: {p: q for p, q in v.items() if p != "impact"}
+                     for k, v in result["results"].items()}))
 
 
 if __name__ == "__main__":
