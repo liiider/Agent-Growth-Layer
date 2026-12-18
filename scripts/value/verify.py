@@ -36,6 +36,7 @@ from scripts.value import (
     review_study,
     robust_study,
     semantic,
+    single,
     sparse,
     strong,
     transfer_evidence,
@@ -177,6 +178,17 @@ class Checks:
         return {"choices": count, "cleared_normal_and_stress": accepted, "selection": selection,
                 "stable_preferences": [k for k, v in selection.items() if v["stable"]]}
 
+    def single(self) -> Row:
+        data, spec = self.read("semantic"), strong.fields()
+        self.read("diagnostic-map")
+        observations = {name: preference.observations(
+            name, self.read(name + "-draft"), self.read("recipient"), data, spec,
+        ) for name in (*ARCHIVES, "strong")}
+        matrix = single.transfer(observations)
+        return {"selection": matrix, "stable": [
+            k for k, result in matrix.items() if all(v["signal"] for v in result[k].values())
+        ]}
+
     def short(self) -> Row:
         count, passed, harm = 0, [], []
         for name in FILES:
@@ -270,7 +282,7 @@ class Checks:
 
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
-    "challenge", "short", "costs", "effects", "followup", "sensitivity",
+    "challenge", "single", "short", "costs", "effects", "followup", "sensitivity",
 )
 
 
