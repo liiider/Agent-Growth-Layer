@@ -89,12 +89,15 @@ def summarize(cases: list[Row], rows: list[Row], group: str, arm: str) -> dict[s
 
 def vectors_from(cases: list[Row], evidence: Row) -> dict[str, Vector]:
     items = {s for values in material(cases).values() for s in values}
-    check(evidence["bank"] == BANK and evidence["encoder"] == BGE
-          and set(evidence["features"]) == {hash_value(text) for text in items},
-          "Incomplete features or wrong source")
+    check(evidence["bank"] == BANK and evidence["encoder"] == BGE, "Wrong source")
+    return decode_features(items, evidence["features"])
+
+
+def decode_features(items: set[str], features: Row) -> dict[str, Vector]:
+    check(set(features) == {hash_value(text) for text in items}, "Incomplete features")
     result: dict[str, Vector] = {}
     for text in items:
-        row = evidence["features"][hash_value(text)]
+        row = features[hash_value(text)]
         coords = row["ppm"]
         check(len(coords) == 512 and all(type(i) is int and abs(i) <= 1000000 for i in coords)
               and type(row["tokens"]) is int and 0 < row["tokens"] <= 512
