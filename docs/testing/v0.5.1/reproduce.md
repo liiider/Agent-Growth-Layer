@@ -31,6 +31,7 @@ python -B -m scripts.value.verify
 | `single` | [一次历史观察](single-plan.md)的 36 种排列组合、接手模型和例外比例。使用与 `drafts` 相同的原始选择 |
 | `short`、`costs`、`effects` | 短答逐题配对，精确匹配、词项 F1、时长、token、资料集齐和新增错误 |
 | `followup` | [有限复核后续验证](queue-answers-plan.md)中五个本地模型的依赖复查和 200 题配对短答 |
+| `calendar` | [LoCoMo 时间交接](time-plan.md)的样本排除、240 题七组配对、严格与日期等价计分、逐对话增减 |
 | `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
 **能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
@@ -79,19 +80,21 @@ $env:OPENBLAS_NUM_THREADS = "1"
 $env:MKL_NUM_THREADS = "1"
 foreach ($module in @("transfer_evidence","robust_study","budgets","sparse",
                        "amend_study","review_study","adaptive_study","effect_study","queue_study",
-                       "challenge_study","role_study","donors","peer_trial","split_study")) {
+                       "challenge_study","role_study","donors","peer_trial","split_study",
+                       "time_study")) {
     Invoke-AglStudy $module @("--out","$base/$module")
 }
 $first = Get-AglRun "$base/robust_study"
 $second = Get-AglRun "$base/adaptive_study"
 $third = Get-AglRun "$base/effect_study"
 $fourth = Get-AglRun "$base/queue_study"
+$dates = Get-AglRun "$base/time_study"
 Invoke-AglStudy gaps @("--out","$base/gaps")
 ```
 
 `gaps` 只重用本报告中封存的数值和缺证标记，无需训练库。其它步骤需要上面的原始数据或各步骤指定的依赖。
 
-四个输入目录分别包含独立的问题资料文件和判卷文件。输入文件中的候选片段按问题截取。原始语料、标注或排序发生变化会导致校验失败。对于本轮短答，生成端先逐题落盘，在关闭对应的模型进程以后才加载判卷文件。这里只是评测程序的数据分离，没有操作系统级答案隔离。
+五个输入目录分别包含独立的问题资料文件和判卷文件。输入文件中的候选片段按问题截取。原始语料、标注或排序发生变化会导致校验失败。对于本轮短答，生成端先逐题落盘，在关闭对应的模型进程以后才加载判卷文件。这里只是评测程序的数据分离，没有操作系统级答案隔离。
 
 复现两次收件箱试验时，分别在提交 `a9eef08` 和当前版本的独立项目副本运行 `peer_trial`。两次都生成 `peer.json`。归档时第二份命名为 `indexed.json`，保留旧版输出以便核对。实验脚本只写本次新建目录。
 
@@ -146,11 +149,12 @@ foreach ($name in @("hotpotqa","2wikimultihopqa","musique","locomo","longmemeval
 }
 Invoke-AglStudy adaptive_answers @("--weights",$model,"--inputs",$second,"--out","$base/adaptive")
 Invoke-AglStudy queue_answers @("--weights",$model,"--inputs",$fourth,"--out","$base/queue")
+Invoke-AglStudy time_answers @("--weights",$model,"--inputs",$dates,"--out","$base/time")
 ```
 
 每种来源、每个实验只接受完整的一轮记录。若进程失败，保留未完成的目录并按原条件重新开始受影响的整组。不能只挑错误题补跑。统一预算试验仅新增与原来不同的调用，用 `--original` 锁定同一批的基线。在某个来源不缩短且没有新调用时也输出计分文件。
 
-本机复核使用 `scripts.value.local_answers` 比对**同一次**运行的本地原件和公开副本，再用独立的 Unicode 分词、整数交集和分数比较逐题计分。示例命令为 `python -B -m scripts.value.local_answers --stage answers --inputs $first --out "$base/answers"`，另有 `effect`、`cost`、`adaptive` 与 `queue`。新实验的时长和审核 ID 等会变化，用新实验与本次公开副本比较应当报错。公开复算无法替代这一步。
+本机复核使用 `scripts.value.local_answers` 比对**同一次**运行的本地原件和公开副本，再用独立的 Unicode 分词、整数交集和分数比较逐题计分。示例命令为 `python -B -m scripts.value.local_answers --stage answers --inputs $first --out "$base/answers"`，另有 `effect`、`cost`、`adaptive`、`queue` 与 `time`。最后一组还从原始短答与参考中重新计算日期摘要。新实验的时长和审核 ID 等会变化，用新实验与本次公开副本比较应当报错。公开复算无法替代这一步。
 
 这条命令还在 `answers`、`effect` 和 `queue` 输出[片段变化统计](passages-plan.md)。两个字母依次是对照组和待评组。`count` 记录片段的顺序和内容变化。`gained` 和 `lost` 只计精确匹配发生变化的题，同时按材料变化、参考词是否出现和未匹配一侧的输出特征分类。这三类统计不能相加。没有输出的计数项为零。
 

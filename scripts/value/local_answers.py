@@ -10,7 +10,7 @@ from pathlib import Path
 
 from benchmark.datasets import FILES
 from benchmark.protocol import check, hash_value
-from scripts.value import adaptive_answers, answers, costing, effect, queue_study
+from scripts.value import adaptive_answers, answers, costing, effect, queue_study, time_answers
 from scripts.value.decisions import Row
 from scripts.value.robust_study import RESULTS
 
@@ -96,13 +96,15 @@ def passage_changes(
 
 
 def inspect_source(name: str, stage: str, inputs: Path, capture: Path) -> int:
-    selector = {"adaptive": "adaptive.json", "effect": "effect.json",
+    selector = {"adaptive": "adaptive.json", "effect": "effect.json", "time": "time.json",
                 "queue": "queue.json"}.get(stage, "robustness.json")
     host = json.loads((RESULTS / selector).read_bytes())
     locks = host["studies"][name]
     items = answers.verified(inputs / f"{name}-inputs.json", locks["inputs"])
     refs = answers.verified(inputs / f"{name}-references.json", locks["references"])
-    if stage == "adaptive":
+    if stage == "time":
+        requests = time_answers.schedule(items)
+    elif stage == "adaptive":
         requests = adaptive_answers.schedule(items, host["summary"][name])
     elif stage in ("effect", "queue"):
         requests = effect.schedule(items)
@@ -121,6 +123,12 @@ def inspect_source(name: str, stage: str, inputs: Path, capture: Path) -> int:
         with journal.open(encoding="utf8") as f:
             calls = [json.loads(line) for line in f]
     count = inspect_calls(requests, calls, archive["rows"], refs)
+    if stage == "time":
+        for public, call in zip(archive["rows"], calls, strict=True):
+            reference, = refs[public["id"]]
+            check(public["day_prediction"] == time_answers.day_digest(call["reply"])
+                  and public["day_reference"] == time_answers.day_digest(reference),
+                  "Different calendar day")
     pairs = {"answers": ["ST"], "effect": ["VM", "SM"], "queue": ["VM", "SM"]}
     for a, b in pairs.get(stage, []):
         result = passage_changes(items, refs, archive["rows"], a, b)
@@ -132,13 +140,15 @@ def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--inputs", type=Path, required=True)
     cli.add_argument("--out", type=Path, required=True)
-    cli.add_argument("--stage", choices=("answers", "cost", "adaptive", "effect", "queue"),
+    cli.add_argument("--stage", choices=("answers", "cost", "adaptive", "effect", "queue", "time"),
                      required=True)
     cli.add_argument("--source", choices=FILES, nargs="+")
     args = cli.parse_args()
     expected = list(effect.SIZES if args.stage == "effect" else FILES)
     if args.stage == "queue":
         expected = [queue_study.NAME]
+    if args.stage == "time":
+        expected = [time_answers.NAME]
     targets = args.source or expected
     check(len(set(targets)) == len(targets) and set(targets) <= set(expected), "Invalid sources")
     total = 0

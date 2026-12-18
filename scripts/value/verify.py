@@ -44,6 +44,8 @@ from scripts.value import (
     sparse,
     split_study,
     strong,
+    time_answers,
+    time_study,
     transfer_evidence,
 )
 from scripts.value.decisions import ARCHIVES, BANK, Row, archived, public
@@ -306,6 +308,16 @@ class Checks:
                 "reviewed": sum(v["limit"] for v in summary.values()),
                 "signal": sorted(k for k, v in summary.items() if v["signal"])}
 
+    def calendar(self) -> Row:
+        plan = self.read("time")
+        summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
+                                    self.read("adaptive"))
+        require_result(plan, summary)
+        trial = self.read(time_study.NAME + "-time")
+        stats = require_result(trial, time_answers.replay(trial, plan))
+        check(stats["calls"] == summary["calls"], "Different time study size")
+        return {k: stats[k] for k in ("calls", "procedure", "team", "ordinary")}
+
     def costs(self) -> Row:
         self.gaps()
         fixed, variable, explained = {}, {}, {}
@@ -338,7 +350,7 @@ class Checks:
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
-    "sensitivity", "donors", "splits", "gaps",
+    "sensitivity", "donors", "splits", "gaps", "calendar",
 )
 
 
