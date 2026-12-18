@@ -40,6 +40,45 @@ def cli(*args, body=None, error=None):
     return payload
 
 
+def test_retransmission_during_extraction_keeps_one_experience_and_reports_live_state(
+    project, monkeypatch
+):
+    from server.core.extractor import CognitionExtractor
+
+    event = dict(
+        task_id="patch",
+        run_id="a",
+        guidance_id=cli(*GUIDE)["id"],
+        event_id="record-once",
+        user_input="Verify the patch",
+        agent_output="Unverified",
+        feedback=RULE,
+        result_status="corrected",
+    )
+    original = CognitionExtractor._build_candidate
+    attempts = []
+
+    def retry_while_processing(extractor, experience):
+        # Pause after the receipt is durable, before there is a candidate to return.
+        attempts.append(experience.id)
+        assert len(attempts) == 1
+        assert cli("learn", body=event) == {
+            "experience_id": experience.id,
+            "extraction_status": "processing",
+            "cognition_ids": [],
+        }
+        cli("learn", body={**event, "feedback": "changed"}, error="conflict")
+        return original(extractor, experience)
+
+    monkeypatch.setattr(CognitionExtractor, "_build_candidate", retry_while_processing)
+    completed = cli("learn", body=event)
+    assert completed["extraction_status"] == "succeeded"
+    assert len(completed["cognition_ids"]) == 1
+    assert cli("learn", body=event) == completed
+    assert attempts == [completed["experience_id"]]
+    assert len(cli("experiences")["experiences"]) == 1
+
+
 def test_cli_publication_retries_and_revocation_survive_new_sessions(project):
     assert cli("doctor")["ok"]
     first = cli(*GUIDE)

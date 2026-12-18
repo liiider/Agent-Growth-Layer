@@ -2,11 +2,11 @@
 
 ## Access and scope
 
-V0.3.1 assumes one trusted local project per database. Start on loopback. The scope is the exact
+V0.5 assumes one trusted local project per database. Start on loopback. The scope is the exact
 triple `agent_id`, `domain`, `intent`. It selects data and cannot establish caller identity.
 
 Set a non-empty `AGL_AUDIT_TOKEN` to require `Authorization: Bearer <token>` on
-`/v1/audit/*`, feedback reads, skill version snapshots and exam evidence. The default is empty.
+`/v1/audit/*`, `POST /v1/evaluate`, feedback reads, skill version snapshots and exam evidence. The default is empty.
 Use `AgentGrowthClient(url, audit_token=...)` in Python or `new AgentGrowthClient(url, { auditToken })`
 in JavaScript. Only the `audit` resource sends this token. Ordinary resource reads and writes,
 including experience bodies, remain local and unauthenticated. Do not expose this version to a shared network.
@@ -26,6 +26,13 @@ is omitted. Each run permits one guidance response and one outcome. A retry of o
 returns `409` if any rule is no longer selectable. Start a new attempt in that case.
 Use letters, digits, underscores, dots, colons or hyphens in opaque IDs, up to 128 characters.
 Do not use personal data, URLs or credentials as IDs.
+
+Embedded, CLI and MCP retries return the same experience ID with the current extraction
+state. Overlapping calls can observe `queued` or `processing` before the first call finishes.
+Retry unchanged after completion and require `succeeded` before using cognition IDs.
+Replaying a receipt never schedules another extraction. For HTTP, inspect the stored
+experience with `GET /v1/experiences/{id}` and use the separate [retry endpoint](#retry-extraction)
+only when needed.
 
 ## Health
 
@@ -73,7 +80,7 @@ Abbreviated response, showing one example rule and omitting rendered skill conte
   "id": "guide_example",
   "task_id": "refund-42",
   "run_id": "attempt-42-1",
-  "policy_version": "scoped-recency-v1",
+  "policy_version": "scoped-recency-v2",
   "rules": [
     {
       "position": 0,
@@ -96,11 +103,49 @@ Abbreviated response, showing one example rule and omitting rendered skill conte
 Use the rendered instructions from `guidance`. High-risk requests exclude candidates.
 No LLM is called for selection. Supply both task IDs together or omit both for legacy calls.
 
-Seed skill selection is domain-aware:
+With `AGL_RETRIEVAL_STRATEGY=bm25`, `context.message` selects the most relevant eligible
+items under `scoped-bm25-v1`. An empty context or unavailable index falls back to scoped
+recency. A valid search without matches returns mandatory guidance only. The default
+limit is 10 per trust tier before deduplication. The default budget of 2,048 estimated
+tokens uses the rendered UTF-8 byte length divided by three, rounded up. Mandatory
+guidance survives an overrun. See `sources.guidance[].diagnostics` in the audit trace.
+
+Seed selection follows these rules.
 
 - Skills matching the requested `domain` are returned first.
 - `general` skills are included as fallback guidance.
 - Clearly unrelated domain-specific skills are excluded from the guidance response.
+
+## Evaluate recorded runs
+
+`POST /v1/evaluate` accepts a scope and named lists of recorded run IDs.
+
+```json
+{
+  "agent_id": "support_agent",
+  "domain": "customer_support",
+  "intent": "refund_question",
+  "groups": {"before": ["attempt-1"], "after": ["attempt-2"]}
+}
+```
+
+Use `client.audit.evaluate(**request)` in Python or `client.audit.evaluate(request)` in
+TypeScript. The same request works with `GrowthEngine.evaluate(**request)`. Up to 16
+groups of 500 runs are accepted. A run may occur only once across groups. Reports read
+one snapshot. They never execute code supplied in the request.
+
+Each entry under `groups` has sample, scored, passed, failed, timeout and error counts,
+`pass_rate`, failed run IDs and reasons, `missing_runs`, `missing_experiences` and
+`unknown_results`. The pass-rate denominator includes timeouts and errors, excludes
+unknown and missing outcomes and yields null when empty. Negative feedback can override a
+reported success. `missing_execution` counts recorded tasks without execution references.
+`injected` counts non-empty confirmations. An omitted confirmation increments
+`injection_unknown`, while an explicit empty list counts as known.
+
+The optional experience metadata booleans `human_edited` and `repeat_error` supply
+observations for `human_edits` and `repeat_errors`. A human correction or manual override
+also confirms an edit. Each returns `count`, `observed` and a nullable `rate`.
+Omission leaves the observation unknown. Compare with [the shared contract tests](../tests/test_embedded_engine.py).
 
 ## List Seed Skills
 
