@@ -1,0 +1,72 @@
+{
+  "client": "mcp 1.30.0",
+  "transport": "stdio",
+  "protocol": "2025-11-25",
+  "server": {
+    "name": "agent-growth",
+    "version": "0.5.0"
+  },
+  "tools": [
+    "get_guidance",
+    "record_experience",
+    "submit_feedback",
+    "search_skills",
+    "get_evidence",
+    "get_growth_report"
+  ],
+  "override_error": "invalid_request",
+  "guidance_id": "guide_104d04053848",
+  "guidance_retry_idempotent": true,
+  "foreign_error": "not_found",
+  "bad_link": "conflict",
+  "record": {
+    "experience_id": "exp_533bfc90131a",
+    "extraction_status": "succeeded",
+    "cognition_ids": [
+      "cog_9a12e09413c6"
+    ]
+  },
+  "record_retry_idempotent": true,
+  "feedback_id": "fb_aaefd73c4969",
+  "feedback_count": 1,
+  "search": {
+    "skills": []
+  },
+  "summary": {
+    "summary": {
+      "linked": 1,
+      "unlinked": 0,
+      "injection_unknown": 0,
+      "confirmed": 1
+    },
+    "groups": {
+      "recent": {
+        "samples": 1,
+        "scored": 1,
+        "passed": 1,
+        "failed": 0,
+        "pass_rate": 1.0,
+        "timeouts": 0,
+        "errors": 0,
+        "injected": 0,
+        "injection_unknown": 0,
+        "missing_execution": 0,
+        "human_edits": {
+          "count": 0,
+          "observed": 0,
+          "rate": null
+        },
+        "repeat_errors": {
+          "count": 0,
+          "observed": 0,
+          "rate": null
+        },
+        "missing_runs": [],
+        "missing_experiences": [],
+        "unknown_results": [],
+        "failures": []
+      }
+    }
+  },
+  "review_error": "invalid_request"
+}

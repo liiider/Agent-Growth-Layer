@@ -1,0 +1,319 @@
+{
+  "method": "sqlite-fts5-bm25-v1",
+  "sqlite": "3.49.1",
+  "limit": null,
+  "datasets": {
+    "hotpotqa": {
+      "sha256": {
+        "hotpotqa.json": "3ad9c0bcbf93f41d7004ca6007049c904d2605046b314a2f7ecfb379c64cba6d",
+        "hotpotqa_corpus.json": "9333647b922382776cd2cb02893b390d77984df85a91bfa8be411284978aca7d"
+      },
+      "total": 1000,
+      "scored": 1000,
+      "skipped": {},
+      "recall@5": 0.734,
+      "recall@10": 0.869,
+      "all@5": 0.507,
+      "all@10": 0.744,
+      "by_category": {
+        "bridge": {
+          "total": 811,
+          "scored": 811,
+          "skipped": {},
+          "recall@5": 0.7163995067817509,
+          "recall@10": 0.8446362515413071,
+          "all@5": 0.46979038224414305,
+          "all@10": 0.6966707768187423
+        },
+        "comparison": {
+          "total": 189,
+          "scored": 189,
+          "skipped": {},
+          "recall@5": 0.8095238095238095,
+          "recall@10": 0.9735449735449735,
+          "all@5": 0.6666666666666666,
+          "all@10": 0.9470899470899471
+        }
+      },
+      "cases_sha256": "cc62118ad50c1aab38658f6459ef783dcfadeae5f360762faed7d6b43c82bc5a"
+    },
+    "2wikimultihopqa": {
+      "sha256": {
+        "2wikimultihopqa.json": "895cba294064df0c3302c76847b1fc08d99b5619f7663dfaa3b65cd780f1cac4",
+        "2wikimultihopqa_corpus.json": "9d6e352952aafb18dab22bf8195039461321a44a949df902ae83bce134ad238a"
+      },
+      "total": 1000,
+      "scored": 1000,
+      "skipped": {},
+      "recall@5": 0.66325,
+      "recall@10": 0.71025,
+      "all@5": 0.333,
+      "all@10": 0.406,
+      "by_category": {
+        "compositional": {
+          "total": 413,
+          "scored": 413,
+          "skipped": {},
+          "recall@5": 0.5920096852300242,
+          "recall@10": 0.6331719128329297,
+          "all@5": 0.2009685230024213,
+          "all@10": 0.2711864406779661
+        },
+        "comparison": {
+          "total": 244,
+          "scored": 244,
+          "skipped": {},
+          "recall@5": 0.9323770491803278,
+          "recall@10": 0.9815573770491803,
+          "all@5": 0.8688524590163934,
+          "all@10": 0.9631147540983607
+        },
+        "bridge_comparison": {
+          "total": 235,
+          "scored": 235,
+          "skipped": {},
+          "recall@5": 0.5138297872340426,
+          "recall@10": 0.5457446808510639,
+          "all@5": 0.00851063829787234,
+          "all@10": 0.01276595744680851
+        },
+        "inference": {
+          "total": 108,
+          "scored": 108,
+          "skipped": {},
+          "recall@5": 0.6527777777777778,
+          "recall@10": 0.75,
+          "all@5": 0.3333333333333333,
+          "all@10": 0.5185185185185185
+        }
+      },
+      "cases_sha256": "64ceb09c4adc19cbebf31f9c2aaa6d630d5c371213a21947586f59afe7ec7726"
+    },
+    "musique": {
+      "sha256": {
+        "musique.json": "98ed4e21d3076532f6388d42320fb809599c63a0d8dffca8ece5e41922be6b46",
+        "musique_corpus.json": "73157a03ce3f0b1a5673dd5dc12bb970c24976dbffc688af9eecdd758c97ffcb"
+      },
+      "total": 1000,
+      "scored": 1000,
+      "skipped": {},
+      "recall@5": 0.45675,
+      "recall@10": 0.5289166666666666,
+      "all@5": 0.104,
+      "all@10": 0.168,
+      "by_category": {
+        "2hop": {
+          "total": 518,
+          "scored": 518,
+          "skipped": {},
+          "recall@5": 0.5328185328185329,
+          "recall@10": 0.5945945945945946,
+          "all@5": 0.19305019305019305,
+          "all@10": 0.277992277992278
+        },
+        "3hop1": {
+          "total": 243,
+          "scored": 243,
+          "skipped": {},
+          "recall@5": 0.3950617283950617,
+          "recall@10": 0.48696844993141286,
+          "all@5": 0.012345679012345678,
+          "all@10": 0.06172839506172839
+        },
+        "4hop2": {
+          "total": 27,
+          "scored": 27,
+          "skipped": {},
+          "recall@5": 0.2037037037037037,
+          "recall@10": 0.25,
+          "all@5": 0.0,
+          "all@10": 0.0
+        },
+        "4hop1": {
+          "total": 108,
+          "scored": 108,
+          "skipped": {},
+          "recall@5": 0.2847222222222222,
+          "recall@10": 0.3611111111111111,
+          "all@5": 0.0,
+          "all@10": 0.009259259259259259
+        },
+        "4hop3": {
+          "total": 31,
+          "scored": 31,
+          "skipped": {},
+          "recall@5": 0.43548387096774194,
+          "recall@10": 0.5,
+          "all@5": 0.0,
+          "all@10": 0.0
+        },
+        "3hop2": {
+          "total": 73,
+          "scored": 73,
+          "skipped": {},
+          "recall@5": 0.4794520547945205,
+          "recall@10": 0.5662100456621004,
+          "all@5": 0.0136986301369863,
+          "all@10": 0.1095890410958904
+        }
+      },
+      "cases_sha256": "99dc026f6ddeb83e54d8374ae820d4230f522a61a600e560de5cd5e8e49fcc28"
+    },
+    "locomo": {
+      "sha256": {
+        "locomo10.json": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4"
+      },
+      "total": 1986,
+      "scored": 1527,
+      "skipped": {
+        "no_evidence": 4,
+        "invalid_evidence": 9,
+        "adversarial": 446
+      },
+      "recall@5": 0.4860407455508333,
+      "recall@10": 0.5602040643085124,
+      "all@5": 0.44793713163064836,
+      "all@10": 0.5121152586771447,
+      "by_category": {
+        "2": {
+          "total": 321,
+          "scored": 320,
+          "skipped": {
+            "invalid_evidence": 1
+          },
+          "recall@5": 0.5919270833333333,
+          "recall@10": 0.66015625,
+          "all@5": 0.565625,
+          "all@10": 0.628125
+        },
+        "3": {
+          "total": 96,
+          "scored": 89,
+          "skipped": {
+            "no_evidence": 4,
+            "invalid_evidence": 3
+          },
+          "recall@5": 0.21133509583608723,
+          "recall@10": 0.2644304912976427,
+          "all@5": 0.14606741573033707,
+          "all@10": 0.1797752808988764
+        },
+        "1": {
+          "total": 282,
+          "scored": 278,
+          "skipped": {
+            "invalid_evidence": 4
+          },
+          "recall@5": 0.16292108486826395,
+          "recall@10": 0.25892311441345894,
+          "all@5": 0.04316546762589928,
+          "all@10": 0.09712230215827339
+        },
+        "4": {
+          "total": 841,
+          "scored": 840,
+          "skipped": {
+            "invalid_evidence": 1
+          },
+          "recall@5": 0.5817460317460318,
+          "recall@10": 0.6531746031746031,
+          "all@5": 0.569047619047619,
+          "all@10": 0.6404761904761904
+        },
+        "5": {
+          "total": 446,
+          "scored": 0,
+          "skipped": {
+            "adversarial": 446
+          },
+          "recall@5": null,
+          "recall@10": null,
+          "all@5": null,
+          "all@10": null
+        }
+      },
+      "cases_sha256": "8c030c5752db1c770519cd696481814c8c42d94e3ffbf122b0e378421a804f12"
+    },
+    "longmemeval": {
+      "sha256": {
+        "longmemeval_s_cleaned.json": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442"
+      },
+      "total": 500,
+      "scored": 470,
+      "skipped": {
+        "abstention": 30
+      },
+      "recall@5": 0.9171276595744681,
+      "recall@10": 0.955709219858156,
+      "all@5": 0.8361702127659575,
+      "all@10": 0.9085106382978724,
+      "by_category": {
+        "single-session-user": {
+          "total": 70,
+          "scored": 64,
+          "skipped": {
+            "abstention": 6
+          },
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "all@5": 1.0,
+          "all@10": 1.0
+        },
+        "multi-session": {
+          "total": 133,
+          "scored": 121,
+          "skipped": {
+            "abstention": 12
+          },
+          "recall@5": 0.8442148760330579,
+          "recall@10": 0.9056473829201102,
+          "all@5": 0.6776859504132231,
+          "all@10": 0.8016528925619835
+        },
+        "single-session-preference": {
+          "total": 30,
+          "scored": 30,
+          "skipped": {},
+          "recall@5": 0.8666666666666667,
+          "recall@10": 0.9666666666666667,
+          "all@5": 0.8666666666666667,
+          "all@10": 0.9666666666666667
+        },
+        "temporal-reasoning": {
+          "total": 133,
+          "scored": 127,
+          "skipped": {
+            "abstention": 6
+          },
+          "recall@5": 0.8811023622047245,
+          "recall@10": 0.9377952755905511,
+          "all@5": 0.7480314960629921,
+          "all@10": 0.8661417322834646
+        },
+        "knowledge-update": {
+          "total": 78,
+          "scored": 72,
+          "skipped": {
+            "abstention": 6
+          },
+          "recall@5": 0.9861111111111112,
+          "recall@10": 0.9930555555555556,
+          "all@5": 0.9722222222222222,
+          "all@10": 0.9861111111111112
+        },
+        "single-session-assistant": {
+          "total": 56,
+          "scored": 56,
+          "skipped": {},
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "all@5": 1.0,
+          "all@10": 1.0
+        }
+      },
+      "cases_sha256": "54759d33478a9fb8e99436794fde52b392c58c4de1468470e9b5e6a58c04c8bb"
+    }
+  },
+  "raw_sha256": "fcf2de852d2f55eb1ae4095889e8290b10b79ccdaf055131c2d9e9269e1cda0b",
+  "all_cases_match_previous_retrieval_baseline": true
+}

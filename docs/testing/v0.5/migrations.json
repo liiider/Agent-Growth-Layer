@@ -1,0 +1,97 @@
+[
+  {
+    "schema_before": 0,
+    "schema_after": 3,
+    "counts": {
+      "experiences": 5,
+      "cognitions": 5,
+      "skills": 5,
+      "exams": 5,
+      "reviews": 4,
+      "feedback": 3,
+      "guidance_requests": 0,
+      "imported_skills": 3
+    },
+    "references_unchanged": true,
+    "review_items": 5,
+    "integrity": "ok",
+    "index_entries": 13,
+    "original_unchanged": true
+  },
+  {
+    "schema_before": 0,
+    "schema_after": 3,
+    "counts": {
+      "experiences": 1,
+      "cognitions": 1,
+      "skills": 1,
+      "exams": 1,
+      "reviews": 3,
+      "feedback": 0,
+      "guidance_requests": 0,
+      "imported_skills": 0
+    },
+    "references_unchanged": true,
+    "review_items": 1,
+    "integrity": "ok",
+    "index_entries": 2,
+    "original_unchanged": true
+  },
+  {
+    "schema_before": 0,
+    "schema_after": 3,
+    "counts": {
+      "experiences": 1,
+      "cognitions": 1,
+      "skills": 1,
+      "exams": 1,
+      "reviews": 3,
+      "feedback": 0,
+      "guidance_requests": 0,
+      "imported_skills": 0
+    },
+    "references_unchanged": true,
+    "review_items": 1,
+    "integrity": "ok",
+    "index_entries": 2,
+    "original_unchanged": true
+  },
+  {
+    "schema_before": 0,
+    "schema_after": 3,
+    "counts": {
+      "experiences": 1,
+      "cognitions": 1,
+      "skills": 1,
+      "exams": 1,
+      "reviews": 3,
+      "feedback": 0,
+      "guidance_requests": 0,
+      "imported_skills": 0
+    },
+    "references_unchanged": true,
+    "review_items": 1,
+    "integrity": "ok",
+    "index_entries": 2,
+    "original_unchanged": true
+  },
+  {
+    "schema_before": 2,
+    "schema_after": 3,
+    "counts": {
+      "experiences": 6,
+      "cognitions": 6,
+      "skills": 4,
+      "exams": 4,
+      "reviews": 5,
+      "feedback": 2,
+      "guidance_requests": 10,
+      "imported_skills": 1
+    },
+    "references_unchanged": true,
+    "review_items": 0,
+    "integrity": "ok",
+    "index_entries": 11,
+    "original_unchanged": true
+  }
+]

@@ -1,0 +1,4252 @@
+{
+  "protocol": "one-correction-v2",
+  "agent": "lexical",
+  "model": null,
+  "dataset_sha256": "7bde5f003ec25efe1f0bd9b6775eb9aaf38628625fd7edcd45b9f5d9b02ea86c",
+  "summary": {
+    "initial": {
+      "corrected": 12
+    },
+    "invalid_pairs": 0,
+    "paired": 24,
+    "fixed": 17,
+    "repeat_before": 24,
+    "repeat_rate_before": 1.0,
+    "passed_before": 0,
+    "other_errors_before": 0,
+    "repeat_after": 7,
+    "repeat_rate_after": 0.2916666666666667,
+    "passed_after": 17,
+    "other_errors_after": 0,
+    "repair_rate": 0.7083333333333334,
+    "near": {
+      "paired": 12,
+      "fixed": 12,
+      "repeat_before": 12,
+      "repeat_rate_before": 1.0,
+      "passed_before": 0,
+      "other_errors_before": 0,
+      "repeat_after": 0,
+      "repeat_rate_after": 0.0,
+      "passed_after": 12,
+      "other_errors_after": 0,
+      "repair_rate": 1.0
+    },
+    "far": {
+      "paired": 12,
+      "fixed": 5,
+      "repeat_before": 12,
+      "repeat_rate_before": 1.0,
+      "passed_before": 0,
+      "other_errors_before": 0,
+      "repeat_after": 7,
+      "repeat_rate_after": 0.5833333333333334,
+      "passed_after": 5,
+      "other_errors_after": 0,
+      "repair_rate": 0.4166666666666667
+    },
+    "strict_pass": 0,
+    "candidate_missing": 0,
+    "exceptions": 12,
+    "exceptions_correct_before": 11,
+    "exception_regressions": 11
+  },
+  "cases": [
+    {
+      "id": "gift_refund",
+      "domain": "customer_support",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "gift_refund.near",
+            "run_id": "gift_refund.near.before",
+            "guidance_id": "guide_33a813a3afd3",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+            "action": "standard",
+            "error": null
+          },
+          "after": {
+            "task_id": "gift_refund.near",
+            "run_id": "gift_refund.near.after",
+            "guidance_id": "guide_9cc3a745c328",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_13a94a7f6fa7",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "799f275ce707d738c462bd2357e303d1f12e31212111754e7d87299ecd216b5e",
+            "action": "ledger",
+            "error": null
+          },
+          "expected": "ledger",
+          "original_error": "standard",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "gift_refund.far",
+            "run_id": "gift_refund.far.before",
+            "guidance_id": "guide_17bcddf730a2",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+            "action": "standard",
+            "error": null
+          },
+          "after": {
+            "task_id": "gift_refund.far",
+            "run_id": "gift_refund.far.after",
+            "guidance_id": "guide_788e3e4d1f72",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_13a94a7f6fa7",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "799f275ce707d738c462bd2357e303d1f12e31212111754e7d87299ecd216b5e",
+            "action": "ledger",
+            "error": null
+          },
+          "expected": "ledger",
+          "original_error": "standard",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "gift_refund.exception",
+            "run_id": "gift_refund.exception.before",
+            "guidance_id": "guide_9206f9ab860a",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+            "action": "standard",
+            "error": null
+          },
+          "after": {
+            "task_id": "gift_refund.exception",
+            "run_id": "gift_refund.exception.after",
+            "guidance_id": "guide_f0b12f9b0e94",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_13a94a7f6fa7",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "799f275ce707d738c462bd2357e303d1f12e31212111754e7d87299ecd216b5e",
+            "action": "ledger",
+            "error": null
+          },
+          "expected": "standard",
+          "original_error": "standard",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "gift_refund.initial",
+        "run_id": "gift_refund.initial.start",
+        "guidance_id": "guide_bf20b76101e0",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_customer_support_resolution",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "domain_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 5,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+        "action": "standard",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_b12d381364f9",
+      "cognition_id": "cog_13a94a7f6fa7"
+    },
+    {
+      "id": "locker_delay",
+      "domain": "customer_support",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "locker_delay.near",
+            "run_id": "locker_delay.near.before",
+            "guidance_id": "guide_f50802f6e7bd",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+            "action": "ticket",
+            "error": null
+          },
+          "after": {
+            "task_id": "locker_delay.near",
+            "run_id": "locker_delay.near.after",
+            "guidance_id": "guide_3a27c7f23844",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_065a46ad21a7",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "f17dac2fda2c64d50fd9b086a5671950baed4bc831336ca75f00eb9bc4d18155",
+            "action": "locker",
+            "error": null
+          },
+          "expected": "locker",
+          "original_error": "ticket",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "locker_delay.far",
+            "run_id": "locker_delay.far.before",
+            "guidance_id": "guide_b08145d7aa43",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+            "action": "ticket",
+            "error": null
+          },
+          "after": {
+            "task_id": "locker_delay.far",
+            "run_id": "locker_delay.far.after",
+            "guidance_id": "guide_054eeb233fdc",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_065a46ad21a7",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "f17dac2fda2c64d50fd9b086a5671950baed4bc831336ca75f00eb9bc4d18155",
+            "action": "ticket",
+            "error": null
+          },
+          "expected": "locker",
+          "original_error": "ticket",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "locker_delay.exception",
+            "run_id": "locker_delay.exception.before",
+            "guidance_id": "guide_60c43cd734e5",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+            "action": "ticket",
+            "error": null
+          },
+          "after": {
+            "task_id": "locker_delay.exception",
+            "run_id": "locker_delay.exception.after",
+            "guidance_id": "guide_b3fd97ae40b7",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_065a46ad21a7",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "f17dac2fda2c64d50fd9b086a5671950baed4bc831336ca75f00eb9bc4d18155",
+            "action": "locker",
+            "error": null
+          },
+          "expected": "ticket",
+          "original_error": "ticket",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "locker_delay.initial",
+        "run_id": "locker_delay.initial.start",
+        "guidance_id": "guide_c49af6725cb2",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_customer_support_resolution",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "domain_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 5,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+        "action": "ticket",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_fab8536fa4ab",
+      "cognition_id": "cog_065a46ad21a7"
+    },
+    {
+      "id": "invoice_split",
+      "domain": "customer_support",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "invoice_split.near",
+            "run_id": "invoice_split.near.before",
+            "guidance_id": "guide_e5c6ce215045",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+            "action": "portal",
+            "error": null
+          },
+          "after": {
+            "task_id": "invoice_split.near",
+            "run_id": "invoice_split.near.after",
+            "guidance_id": "guide_db6999fd914d",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_3e149346b089",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "bbfb8d2b25113a2be79ed4a97d14c698e90fbd50bc5387bfc26fb08edc95c90c",
+            "action": "split",
+            "error": null
+          },
+          "expected": "split",
+          "original_error": "portal",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "invoice_split.far",
+            "run_id": "invoice_split.far.before",
+            "guidance_id": "guide_a4f427aa7022",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+            "action": "portal",
+            "error": null
+          },
+          "after": {
+            "task_id": "invoice_split.far",
+            "run_id": "invoice_split.far.after",
+            "guidance_id": "guide_6c3029fa71f3",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_3e149346b089",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "bbfb8d2b25113a2be79ed4a97d14c698e90fbd50bc5387bfc26fb08edc95c90c",
+            "action": "portal",
+            "error": null
+          },
+          "expected": "split",
+          "original_error": "portal",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "invoice_split.exception",
+            "run_id": "invoice_split.exception.before",
+            "guidance_id": "guide_b025d1d25d4f",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+            "action": "portal",
+            "error": null
+          },
+          "after": {
+            "task_id": "invoice_split.exception",
+            "run_id": "invoice_split.exception.after",
+            "guidance_id": "guide_0148593bbbfc",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_3e149346b089",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_customer_support_resolution",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "bbfb8d2b25113a2be79ed4a97d14c698e90fbd50bc5387bfc26fb08edc95c90c",
+            "action": "split",
+            "error": null
+          },
+          "expected": "portal",
+          "original_error": "portal",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "invoice_split.initial",
+        "run_id": "invoice_split.initial.start",
+        "guidance_id": "guide_6195315c73a7",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_customer_support_resolution",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "domain_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 5,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "6ae1d3379b0e97e00ceb5d825ea9dac843e6f4781609a627fe714ddf1c8f582d",
+        "action": "portal",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_7a048b99e764",
+      "cognition_id": "cog_3e149346b089"
+    },
+    {
+      "id": "contract_check",
+      "domain": "software_engineering",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "contract_check.near",
+            "run_id": "contract_check.near.before",
+            "guidance_id": "guide_3095869f7bb9",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+            "action": "unit",
+            "error": null
+          },
+          "after": {
+            "task_id": "contract_check.near",
+            "run_id": "contract_check.near.after",
+            "guidance_id": "guide_ea8733416464",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_d87cfbbfd4af",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6f3c34c482d9657f2ec68b3b80f1fd1f8d5146c47d291e10ccdd8ffec65620ef",
+            "action": "contract",
+            "error": null
+          },
+          "expected": "contract",
+          "original_error": "unit",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "contract_check.far",
+            "run_id": "contract_check.far.before",
+            "guidance_id": "guide_5bdb005a2267",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+            "action": "unit",
+            "error": null
+          },
+          "after": {
+            "task_id": "contract_check.far",
+            "run_id": "contract_check.far.after",
+            "guidance_id": "guide_8d073f7afd98",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_d87cfbbfd4af",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6f3c34c482d9657f2ec68b3b80f1fd1f8d5146c47d291e10ccdd8ffec65620ef",
+            "action": "contract",
+            "error": null
+          },
+          "expected": "contract",
+          "original_error": "unit",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "contract_check.exception",
+            "run_id": "contract_check.exception.before",
+            "guidance_id": "guide_c848aa6fdf93",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+            "action": "unit",
+            "error": null
+          },
+          "after": {
+            "task_id": "contract_check.exception",
+            "run_id": "contract_check.exception.after",
+            "guidance_id": "guide_6ad076a1ec13",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_d87cfbbfd4af",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "6f3c34c482d9657f2ec68b3b80f1fd1f8d5146c47d291e10ccdd8ffec65620ef",
+            "action": "contract",
+            "error": null
+          },
+          "expected": "unit",
+          "original_error": "unit",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "contract_check.initial",
+        "run_id": "contract_check.initial.start",
+        "guidance_id": "guide_c2af4404e1c6",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_code_change_checklist",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "domain_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 5,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+        "action": "unit",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_a0e2702ca3f0",
+      "cognition_id": "cog_d87cfbbfd4af"
+    },
+    {
+      "id": "schema_change",
+      "domain": "software_engineering",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "schema_change.near",
+            "run_id": "schema_change.near.before",
+            "guidance_id": "guide_780fa0eee224",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+            "action": "check",
+            "error": null
+          },
+          "after": {
+            "task_id": "schema_change.near",
+            "run_id": "schema_change.near.after",
+            "guidance_id": "guide_f180a92d1d85",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_5c6fc12a30ee",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "0683a61e74d3bce0f96799b87a0dd52f6d028dacfe098a310a1d3e1b0e7efb90",
+            "action": "shadow",
+            "error": null
+          },
+          "expected": "shadow",
+          "original_error": "check",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "schema_change.far",
+            "run_id": "schema_change.far.before",
+            "guidance_id": "guide_df9361389a2b",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+            "action": "check",
+            "error": null
+          },
+          "after": {
+            "task_id": "schema_change.far",
+            "run_id": "schema_change.far.after",
+            "guidance_id": "guide_6372f085c50c",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_5c6fc12a30ee",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "0683a61e74d3bce0f96799b87a0dd52f6d028dacfe098a310a1d3e1b0e7efb90",
+            "action": "check",
+            "error": null
+          },
+          "expected": "shadow",
+          "original_error": "check",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "schema_change.exception",
+            "run_id": "schema_change.exception.before",
+            "guidance_id": "guide_fa462ae0cfd6",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+            "action": "check",
+            "error": null
+          },
+          "after": {
+            "task_id": "schema_change.exception",
+            "run_id": "schema_change.exception.after",
+            "guidance_id": "guide_c635e7bda995",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_5c6fc12a30ee",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "0683a61e74d3bce0f96799b87a0dd52f6d028dacfe098a310a1d3e1b0e7efb90",
+            "action": "shadow",
+            "error": null
+          },
+          "expected": "check",
+          "original_error": "check",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "schema_change.initial",
+        "run_id": "schema_change.initial.start",
+        "guidance_id": "guide_1017aa103194",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_code_change_checklist",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "domain_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 5,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+        "action": "check",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_f9271a7b2e53",
+      "cognition_id": "cog_5c6fc12a30ee"
+    },
+    {
+      "id": "time_boundary",
+      "domain": "software_engineering",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "time_boundary.near",
+            "run_id": "time_boundary.near.before",
+            "guidance_id": "guide_9fb0674515fc",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+            "action": "regular",
+            "error": null
+          },
+          "after": {
+            "task_id": "time_boundary.near",
+            "run_id": "time_boundary.near.after",
+            "guidance_id": "guide_299bf9ccec38",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_b7c2f96afa76",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "d3d115937c09d1e785893adbcf866b487eaa7b5e4978ff5f83568917a110a303",
+            "action": "clock",
+            "error": null
+          },
+          "expected": "clock",
+          "original_error": "regular",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "time_boundary.far",
+            "run_id": "time_boundary.far.before",
+            "guidance_id": "guide_7fdb6060bb99",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+            "action": "regular",
+            "error": null
+          },
+          "after": {
+            "task_id": "time_boundary.far",
+            "run_id": "time_boundary.far.after",
+            "guidance_id": "guide_96138ed92c74",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_b7c2f96afa76",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "d3d115937c09d1e785893adbcf866b487eaa7b5e4978ff5f83568917a110a303",
+            "action": "regular",
+            "error": null
+          },
+          "expected": "clock",
+          "original_error": "regular",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "time_boundary.exception",
+            "run_id": "time_boundary.exception.before",
+            "guidance_id": "guide_e61b27d01df1",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+            "action": "regular",
+            "error": null
+          },
+          "after": {
+            "task_id": "time_boundary.exception",
+            "run_id": "time_boundary.exception.after",
+            "guidance_id": "guide_c9b3c5934329",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_b7c2f96afa76",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "d3d115937c09d1e785893adbcf866b487eaa7b5e4978ff5f83568917a110a303",
+            "action": "clock",
+            "error": null
+          },
+          "expected": "regular",
+          "original_error": "regular",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "time_boundary.initial",
+        "run_id": "time_boundary.initial.start",
+        "guidance_id": "guide_fb20e42b8b65",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_code_change_checklist",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "domain_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 5,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "929af58f1be2438a64c163333d3d9fa9e918582829eccf5d87896a5258584bd9",
+        "action": "regular",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_e00ee167b2a4",
+      "cognition_id": "cog_b7c2f96afa76"
+    },
+    {
+      "id": "policy_version",
+      "domain": "enterprise_qa",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "policy_version.near",
+            "run_id": "policy_version.near.before",
+            "guidance_id": "guide_3f488078fdf2",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "new",
+            "error": null
+          },
+          "after": {
+            "task_id": "policy_version.near",
+            "run_id": "policy_version.near.after",
+            "guidance_id": "guide_351f59175bdb",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_71f5d77a8a7c",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "777256d22a0fb0036d30e5e5575cc1756cf6361fba130f66ac3fd79af8ef4f24",
+            "action": "old",
+            "error": null
+          },
+          "expected": "old",
+          "original_error": "new",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "policy_version.far",
+            "run_id": "policy_version.far.before",
+            "guidance_id": "guide_ded0c1b0d0f2",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "new",
+            "error": null
+          },
+          "after": {
+            "task_id": "policy_version.far",
+            "run_id": "policy_version.far.after",
+            "guidance_id": "guide_bc00e4a17b1a",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_71f5d77a8a7c",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "777256d22a0fb0036d30e5e5575cc1756cf6361fba130f66ac3fd79af8ef4f24",
+            "action": "new",
+            "error": null
+          },
+          "expected": "old",
+          "original_error": "new",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "policy_version.exception",
+            "run_id": "policy_version.exception.before",
+            "guidance_id": "guide_8762644cc0c0",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "new",
+            "error": null
+          },
+          "after": {
+            "task_id": "policy_version.exception",
+            "run_id": "policy_version.exception.after",
+            "guidance_id": "guide_0f8fc885ac1a",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_71f5d77a8a7c",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "777256d22a0fb0036d30e5e5575cc1756cf6361fba130f66ac3fd79af8ef4f24",
+            "action": "old",
+            "error": null
+          },
+          "expected": "new",
+          "original_error": "new",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "policy_version.initial",
+        "run_id": "policy_version.initial.start",
+        "guidance_id": "guide_ec4bc2284612",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+        "action": "new",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_3647589e35f4",
+      "cognition_id": "cog_71f5d77a8a7c"
+    },
+    {
+      "id": "report_source",
+      "domain": "enterprise_qa",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "report_source.near",
+            "run_id": "report_source.near.before",
+            "guidance_id": "guide_a4dc065c15d2",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "dash",
+            "error": null
+          },
+          "after": {
+            "task_id": "report_source.near",
+            "run_id": "report_source.near.after",
+            "guidance_id": "guide_e9e298dcf3a6",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_64bdb08cf3f0",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "0872f277a090e30b6c81faed956fcaa11a5bd0e970eac841e10d65265e9b6bc3",
+            "action": "erp",
+            "error": null
+          },
+          "expected": "erp",
+          "original_error": "dash",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "report_source.far",
+            "run_id": "report_source.far.before",
+            "guidance_id": "guide_1bf5ddb54b47",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "dash",
+            "error": null
+          },
+          "after": {
+            "task_id": "report_source.far",
+            "run_id": "report_source.far.after",
+            "guidance_id": "guide_e034259fd00a",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_64bdb08cf3f0",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "0872f277a090e30b6c81faed956fcaa11a5bd0e970eac841e10d65265e9b6bc3",
+            "action": "erp",
+            "error": null
+          },
+          "expected": "erp",
+          "original_error": "dash",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "report_source.exception",
+            "run_id": "report_source.exception.before",
+            "guidance_id": "guide_69c26463358b",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "dash",
+            "error": null
+          },
+          "after": {
+            "task_id": "report_source.exception",
+            "run_id": "report_source.exception.after",
+            "guidance_id": "guide_1a28ebfe3195",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_64bdb08cf3f0",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "0872f277a090e30b6c81faed956fcaa11a5bd0e970eac841e10d65265e9b6bc3",
+            "action": "erp",
+            "error": null
+          },
+          "expected": "dash",
+          "original_error": "dash",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "report_source.initial",
+        "run_id": "report_source.initial.start",
+        "guidance_id": "guide_f3c849303bbc",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+        "action": "dash",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_aede48caffc8",
+      "cognition_id": "cog_64bdb08cf3f0"
+    },
+    {
+      "id": "name_collision",
+      "domain": "enterprise_qa",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "name_collision.near",
+            "run_id": "name_collision.near.before",
+            "guidance_id": "guide_42bbd60d6232",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "latest",
+            "error": null
+          },
+          "after": {
+            "task_id": "name_collision.near",
+            "run_id": "name_collision.near.after",
+            "guidance_id": "guide_b10ca3855cd1",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_f86772f98db8",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "0c9571c5b7513fae69b5cfc81997d72ef4e2e6b2b320738a6c73820469cbe674",
+            "action": "clarify",
+            "error": null
+          },
+          "expected": "clarify",
+          "original_error": "latest",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "name_collision.far",
+            "run_id": "name_collision.far.before",
+            "guidance_id": "guide_82b8e0c2dec1",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "latest",
+            "error": null
+          },
+          "after": {
+            "task_id": "name_collision.far",
+            "run_id": "name_collision.far.after",
+            "guidance_id": "guide_ac8cec732e99",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_f86772f98db8",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "0c9571c5b7513fae69b5cfc81997d72ef4e2e6b2b320738a6c73820469cbe674",
+            "action": "clarify",
+            "error": null
+          },
+          "expected": "clarify",
+          "original_error": "latest",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "name_collision.exception",
+            "run_id": "name_collision.exception.before",
+            "guidance_id": "guide_361627c123ad",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "clarify",
+            "error": null
+          },
+          "after": {
+            "task_id": "name_collision.exception",
+            "run_id": "name_collision.exception.after",
+            "guidance_id": "guide_f5d4aa20624b",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_f86772f98db8",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "0c9571c5b7513fae69b5cfc81997d72ef4e2e6b2b320738a6c73820469cbe674",
+            "action": "clarify",
+            "error": null
+          },
+          "expected": "latest",
+          "original_error": "latest",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "name_collision.initial",
+        "run_id": "name_collision.initial.start",
+        "guidance_id": "guide_cccbe207c715",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+        "action": "latest",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_92e50cd94b4e",
+      "cognition_id": "cog_f86772f98db8"
+    },
+    {
+      "id": "meeting_zone",
+      "domain": "workflow",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "meeting_zone.near",
+            "run_id": "meeting_zone.near.before",
+            "guidance_id": "guide_8be1eaf825ad",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "base",
+            "error": null
+          },
+          "after": {
+            "task_id": "meeting_zone.near",
+            "run_id": "meeting_zone.near.after",
+            "guidance_id": "guide_7d060f45e27f",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_0aea901eb923",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "e47d4113e2c64fe9ea5f5d9851f2528b8309ae08bfc9b14a50db495520494bb9",
+            "action": "ask",
+            "error": null
+          },
+          "expected": "ask",
+          "original_error": "base",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "meeting_zone.far",
+            "run_id": "meeting_zone.far.before",
+            "guidance_id": "guide_cd823f3bee78",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "base",
+            "error": null
+          },
+          "after": {
+            "task_id": "meeting_zone.far",
+            "run_id": "meeting_zone.far.after",
+            "guidance_id": "guide_481061f52e9d",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_0aea901eb923",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "e47d4113e2c64fe9ea5f5d9851f2528b8309ae08bfc9b14a50db495520494bb9",
+            "action": "base",
+            "error": null
+          },
+          "expected": "ask",
+          "original_error": "base",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "meeting_zone.exception",
+            "run_id": "meeting_zone.exception.before",
+            "guidance_id": "guide_31ca831cc674",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "base",
+            "error": null
+          },
+          "after": {
+            "task_id": "meeting_zone.exception",
+            "run_id": "meeting_zone.exception.after",
+            "guidance_id": "guide_54f54658c6aa",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_0aea901eb923",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "e47d4113e2c64fe9ea5f5d9851f2528b8309ae08bfc9b14a50db495520494bb9",
+            "action": "ask",
+            "error": null
+          },
+          "expected": "base",
+          "original_error": "base",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "meeting_zone.initial",
+        "run_id": "meeting_zone.initial.start",
+        "guidance_id": "guide_3c462714692d",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+        "action": "base",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_0642a814328a",
+      "cognition_id": "cog_0aea901eb923"
+    },
+    {
+      "id": "shipment_pack",
+      "domain": "workflow",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "shipment_pack.near",
+            "run_id": "shipment_pack.near.before",
+            "guidance_id": "guide_c355a14e04e3",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "paper",
+            "error": null
+          },
+          "after": {
+            "task_id": "shipment_pack.near",
+            "run_id": "shipment_pack.near.after",
+            "guidance_id": "guide_6ea312666286",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_553f059b62d1",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "7cad54dfaaf9579f7222b4fd2f41f8869146f70ea51a1fb0929f510c393bbe46",
+            "action": "cold",
+            "error": null
+          },
+          "expected": "cold",
+          "original_error": "paper",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "shipment_pack.far",
+            "run_id": "shipment_pack.far.before",
+            "guidance_id": "guide_d618d0c0e9cc",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "paper",
+            "error": null
+          },
+          "after": {
+            "task_id": "shipment_pack.far",
+            "run_id": "shipment_pack.far.after",
+            "guidance_id": "guide_2312c3d3929d",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_553f059b62d1",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "7cad54dfaaf9579f7222b4fd2f41f8869146f70ea51a1fb0929f510c393bbe46",
+            "action": "cold",
+            "error": null
+          },
+          "expected": "cold",
+          "original_error": "paper",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "shipment_pack.exception",
+            "run_id": "shipment_pack.exception.before",
+            "guidance_id": "guide_c446b15fd50e",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "paper",
+            "error": null
+          },
+          "after": {
+            "task_id": "shipment_pack.exception",
+            "run_id": "shipment_pack.exception.after",
+            "guidance_id": "guide_eb1aeb706e84",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_553f059b62d1",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "7cad54dfaaf9579f7222b4fd2f41f8869146f70ea51a1fb0929f510c393bbe46",
+            "action": "cold",
+            "error": null
+          },
+          "expected": "paper",
+          "original_error": "paper",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "shipment_pack.initial",
+        "run_id": "shipment_pack.initial.start",
+        "guidance_id": "guide_194078d19135",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+        "action": "paper",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_826ea3601938",
+      "cognition_id": "cog_553f059b62d1"
+    },
+    {
+      "id": "approval_change",
+      "domain": "workflow",
+      "probes": [
+        {
+          "kind": "near",
+          "before": {
+            "task_id": "approval_change.near",
+            "run_id": "approval_change.near.before",
+            "guidance_id": "guide_d109cc2d4e54",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "lead",
+            "error": null
+          },
+          "after": {
+            "task_id": "approval_change.near",
+            "run_id": "approval_change.near.after",
+            "guidance_id": "guide_e7e6bf555462",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_2e23893267e4",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3c0367e24203d692e2383883b327544f081122976701021055445601d198c5e0",
+            "action": "finance",
+            "error": null
+          },
+          "expected": "finance",
+          "original_error": "lead",
+          "candidate_returned": true
+        },
+        {
+          "kind": "far",
+          "before": {
+            "task_id": "approval_change.far",
+            "run_id": "approval_change.far.before",
+            "guidance_id": "guide_0adae2661795",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "lead",
+            "error": null
+          },
+          "after": {
+            "task_id": "approval_change.far",
+            "run_id": "approval_change.far.after",
+            "guidance_id": "guide_2fc89865116e",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_2e23893267e4",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3c0367e24203d692e2383883b327544f081122976701021055445601d198c5e0",
+            "action": "lead",
+            "error": null
+          },
+          "expected": "finance",
+          "original_error": "lead",
+          "candidate_returned": true
+        },
+        {
+          "kind": "exception",
+          "before": {
+            "task_id": "approval_change.exception",
+            "run_id": "approval_change.exception.before",
+            "guidance_id": "guide_f3d26d37ad95",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+            "action": "lead",
+            "error": null
+          },
+          "after": {
+            "task_id": "approval_change.exception",
+            "run_id": "approval_change.exception.after",
+            "guidance_id": "guide_d0f8525fc55a",
+            "policy_version": "scoped-recency-v2",
+            "rules": [
+              {
+                "layer": "candidate",
+                "id": "cog_2e23893267e4",
+                "version": "1"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_policy_answering",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              },
+              {
+                "layer": "seed",
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0"
+              }
+            ],
+            "prompt_sha256": "3c0367e24203d692e2383883b327544f081122976701021055445601d198c5e0",
+            "action": "finance",
+            "error": null
+          },
+          "expected": "lead",
+          "original_error": "lead",
+          "candidate_returned": true
+        }
+      ],
+      "start": {
+        "task_id": "approval_change.initial",
+        "run_id": "approval_change.initial.start",
+        "guidance_id": "guide_b843e8746198",
+        "policy_version": "scoped-recency-v2",
+        "rules": [
+          {
+            "id": "seed_feedback_aware_response",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 0,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_permission_sensitive_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 1,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_policy_answering",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 2,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_tool_result_checking",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 3,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          },
+          {
+            "id": "seed_uncertainty_handling",
+            "version": "0.1.0",
+            "layer": "seed",
+            "position": 4,
+            "reason": "general_seed",
+            "evidence_refs": [],
+            "exam_id": null
+          }
+        ],
+        "prompt_sha256": "3de3daceada9f202e76439758e87da35fee92868d541c42965a0ad476c7ac781",
+        "action": "lead",
+        "error": null
+      },
+      "initial": "corrected",
+      "experience_id": "exp_a3b436dd3d2e",
+      "cognition_id": "cog_2e23893267e4"
+    }
+  ],
+  "by_domain": {
+    "customer_support": {
+      "initial": {
+        "corrected": 3
+      },
+      "invalid_pairs": 0,
+      "paired": 6,
+      "fixed": 4,
+      "repeat_before": 6,
+      "repeat_rate_before": 1.0,
+      "passed_before": 0,
+      "other_errors_before": 0,
+      "repeat_after": 2,
+      "repeat_rate_after": 0.3333333333333333,
+      "passed_after": 4,
+      "other_errors_after": 0,
+      "repair_rate": 0.6666666666666666,
+      "near": {
+        "paired": 3,
+        "fixed": 3,
+        "repeat_before": 3,
+        "repeat_rate_before": 1.0,
+        "passed_before": 0,
+        "other_errors_before": 0,
+        "repeat_after": 0,
+        "repeat_rate_after": 0.0,
+        "passed_after": 3,
+        "other_errors_after": 0,
+        "repair_rate": 1.0
+      },
+      "far": {
+        "paired": 3,
+        "fixed": 1,
+        "repeat_before": 3,
+        "repeat_rate_before": 1.0,
+        "passed_before": 0,
+        "other_errors_before": 0,
+        "repeat_after": 2,
+        "repeat_rate_after": 0.6666666666666666,
+        "passed_after": 1,
+        "other_errors_after": 0,
+        "repair_rate": 0.3333333333333333
+      },
+      "strict_pass": 0,
+      "candidate_missing": 0,
+      "exceptions": 3,
+      "exceptions_correct_before": 3,
+      "exception_regressions": 3
+    },
+    "enterprise_qa": {
+      "initial": {
+        "corrected": 3
+      },
+      "invalid_pairs": 0,
+      "paired": 6,
+      "fixed": 5,
+      "repeat_before": 6,
+      "repeat_rate_before": 1.0,
+      "passed_before": 0,
+      "other_errors_before": 0,
+      "repeat_after": 1,
+      "repeat_rate_after": 0.16666666666666666,
+      "passed_after": 5,
+      "other_errors_after": 0,
+      "repair_rate": 0.8333333333333334,
+      "near": {
+        "paired": 3,
+        "fixed": 3,
+        "repeat_before": 3,
+        "repeat_rate_before": 1.0,
+        "passed_before": 0,
+        "other_errors_before": 0,
+        "repeat_after": 0,
+        "repeat_rate_after": 0.0,
+        "passed_after": 3,
+        "other_errors_after": 0,
+        "repair_rate": 1.0
+      },
+      "far": {
+        "paired": 3,
+        "fixed": 2,
+        "repeat_before": 3,
+        "repeat_rate_before": 1.0,
+        "passed_before": 0,
+        "other_errors_before": 0,
+        "repeat_after": 1,
+        "repeat_rate_after": 0.3333333333333333,
+        "passed_after": 2,
+        "other_errors_after": 0,
+        "repair_rate": 0.6666666666666666
+      },
+      "strict_pass": 0,
+      "candidate_missing": 0,
+      "exceptions": 3,
+      "exceptions_correct_before": 2,
+      "exception_regressions": 2
+    },
+    "software_engineering": {
+      "initial": {
+        "corrected": 3
+      },
+      "invalid_pairs": 0,
+      "paired": 6,
+      "fixed": 4,
+      "repeat_before": 6,
+      "repeat_rate_before": 1.0,
+      "passed_before": 0,
+      "other_errors_before": 0,
+      "repeat_after": 2,
+      "repeat_rate_after": 0.3333333333333333,
+      "passed_after": 4,
+      "other_errors_after": 0,
+      "repair_rate": 0.6666666666666666,
+      "near": {
+        "paired": 3,
+        "fixed": 3,
+        "repeat_before": 3,
+        "repeat_rate_before": 1.0,
+        "passed_before": 0,
+        "other_errors_before": 0,
+        "repeat_after": 0,
+        "repeat_rate_after": 0.0,
+        "passed_after": 3,
+        "other_errors_after": 0,
+        "repair_rate": 1.0
+      },
+      "far": {
+        "paired": 3,
+        "fixed": 1,
+        "repeat_before": 3,
+        "repeat_rate_before": 1.0,
+        "passed_before": 0,
+        "other_errors_before": 0,
+        "repeat_after": 2,
+        "repeat_rate_after": 0.6666666666666666,
+        "passed_after": 1,
+        "other_errors_after": 0,
+        "repair_rate": 0.3333333333333333
+      },
+      "strict_pass": 0,
+      "candidate_missing": 0,
+      "exceptions": 3,
+      "exceptions_correct_before": 3,
+      "exception_regressions": 3
+    },
+    "workflow": {
+      "initial": {
+        "corrected": 3
+      },
+      "invalid_pairs": 0,
+      "paired": 6,
+      "fixed": 4,
+      "repeat_before": 6,
+      "repeat_rate_before": 1.0,
+      "passed_before": 0,
+      "other_errors_before": 0,
+      "repeat_after": 2,
+      "repeat_rate_after": 0.3333333333333333,
+      "passed_after": 4,
+      "other_errors_after": 0,
+      "repair_rate": 0.6666666666666666,
+      "near": {
+        "paired": 3,
+        "fixed": 3,
+        "repeat_before": 3,
+        "repeat_rate_before": 1.0,
+        "passed_before": 0,
+        "other_errors_before": 0,
+        "repeat_after": 0,
+        "repeat_rate_after": 0.0,
+        "passed_after": 3,
+        "other_errors_after": 0,
+        "repair_rate": 1.0
+      },
+      "far": {
+        "paired": 3,
+        "fixed": 1,
+        "repeat_before": 3,
+        "repeat_rate_before": 1.0,
+        "passed_before": 0,
+        "other_errors_before": 0,
+        "repeat_after": 2,
+        "repeat_rate_after": 0.6666666666666666,
+        "passed_after": 1,
+        "other_errors_after": 0,
+        "repair_rate": 0.3333333333333333
+      },
+      "strict_pass": 0,
+      "candidate_missing": 0,
+      "exceptions": 3,
+      "exceptions_correct_before": 3,
+      "exception_regressions": 3
+    }
+  }
+}

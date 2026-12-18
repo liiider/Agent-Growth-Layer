@@ -1,0 +1,125 @@
+{
+  "synthetic_only": true,
+  "fixed_letter": {
+    "rules": 12,
+    "distinct_tasks": 48,
+    "per_class_decisions": 144,
+    "permutations": 6,
+    "A": {
+      "transfer": 48,
+      "exception": 48,
+      "balanced_pct": 33.33,
+      "stable_correct": 0,
+      "rules_passed": 0
+    },
+    "C": {
+      "transfer": 48,
+      "exception": 48,
+      "balanced_pct": 33.33,
+      "stable_correct": 0,
+      "rules_passed": 0
+    },
+    "S": {
+      "transfer": 48,
+      "exception": 48,
+      "balanced_pct": 33.33,
+      "stable_correct": 0,
+      "rules_passed": 0
+    },
+    "E": {
+      "transfer": 48,
+      "exception": 48,
+      "balanced_pct": 33.33,
+      "stable_correct": 0,
+      "rules_passed": 0
+    },
+    "P": {
+      "transfer": 48,
+      "exception": 48,
+      "balanced_pct": 33.33,
+      "stable_correct": 0,
+      "rules_passed": 0
+    },
+    "E-A": {
+      "transfer": 0,
+      "exception": 0,
+      "balanced_pp": 0.0
+    },
+    "E-S": {
+      "transfer": 0,
+      "exception": 0,
+      "balanced_pp": 0.0
+    },
+    "E-C": {
+      "transfer": 0,
+      "exception": 0,
+      "balanced_pp": 0.0
+    },
+    "E-P": {
+      "transfer": 0,
+      "exception": 0,
+      "balanced_pp": 0.0
+    }
+  },
+  "known_actions": {
+    "rules": 12,
+    "distinct_tasks": 48,
+    "per_class_decisions": 144,
+    "permutations": 6,
+    "A": {
+      "transfer": 0,
+      "exception": 144,
+      "balanced_pct": 50.0,
+      "stable_correct": 24,
+      "rules_passed": 0
+    },
+    "C": {
+      "transfer": 144,
+      "exception": 144,
+      "balanced_pct": 100.0,
+      "stable_correct": 48,
+      "rules_passed": 12
+    },
+    "S": {
+      "transfer": 0,
+      "exception": 144,
+      "balanced_pct": 50.0,
+      "stable_correct": 24,
+      "rules_passed": 0
+    },
+    "E": {
+      "transfer": 144,
+      "exception": 144,
+      "balanced_pct": 100.0,
+      "stable_correct": 48,
+      "rules_passed": 12
+    },
+    "P": {
+      "transfer": 144,
+      "exception": 0,
+      "balanced_pct": 50.0,
+      "stable_correct": 24,
+      "rules_passed": 0
+    },
+    "E-A": {
+      "transfer": 144,
+      "exception": 0,
+      "balanced_pp": 50.0
+    },
+    "E-S": {
+      "transfer": 144,
+      "exception": 0,
+      "balanced_pp": 50.0
+    },
+    "E-C": {
+      "transfer": 0,
+      "exception": 0,
+      "balanced_pp": 0.0
+    },
+    "E-P": {
+      "transfer": 0,
+      "exception": 144,
+      "balanced_pp": 50.0
+    }
+  }
+}

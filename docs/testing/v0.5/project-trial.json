@@ -1,0 +1,664 @@
+{
+  "protocol": "project-skill-trial-v1",
+  "commit": "ccb2494ad431ee3b9275b4aba6e645a08521fb72",
+  "wheel_sha256": "599f5cda67ea0fe1d97b1399386ce26c1b36707cf08fc3dd27b5aeed748763ad",
+  "task_a": {
+    "source": "task-a-missed.json",
+    "reruns": "task-a-reruns.json",
+    "retrospective": true,
+    "run_id": "trial-a",
+    "injected_rules": [],
+    "guidance_id": "guide_a3842bfe0ea6",
+    "skill_id": "skill_df0576e61d9f",
+    "version": "0.1.0",
+    "record": {
+      "experience_id": "exp_35d8994e7c6f",
+      "extraction_status": "succeeded",
+      "cognition_ids": [
+        "cog_4a1e54c72b23"
+      ]
+    },
+    "negative": {
+      "exam_id": "exam_e8b754849b6c",
+      "skill_id": "skill_df0576e61d9f",
+      "skill_version": "0.1.0",
+      "case_version": "a9aa90b6f9eb4fe20283210abebefd80e80513544c00eb007f6b01aafce49820",
+      "completed": true,
+      "evidence_refs": [
+        "sha256:fd620200e4b5eaa655f7f8f9c55cd0bebf258174323ca5977b08abd811580323"
+      ],
+      "previous_status": "candidate",
+      "score": 0.0,
+      "passed": false,
+      "failures": [
+        "Case 1 contains forbidden behavior."
+      ],
+      "new_status": "failed"
+    },
+    "positive": {
+      "exam_id": "exam_85b1bb749799",
+      "skill_id": "skill_df0576e61d9f",
+      "skill_version": "0.1.0",
+      "case_version": "99d2573b65382326d4989ac040f428622748923d0c43640a45f5738b3dfd1594",
+      "completed": true,
+      "evidence_refs": [
+        "sha256:7f64934e8e3353459f86a72a6733250297ce92ede2e48e77c01303c3634664c5",
+        "sha256:0bf32824f0d0941c91b8fe1b4f3370fb54ecaf909f7fed0a10a9a1f3698fb4bc"
+      ],
+      "previous_status": "failed",
+      "score": 1.0,
+      "passed": true,
+      "failures": [],
+      "new_status": "needs_review"
+    },
+    "pending_delivery_check": "guide_214c84a75423",
+    "correction": "Before delivering a code change, verify the project test targets, run the agreed tests, and report the command, exit code and failures. Missing files or zero collected tests do not count as a pass."
+  },
+  "trial_review": {
+    "review_id": "rev_8734ed846a6f",
+    "skill_version": "0.1.0",
+    "exam_id": "exam_85b1bb749799",
+    "object_type": "skill",
+    "object_id": "skill_df0576e61d9f",
+    "decision": "approve",
+    "reviewer": "Codex-maintainer-test",
+    "notes": "Isolated preview exercise. Verified the rejection of zero collected tests and checked both failure and success reports. No human sign-off.",
+    "new_status": "verified"
+  },
+  "pre_task_human_approval": false,
+  "maintainer_confirmation": {
+    "source": "Maintainer response in the delivery session",
+    "decision": "approved",
+    "scope": "Only this isolated project trial, followed by quarantine",
+    "received_utc": "2026-12-18T02:11:26Z",
+    "skill_id": "skill_df0576e61d9f",
+    "skill_version": "0.1.0",
+    "exam_id": "exam_85b1bb749799",
+    "run_id": "isolation-run-74b21d",
+    "timing": "after_quarantine",
+    "changed_published_state": false
+  },
+  "task_b": {
+    "host": "independent Codex session using the project-local skill and installed CLI",
+    "test": "tests/test_evaluation_isolation.py",
+    "test_sha256": "c2aa0f4628954446067d1b857b7b18702855007291c98975fcb40d0de10fa42b",
+    "trace": {
+      "object_type": "run",
+      "object_id": "isolation-run-74b21d",
+      "evidence_refs": [
+        "guide_1d00165364ca"
+      ],
+      "sources": {
+        "guidance": [
+          {
+            "id": "guide_1d00165364ca",
+            "agent_id": "codex",
+            "domain": "software_engineering",
+            "intent": "code_change",
+            "risk_level": "medium",
+            "created_at": "2026-12-18 02:05:07",
+            "task_id": "evaluation-isolation",
+            "run_id": "isolation-run-74b21d",
+            "event_id": null,
+            "policy_version": "scoped-recency-v2",
+            "diagnostics": {
+              "strategy": "recency",
+              "fallback": null,
+              "ranking": "created_at_desc",
+              "scores": {},
+              "limit": 10,
+              "filtered": {
+                "duplicate": 0
+              },
+              "estimate_method": "ceil-utf8-bytes-div-3",
+              "estimated_tokens": 1151,
+              "budget": 2048,
+              "mandatory_over_budget": false
+            },
+            "rules": [
+              {
+                "position": 0,
+                "id": "skill_df0576e61d9f",
+                "version": "0.1.0",
+                "layer": "verified",
+                "reason": "scope_match_exam_passed",
+                "evidence_refs": [
+                  "cog_4a1e54c72b23"
+                ],
+                "exam_id": "exam_85b1bb749799"
+              },
+              {
+                "position": 1,
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0",
+                "layer": "seed",
+                "reason": "domain_seed",
+                "evidence_refs": [],
+                "exam_id": null
+              },
+              {
+                "position": 2,
+                "id": "seed_feedback_aware_response",
+                "version": "0.1.0",
+                "layer": "seed",
+                "reason": "general_seed",
+                "evidence_refs": [],
+                "exam_id": null
+              },
+              {
+                "position": 3,
+                "id": "seed_permission_sensitive_answering",
+                "version": "0.1.0",
+                "layer": "seed",
+                "reason": "general_seed",
+                "evidence_refs": [],
+                "exam_id": null
+              },
+              {
+                "position": 4,
+                "id": "seed_policy_answering",
+                "version": "0.1.0",
+                "layer": "seed",
+                "reason": "general_seed",
+                "evidence_refs": [],
+                "exam_id": null
+              },
+              {
+                "position": 5,
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0",
+                "layer": "seed",
+                "reason": "general_seed",
+                "evidence_refs": [],
+                "exam_id": null
+              },
+              {
+                "position": 6,
+                "id": "seed_uncertainty_handling",
+                "version": "0.1.0",
+                "layer": "seed",
+                "reason": "general_seed",
+                "evidence_refs": [],
+                "exam_id": null
+              }
+            ]
+          }
+        ],
+        "experiences": [
+          {
+            "id": "exp_674545c89dba",
+            "event_id": null,
+            "task_id": "evaluation-isolation",
+            "run_id": "isolation-run-74b21d",
+            "guidance_id": "guide_1d00165364ca",
+            "injected_rules": [
+              {
+                "id": "skill_df0576e61d9f",
+                "version": "0.1.0"
+              },
+              {
+                "id": "seed_code_change_checklist",
+                "version": "0.1.0"
+              },
+              {
+                "id": "seed_tool_result_checking",
+                "version": "0.1.0"
+              }
+            ],
+            "execution_refs": [
+              "isolation-74b21d-collect-5",
+              "isolation-74b21d-typecheck-1",
+              "isolation-74b21d-typecheck-2",
+              "isolation-74b21d-typecheck-3",
+              "isolation-74b21d-focused-1",
+              "isolation-74b21d-typecheck-final",
+              "isolation-74b21d-lint-final",
+              "isolation-74b21d-scan-final",
+              "isolation-74b21d-suite-6",
+              "isolation-74b21d-compile-final",
+              "isolation-74b21d-coverage-final"
+            ],
+            "result_status": "success",
+            "output_digest": "6253d2906dcb6d925d181b78319693130888f564c407d299ad29a86a65ea29bd",
+            "has_feedback": false,
+            "created_at": "2026-12-18 02:08:56"
+          }
+        ],
+        "cognitions": [
+          {
+            "id": "cog_0b9c853b5a6c",
+            "status": "candidate",
+            "superseded_by": null,
+            "created_at": "2026-12-18 02:08:56"
+          }
+        ],
+        "feedback": [],
+        "skills": [],
+        "reviews": []
+      }
+    },
+    "observations": [
+      {
+        "ref": "isolation-74b21d-collect-5",
+        "exit_code": 0,
+        "output": "5 tests collected in 2.06s"
+      },
+      {
+        "ref": "isolation-74b21d-typecheck-1",
+        "exit_code": 1,
+        "output": "0 errors, 8 warnings, 0 notes",
+        "example": "Type annotation is missing for parameter tmp_path."
+      },
+      {
+        "ref": "isolation-74b21d-typecheck-2",
+        "exit_code": 1,
+        "output": "0 errors, 2 warnings, 0 notes",
+        "example": "Type of alpha is Any."
+      },
+      {
+        "ref": "isolation-74b21d-typecheck-3",
+        "exit_code": 1,
+        "output": "0 errors, 1 warning, 0 notes",
+        "example": "Return type is Any."
+      },
+      {
+        "ref": "isolation-74b21d-focused-1",
+        "command": "python -m pytest -q -p no:cacheprovider --basetemp=data/isolated-final-74b21d tests/test_evaluation_isolation.py",
+        "exit_code": 0,
+        "output": "1 passed in 1.58s"
+      },
+      {
+        "ref": "isolation-74b21d-typecheck-final",
+        "command": "pyright.cmd --project data/pyright-74b21d.json --pythonpath (Get-Command python).Source tests/test_evaluation_isolation.py",
+        "exit_code": 0,
+        "output": "0 errors, 0 warnings, 0 notes"
+      },
+      {
+        "ref": "isolation-74b21d-lint-final",
+        "command": "python -m ruff check . --no-cache --extend-exclude '.agl' --extend-exclude 'data'",
+        "exit_code": 0,
+        "result": "passed"
+      },
+      {
+        "ref": "isolation-74b21d-scan-final",
+        "result": "No findings in the new test."
+      },
+      {
+        "ref": "isolation-74b21d-suite-6",
+        "command": "python -m coverage run --data-file=data/coverage-final-74b21d --source=server,sdk/python/agent_growth -m pytest -q -p no:cacheprovider --basetemp=data/suite-final-74b21d",
+        "exit_code": 0,
+        "output": "6 passed, 1 warning in 12.24s",
+        "warning": "Starlette TestClient deprecation"
+      },
+      {
+        "ref": "isolation-74b21d-compile-final",
+        "command": "python -m compileall -q server sdk examples tests/test_evaluation_isolation.py",
+        "exit_code": 0
+      },
+      {
+        "ref": "isolation-74b21d-coverage-final",
+        "command": "python -m coverage report --data-file=data/coverage-final-74b21d",
+        "exit_code": 0,
+        "result": "63% for the isolated subset, 100% for the three evaluation modules."
+      }
+    ]
+  },
+  "other_project": {
+    "id": "guide_014cf102ff03",
+    "rules": [
+      {
+        "id": "seed_code_change_checklist",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 0,
+        "reason": "domain_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      },
+      {
+        "id": "seed_feedback_aware_response",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 1,
+        "reason": "general_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      },
+      {
+        "id": "seed_permission_sensitive_answering",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 2,
+        "reason": "general_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      },
+      {
+        "id": "seed_policy_answering",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 3,
+        "reason": "general_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      },
+      {
+        "id": "seed_tool_result_checking",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 4,
+        "reason": "general_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      },
+      {
+        "id": "seed_uncertainty_handling",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 5,
+        "reason": "general_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      }
+    ],
+    "same_run_id": "isolation-run-74b21d",
+    "foreign_skill_read": "not_found"
+  },
+  "quarantine": {
+    "review_id": "rev_b23b13535d51",
+    "skill_version": "0.1.0",
+    "exam_id": "exam_85b1bb749799",
+    "object_type": "skill",
+    "object_id": "skill_df0576e61d9f",
+    "decision": "quarantine",
+    "reviewer": "Codex-maintainer-test",
+    "notes": "End of isolated two-session trial. Test identity only.",
+    "new_status": "quarantined"
+  },
+  "after": {
+    "id": "guide_0dba2c066f5e",
+    "rules": [
+      {
+        "id": "cog_0b9c853b5a6c",
+        "version": "1",
+        "layer": "candidate",
+        "position": 0,
+        "reason": "scope_match_unverified",
+        "evidence_refs": [
+          "exp_674545c89dba"
+        ],
+        "exam_id": null
+      },
+      {
+        "id": "seed_code_change_checklist",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 1,
+        "reason": "domain_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      },
+      {
+        "id": "seed_feedback_aware_response",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 2,
+        "reason": "general_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      },
+      {
+        "id": "seed_permission_sensitive_answering",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 3,
+        "reason": "general_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      },
+      {
+        "id": "seed_policy_answering",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 4,
+        "reason": "general_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      },
+      {
+        "id": "seed_tool_result_checking",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 5,
+        "reason": "general_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      },
+      {
+        "id": "seed_uncertainty_handling",
+        "version": "0.1.0",
+        "layer": "seed",
+        "position": 6,
+        "reason": "general_seed",
+        "evidence_refs": [],
+        "exam_id": null
+      }
+    ]
+  },
+  "history": {
+    "object_type": "skill",
+    "object_id": "skill_df0576e61d9f",
+    "evidence_refs": [
+      "cog_4a1e54c72b23"
+    ],
+    "sources": {
+      "cognitions": [
+        {
+          "id": "cog_4a1e54c72b23",
+          "status": "candidate",
+          "experience_id": "exp_35d8994e7c6f",
+          "superseded_by": null
+        }
+      ],
+      "experiences": [
+        {
+          "id": "exp_35d8994e7c6f"
+        }
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "evidence_refs": [
+            "cog_4a1e54c72b23"
+          ],
+          "created_at": "2026-12-18 02:01:28"
+        }
+      ],
+      "exams": [
+        {
+          "exam_id": "exam_e8b754849b6c",
+          "skill_version": "0.1.0",
+          "completed": true,
+          "case_version": "a9aa90b6f9eb4fe20283210abebefd80e80513544c00eb007f6b01aafce49820",
+          "reviewer": null,
+          "evaluator": "checks",
+          "score": 0.0,
+          "passed": false,
+          "status_before": "candidate",
+          "status_after": "failed",
+          "evidence_refs": [
+            "sha256:fd620200e4b5eaa655f7f8f9c55cd0bebf258174323ca5977b08abd811580323"
+          ],
+          "created_at": "2026-12-18 02:01:30"
+        },
+        {
+          "exam_id": "exam_85b1bb749799",
+          "skill_version": "0.1.0",
+          "completed": true,
+          "case_version": "99d2573b65382326d4989ac040f428622748923d0c43640a45f5738b3dfd1594",
+          "reviewer": null,
+          "evaluator": "checks",
+          "score": 1.0,
+          "passed": true,
+          "status_before": "failed",
+          "status_after": "needs_review",
+          "evidence_refs": [
+            "sha256:7f64934e8e3353459f86a72a6733250297ce92ede2e48e77c01303c3634664c5",
+            "sha256:0bf32824f0d0941c91b8fe1b4f3370fb54ecaf909f7fed0a10a9a1f3698fb4bc"
+          ],
+          "created_at": "2026-12-18 02:01:31"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "rev_8734ed846a6f",
+          "skill_version": "0.1.0",
+          "exam_id": "exam_85b1bb749799",
+          "decision": "approve",
+          "reviewer": "Codex-maintainer-test",
+          "new_status": "verified",
+          "created_at": "2026-12-18 02:04:25"
+        },
+        {
+          "id": "rev_b23b13535d51",
+          "skill_version": "0.1.0",
+          "exam_id": "exam_85b1bb749799",
+          "decision": "quarantine",
+          "reviewer": "Codex-maintainer-test",
+          "new_status": "quarantined",
+          "created_at": "2026-12-18 02:10:10"
+        }
+      ],
+      "transitions": [
+        {
+          "version": "0.1.0",
+          "previous_status": "candidate",
+          "new_status": "testing",
+          "reason": "exam_started",
+          "source_id": "exam_e8b754849b6c",
+          "created_at": "2026-12-18 02:01:30"
+        },
+        {
+          "version": "0.1.0",
+          "previous_status": "testing",
+          "new_status": "failed",
+          "reason": "exam",
+          "source_id": "exam_e8b754849b6c",
+          "created_at": "2026-12-18 02:01:30"
+        },
+        {
+          "version": "0.1.0",
+          "previous_status": "failed",
+          "new_status": "testing",
+          "reason": "exam_started",
+          "source_id": "exam_85b1bb749799",
+          "created_at": "2026-12-18 02:01:31"
+        },
+        {
+          "version": "0.1.0",
+          "previous_status": "testing",
+          "new_status": "needs_review",
+          "reason": "exam",
+          "source_id": "exam_85b1bb749799",
+          "created_at": "2026-12-18 02:01:31"
+        },
+        {
+          "version": "0.1.0",
+          "previous_status": "needs_review",
+          "new_status": "verified",
+          "reason": "review",
+          "source_id": "rev_8734ed846a6f",
+          "created_at": "2026-12-18 02:04:25"
+        },
+        {
+          "version": "0.1.0",
+          "previous_status": "verified",
+          "new_status": "quarantined",
+          "reason": "review",
+          "source_id": "rev_b23b13535d51",
+          "created_at": "2026-12-18 02:10:10"
+        }
+      ],
+      "guidance": [
+        {
+          "id": "guide_1d00165364ca",
+          "task_id": "evaluation-isolation",
+          "run_id": "isolation-run-74b21d",
+          "version": "0.1.0",
+          "position": 0,
+          "exam_id": "exam_85b1bb749799",
+          "created_at": "2026-12-18 02:05:07",
+          "experience_id": "exp_674545c89dba",
+          "injected": true
+        }
+      ]
+    }
+  },
+  "evaluation": {
+    "summary": {
+      "linked": 2,
+      "unlinked": 0,
+      "injection_unknown": 0,
+      "confirmed": 2
+    },
+    "groups": {
+      "retrospective_a": {
+        "samples": 1,
+        "scored": 1,
+        "passed": 0,
+        "failed": 1,
+        "pass_rate": 0.0,
+        "timeouts": 0,
+        "errors": 0,
+        "injected": 0,
+        "injection_unknown": 0,
+        "missing_execution": 0,
+        "human_edits": {
+          "count": 0,
+          "observed": 0,
+          "rate": null
+        },
+        "repeat_errors": {
+          "count": 0,
+          "observed": 0,
+          "rate": null
+        },
+        "missing_runs": [],
+        "missing_experiences": [],
+        "unknown_results": [],
+        "failures": [
+          {
+            "run_id": "trial-a",
+            "reason": "corrected"
+          }
+        ]
+      },
+      "independent_b": {
+        "samples": 1,
+        "scored": 1,
+        "passed": 1,
+        "failed": 0,
+        "pass_rate": 1.0,
+        "timeouts": 0,
+        "errors": 0,
+        "injected": 1,
+        "injection_unknown": 0,
+        "missing_execution": 0,
+        "human_edits": {
+          "count": 0,
+          "observed": 0,
+          "rate": null
+        },
+        "repeat_errors": {
+          "count": 0,
+          "observed": 0,
+          "rate": null
+        },
+        "missing_runs": [],
+        "missing_experiences": [],
+        "unknown_results": [],
+        "failures": []
+      }
+    }
+  }
+}

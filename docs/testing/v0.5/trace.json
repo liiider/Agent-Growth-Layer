@@ -1,0 +1,68 @@
+{
+  "host": "local-pytest",
+  "control": {
+    "command": "python -m pytest -q -p no:cacheprovider --tb=short tests/test_guidance_contract.py",
+    "exit_code": 0,
+    "summary": "5 passed in 0.58s",
+    "failures": []
+  },
+  "outcome": {
+    "command": "python -m pytest -q -p no:cacheprovider --tb=short tests/test_evidence_access.py::test_feedback_is_accessible_only_via_scoped_read",
+    "exit_code": 0,
+    "summary": "1 passed, 1 warning in 2.09s",
+    "failures": []
+  },
+  "task_id": "feedback-read",
+  "run_id": "1e7628173b504b8db8ed4c3ef2ec698d",
+  "guidance_id": "guide_e2175c032e15",
+  "returned_count": 7,
+  "injected_rules": [
+    {
+      "id": "skill_109331b64929",
+      "version": "0.1.0"
+    }
+  ],
+  "prompt_digest": "e0e1fc55da23160e4f7f18525ac33b0e2f9ea814a593b3b9e56894604988688e",
+  "execution_refs": [
+    "a08d5e340e8c49ec3a07c13f30fc572a8840e3b9a5e29187508e19e487130244"
+  ],
+  "experience_id": "exp_1e26204df0d2",
+  "correction_id": null,
+  "feedback_refs": [],
+  "original": {
+    "skill_id": "skill_109331b64929",
+    "version": "0.1.0",
+    "name": "Report project verification",
+    "procedure": [
+      "Run pytest and report the exit code and the names of failed tests."
+    ],
+    "constraints": [],
+    "output_guidance": [],
+    "evidence_refs": [
+      "cog_4cc49c406709"
+    ],
+    "created_at": "2026-12-18 02:07:19"
+  },
+  "exam_id": "exam_a4a066561c1e",
+  "source": [
+    {
+      "id": "cog_4cc49c406709",
+      "status": "candidate",
+      "experience_id": "exp_1c4986248fa4",
+      "superseded_by": null
+    }
+  ],
+  "selection": {
+    "id": "guide_e2175c032e15",
+    "task_id": "feedback-read",
+    "run_id": "1e7628173b504b8db8ed4c3ef2ec698d",
+    "version": "0.1.0",
+    "position": 0,
+    "exam_id": "exam_a4a066561c1e",
+    "created_at": "2026-12-18 02:07:19",
+    "experience_id": "exp_1e26204df0d2",
+    "injected": true
+  },
+  "revision": "0.1.1",
+  "revision_status": "candidate"
+}
