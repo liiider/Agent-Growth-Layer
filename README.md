@@ -2,11 +2,32 @@
 
 [![CI](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg)](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml)
 
-**V0.5 developer preview** · [中文试用指南](docs/developer-preview.md) · [Validation results](docs/testing/v0.5/README.md)
+**V0.5.1 developer preview** · [为什么做 AGL](docs/why-agl.md) · [交接演练](docs/team-standards.md) · [实测与限制](docs/testing/v0.5.1/README.md)
 
 Agent Growth Layer records a task correction, tests a proposed rule against execution
 evidence and shows which version reached a later task. It runs locally with SQLite.
 The host chooses what to inject and reports what actually happened.
+
+### Can the next shift avoid the same mistake?
+
+A support agent missed the redemption ledger. A second worker can flag that source,
+an independent owner can check the evidence and the next authorized worker can
+use the reviewed correction. A purchase without redemption keeps its own procedure.
+Withdrawal stops new suggestions and preserves the original receipt.
+
+Try both [local simulations](docs/team-standards.md) after installing the package.
+Each uses a new database and fictional identities.
+
+```powershell
+python examples/team_standard.py ("data/standard-" + [guid]::NewGuid().ToString("N") + ".db")
+python examples/reviewed_sources.py ("data/sources-" + [guid]::NewGuid().ToString("N") + ".db")
+```
+
+These opt-in Python APIs depend on a trusted host for identity, permissions, evidence
+and execution. A maintained decision table given the same facts can make the same
+choices. The [public experiments](docs/testing/v0.5.1/README.md) report what changed
+after feedback, which correct cases were lost and how much inference was used.
+Results vary by workflow. Keep scoped recency as the default.
 
 ### Try it without a running service
 
@@ -36,7 +57,9 @@ defaults to scoped recency. BM25 is opt-in while behavioral evidence is incomple
 
 ## Why This Exists
 
-Most AI agents do not naturally improve from previous project mistakes unless you manually rewrite prompts, add rules, or build a custom memory system.
+When a team corrects an agent, later runs may still repeat the mistake or apply
+the correction to a valid exception. AGL keeps the evidence, the rule review and
+the later outcome together so a maintainer can measure that trade-off.
 
 Agent Growth Layer gives that improvement loop a small, inspectable API:
 
@@ -67,6 +90,8 @@ correct exceptions. Check results by task type and model before enabling a rule.
 ## What the preview includes
 
 - Embedded Python `GrowthEngine` with `guide`, `learn` and grouped `evaluate`
+- Opt-in local `standards` and `confirmations` for scoped handovers and source review
+- Offline evidence budget proposals with an explicit fallback and no automatic deployment
 - Project-bound CLI, six optional MCP tools and a Codex Skill
 - Scope and risk checks, optional SQLite FTS5 ranking and a prompt budget
 - Optional FastAPI service

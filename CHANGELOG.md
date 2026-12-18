@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 developer preview
+
+- Added [reviewed handovers](docs/team-standards.md) to the embedded Python SDK. Owners can examine a small decision table, approve and replace a version, group later corrections and withdraw a standard while keeping past receipts.
+- Added batched decisions, strict role and action checks, and conflict detection for late or repeated reports. A host can collect missing references, recheck source permissions and preview an evidence budget on separate calibration data.
+- Added two [offline examples](examples/) and [public development studies](docs/testing/v0.5.1/README.md). No change to the default guidance strategy or existing approval requirements. Training dependencies stay outside the base installation.
+
 ## 0.5.0 developer preview
 
 - Added a project-bound `agl` CLI, six optional stdio MCP tools and an installable Codex Skill. Project exams require a separate review. See the [trial guide](docs/developer-preview.md).
