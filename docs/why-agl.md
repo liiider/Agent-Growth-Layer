@@ -18,10 +18,22 @@
 | 存取事实与偏好 | [Mem0](https://docs.mem0.ai/core-concepts/how-it-works) 支持提取和检索，也可直接保存原文 | 同一条纠正取回来后，下一位接手者能否少犯原错，保住例外？ |
 | 共享状态、处理时效 | [Letta 的 v1 共享记忆示例](https://docs.letta.com/v1-sdk/memory/shared-memory)展示多个 Agent 共用一块内容。[Zep](https://help.getzep.com/v2/concepts)说明如何表示有时间关系的事实 | 两个人的意见不一致时，哪个版本有资格进入下一单？撤回以后，谁还在使用它？ |
 | 从经验优化指令或技能 | [LangMem](https://langchain-ai.github.io/langmem/guides/optimize_memory_prompt/)提供基于对话与反馈的提示优化。[Acontext](https://github.com/memodb-io/Acontext)提供从任务执行中积累可复用技能的路径 | 在同样模型、预算、原始纠正下，效果能否跨同事、岗位和例外复现？ |
+| 可编辑的团队知识和适用规则 | [ReMe](https://github.com/agentscope-ai/ReMe)支持多个 Agent 在同一工作区读写保留来源的知识。[OpenViking](https://github.com/volcengine/OpenViking/blob/main/docs/en/getting-started/01-introduction.md)可以组织资源、记忆、技能和规则，按任务找出适用内容 | 当一条规则被不同岗位引用、其中一份证据失效，能否把受影响的决定和训练产物告诉负责人？ |
+| 人工评审和回归验证 | [LangSmith 标注队列](https://docs.langchain.com/langsmith/annotation-queues)支持复核单次运行或对话、并排比较和添加到数据集，也提供[离线和在线评测](https://docs.langchain.com/langsmith/evaluation-types) | 在同等人工预算下，挑哪一单、请谁看哪一份尚未展示的资料，能让下一批任务做得更好？ |
 | 可测试的规则与审计 | [Open Policy Agent 的策略测试](https://www.openpolicyagent.org/docs/policy-testing)与[决策日志](https://www.openpolicyagent.org/docs/management-decision-logs)已有成熟实践 | 能否把具体工作里的漏证和返工连到待审变更，再查出受影响的任务？ |
 | 多跳检索 | [SAG2 实验](https://github.com/Zleap-AI/SAG-Benchmark/blob/main/sag2/README.md)提供多跳问答与证据评估参考 | 在同样候选中，同事确认的有效依据能否让接手者少读、读对并最终答对？ |
 
 实际运行的第三方组件对照是指定版本和配置的 Mem0 OSS。其它项目用于核对功能边界，未做性能排名。多跳数据、开源排序器和人工整理的动作表也都可以在别的系统中使用。
+
+### 项目成立需要迈过的三道关
+
+1. **得有值得保存的差异。** 同一流程中，两种看似相同的情况需要不同处置。一次纠正必须同时留下适用项和不能误伤的反例。可核实的来源由企业掌握。模型、检索和提示方案允许更换。若没有这种反复出现的差异，直接保留原文就可能足够。
+2. **得改变下一单的结果。** 一条反馈先用于提出改动。之后要在其它任务、其它接手者和原有可靠方法上做配对比较，同时计算改对和改错。在[本轮中文选择](testing/v0.5.1/decisions.md)里，4B 对 12 条分句与动作的对应全对，仍会在无充分依据时 111/216 次给出具体动作。即使找到全部条件，宿主也要负责事实确认和执行许可。
+3. **得比企业自己组合现成工具更划算。** 同一批员工也可以用工单系统记录分歧、用记忆库找资料、用策略表决策，再用评测工具检查回归。应把这套方案视为采购时的主要对手。AGL 必须在相同约束下证明更少的人工复核、更少的新错、更低的单位成本，或更快且不漏项的撤回。没有对照的功能清单无法证明哪种选择更划算。
+
+[有限复核及其反证](testing/v0.5.1/retrieval.md)说明了为什么要分开判断。在 2Wiki，同样数量的个人和同事历史让接手者分别集齐 896 和 897 道题的材料。扩大历史后提高到 904 道。只靠“员工越多、系统越强”无法解释这个结果。应优先记录前五项漏掉的有效材料、容易误套的例外，以及修订之后是否再犯。对众人已经重复确认的同一条内容，去重后保留来源即可。
+
+下一次有条件做新业务验证时，可以参考 [Microsoft STATE-Bench 的学习评测](https://github.com/microsoft/STATE-Bench/blob/main/docs/AGENT_LEARNING_TRACK.md)把历史执行轨迹与后续独立任务分开，冻结工具和评测方式，比较接入前后的实际任务结果。这一轮只使用原有公开数据集，未运行该基准。
 
 ## 应该先做与放弃的事
 
