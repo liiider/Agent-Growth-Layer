@@ -19,10 +19,13 @@ def identity(name: str, label: str) -> str:
     return hash_value(["public-answers-v1", name, label])
 
 
-def select(name: str, labels: list[str], *, offset: int = 0) -> list[str]:
-    check(name in FILES and offset >= 0 and len(labels) == len(set(labels)) >= offset + SAMPLE_SIZE,
+def select(
+    name: str, labels: list[str], *, offset: int = 0, count: int = SAMPLE_SIZE,
+) -> list[str]:
+    check(name in FILES and type(offset) is int and type(count) is int and offset >= 0
+          and count > 0 and len(labels) == len(set(labels)) >= offset + count,
           "Missing or duplicate public question IDs")
-    return sorted(labels, key=lambda label: identity(name, label))[offset:offset + SAMPLE_SIZE]
+    return sorted(labels, key=lambda label: identity(name, label))[offset:offset + count]
 
 
 def excerpt(question: str, text: str, *, article: bool | None = None) -> tuple[str, bool]:
@@ -77,11 +80,11 @@ def _title(doc: str) -> str:
 
 def prepare(
     root: Path, name: str, entries: list[Entry], rankings: list[dict[str, list[int]]],
-    selection: list[Row], *, offset: int = 0,
+    selection: list[Row], *, offset: int = 0, count: int = SAMPLE_SIZE,
 ) -> tuple[list[Row], dict[str, list[str]], list[set[str]]]:
     labels = [case.id for _, cases in batches(root, name) for case in cases if not case.skip]
     check(len(entries) == len(labels) == len(rankings), "Mismatched public records")
-    selected = select(name, labels, offset=offset)
+    selected = select(name, labels, offset=offset, count=count)
     chosen = set(selected)
     inputs, groups = {}, []
     index = 0

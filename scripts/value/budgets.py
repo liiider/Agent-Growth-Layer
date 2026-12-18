@@ -72,13 +72,15 @@ def assess(rows: list[Row], selection: list[Row]) -> Row:
             "evidence_preserved": all(scores["D"][k] >= scores["B"][k] for k in ("all", "recall"))}
 
 
-def link(root: Path, name: str, original: Row, *, offset: int = 0) -> list[Row]:
+def link(
+    root: Path, name: str, original: Row, *, offset: int = 0, count: int = SAMPLE_SIZE,
+) -> list[Row]:
     check(verify(root, name) == original["studies"][name]["sha256"], "Unexpected files")
     labels = [case.id for _, cases in batches(root, name) for case in cases if not case.skip]
     index = {key: i for i, key in enumerate(labels)}
     check(len(labels) == len(original["studies"][name]["rows"]), "Different coverage")
     return [{"id": identity(name, key), "index": index[key]}
-            for key in select(name, labels, offset=offset)]
+            for key in select(name, labels, offset=offset, count=count)]
 
 
 def replay(payload: Row, original: Row, controls: Row) -> Row:

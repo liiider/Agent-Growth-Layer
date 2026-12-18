@@ -16,6 +16,8 @@ from scripts.value import (
     budgets,
     contributors,
     cost_trial,
+    effect,
+    effect_study,
     efficiency,
     fact_baseline,
     field_replay,
@@ -150,6 +152,21 @@ class Checks:
         return {"calls": count, "strong": passed, "loss": harm, "broad": len(passed) >= 3
                 and not harm}
 
+    def effects(self) -> Row:
+        study = self.read("effect")
+        inputs = effect_study.replay(study, self.read("ranking"), self.read("amend"))
+        require_result(study, inputs)
+        passed = []
+        count = 0
+        for name in effect_study.SIZES:
+            trial = self.read(name + "-effect")
+            check(trial["source"] == name, "Unpaired matched answers")
+            result = require_result(trial, effect.replay(trial, study))
+            count += result["calls"]
+            if result["signal"]:
+                passed.append(name)
+        return {"calls": count, "signal": passed}
+
     def costs(self) -> Row:
         fixed, variable, explained = {}, {}, {}
         for name in FILES:
@@ -174,7 +191,9 @@ class Checks:
                 "adaptive_vs_scored_fixed": [k for k, v in variable.items() if v["savings"]["H"]]}
 
 
-GROUPS = ("small", "workflow", "retrieval", "matched", "recipient", "drafts", "short", "costs")
+GROUPS = (
+    "small", "workflow", "retrieval", "matched", "recipient", "drafts", "short", "costs", "effects",
+)
 
 
 def audit(groups: tuple[str, ...] = GROUPS) -> Row:

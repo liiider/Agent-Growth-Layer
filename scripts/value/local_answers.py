@@ -9,7 +9,7 @@ from pathlib import Path
 
 from benchmark.datasets import FILES
 from benchmark.protocol import check, hash_value
-from scripts.value import adaptive_answers, answers, costing
+from scripts.value import adaptive_answers, answers, costing, effect
 from scripts.value.decisions import Row
 from scripts.value.robust_study import RESULTS
 
@@ -53,15 +53,15 @@ def inspect_calls(
 
 
 def inspect_source(name: str, stage: str, inputs: Path, capture: Path) -> int:
-    if stage == "adaptive":
-        host = json.loads((RESULTS / "adaptive.json").read_bytes())
-    else:
-        host = json.loads((RESULTS / "robustness.json").read_bytes())
+    selector = {"adaptive": "adaptive.json", "effect": "effect.json"}.get(stage, "robustness.json")
+    host = json.loads((RESULTS / selector).read_bytes())
     locks = host["studies"][name]
     items = answers.verified(inputs / f"{name}-inputs.json", locks["inputs"])
     refs = answers.verified(inputs / f"{name}-references.json", locks["references"])
     if stage == "adaptive":
         requests = adaptive_answers.schedule(items, host["summary"][name])
+    elif stage == "effect":
+        requests = effect.schedule(items)
     elif stage == "cost":
         policy = json.loads((RESULTS / "budgets.json").read_bytes())
         requests = costing.schedule(items, policy["summary"][name])
@@ -83,11 +83,14 @@ def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--inputs", type=Path, required=True)
     cli.add_argument("--out", type=Path, required=True)
-    cli.add_argument("--stage", choices=("answers", "cost", "adaptive"), required=True)
-    cli.add_argument("--source", choices=FILES, nargs="+", default=list(FILES))
+    cli.add_argument("--stage", choices=("answers", "cost", "adaptive", "effect"), required=True)
+    cli.add_argument("--source", choices=FILES, nargs="+")
     args = cli.parse_args()
+    expected = list(effect.SIZES if args.stage == "effect" else FILES)
+    targets = args.source or expected
+    check(len(set(targets)) == len(targets) and set(targets) <= set(expected), "Invalid sources")
     total = 0
-    for name in args.source:
+    for name in targets:
         # An interrupted run cannot be mixed with a complete one.
         results = list((args.out / name).glob(f"*/{name}-{args.stage}.json"))
         check(len(results) == 1, "Choose a directory with one completed run per source")
