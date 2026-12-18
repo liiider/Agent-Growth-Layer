@@ -1,0 +1,143 @@
+# V0.5.1 复算与重跑
+
+本页对应[企业交接实验](README.md)。从含有本报告的 Git 工作树根目录运行。语言模型、数据文件、执行数据库和本地生成文本不随仓库分发。需要改分组、提示、模型、候选、标注范围或通过线时，请用新协议与新输出目录保留原结果。
+
+## 只复算已公开的记录
+
+在已安装 `.[dev]` 的 Python 3.12 环境中运行以下 PowerShell 命令。复算不需要下载权重或第三方语料，不训练模型，也不调用服务。
+
+```powershell
+$env:PYTHONUTF8 = "1"
+$env:PYTHONPATH = (Resolve-Path "sdk/python").Path
+$env:AGL_LLM_PROVIDER = "deterministic"
+$env:MEM0_TELEMETRY = "False"
+python -B -m scripts.value.verify
+```
+
+程序检查[清单](manifest.json)中各份公开 JSON 的规范化 SHA-256 和重新统计的结果。内容有变化时直接退出非零。要只检查一环，可加 `--group` 和下表的一项或多项。分组模式不会检查全局清单。公开题和先前两份模型原始记录的摘要在[决策计分器](../../../scripts/value/decisions.py)中锁定。
+
+| 组 | 重新计算或检查 |
+| --- | --- |
+| `small` | 48 题的检索与编码对照，两种小模型重新生成的字母、原始顺序、输入摘要与小计 |
+| `workflow` | 换岗、撤回、多人意见、批量回执和仓库任务的操作记录 |
+| `retrieval` | 五套公开检索的相关位置、折分计数、校准策略、跨来源和标注稀疏性对照、上下文预算 |
+| `matched`、`queues` | 等量替换、逐次审核与隔离计数，有限复核次数下的命中和下游检索变化 |
+| `recipient`、`drafts` | 4B 选择、岗位建议交付、纠正草稿和无解输入 |
+| `short`、`costs`、`effects` | 短答逐题配对，精确匹配、词项 F1、时长、token、资料集齐和新增错误 |
+
+**能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
+
+## 从头重做离线模拟
+
+先在新项目副本中准备开发环境。以下示例为 Windows PowerShell。每次新建一个实验根目录，脚本会在子目录下再生成唯一运行编号。不要将任务、日志、数据库、模型和原始短答提交到 Git。审核人、业务员工和授权均为模拟身份。不要对线上数据库使用这些命令。
+
+```powershell
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
+$base = "data/run-" + [guid]::NewGuid().ToString("N")
+$null = New-Item -ItemType Directory -Path $base
+$env:AGL_DATABASE_URL = "sqlite:///" + $base + "/project.db"
+$env:AGL_SEED_SKILLS_DIR = (Resolve-Path "templates/seed_skills").Path
+$env:AGL_RETRIEVAL_STRATEGY = "recency"
+$env:AGL_RETRIEVAL_LIMIT = "10"
+$env:AGL_PROMPT_BUDGET = "2048"
+$doc = "docs/testing/v0.5.1"
+function Invoke-AglStudy {
+    param([string]$Module, [string[]]$Options = @())
+    python -B -m "scripts.value.$Module" @Options
+    if ($LASTEXITCODE -ne 0) { throw "Experiment failed ($Module)" }
+}
+function Get-AglRun {
+    param([string]$Directory)
+    $runs = @(Get-ChildItem -LiteralPath $Directory -Directory)
+    if ($runs.Count -ne 1) { throw "Select one completed run ($Directory)" }
+    return $runs[0].FullName
+}
+foreach ($module in @("handover","contributors","hosts","batches")) {
+    Invoke-AglStudy $module @("--out","$base/$module")
+}
+```
+
+`hosts` 运行固定的仓库检查，内部包含预期退出码 1 的失败样本和 5 的零收集样本。外层程序检查这些情况是否被正确识别。耗时随机器、缓存、存储和并行负载变化。建议在专用机器上重测吞吐。
+
+### 检索、反馈与短答输入
+
+按[原始数据说明](../../../benchmark/README.md)和[八个文件的校验清单](../../../benchmark/sources.json)准备 `data/benchmarks`。采用 [HippoRAG 2 固定修订](https://huggingface.co/datasets/osunlp/HippoRAG_2/tree/5ec05b38deecc3318bb432c69865959c56058990)、[LoCoMo](https://github.com/snap-research/LoCoMo) 与 [LongMemEval-S](https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned) 的指定文件。使用前检查上游许可和适用范围。
+
+安装独立实验依赖 `lightgbm==4.6.0 numpy==2.3.5 scipy==1.16.3`。每个后续实验会使用仓库已封存的对照和参数，核对来源哈希或原始位置。首次复现建议先比对训练结果，再进入下游步骤。独立执行 `--replay 文件` 可对照某一步生成的公开统计文件。
+
+```powershell
+$env:OMP_NUM_THREADS = "2"
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:MKL_NUM_THREADS = "1"
+foreach ($module in @("transfer_evidence","robust_study","budgets","sparse",
+                       "amend_study","review_study","adaptive_study","effect_study")) {
+    Invoke-AglStudy $module @("--out","$base/$module")
+}
+$first = Get-AglRun "$base/robust_study"
+$second = Get-AglRun "$base/adaptive_study"
+$third = Get-AglRun "$base/effect_study"
+```
+
+`robust_study`、`adaptive_study` 与 `effect_study` 分别生成独立的问题资料文件和判卷文件。输入文件中的候选片段按问题而非答案截取。原始语料、标注或排序发生变化会导致校验失败。对于本轮短答，生成端先逐题落盘，在关闭对应的模型进程以后才加载判卷文件。这里只是评测程序的数据分离，没有操作系统级答案隔离。
+
+### 模型与记忆库
+
+按[运行器和两款小模型来源](../../../benchmark/TRANSFER.md)准备 `data/transfer-runtime/llama/llama-server.exe`、动态库、`qwen.gguf`、`gemma.gguf`。再准备[中文 BGE F16](routing-plan.md)与 [Qwen3 4B Q4_K_M](strong-plan.md)。下面用 `bge.gguf`、`strong.gguf` 作为这两份额外权重的本地文件名。代码校验内容摘要，允许用不同文件名传入。请只使用有权使用的模型与数据。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| llama.cpp b13417 Windows CPU x64 启动器 | `5e1a9f59b820bff6b8a5a1b5269326ca1075b2b2b8e3c15753896c08b07567f1` |
+| 同目录动态库合并摘要 | `c66f818d1ecb7900773f553cb6edfb87ef8617b67197ede8932d835c063fcfed` |
+| Qwen2.5 0.5B Instruct | `74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db` |
+| Gemma 3 1B IT | `8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135` |
+| BGE-small-zh-v1.5 | `ab9b81d9cd329c712eee379cf0068eabe6a5e2a01d0def61535eba9384085e2c` |
+| Qwen3-4B-Instruct-2507 | `2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e` |
+
+Mem0 实验另装 `mem0ai==1.0.11 qdrant-client==1.20.1` 到独立目录。先前小模型对照使用[公开开发版 V2.1.1 的完整输入和记录](../../../benchmark/results/v2.1.1/README.md)。仅用该版本的公开 48 题，不重新组卷。运行步骤如下。
+
+```powershell
+$runtime = "data/transfer-runtime"
+$bge = "$runtime/bge.gguf"
+$model = "$runtime/strong.gguf"
+$originalPath = $env:PYTHONPATH
+try {
+    $env:PYTHONPATH = "$runtime/mem0lib;$originalPath"
+    Invoke-AglStudy memory @("--out","$base/memory")
+    Invoke-AglStudy semantic @("--bge",$bge,"--out","$base/semantic")
+} finally {
+    $env:PYTHONPATH = $originalPath
+}
+Invoke-AglStudy models @("--memory","$doc/memory.json","--models","both","--out","$base/models")
+Invoke-AglStudy fact_baseline @("--bge",$bge,"--out","$base/facts")
+Invoke-AglStudy strong @("--weights",$model,"--out","$base/recipient")
+$recipient = Get-AglRun "$base/recipient"
+Invoke-AglStudy field_replay @("--recipient","$recipient/recipient.json","--out","$base/field")
+foreach ($name in @("qwen","gemma","strong")) {
+    Invoke-AglStudy authors @("--model",$name,"--weights",$model,"--out","$base/drafts")
+}
+```
+
+`models` 复用已封存的 `memory.json`，也可将 `--memory` 指向前一步的新输出。其他使用归档编码和先前计分的环节以本报告所在目录为参照。复现差异应单独保存，不覆盖原记录。
+
+### 逐题生成和独立复核
+
+```powershell
+Invoke-AglStudy answers @("--weights",$model,"--inputs",$first,"--out","$base/answers")
+Invoke-AglStudy effect @("--weights",$model,"--inputs",$third,"--out","$base/effect")
+foreach ($name in @("hotpotqa","2wikimultihopqa","musique","locomo","longmemeval")) {
+    $round = Get-AglRun "$base/answers/$name"
+    Invoke-AglStudy cost_trial @("--source",$name,"--original","$round/$name-answers.json",
+                                "--weights",$model,"--inputs",$first,"--out","$base/cost")
+}
+Invoke-AglStudy adaptive_answers @("--weights",$model,"--inputs",$second,"--out","$base/adaptive")
+```
+
+每种来源、每个实验只接受完整的一轮记录。若进程失败，保留未完成的目录并按原条件重新开始受影响的整组。不能只挑错误题补跑。统一预算试验仅新增与原来不同的调用，用 `--original` 锁定同一批的基线。在某个来源不缩短且没有新调用时也输出计分文件。
+
+本机复核使用 `scripts.value.local_answers` 比对**同一次**运行的本地原件和公开副本，再用独立的 Unicode 分词、整数交集和分数比较逐题计分。示例命令为 `python -B -m scripts.value.local_answers --stage answers --inputs $first --out "$base/answers"`，另有 `effect`、`cost` 与 `adaptive`。新实验的时长和审核 ID 等会变化，用新实验与本次公开副本比较应当报错。公开复算无法替代这一步。
+
+## 实测环境与限制
+
+- Windows 11 x64，AMD Ryzen 9 6900HX，16 个逻辑处理器。CPython 3.12.10，SQLite 3.49.1，Pydantic 2.14.4，HTTPX 0.29.0，FastAPI 0.168.3。
+- 生成进程使用 CPU 六线程、单并发、4,096 上下文，不复用提示缓存，温度 0，种子 42。中文选择限制一个字母，英文短答最多 32 个 token。推理服务仅监听回环地址。当前脚本使用短期认证并检查无凭据请求会被拒绝。原始运行器日志不公开。
+- 耗时取调用或传递过程的墙钟计时。计入相应请求，不含下载和模型装载。各程序串行调用生成模型，部分时间同机有测试或排序任务。配对结果报告实测值，无法推断生产时延或付费模型账单。
