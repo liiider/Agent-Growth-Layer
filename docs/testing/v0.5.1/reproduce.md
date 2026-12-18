@@ -23,7 +23,9 @@ python -B -m scripts.value.verify
 | `retrieval` | 五套公开检索的相关位置、折分计数、校准策略、跨来源和标注稀疏性对照、上下文预算 |
 | `matched`、`queues` | 等量替换、逐次审核与隔离计数，有限复核次数下的命中和下游检索变化 |
 | `inbox` | [本地接口](sdk-review-plan.md)重放 2Wiki 的展示内确认、额外候选、后续检索位置和撤回计数 |
+| `challenge`、`lookup` | [等量历史、误判及预算](challenge-plan.md)和[精确查找](lookup-plan.md)的跨轮一致性、计时 |
 | `recipient`、`drafts` | 4B 选择、岗位建议交付、纠正草稿和无解输入 |
+| `single` | [一次历史观察](single-plan.md)的 36 种排列组合、接手模型和例外比例。使用与 `drafts` 相同的原始选择 |
 | `short`、`costs`、`effects` | 短答逐题配对，精确匹配、词项 F1、时长、token、资料集齐和新增错误 |
 | `followup` | [有限复核后续验证](queue-answers-plan.md)中五个本地模型的依赖复查和 200 题配对短答 |
 | `sensitivity` | 逐批接手的改善、退化和[去掉一折后的变化](fold-plan.md)。完整明细在清单的 `results.sensitivity.folds` |
@@ -74,7 +76,7 @@ $env:OPENBLAS_NUM_THREADS = "1"
 $env:MKL_NUM_THREADS = "1"
 foreach ($module in @("transfer_evidence","robust_study","budgets","sparse",
                        "amend_study","review_study","adaptive_study","effect_study","queue_study",
-                       "peer_trial")) {
+                       "challenge_study","peer_trial")) {
     Invoke-AglStudy $module @("--out","$base/$module")
 }
 $first = Get-AglRun "$base/robust_study"
@@ -84,6 +86,8 @@ $fourth = Get-AglRun "$base/queue_study"
 ```
 
 四个输入目录分别包含独立的问题资料文件和判卷文件。输入文件中的候选片段按问题截取。原始语料、标注或排序发生变化会导致校验失败。对于本轮短答，生成端先逐题落盘，在关闭对应的模型进程以后才加载判卷文件。这里只是评测程序的数据分离，没有操作系统级答案隔离。
+
+复现两次收件箱试验时，分别在提交 `a9eef08` 和当前版本的独立项目副本运行 `peer_trial`。两次都生成 `peer.json`。归档时第二份命名为 `indexed.json`，保留旧版输出以便核对。实验脚本只写本次新建目录。
 
 ### 模型与记忆库
 

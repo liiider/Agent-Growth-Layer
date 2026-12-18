@@ -104,3 +104,41 @@ def test_recheck_current_origin_evidence_and_not_just_the_cached_approval(tmp_pa
                    ('["other"]', draft.cognition_id))
     with pytest.raises(ConflictError):
         inbox.approved(item, authorized=["ledger"])
+
+
+def test_receipt_fingerprint_is_an_exact_scoped_lookup_and_remains_bound_to_the_origin(tmp_path):
+    path = tmp_path / "identity.db"
+    engine = GrowthEngine(path)
+    book = engine.confirmations(**SCOPE)
+    item = book.record(**LIST)
+    report = book.confirm(item, actor="alice", source="card", evidence="origin")
+    book.approve(item, report, reviewer="bob", event_id="ok")
+    other = book.record(**{**LIST, "run_id": "second"})
+    draft = book.confirm(other, actor="alice", source="card", evidence="another")
+    assert book.pending(other) == (draft,)
+    assert book.approved(item, authorized=["card"])[0].cognition_id == report.cognition_id
+    with sqlite3.connect(path) as db:
+        db.execute("UPDATE experiences SET user_input=? WHERE user_input=?",
+                   (item.fingerprint + "0", item.fingerprint))
+    # The metadata still contains the original text. Partial matches are not valid identity.
+    assert book.approved(item, authorized=["card"]) == ()
+    assert book.pending(other) == (draft,)
+
+
+def test_opening_an_inbox_adds_only_a_scoped_partial_source_index(tmp_path):
+    path = tmp_path / "first-use.db"
+    engine = GrowthEngine(path)
+
+    def columns():
+        with sqlite3.connect(path) as db:
+            names = {r[1]: r[4] for r in db.execute("PRAGMA index_list('experiences')")}
+            if "source_receipt_lookup" not in names:
+                return []
+            assert names["source_receipt_lookup"] == 1
+            return [r[2] for r in db.execute("PRAGMA index_info('source_receipt_lookup')")]
+
+    assert not columns()
+    engine.confirmations(**SCOPE)
+    assert columns() == ["agent_id", "domain", "intent", "user_input"]
+    engine.confirmations(**SCOPE)
+    assert columns() == ["agent_id", "domain", "intent", "user_input"]

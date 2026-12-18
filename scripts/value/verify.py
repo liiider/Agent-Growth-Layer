@@ -152,6 +152,12 @@ class Checks:
             "history", "used", "overlap", "retired", "reviews", "signal", "unauthorized",
         )}
 
+    def lookup(self) -> Row:
+        self.inbox()
+        data = self.read("indexed")
+        require_result(data, peer_trial.replay(data, self.read("ranking"), self.read("review")))
+        return peer_trial.lookup_change(self.read("peer"), data)
+
     def recipient(self) -> Row:
         data, spec = self.read("semantic"), strong.fields()
         main = self.read("recipient")
@@ -282,7 +288,7 @@ class Checks:
 
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
-    "challenge", "single", "short", "costs", "effects", "followup", "sensitivity",
+    "challenge", "single", "lookup", "short", "costs", "effects", "followup", "sensitivity",
 )
 
 

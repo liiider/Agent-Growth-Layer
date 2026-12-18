@@ -4,6 +4,7 @@ import argparse
 import json
 from dataclasses import replace
 from pathlib import Path
+from statistics import median
 from time import perf_counter_ns
 
 from agent_growth import GrowthEngine
@@ -174,6 +175,25 @@ def replay(data: Row, original: Row, prior: Row) -> Row:
             "retired": retired, "history": histories, "unauthorized": unauthorized,
             "changes": review_audit._changes(rows, "sdk"),
             "signal": gate(base, candidate, passed, reviews, unauthorized)}
+
+
+def lookup_change(baseline: Row, indexed: Row) -> Row:
+    """Compare two fully validated runs. Only identifiers and durations may change."""
+    check(baseline["summary"] == indexed["summary"] and not indexed["summary"]["unauthorized"]
+          and baseline["positions"] == indexed["positions"]
+          and len(baseline["log"]) == len(indexed["log"]) == FOLDS, "Inconsistent SDK results")
+    ratios = []
+
+    def fixed(record: Row) -> Row:
+        check(type(record["us"]) is int and record["us"] > 0, "Invalid queue timing")
+        return {**{k: v for k, v in record.items() if k not in ("proofs", "us")},
+                "types": [r["missed"] for r in record["proofs"]]}
+
+    for old, new in zip(baseline["log"], indexed["log"], strict=True):
+        check(fixed(old) == fixed(new), "Different tasks, decisions or model")
+        ratios.append(old["us"] / new["us"])
+    typical = median(ratios)
+    return {"ratios": ratios, "median": typical, "signal": min(ratios) > 1 and typical >= 2}
 
 
 def capture(root: Path, folder: Path, original: Row, previous: Row) -> Row:

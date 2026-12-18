@@ -18,6 +18,12 @@ from server.storage.sources import eligible_sources
 
 
 def initialize(db: sqlite3.Connection) -> None:
+    # The inbox uses the receipt digest as user_input. Do not index ordinary prompt text.
+    db.execute(
+        """CREATE INDEX IF NOT EXISTS source_receipt_lookup
+           ON experiences(agent_id,domain,intent,user_input)
+           WHERE agent_output='shortlist' AND instr(metadata, 'agl_confirmation')>0"""
+    )
     db.execute(
         """CREATE TABLE IF NOT EXISTS source_shortlists (
                agent_id TEXT NOT NULL, domain TEXT NOT NULL, intent TEXT NOT NULL,
@@ -66,9 +72,9 @@ def reports(
 ) -> list[tuple[Confirmation, str]]:
     require(db, scope, item)
     ids = [r["id"] for r in db.execute(
-        """SELECT c.id FROM cognitions c JOIN experiences x ON x.id=c.experience_id
-           WHERE c.agent_id=? AND c.domain=? AND c.intent=?
-           AND instr(x.metadata, 'agl_confirmation')>0 AND instr(x.metadata, ?)>0
+        """SELECT c.id FROM experiences x JOIN cognitions c ON c.experience_id=x.id
+           WHERE x.agent_id=? AND x.domain=? AND x.intent=? AND x.user_input=?
+           AND x.agent_output='shortlist' AND instr(x.metadata, 'agl_confirmation')>0
            ORDER BY c.rowid""", (*scope.key, item.fingerprint),
     )]
     current = eligible_sources(db, ids, scope.key)
