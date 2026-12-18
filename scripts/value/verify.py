@@ -35,6 +35,7 @@ from scripts.value import (
     review_audit,
     review_study,
     robust_study,
+    role_study,
     semantic,
     single,
     sparse,
@@ -136,6 +137,13 @@ class Checks:
                 "reviewed": sum(v["arms"]["shown"]["reviewed"] for v in result.values()),
                 "exposure": tasks,
                 "signal": sorted(k for k, v in result.items() if v["signal"])}
+
+    def roles(self) -> Row:
+        sample = self.read("roles")
+        result = role_study.replay(sample, self.read("ranking"), self.read("review"))
+        require_result(sample, result)
+        return {"broad": result["broad"],
+                "roles": sum(len(v) for v in role_study.ROSTER.values())}
 
     def challenge(self) -> Row:
         data = self.read("challenge")
@@ -288,7 +296,8 @@ class Checks:
 
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
-    "challenge", "single", "lookup", "short", "costs", "effects", "followup", "sensitivity",
+    "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
+    "sensitivity",
 )
 
 
