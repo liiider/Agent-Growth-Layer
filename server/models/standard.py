@@ -25,6 +25,14 @@ class Scope(Record):
         return self.agent_id, self.domain, self.intent
 
 
+class Origin(Record):
+    run_id: Identifier
+    revision: Revision
+    role: Code
+    allowed_actions: tuple[Code, ...] = Field(max_length=64)
+    risk_level: Literal["low", "medium"]
+
+
 class Contribution(Record):
     contributor: Code
     field: Code
@@ -32,6 +40,7 @@ class Contribution(Record):
     observed: Code
     correction: Code
     evidence: Identifier
+    origin: Origin | None = None
 
     @model_validator(mode="after")
     def require_concrete_value(self) -> Self:

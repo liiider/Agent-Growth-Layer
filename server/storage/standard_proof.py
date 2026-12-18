@@ -7,10 +7,51 @@ from server.core.errors import ConflictError
 from server.core.skill_policy import has_passing_exam
 from server.core.standards import evaluate_cases
 from server.models.skill import SkillRead
-from server.models.standard import Approval, Contribution, Example, Proposal, Scope, ValidationCase
+from server.models.standard import (
+    Approval,
+    Contribution,
+    Decision,
+    Example,
+    Proposal,
+    Request,
+    Scope,
+    ValidationCase,
+)
 from server.storage.events import digest, scope_of
 from server.storage.skills import load_skill
 from server.storage.sources import eligible_sources
+
+
+def receipt(db: sqlite3.Connection, scope: Scope, request: Request) -> Decision | None:
+    row = db.execute(
+        """SELECT role, request_digest, revision, result FROM standard_decisions
+           WHERE agent_id=? AND domain=? AND intent=? AND run_id=?""",
+        (*scope.key, request.run_id),
+    ).fetchone()
+    if row is None:
+        return None
+    result = Decision.model_validate_json(row["result"])
+    if (row["request_digest"] != digest(request.model_dump(mode="json"))
+            or row["role"] != request.role or result.run_id != request.run_id
+            or row["revision"] != result.revision):
+        raise ConflictError("Run ID was used for another request or the receipt changed.")
+    return result
+
+
+def verify_origin(db: sqlite3.Connection, scope: Scope, item: Contribution) -> None:
+    if not item.origin:
+        return
+    source = item.origin
+    request = Request(
+        actor=item.contributor, run_id=source.run_id, role=source.role,
+        facts={item.field: item.value}, allowed_actions=source.allowed_actions,
+        risk_level=source.risk_level,
+    )
+    original = receipt(db, scope, request)
+    if (not original or original.reason != "matched" or original.revision != source.revision
+            or original.action != item.observed or original.action == item.correction
+            or item.correction not in source.allowed_actions):
+        raise ConflictError("Correction cannot be tied to an eligible past decision.")
 
 
 def contributions(db: sqlite3.Connection, scope: Scope, ids: list[str]) -> tuple[Example, ...]:
@@ -28,6 +69,7 @@ def contributions(db: sqlite3.Connection, scope: Scope, ids: list[str]) -> tuple
         event = Contribution.model_validate(metadata["agl_standard"])
         if [event.evidence] != json.loads(source["origin_executions"]):
             raise ConflictError("Execution reference changed.")
+        verify_origin(db, scope, event)
         entries.append(Example(cognition_id=key, **event.model_dump()))
     return tuple(entries)
 

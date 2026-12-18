@@ -8,9 +8,9 @@ import yaml
 
 from server.core.errors import ConflictError, NotFoundError
 from server.core.standards import decide
-from server.models.standard import Decision, Proposal, Request, Scope
+from server.models.standard import Contribution, Decision, Origin, Proposal, Request, Scope
 from server.storage.events import digest
-from server.storage.standard_proof import approved
+from server.storage.standard_proof import approved, receipt, verify_origin
 
 
 def initialize(db: sqlite3.Connection) -> None:
@@ -57,6 +57,14 @@ def activate(
         "SELECT 1 FROM standard_publications WHERE revision=?", (draft.revision,)
     ).fetchone():
         raise ConflictError("Another publication intervened or this revision was superseded.")
+    linked = [item for item in draft.examples if item.origin]
+    if linked:
+        prior = _active(db, scope)
+        if not prior or any(
+            item.origin and item.origin.revision != current and item not in prior.examples
+            for item in linked
+        ):
+            raise ConflictError("Reconfirm corrections against the current publication.")
     db.execute(
         """INSERT INTO standard_publications
            (agent_id,domain,intent,revision,previous,definition,review_id,exam_id)
@@ -81,18 +89,39 @@ def _active(db: sqlite3.Connection, scope: Scope) -> Proposal | None:
     return None
 
 
+def correction(
+    db: sqlite3.Connection, scope: Scope, request: Request, action: str, evidence: str,
+) -> Contribution:
+    original = receipt(db, scope, request)
+    if not original:
+        raise NotFoundError("A previous decision is required for feedback.")
+    active = _active(db, scope)
+    if (not active or not original.action or request.risk_level == "high"
+            or original != decide(active, request)):
+        raise ConflictError("No active recommendation for this request.")
+    value = request.facts.get(active.field)
+    if not value or any(row.evidence == evidence for row in active.examples):
+        raise ConflictError("Correction requires new evidence for a known state.")
+    item = Contribution(
+        field=active.field, value=value, observed=original.action, correction=action,
+        contributor=request.actor, evidence=evidence, origin=Origin(
+            run_id=request.run_id, revision=active.revision, role=request.role,
+            allowed_actions=request.allowed_actions, risk_level=request.risk_level,
+        ),
+    )
+    verify_origin(db, scope, item)
+    return item
+
+
 def record(db: sqlite3.Connection, scope: Scope, request: Request) -> Decision:
     decision = decide(_active(db, scope), request)
+    old = receipt(db, scope, request)
+    if old is not None:
+        if old != decision:
+            raise ConflictError("Current eligibility changed. Use a new run ID.")
+        return decision
     key = (*scope.key, request.run_id)
     stamp = digest(request.model_dump(mode="json"))
-    row = db.execute(
-        """SELECT request_digest, result FROM standard_decisions
-           WHERE agent_id=? AND domain=? AND intent=? AND run_id=?""", key,
-    ).fetchone()
-    if row is not None:
-        if row["request_digest"] != stamp or row["result"] != decision.model_dump_json():
-            raise ConflictError("Run input or current eligibility changed. Use a new run ID.")
-        return decision
     db.execute(
         """INSERT INTO standard_decisions
            (agent_id,domain,intent,run_id,role,request_digest,revision,result)
@@ -119,5 +148,6 @@ def trace(db: sqlite3.Connection, scope: Scope, run_id: str) -> dict[str, Any]:
         if draft.scope != scope or draft.revision != data["revision"]:
             raise ConflictError("Historical publication is inconsistent.")
         data.update(skill_id=draft.skill_id, version=draft.version, review_id=row["review_id"],
-                    exam_id=row["exam_id"], sources=[r.cognition_id for r in draft.examples])
+                    exam_id=row["exam_id"], sources=[r.cognition_id for r in draft.examples],
+                    corrected_runs=[r.origin.run_id for r in draft.examples if r.origin])
     return data

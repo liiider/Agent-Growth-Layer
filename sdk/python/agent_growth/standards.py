@@ -66,11 +66,23 @@ class StandardBook:
             contributor=contributor, field=field, value=value, observed=observed,
             correction=correction, evidence=evidence,
         )
+        return self._save(event_id, row)
+
+    def correct(
+        self, *, event_id: str, request: dict[str, Any], correction: str, evidence: str,
+    ) -> str:
+        """Record the recipient's correction of an existing decision, without publishing it."""
+        previous = Request.model_validate(request)
+        with self._open() as db:
+            row = standards.correction(db, self.scope, previous, correction, evidence)
+        return self._save(event_id, row)
+
+    def _save(self, event_id: str, row: Contribution) -> str:
         result = self.engine.learn(
             **self.scope.model_dump(), event_id=event_id, risk_level="medium",
-            user_input=f"{field}={value}", agent_output=observed,
-            result_status="corrected" if observed != correction else "success",
-            feedback=f"{field}={value} -> {correction}", execution_refs=[evidence],
+            user_input=f"{row.field}={row.value}", agent_output=row.observed,
+            result_status="corrected" if row.observed != row.correction else "success",
+            feedback=f"{row.field}={row.value} -> {row.correction}", execution_refs=[row.evidence],
             metadata={"agl_standard": row.model_dump()},
         )
         if result["extraction_status"] != "succeeded" or len(result["cognition_ids"]) != 1:

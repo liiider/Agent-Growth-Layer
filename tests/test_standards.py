@@ -292,3 +292,66 @@ def test_inconsistent_evidence_is_not_served_as_a_current_decision(tmp_path):
     with pytest.raises(ConflictError):
         decide(book)
     assert book.trace("job")["action"] == "queue"
+
+
+def test_new_worker_can_propose_a_correction_only_from_their_live_decision(tmp_path):
+    path = tmp_path / "relearn.db"
+    book = open_book(path)
+    old, _ = install(book)
+    request = dict(run_id="job", actor="chris", role="quality", facts={"stage": "sent"},
+                   allowed_actions=["inspect", "queue", "hold"])
+
+    def correct(**edits):
+        return book.correct(event_id="fix", request={**request, **edits},
+                            correction="hold", evidence="new-proof")
+
+    with pytest.raises(NotFoundError):
+        correct()
+    assert book.decide(**request).action == "queue"
+    with pytest.raises(ConflictError):
+        correct(actor="other")
+    with pytest.raises(ConflictError):
+        correct(facts={"stage": "arrived"})
+    for bad in ["queue", "outside"]:
+        with pytest.raises(ConflictError):
+            book.correct(event_id="fix", request=request, correction=bad, evidence="new-proof")
+    fix = correct()
+    assert fix == correct()
+    assert book.decide(**{**request, "run_id": "pending"}).action == "queue"
+    refs = [old.examples[0].cognition_id, fix]
+    candidate = book.propose(event_id="relearn", cognition_ids=refs, roles=PERMISSIONS)
+    exam = examine(book, candidate, "-feedback", "hold")
+    with pytest.raises(ConflictError):
+        book.approve(candidate, event_id="self", reviewer="chris", exam_id=exam)
+    review = approve(book, candidate, exam, "-feedback")
+    book.activate(candidate, review_id=review, previous=old.revision)
+    other = open_book(path)
+    assert decide(other, "reassigned", actor="dave").action == "hold"
+    assert other.trace("reassigned")["corrected_runs"] == ["job"]
+    assert other.trace("job")["action"] == "queue"
+    with pytest.raises(ConflictError):
+        correct()
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("UPDATE standard_decisions SET request_digest=? WHERE run_id=?", ("x", "job"))
+    assert decide(other, "after-corruption").action is None
+
+
+def test_rejected_or_stale_receipt_cannot_authorize_a_publication(tmp_path):
+    book = open_book(tmp_path / "clash.db")
+    old, _ = install(book)
+    request = dict(run_id="job", actor="chris", role="quality", facts={"stage": "sent"},
+                   allowed_actions=["inspect", "queue", "hold"])
+    denied = {**request, "role": "outsider", "run_id": "denied"}
+    assert book.decide(**denied).action is None
+    with pytest.raises(ConflictError):
+        book.correct(event_id="attempt", request=denied, correction="hold", evidence="receipt")
+    book.decide(**request)
+    ref = book.correct(event_id="fix", request=request, correction="hold", evidence="new-proof")
+    candidate = book.propose(event_id="edit", roles=PERMISSIONS,
+                             cognition_ids=[old.examples[0].cognition_id, ref])
+    exam = examine(book, candidate, "-pending", "hold")
+    review = approve(book, candidate, exam, "-pending")
+    current, _ = install(book, "-first", "record", old.revision)
+    with pytest.raises(ConflictError):
+        book.activate(candidate, review_id=review, previous=current.revision)
+    assert decide(book, "current", allowed_actions=["record"]).action == "record"
