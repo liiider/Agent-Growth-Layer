@@ -91,6 +91,25 @@ def test_generic_approval_does_not_authorize_training_and_labels_never_enter_pro
     assert not inbox.approved(item, authorized=["ledger"])
 
 
+@pytest.mark.parametrize("reviewer", ["alice", "Alice", "alice ", "Case Reviewer"])
+def test_stored_reviews_require_a_distinct_canonical_worker_id(tmp_path, reviewer):
+    path = tmp_path / "reviewer.db"
+    engine = GrowthEngine(path)
+    inbox = engine.confirmations(**SCOPE)
+    item = inbox.record(**LIST)
+    report = inbox.confirm(item, actor="alice", source="card", evidence="job")
+    engine.review(
+        object_type="cognition", object_id=report.cognition_id, decision="approve",
+        reviewer=reviewer, event_id="legacy", metadata=report.approval,
+    )
+    owner = GrowthEngine(path).confirmations(**SCOPE)
+    assert owner.approved(item, authorized=["card"]) == ()
+    assert owner.review_queue([{
+        "receipt": item, "trained_by": ["bob"], "model": "b" * 64,
+        "authorized": ["card", "ledger"], "scores": {"ledger": 997},
+    }]) == ()
+
+
 def test_recheck_current_origin_evidence_and_not_just_the_cached_approval(tmp_path):
     path = tmp_path / "app.db"
     engine = GrowthEngine(path)

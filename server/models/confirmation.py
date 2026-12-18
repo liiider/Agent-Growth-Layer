@@ -4,7 +4,7 @@ from typing import Annotated, Any, Literal, Self
 
 from pydantic import Field, model_validator
 
-from server.models.standard import Code, Record, Revision, Scope
+from server.models.standard import Code, Record, ReviewIdentity, Revision, Scope
 from server.models.tracking import Identifier
 from server.storage.events import digest
 
@@ -60,8 +60,7 @@ class ReviewedSource(Confirmation):
     review_id: Identifier
 
 
-class ConfirmationApproval(Record):
-    reviewer: Code
+class ConfirmationApproval(ReviewIdentity):
     event_id: Identifier
 
 

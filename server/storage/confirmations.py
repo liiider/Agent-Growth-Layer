@@ -3,6 +3,8 @@
 import json
 import sqlite3
 
+from pydantic import ValidationError
+
 from server.core.errors import ConflictError, NotFoundError
 from server.models.confirmation import (
     Claim,
@@ -12,7 +14,7 @@ from server.models.confirmation import (
     ReviewSuggestion,
     Shortlist,
 )
-from server.models.standard import Scope
+from server.models.standard import ReviewIdentity, Scope
 from server.storage.events import digest
 from server.storage.sources import eligible_sources
 
@@ -100,6 +102,14 @@ def approved(
     return _verified(db, item, authorized, reports(db, scope, item))
 
 
+def _independent(reviewer: str, actor: str) -> bool:
+    # Generic reviews also accept display names. Only canonical worker IDs count here.
+    try:
+        return ReviewIdentity(reviewer=reviewer).reviewer != actor
+    except ValidationError:
+        return False
+
+
 def _verified(
     db: sqlite3.Connection, item: Shortlist, authorized: set[str],
     records: list[tuple[Confirmation, str]],
@@ -114,7 +124,7 @@ def _verified(
             (report.cognition_id,),
         ).fetchone()
         if (review and review["decision"] == "approve" and review["new_status"] == "verified"
-                and review["reviewer"] != item.actor
+                and _independent(review["reviewer"], item.actor)
                 and json.loads(review["metadata"]) == report.approval):
             result.setdefault(report.source, ReviewedSource(
                 **report.model_dump(), review_id=review["id"],

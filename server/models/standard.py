@@ -123,8 +123,11 @@ class ValidationCase(Record):
     evidence: Identifier
 
 
-class Approval(Record):
+class ReviewIdentity(Record):
     reviewer: Code
+
+
+class Approval(ReviewIdentity):
     exam_id: Identifier
 
 
