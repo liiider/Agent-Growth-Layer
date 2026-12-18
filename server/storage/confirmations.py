@@ -1,0 +1,90 @@
+"""Proof of the original candidate boundary and of separate review of each source."""
+
+import json
+import sqlite3
+
+from server.core.errors import ConflictError, NotFoundError
+from server.models.confirmation import Claim, Confirmation, ReviewedSource, Shortlist
+from server.models.standard import Scope
+from server.storage.sources import eligible_sources
+
+
+def initialize(db: sqlite3.Connection) -> None:
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS source_shortlists (
+               agent_id TEXT NOT NULL, domain TEXT NOT NULL, intent TEXT NOT NULL,
+               run_id TEXT NOT NULL, fingerprint TEXT NOT NULL,
+               created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+               PRIMARY KEY (agent_id, domain, intent, run_id))"""
+    )
+
+
+def record(db: sqlite3.Connection, item: Shortlist) -> None:
+    db.execute(
+        """INSERT INTO source_shortlists (agent_id,domain,intent,run_id,fingerprint)
+           VALUES (?,?,?,?,?) ON CONFLICT(agent_id,domain,intent,run_id) DO NOTHING""",
+        (*item.scope.key, item.run_id, item.fingerprint),
+    )
+    require(db, item.scope, item)
+
+
+def require(db: sqlite3.Connection, scope: Scope, item: Shortlist) -> None:
+    if scope != item.scope:
+        raise ConflictError("Shortlist belongs to another workflow.")
+    row = db.execute(
+        """SELECT fingerprint FROM source_shortlists
+           WHERE agent_id=? AND domain=? AND intent=? AND run_id=?""",
+        (*scope.key, item.run_id),
+    ).fetchone()
+    if not row:
+        raise NotFoundError("Unknown shortlist.")
+    if row["fingerprint"] != item.fingerprint:
+        raise ConflictError("A recorded shortlist cannot be changed.")
+
+
+def reports(
+    db: sqlite3.Connection, scope: Scope, item: Shortlist,
+) -> list[tuple[Confirmation, str]]:
+    require(db, scope, item)
+    ids = [r["id"] for r in db.execute(
+        """SELECT c.id FROM cognitions c JOIN experiences x ON x.id=c.experience_id
+           WHERE c.agent_id=? AND c.domain=? AND c.intent=?
+           AND instr(x.metadata, 'agl_confirmation')>0 AND instr(x.metadata, ?)>0
+           ORDER BY c.rowid""", (*scope.key, item.fingerprint),
+    )]
+    current = eligible_sources(db, ids, scope.key)
+    found = []
+    for key in ids:
+        if key not in current:
+            continue
+        row = current[key]
+        metadata = json.loads(row["origin_metadata"])
+        note = Claim.model_validate(metadata["agl_confirmation"])
+        if (note.fingerprint != item.fingerprint or note.source not in item.candidates
+                or note.missed != (note.source not in item.shown)
+                or [note.evidence] != json.loads(row["origin_executions"])):
+            raise ConflictError("Source confirmation no longer matches its proof.")
+        report = Confirmation(**note.model_dump(), cognition_id=key)
+        found.append((report, row["status"]))
+    return found
+
+
+def approved(
+    db: sqlite3.Connection, scope: Scope, item: Shortlist, authorized: set[str],
+) -> tuple[ReviewedSource, ...]:
+    result = {}
+    for report, status in reports(db, scope, item):
+        if report.source not in authorized or status != "verified":
+            continue
+        review = db.execute(
+            """SELECT id,reviewer,decision,metadata,new_status FROM reviews
+               WHERE object_type='cognition' AND object_id=? ORDER BY rowid DESC LIMIT 1""",
+            (report.cognition_id,),
+        ).fetchone()
+        if (review and review["decision"] == "approve" and review["new_status"] == "verified"
+                and review["reviewer"] != item.actor
+                and json.loads(review["metadata"]) == report.approval):
+            result.setdefault(report.source, ReviewedSource(
+                **report.model_dump(), review_id=review["id"],
+            ))
+    return tuple(result.values())

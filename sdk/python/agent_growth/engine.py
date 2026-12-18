@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 from typing import Any, Literal, TypeVar
 
+from agent_growth.confirmations import EvidenceInbox
 from agent_growth.standards import StandardBook
 
 from server.config import OfflineSettings
@@ -62,6 +63,10 @@ class GrowthEngine:
     def standards(self, *, agent_id: str, domain: str, intent: str) -> StandardBook:
         """Opt into a local, role-scoped decision table in this project."""
         return StandardBook(self, Scope(agent_id=agent_id, domain=domain, intent=intent))
+
+    def confirmations(self, *, agent_id: str, domain: str, intent: str) -> EvidenceInbox:
+        """Opt into reviewed feedback about a host's authorized source lists."""
+        return EvidenceInbox(self, Scope(agent_id=agent_id, domain=domain, intent=intent))
 
     def guide(self, **values: Any) -> Guidance:
         with busy_timeout(self.timeout):

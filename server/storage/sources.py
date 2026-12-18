@@ -34,7 +34,9 @@ def eligible_sources(
                 refs = decode_json(row["evidence_refs"])
                 if candidate or for_prompt:
                     metadata = decode_json(row["origin_metadata"])
-                    if not isinstance(metadata, dict) or "agl_standard" in metadata:
+                    if not isinstance(metadata, dict) or (
+                        {"agl_standard", "agl_confirmation"} & metadata.keys()
+                    ):
                         continue
             except (ValueError, yaml.YAMLError):
                 continue
