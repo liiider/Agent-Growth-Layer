@@ -14,6 +14,7 @@ from scripts.value import (
     authors,
     batches,
     budgets,
+    challenge_study,
     contributors,
     cost_trial,
     effect,
@@ -134,6 +135,13 @@ class Checks:
                 "reviewed": sum(v["arms"]["shown"]["reviewed"] for v in result.values()),
                 "exposure": tasks,
                 "signal": sorted(k for k, v in result.items() if v["signal"])}
+
+    def challenge(self) -> Row:
+        data = self.read("challenge")
+        result = challenge_study.replay(data, self.read("ranking"), self.read("review"))
+        require_result(data, result)
+        return {"matched": result["matched"], "resilient": result["resilient"],
+                "noise": result["noise"], "conditions": len(result["arms"])}
 
     def inbox(self) -> Row:
         data = self.read("peer")
@@ -262,7 +270,7 @@ class Checks:
 
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
-    "short", "costs", "effects", "followup", "sensitivity",
+    "challenge", "short", "costs", "effects", "followup", "sensitivity",
 )
 
 

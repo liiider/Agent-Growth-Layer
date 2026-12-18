@@ -95,3 +95,25 @@ def test_more_hits_are_not_sufficient_without_recipient_advantage_and_recall():
     assert worth_sharing(personal, peer)
     for change in ({"accepted": 112}, {"all5": 0.78}, {"recall5": 0.849}):
         assert not worth_sharing(personal, {**peer, **change})
+
+
+def test_recount_rejects_modified_denominators_and_changed_recipient_orders():
+    from scripts.value.challenge_study import replay
+    from scripts.value.verify import Checks
+
+    bundle = Checks()
+    original, prior = bundle.read("ranking"), bundle.read("review")
+    data = bundle.read("challenge")
+    results = replay(data, original, prior)
+    assert results == data["summary"]
+    assert not results["matched"] and results["resilient"]
+    assert results["arms"]["personal"]["accepted"] == 105
+    assert results["arms"]["peers"]["accepted"] == 113
+    assert results["arms"]["omit"]["net"] == 0
+    data["rounds"][0]["models"]["omit"]["samples"] += 1
+    with pytest.raises(ValueError, match="label totals"):
+        replay(data, original, prior)
+    data["rounds"][0]["models"]["omit"]["samples"] -= 1
+    data["positions"][0]["shown"] = [11]
+    with pytest.raises(ValueError, match="Changed evidence"):
+        replay(data, original, prior)
