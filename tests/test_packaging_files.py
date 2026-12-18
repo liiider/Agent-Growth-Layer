@@ -45,6 +45,13 @@ def test_server_and_installable_clients_share_the_release_version():
         assert js["version"] == __version__
 
 
+def test_source_distribution_includes_the_standalone_example_without_partial_tests():
+    manifest = Path("MANIFEST.in").read_text(encoding="utf-8").splitlines()
+    assert "include examples/embedded_growth.py" in manifest
+    assert "prune tests" in manifest
+    assert Path("examples/embedded_growth.py").is_file()
+
+
 def test_dockerignore_excludes_generated_outputs() -> None:
     dockerignore = Path(".dockerignore").read_text(encoding="utf-8")
 

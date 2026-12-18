@@ -1,0 +1,3 @@
+# The regression suite needs the repository's scripts, fixtures and evaluation records.
+prune tests
+include examples/embedded_growth.py
