@@ -53,6 +53,26 @@ class Example(Contribution):
     cognition_id: Identifier
 
 
+class Change(Record):
+    value: Code
+    current: Code
+    proposed: Code
+    roles: tuple[Code, ...]
+    submissions: int = Field(ge=1)
+    workers: int = Field(ge=1)
+    sources: tuple[Identifier, ...]
+
+
+class ChangeSet(Record):
+    revision: Revision
+    field: Code
+    changes: tuple[Change, ...]
+
+    @property
+    def conflicted(self) -> bool:
+        return len({c.value for c in self.changes}) != len(self.changes)
+
+
 class Proposal(Record):
     scope: Scope
     skill_id: Identifier

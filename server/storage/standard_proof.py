@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from typing import Any
 
 from server.core.errors import ConflictError
 from server.core.skill_policy import has_passing_exam
@@ -54,24 +55,26 @@ def verify_origin(db: sqlite3.Connection, scope: Scope, item: Contribution) -> N
         raise ConflictError("Correction cannot be tied to an eligible past decision.")
 
 
+def read_example(
+    db: sqlite3.Connection, scope: Scope, key: str, source: dict[str, Any],
+) -> Example:
+    metadata = json.loads(source["origin_metadata"])
+    if not isinstance(metadata, dict) or "agl_standard" not in metadata:
+        raise ConflictError("Nonstandard source.")
+    event = Contribution.model_validate(metadata["agl_standard"])
+    if [event.evidence] != json.loads(source["origin_executions"]):
+        raise ConflictError("Execution reference changed.")
+    verify_origin(db, scope, event)
+    return Example(cognition_id=key, **event.model_dump())
+
+
 def contributions(db: sqlite3.Connection, scope: Scope, ids: list[str]) -> tuple[Example, ...]:
     if not 2 <= len(ids) <= 64 or len(ids) != len(set(ids)):
         raise ValueError("Supply 2–64 distinct contributions.")
     rows = eligible_sources(db, ids, scope.key)
     if set(rows) != set(ids):
         raise ConflictError("Standard sources are no longer available.")
-    entries = []
-    for key in ids:
-        source = rows[key]
-        metadata = json.loads(source["origin_metadata"])
-        if not isinstance(metadata, dict) or "agl_standard" not in metadata:
-            raise ConflictError("Nonstandard source.")
-        event = Contribution.model_validate(metadata["agl_standard"])
-        if [event.evidence] != json.loads(source["origin_executions"]):
-            raise ConflictError("Execution reference changed.")
-        verify_origin(db, scope, event)
-        entries.append(Example(cognition_id=key, **event.model_dump()))
-    return tuple(entries)
+    return tuple(read_example(db, scope, k, rows[k]) for k in ids)
 
 
 def verify_sources(db: sqlite3.Connection, scope: Scope, draft: Proposal) -> SkillRead:

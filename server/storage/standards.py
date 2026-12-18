@@ -7,7 +7,16 @@ import yaml
 
 from server.core.errors import ConflictError, NotFoundError
 from server.core.standards import decide
-from server.models.standard import Contribution, Decision, Origin, Proposal, Request, Scope
+from server.models.standard import (
+    ChangeSet,
+    Contribution,
+    Decision,
+    Origin,
+    Proposal,
+    Request,
+    Scope,
+)
+from server.storage import standard_feedback
 from server.storage.events import digest
 from server.storage.standard_proof import approved, receipt, verify_origin
 
@@ -59,11 +68,9 @@ def activate(
     linked = [item for item in draft.examples if item.origin]
     if linked:
         prior = _active(db, scope)
-        if not prior or any(
-            item.origin and item.origin.revision != current and item not in prior.examples
-            for item in linked
-        ):
+        if not prior:
             raise ConflictError("Reconfirm corrections against the current publication.")
+        standard_feedback.check_feedback(db, prior, draft)
     db.execute(
         """INSERT INTO standard_publications
            (agent_id,domain,intent,revision,previous,definition,review_id,exam_id)
@@ -86,6 +93,20 @@ def _active(db: sqlite3.Connection, scope: Scope) -> Proposal | None:
         # A revoked, corrupt or mismatched revision never falls back to an older one.
         return None
     return None
+
+
+def pending(db: sqlite3.Connection, scope: Scope) -> ChangeSet | None:
+    active = _active(db, scope)
+    return standard_feedback.collect(db, active) if active else None
+
+
+def replacement(
+    db: sqlite3.Connection, scope: Scope, report: ChangeSet,
+) -> tuple[list[str], list[str]]:
+    active = _active(db, scope)
+    if not active or standard_feedback.collect(db, active) != report:
+        raise ConflictError("The feedback or active revision changed. Refresh before proposing.")
+    return standard_feedback.successor(active, report), list(active.roles)
 
 
 def correction(

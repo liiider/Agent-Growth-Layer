@@ -400,3 +400,85 @@ def test_batch_validation_and_conflict_leave_no_partial_receipts(tmp_path):
         book.decide_many([request, {**group[25], "actor": "other"}])
     with pytest.raises(NotFoundError):
         book.trace("request")
+
+
+def give_feedback(book, run, actor, role, suggestion="hold"):
+    request = dict(run_id=run, actor=actor, role=role, facts={"stage": "sent"},
+                   allowed_actions=["queue", "inspect", "hold", "check"])
+    assert book.decide(**request).action == "queue"
+    ref = book.correct(event_id="report-" + run, request=request,
+                       correction=suggestion, evidence="proof-" + run)
+    return request, ref
+
+
+def active_report(book: StandardBook):
+    report = book.pending_changes()
+    assert report is not None
+    return report
+
+
+def test_feedback_collection_retains_all_workers_and_blocks_a_late_minority(tmp_path):
+    path = tmp_path / "community.db"
+    book = open_book(path)
+    assert book.pending_changes() is None
+    old, _ = install(book)
+    assert not active_report(book).changes
+    request, a = give_feedback(book, "alpha", "chris", "receive")
+    book.correct(event_id="second-submission", request=request,
+                 correction="hold", evidence="same-incident")
+    incomplete = active_report(book)
+    _, b = give_feedback(book, "beta", "dave", "quality")
+    owner = open_book(path)
+    report = active_report(owner)
+    assert report.revision == old.revision and not report.conflicted
+    assert open_book(path, domain="other").pending_changes() is None
+    item, = report.changes
+    assert item.value == "sent" and item.proposed == "hold" and item.current == "queue"
+    assert item.submissions == 3 and item.workers == 2 and item.roles == ("quality", "receive")
+    assert set(item.sources) == {a, b}
+    assert "chris" not in str(report) and "dave" not in str(report)
+    with pytest.raises(ConflictError):
+        owner.propose_changes(event_id="incomplete", report=incomplete)
+    draft = owner.propose_changes(event_id="work", report=report)
+    assert draft.roles == old.roles and draft.action("arrived") == old.action("arrived")
+    assert set(x.cognition_id for x in draft.examples) == {a, b, old.examples[0].cognition_id}
+    exam = examine(owner, draft, "-draft", "hold")
+    with pytest.raises(ConflictError):
+        owner.approve(draft, event_id="self-sign", reviewer="dave", exam_id=exam)
+    review = approve(owner, draft, exam, "-draft")
+    _, issue = give_feedback(book, "gamma", "emil", "quality", suggestion="check")
+    revised = active_report(owner)
+    assert revised.conflicted and len(revised.changes) == 2
+    with pytest.raises(ConflictError):
+        owner.propose_changes(event_id="contested", report=revised)
+    with pytest.raises(ConflictError):
+        owner.activate(draft, review_id=review, previous=old.revision)
+    assert decide(book, "still").action == "queue"
+    owner.engine.review(
+        object_type="cognition", object_id=issue, decision="quarantine", reviewer="owner",
+        event_id="dispute", notes="Isolated simulation: the conflicting source was invalid.",
+    )
+    assert owner.pending_changes() == report
+    owner.activate(draft, review_id=review, previous=old.revision)
+    assert not active_report(owner).changes
+    assert decide(book, "revised").action == "hold"
+    assert set(owner.trace("revised")["corrected_runs"]) == {"alpha", "beta"}
+    with pytest.raises(ConflictError):
+        owner.propose_changes(event_id="outdated", report=report)
+
+
+def test_no_stale_or_unendorsed_update_after_source_rejection(tmp_path):
+    book = open_book(tmp_path / "rejected.db")
+    old, _ = install(book)
+    with pytest.raises(ConflictError):
+        book.propose_changes(event_id="blank", report=active_report(book))
+    _, ref = give_feedback(book, "source", "frank", "receive")
+    report = active_report(book)
+    book.engine.review(object_type="cognition", object_id=ref, decision="reject",
+                       reviewer="owner", event_id="reject-feedback")
+    assert not active_report(book).changes
+    with pytest.raises(ConflictError):
+        book.propose_changes(event_id="invalid", report=report)
+    book.engine.review(object_type="skill", object_id=old.skill_id, decision="quarantine",
+                       reviewer="owner", event_id="withdraw")
+    assert book.pending_changes() is None

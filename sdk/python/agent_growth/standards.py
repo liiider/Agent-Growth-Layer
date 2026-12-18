@@ -15,6 +15,7 @@ from server.core.errors import ConflictError
 from server.core.standards import evaluate_cases
 from server.models.standard import (
     Approval,
+    ChangeSet,
     Code,
     Contribution,
     Decision,
@@ -88,6 +89,19 @@ class StandardBook:
         if result["extraction_status"] != "succeeded" or len(result["cognition_ids"]) != 1:
             raise ConflictError("Contribution has no single completed extraction.")
         return result["cognition_ids"][0]
+
+    def pending_changes(self) -> ChangeSet | None:
+        """Owner view. Count distinct incidents and show conflicting outcomes separately."""
+        with self._open() as db:
+            db.execute("BEGIN")
+            return standards.pending(db, self.scope)
+
+    def propose_changes(self, *, event_id: str, report: ChangeSet) -> Proposal:
+        """Carry forward untouched evidence and roles. The result still needs exam and review."""
+        with self._open() as db:
+            db.execute("BEGIN")
+            ids, roles = standards.replacement(db, self.scope, report)
+        return self.propose(event_id=event_id, cognition_ids=ids, roles=roles)
 
     def propose(
         self, *, event_id: str, cognition_ids: list[str], roles: list[str],
