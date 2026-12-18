@@ -13,15 +13,17 @@ from pydantic import TypeAdapter
 
 from server.core.errors import ConflictError
 from server.models.confirmation import (
+    Artifact,
     Claim,
     Confirmation,
     ConfirmationApproval,
     ReviewedSource,
     Shortlist,
+    SourceKey,
 )
 from server.models.standard import Scope
 from server.models.tracking import Identifier
-from server.storage import confirmations
+from server.storage import artifact_sources, confirmations
 from server.storage.events import digest
 from server.storage.sqlite import busy_timeout, connect
 
@@ -114,3 +116,21 @@ class EvidenceInbox:
         allowed = TypeAdapter(list[Identifier]).validate_python(authorized)
         with self._open() as db:
             return confirmations.approved(db, self.scope, receipt, set(allowed))
+
+    def register_artifact(self, revision: str, *, dependencies: list[dict[str, Any]]) -> str:
+        """Bind the host's model digest to the exact approved feedback it used."""
+        item = Artifact.model_validate({"revision": revision, "dependencies": dependencies})
+        with self._open(write=True) as db:
+            return artifact_sources.register(db, self.scope, item)
+
+    def artifact_current(self, revision: str, *, dependencies: list[dict[str, Any]]) -> bool:
+        """Recheck every approval and the host's current source permissions as one snapshot."""
+        item = Artifact.model_validate({"revision": revision, "dependencies": dependencies})
+        with self._open() as db:
+            return artifact_sources.current(db, self.scope, item)
+
+    def affected_artifacts(self, cognition_id: str) -> tuple[str, ...]:
+        """Find scoped artifacts that used this label, including after a withdrawal."""
+        key = SourceKey(cognition_id=cognition_id)
+        with self._open() as db:
+            return artifact_sources.affected(db, self.scope, key.cognition_id)

@@ -24,6 +24,10 @@ def original(engine: GrowthEngine) -> Shortlist:
     )
 
 
+def _digest(approval: str) -> str:
+    return hashlib.sha256(("demo-priority-v2/" + approval).encode()).hexdigest()
+
+
 def _preview(path: Path, receipt: Shortlist, current: list[str]) -> list[str]:
     # A new local recipient rechecks training permission and the validity of the evidence.
     book = GrowthEngine(path).confirmations(**SCOPE)
@@ -34,8 +38,11 @@ def _preview(path: Path, receipt: Shortlist, current: list[str]) -> list[str]:
     # Illustrative host code. A document type confirmed in the same workflow gets priority.
     # This small example uses no external ranking package or automatic publication.
     promoted, = available
+    revision = _digest(promoted.review_id)
+    source = {"receipt": receipt, "label": promoted, "authorized": current}
+    if not book.artifact_current(revision, dependencies=[source]):
+        return baseline
     order = [promoted.source, *(d for d in baseline if d != promoted.source)][:5]
-    revision = hashlib.sha256(("demo-priority-v2/" + promoted.review_id).encode()).hexdigest()
     # These two separate historical trials are fixtures, not evidence of improved performance.
     samples = [
         {"run_id": f"validation-{n}", "workflow": WORKFLOW, "revision": revision,
@@ -60,8 +67,15 @@ def example(database: Path) -> dict[str, Any]:
     # All reviewers and authorizations are fictional. Never simulate these in a live workflow.
     owner = GrowthEngine(database).confirmations(**SCOPE)
     owner.approve(receipt, report, reviewer="demo_owner", event_id="approve-source")
-    reviewed = _preview(database, receipt, SOURCES)
     active = owner.approved(receipt, authorized=SOURCES)
+    label, = active
+    use = {"receipt": receipt, "label": label, "authorized": SOURCES}
+    artifact = owner.register_artifact(_digest(label.review_id), dependencies=[use])
+    eligible = inbox.artifact_current(artifact, dependencies=[use])
+    permission = inbox.artifact_current(
+        artifact, dependencies=[{**use, "authorized": SOURCES[:-1]}],
+    )
+    reviewed = _preview(database, receipt, SOURCES)
     restricted = _preview(database, receipt, SOURCES[:-1])
     engine.review(
         event_id="withdraw-source", reviewer="demo_owner", object_type="cognition",
@@ -70,6 +84,9 @@ def example(database: Path) -> dict[str, Any]:
     return {
         "simulation": True, "pending": len(pending), "matched": len(active),
         "before": before, "reviewed": reviewed, "restricted": restricted,
+        "artifact": artifact, "artifact_allowed": eligible, "after_permission_loss": permission,
+        "after_withdrawal": inbox.artifact_current(artifact, dependencies=[use]),
+        "affected_artifacts": list(owner.affected_artifacts(report.cognition_id)),
         "revoked": _preview(database, receipt, SOURCES),
     }
 

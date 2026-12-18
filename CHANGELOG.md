@@ -4,6 +4,7 @@
 
 - Added [reviewed handovers](docs/team-standards.md) to the embedded Python SDK. Owners can examine a small decision table, approve and replace a version, group later corrections and withdraw a standard while keeping past receipts.
 - Added batched decisions, strict role and action checks, and conflict detection for late or repeated reports. A host can collect missing references, recheck source permissions and preview an evidence budget on separate calibration data.
+- Added lookup of affected requests and offline models after a withdrawal. The host can recheck a model’s registered feedback dependencies against current permissions and approvals before reuse.
 - Added two [offline examples](examples/) and [public development studies](docs/testing/v0.5.1/README.md). No change to the default guidance strategy or existing approval requirements. Training dependencies stay outside the base installation.
 
 ## 0.5.0 developer preview

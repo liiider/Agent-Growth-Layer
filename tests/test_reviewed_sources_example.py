@@ -15,6 +15,10 @@ def test_one_missing_reference_can_be_reviewed_and_stopped_on_a_new_run(tmp_path
     assert "ledger" not in result["revoked"]
     assert result["reviewed"] == ["ledger", "policy"]
     assert result["matched"] == 1
+    assert result["artifact_allowed"] is True
+    assert result["after_permission_loss"] is False
+    assert result["after_withdrawal"] is False
+    assert result["affected_artifacts"] == [result["artifact"]]
     assert not GrowthEngine(path).confirmations(**SCOPE).approved(
         original(GrowthEngine(path)), authorized=["ledger"],
     )

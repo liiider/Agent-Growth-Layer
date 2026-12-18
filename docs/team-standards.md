@@ -80,7 +80,25 @@ while True:
 | `pending`、`approve` | 原清单、待审记录、另一位审核者和事件 ID | 区分独立确认与通用审核。相同提交重复请求得到相同结果 |
 | `approved` | 原清单以及**当前允许用于训练**的来源 ID | 重新检查范围、执行凭据、有效状态和准确的审核记录。无权、未核实或已隔离的来源不会输出 |
 
-本地适配器存储的是不含文档正文的标识与证据关系。请使用无业务内容的内部编号，避免把姓名、密钥、交易内容写进标识。若候选池或历史证明失效，应停用受影响的模型和缓存，重建训练样本，重新验证。撤回一条记录不能抹去已经训练到外部模型里的影响。
+本地适配器存储的是不含文档正文的标识与证据关系。请使用无业务内容的内部编号，避免把姓名、密钥、交易内容写进标识。
+
+### 哪些排序模型用了这次纠正
+
+在宿主完成离线训练后，登记模型及配置的 SHA-256 和用到的全部已审核反馈。下例中的 `inbox` 是工作流的 `EvidenceInbox`，`label` 是实际用于训练的 `approved` 结果中的一条，`receipt` 是原始候选清单。多条依赖都要列出。宿主另行保管模型、清单、审批证据与其它训练数据的来源。
+
+```python
+uses = [{"receipt": receipt, "label": label, "authorized": allowed_at_training}]
+inbox.register_artifact(model_digest, dependencies=uses)
+
+# 部署或复用前由宿主重新查询权限，并重算当前模型与配置的摘要。
+now = [{"receipt": receipt, "label": label, "authorized": allowed_now}]
+eligible = inbox.artifact_current(current_digest, dependencies=now)
+affected = inbox.affected_artifacts(label.cognition_id)
+```
+
+同一流程下，同一摘要只能绑定一组反馈。程序将来源 ID 和整组审核证据的摘要写入索引。换人后按完整依赖在同一次数据库读取中复查，顺序可以变，漏一条或改一条都不能通过。撤销训练权限或隔离任何一条记录，复查会失败。`affected_artifacts` 在隔离后仍可供管理员查找需处置的模型。示例中 `artifact_allowed` 为真，`after_permission_loss` 和 `after_withdrawal` 都为假。
+
+这只检查宿主登记的依赖。SDK 无法从模型权重推断训练者有没有漏报，不能替代对新任务候选的授权，也不会远程停机。遇到复查返回假、抛出异常或权限服务不可用时，宿主应停止使用相关模型和缓存，改用仍获授权的固定方案或交给负责人，重新训练并验证。仅撤回记录不能抹去已经训练到模型里的影响。
 
 ## 3. 用历史命中位置提出资料预算
 

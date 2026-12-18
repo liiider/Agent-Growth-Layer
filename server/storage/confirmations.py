@@ -17,6 +17,17 @@ def initialize(db: sqlite3.Connection) -> None:
                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                PRIMARY KEY (agent_id, domain, intent, run_id))"""
     )
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS artifact_sources (
+               agent_id TEXT NOT NULL, domain TEXT NOT NULL, intent TEXT NOT NULL,
+               artifact TEXT NOT NULL, cognition_id TEXT NOT NULL REFERENCES cognitions(id),
+               manifest TEXT NOT NULL,
+               PRIMARY KEY (agent_id, domain, intent, artifact, cognition_id))"""
+    )
+    db.execute(
+        """CREATE INDEX IF NOT EXISTS artifact_recall
+           ON artifact_sources(agent_id,domain,intent,cognition_id,artifact)"""
+    )
 
 
 def record(db: sqlite3.Connection, item: Shortlist) -> None:

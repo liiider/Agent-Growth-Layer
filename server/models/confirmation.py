@@ -63,3 +63,24 @@ class ReviewedSource(Confirmation):
 class ConfirmationApproval(Record):
     reviewer: Code
     event_id: Identifier
+
+
+class SourceKey(Record):
+    cognition_id: Identifier
+
+
+class Dependency(Record):
+    receipt: Shortlist
+    label: ReviewedSource
+    authorized: tuple[Identifier, ...]
+
+
+class Artifact(Record):
+    revision: Revision
+    dependencies: tuple[Dependency, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def unique(self) -> Self:
+        if len(self.dependencies) != len({v.label.cognition_id for v in self.dependencies}):
+            raise ValueError("Use each source confirmation once per artifact.")
+        return self
