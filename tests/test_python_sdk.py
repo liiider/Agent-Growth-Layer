@@ -46,6 +46,20 @@ def test_sdk_exports_client() -> None:
     assert client.reviews.base_url == "http://example.test"
 
 
+def test_evaluation_uses_audit_credentials(monkeypatch):
+    client = AgentGrowthClient("http://example.test", audit_token="sample")
+    payload = dict(agent_id="client", domain="code", intent="review", groups={"base": ["one"]})
+
+    def respond(method, url, **kwargs):
+        assert (method, url) == ("POST", "http://example.test/v1/evaluate")
+        assert kwargs["json"] == payload
+        assert kwargs["headers"]["Authorization"] == "Bearer sample"
+        return httpx.Response(200, request=httpx.Request(method, url), json={"groups": {}})
+
+    monkeypatch.setattr(httpx, "request", respond)
+    assert client.audit.evaluate(**payload) == {"groups": {}}
+
+
 def test_guidance_to_prompt_marks_candidate_skills_as_unverified() -> None:
     guidance = Guidance(
         {

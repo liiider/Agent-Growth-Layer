@@ -6,6 +6,15 @@ from agent_growth.http import HttpResource, optional_fields
 
 
 class AuditClient(HttpResource):
+    def evaluate(
+        self, *, agent_id: str, domain: str, intent: str, groups: dict[str, list[str]]
+    ) -> dict[str, Any]:
+        return self.request(
+            "POST",
+            "/v1/evaluate",
+            json={"agent_id": agent_id, "domain": domain, "intent": intent, "groups": groups},
+        )
+
     def get(
         self,
         object_type: str,

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query
 
 from server.api.access import require_audit_access
 from server.config import Settings, get_settings
-from server.core.exam_runner import ExamRunner
+from server.core.engine import GrowthCore
 from server.core.llm import LlmConfigurationError, build_chat_client
 from server.core.prompt_importer import PromptImporter
 from server.models.exam import ExamRequest, ExamResponse
@@ -48,15 +48,14 @@ def get_prompt_importer(
     return PromptImporter(repository, chat_client=build_chat_client(settings))
 
 
-def get_exam_runner(
+def get_exam_core(
     settings: Annotated[Settings, Depends(get_settings)],
-    exam_repository: Annotated[ExamRepository, Depends(get_exam_repository)],
-) -> ExamRunner:
+) -> GrowthCore:
     try:
         judge = build_chat_client(settings)
     except LlmConfigurationError:
         judge = None
-    return ExamRunner(exam_repository, chat_client=judge)
+    return GrowthCore(settings, judge)
 
 
 @router.post("/import_prompt", response_model=PromptImportResponse)
@@ -70,9 +69,9 @@ def import_prompt(
 @router.post("/build", response_model=SkillBuildResponse)
 def build_skill(
     request: SkillBuildRequest,
-    skill_repository: Annotated[SkillRepository, Depends(get_skill_repository)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> SkillBuildResponse:
-    return SkillBuildResponse(skill=skill_repository.build_from_cognitions(request))
+    return SkillBuildResponse(skill=GrowthCore(settings).build_skill(request))
 
 
 @router.get("", response_model=list[SkillRead])
@@ -132,9 +131,9 @@ def update_skill_status(
 def run_exam(
     skill_id: str,
     request: ExamRequest,
-    exam_runner: Annotated[ExamRunner, Depends(get_exam_runner)],
+    core: Annotated[GrowthCore, Depends(get_exam_core)],
 ) -> ExamResponse:
-    return exam_runner.run(skill_id, request)
+    return core.run_exam(skill_id, request)
 
 
 @router.get("/{skill_id}/exams/{exam_id}/evidence", dependencies=[Depends(require_audit_access)])

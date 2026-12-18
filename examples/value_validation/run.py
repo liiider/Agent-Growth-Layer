@@ -4,6 +4,7 @@ import argparse
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
 from agent_growth import AgentGrowthClient
 
@@ -166,7 +167,7 @@ def wait_for_extraction(
     *,
     poll_interval_seconds: float,
     max_wait_seconds: float,
-) -> dict:
+) -> dict[str, Any]:
     deadline = time.monotonic() + max_wait_seconds
     last_status = "unknown"
     while time.monotonic() <= deadline:

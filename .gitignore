@@ -7,3 +7,7 @@ dist/
 node_modules/
 *.pyc
 .env
+.coverage
+*.egg-info/
+build/
+.agl/

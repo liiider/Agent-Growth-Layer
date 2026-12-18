@@ -5,9 +5,8 @@ from collections.abc import Iterable
 from typing import Any
 from uuid import uuid4
 
-from agent_growth.guidance import Guidance
-
-from server.config import Settings
+from server.config import EngineConfig
+from server.core.prompt import Guidance
 from server.core.seed_skills import SeedSkillRepository
 from server.core.terms import expression
 from server.models.guidance import GuidancePayload, GuidanceRequest, GuidanceResponse
@@ -64,7 +63,7 @@ def _deduplicate(rules: list[Rule]) -> list[Rule]:
 
 
 class GuidanceBuilder:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: EngineConfig) -> None:
         self.settings = settings
         self.seeds = SeedSkillRepository(settings.seed_skills_dir)
 

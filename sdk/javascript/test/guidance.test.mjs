@@ -56,6 +56,19 @@ test('legacy scores use the same rounding as the Python client', () => {
   }
 })
 
+test('the group report requires the same audit credentials and request body', async t => {
+  const groups = { trial: ['attempt-1'] }
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(url, 'http://example.test/v1/evaluate')
+    assert.equal(init.method, 'POST')
+    assert.equal(new Headers(init.headers).get('authorization'), 'Bearer sample')
+    assert.deepEqual(JSON.parse(init.body), { ...scope, groups })
+    return Response.json({ groups: {} })
+  })
+  const client = new AgentGrowthClient('http://example.test', { auditToken: 'sample' })
+  assert.deepEqual(await client.audit.evaluate({ ...scope, groups }), { groups: {} })
+})
+
 test('a token is only attached to audit reads and failed requests keep the status', async t => {
   const calls = []
   t.mock.method(globalThis, 'fetch', async (url, init) => {

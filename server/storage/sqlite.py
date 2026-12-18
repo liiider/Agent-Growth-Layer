@@ -2,6 +2,7 @@ import sqlite3
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +10,23 @@ from server.storage import search_index
 from server.storage.codec import decode_json as decode_json
 from server.storage.codec import encode_json as encode_json
 from server.storage.migrations import SCHEMA_VERSION, migrate
+
+_busy_seconds = ContextVar("sqlite_wait_seconds", default=5.0)
+
+
+@contextmanager
+def busy_timeout(seconds: float) -> Iterator[None]:
+    """Bound the wait for SQLite locks locally, including nested repository calls."""
+    token = _busy_seconds.set(seconds)
+    try:
+        yield
+    except sqlite3.OperationalError as exc:
+        code = getattr(exc, "sqlite_errorcode", 0)
+        if code & 255 in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}:
+            raise TimeoutError("Database busy. Retry with the original request ID.") from exc
+        raise
+    finally:
+        _busy_seconds.reset(token)
 
 
 def initialize_database(database_url: str) -> None:
@@ -184,7 +202,7 @@ def connect(database_url: str, *, write: bool = False) -> Iterator[sqlite3.Conne
     database_path = sqlite_path_from_url(database_url)
     if database_path.parent != Path("."):
         database_path.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(database_path)
+    connection = sqlite3.connect(database_path, timeout=_busy_seconds.get())
     connection.row_factory = sqlite3.Row
     try:
         connection.execute("PRAGMA foreign_keys = ON")

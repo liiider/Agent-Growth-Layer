@@ -31,7 +31,9 @@ export async function followRun(client: AgentGrowthClient, scope: Scope, chosen:
     })
   }
   await client.audit.get('run', task.run_id, scope)
-  return { prompt, rules }
+  const report = await client.audit.evaluate({ ...scope, groups: { trial: [task.run_id] } })
+  const rate: number | null = report.groups.trial.pass_rate
+  return { prompt, rules, rate }
 }
 
 export const legacy = new Guidance({ seed_skills: [] }).toPrompt()

@@ -6,6 +6,7 @@ __pycache__
 *.pyc
 .env
 data
+.agl
 sdk/javascript/node_modules
 sdk/javascript/dist
 agent_growth_layer.egg-info

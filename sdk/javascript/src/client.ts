@@ -218,8 +218,42 @@ export class FeedbackResource {
   }
 }
 
+export type Observation = { count: number, observed: number, rate: number | null }
+export type GroupReport = {
+  samples: number
+  scored: number
+  passed: number
+  failed: number
+  pass_rate: number | null
+  timeouts: number
+  errors: number
+  injected: number
+  injection_unknown: number
+  missing_execution: number
+  human_edits: Observation
+  repeat_errors: Observation
+  missing_runs: string[]
+  missing_experiences: string[]
+  unknown_results: string[]
+  failures: Array<{ run_id: string, reason: string }>
+}
+
 export class AuditResource {
   constructor(private readonly baseUrl: string, private readonly token?: string) {}
+
+  async evaluate(request: Scope & { groups: Record<string, string[]> }):
+      Promise<{ groups: Record<string, GroupReport> }> {
+    const response = await fetch(this.baseUrl + '/v1/evaluate', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        ...(this.token ? { authorization: `Bearer ${this.token}` } : {}),
+      },
+      body: JSON.stringify(request),
+    })
+    if (!response.ok) throw new Error(`Evaluation failed: ${response.status}`)
+    return response.json()
+  }
 
   private async read<T = Record<string, unknown>>(path: string): Promise<T> {
     const response = await fetch(this.baseUrl + path, {

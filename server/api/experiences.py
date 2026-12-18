@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
 from server.config import Settings, get_settings
-from server.core.extractor import CognitionExtractor
+from server.core.engine import GrowthCore
 from server.core.llm import build_chat_client
 from server.models.experience import (
     ExperienceCreate,
@@ -12,7 +12,7 @@ from server.models.experience import (
     ExperienceRetryResponse,
 )
 from server.models.tracking import EventRequest
-from server.storage.repositories import CognitionRepository, ExperienceRepository
+from server.storage.repositories import ExperienceRepository
 
 router = APIRouter(prefix="/v1/experiences", tags=["experiences"])
 
@@ -23,36 +23,18 @@ def get_experience_repository(
     return ExperienceRepository(settings.database_url)
 
 
-def get_cognition_repository(
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> CognitionRepository:
-    return CognitionRepository(settings.database_url)
-
-
-def get_extractor(
-    settings: Annotated[Settings, Depends(get_settings)],
-    experience_repository: Annotated[ExperienceRepository, Depends(get_experience_repository)],
-    cognition_repository: Annotated[CognitionRepository, Depends(get_cognition_repository)],
-) -> CognitionExtractor:
-    return CognitionExtractor(
-        experience_repository,
-        cognition_repository,
-        chat_client=build_chat_client(settings),
-    )
+def learning_core(settings: Annotated[Settings, Depends(get_settings)]) -> GrowthCore:
+    return GrowthCore(settings, build_chat_client(settings))
 
 
 @router.post("", response_model=ExperienceCreateResponse)
 def create_experience(
     request: ExperienceCreate,
     background_tasks: BackgroundTasks,
-    experience_repository: Annotated[ExperienceRepository, Depends(get_experience_repository)],
-    extractor: Annotated[CognitionExtractor, Depends(get_extractor)],
+    core: Annotated[GrowthCore, Depends(learning_core)],
 ) -> ExperienceCreateResponse:
-    experience_id, created = experience_repository.create(request)
-    if created:
-        background_tasks.add_task(extractor.extract, experience_id)
     return ExperienceCreateResponse(
-        experience_id=experience_id,
+        experience_id=core.learn(request, lambda run, key: background_tasks.add_task(run, key)),
         status="received",
         extraction_status="queued",
     )
@@ -74,7 +56,7 @@ def retry_extraction(
     experience_id: str,
     background_tasks: BackgroundTasks,
     experience_repository: Annotated[ExperienceRepository, Depends(get_experience_repository)],
-    extractor: Annotated[CognitionExtractor, Depends(get_extractor)],
+    core: Annotated[GrowthCore, Depends(learning_core)],
     event: EventRequest | None = None,
 ) -> ExperienceRetryResponse:
     experience = experience_repository.get(experience_id)
@@ -82,7 +64,7 @@ def retry_extraction(
         raise HTTPException(status_code=404, detail="Experience not found.")
 
     if experience_repository.retry(experience, event or EventRequest()):
-        background_tasks.add_task(extractor.extract, experience_id)
+        background_tasks.add_task(core.extractor().extract, experience_id)
     return ExperienceRetryResponse(
         experience_id=experience_id,
         extraction_status="retrying",
