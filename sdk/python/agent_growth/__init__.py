@@ -7,6 +7,7 @@ from agent_growth.feedback import FeedbackClient
 from agent_growth.guidance import Guidance
 from agent_growth.reviews import ReviewsClient
 from agent_growth.skills import SkillsClient
+from agent_growth.standards import StandardBook
 
 from server import __version__
 from server.core.errors import ConflictError, NotFoundError
@@ -23,5 +24,6 @@ __all__ = [
     "NotFoundError",
     "ReviewsClient",
     "SkillsClient",
+    "StandardBook",
     "__version__",
 ]

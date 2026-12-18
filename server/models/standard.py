@@ -1,0 +1,128 @@
+"""Small immutable decision tables. The embedding host supplies identity and facts."""
+
+from typing import Annotated, Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+from server.models.tracking import Identifier
+from server.storage.events import digest
+
+Code = Annotated[str, StringConstraints(strict=True, pattern=r"^[a-z][a-z0-9_-]{0,63}$")]
+Revision = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
+
+
+class Record(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+
+
+class Scope(Record):
+    agent_id: Identifier
+    domain: Identifier
+    intent: Identifier
+
+    @property
+    def key(self) -> tuple[str, str, str]:
+        return self.agent_id, self.domain, self.intent
+
+
+class Contribution(Record):
+    contributor: Code
+    field: Code
+    value: Code
+    observed: Code
+    correction: Code
+    evidence: Identifier
+
+    @model_validator(mode="after")
+    def require_concrete_value(self) -> Self:
+        if {self.value, self.correction} & {"unknown", "conflict", "defer"}:
+            raise ValueError("Unresolved values and actions cannot be published.")
+        return self
+
+
+class Example(Contribution):
+    cognition_id: Identifier
+
+
+class Proposal(Record):
+    scope: Scope
+    skill_id: Identifier
+    version: Identifier
+    roles: tuple[Code, ...] = Field(min_length=1, max_length=32)
+    examples: tuple[Example, ...] = Field(min_length=2, max_length=64)
+
+    @model_validator(mode="after")
+    def check_table(self) -> Self:
+        if self.roles != tuple(sorted(set(self.roles))):
+            raise ValueError("Use unique roles in sorted order.")
+        if len({row.field for row in self.examples}) != 1:
+            raise ValueError("Contributions must describe the same field.")
+        if len({row.correction for row in self.examples}) < 2:
+            raise ValueError("Supply contrasting decisions.")
+        if len({row.evidence for row in self.examples}) != len(self.examples):
+            raise ValueError("Each example needs independent evidence.")
+        if len({row.cognition_id for row in self.examples}) != len(self.examples):
+            raise ValueError("Repeated source.")
+        if len({row.value for row in self.examples}) != len(self.table_pairs):
+            raise ValueError("Conflicting contributions need a reviewer.")
+        return self
+
+    @property
+    def table_pairs(self) -> set[tuple[str, str]]:
+        return {(r.value, r.correction) for r in self.examples}
+
+    @property
+    def field(self) -> str:
+        return self.examples[0].field
+
+    @property
+    def candidate_name(self) -> str:
+        content = self.model_dump(mode="json", exclude={"skill_id", "version"})
+        return f"Standard {self.field} {digest(content)}"
+
+    @property
+    def revision(self) -> str:
+        return digest(["decision-standard-v1", self.model_dump(mode="json")])
+
+    def action(self, value: str | None) -> str | None:
+        return next((r.correction for r in self.examples if r.value == value), None)
+
+
+class ValidationCase(Record):
+    value: Code | None
+    expected: Code | None
+    evidence: Identifier
+
+
+class Approval(Record):
+    reviewer: Code
+    exam_id: Identifier
+
+
+class Publication(Record):
+    review_id: Identifier
+    previous: Revision | None
+
+
+class ReceiptKey(Record):
+    run_id: Identifier
+
+
+class Request(ReceiptKey):
+    actor: Code
+    role: Code
+    facts: dict[Code, Code | None] = Field(max_length=1)
+    allowed_actions: tuple[Code, ...] = Field(max_length=64)
+    risk_level: Literal["low", "medium", "high"] = "medium"
+
+    @model_validator(mode="after")
+    def no_duplicate_permissions(self) -> Self:
+        if len(self.allowed_actions) != len(set(self.allowed_actions)):
+            raise ValueError("Duplicate action.")
+        return self
+
+
+class Decision(ReceiptKey):
+    action: Code | None
+    revision: Revision | None
+    reason: Literal["matched", "unavailable", "restricted", "unknown"]

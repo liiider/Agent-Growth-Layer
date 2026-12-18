@@ -4,6 +4,8 @@ import math
 from pathlib import Path
 from typing import Any, Literal, TypeVar
 
+from agent_growth.standards import StandardBook
+
 from server.config import OfflineSettings
 from server.core.engine import GrowthCore
 from server.core.prompt import Guidance
@@ -14,6 +16,7 @@ from server.models.feedback import FeedbackCreate
 from server.models.guidance import GuidanceRequest
 from server.models.review import ReviewCreate
 from server.models.skill import SkillBuildRequest
+from server.models.standard import Scope
 from server.models.tracking import EventRequest
 from server.storage.audit import AuditRepository
 from server.storage.sqlite import busy_timeout
@@ -55,6 +58,10 @@ class GrowthEngine:
         )
         with busy_timeout(timeout):
             self._core = GrowthCore(config)
+
+    def standards(self, *, agent_id: str, domain: str, intent: str) -> StandardBook:
+        """Opt into a local, role-scoped decision table in this project."""
+        return StandardBook(self, Scope(agent_id=agent_id, domain=domain, intent=intent))
 
     def guide(self, **values: Any) -> Guidance:
         with busy_timeout(self.timeout):

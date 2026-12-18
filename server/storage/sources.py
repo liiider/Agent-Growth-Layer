@@ -9,7 +9,8 @@ from server.core.eligibility import Scope, source_allowed
 from server.storage.sqlite import decode_json
 
 _SOURCE_QUERY = """
-    SELECT c.*, x.risk_level AS origin_risk,
+    SELECT c.*, x.risk_level AS origin_risk, x.metadata AS origin_metadata,
+      x.execution_refs AS origin_executions,
       (x.agent_id=c.agent_id AND x.domain=c.domain AND x.intent=c.intent) AS same_origin,
       EXISTS (SELECT 1 FROM cognitions p WHERE p.experience_id=c.experience_id
               AND p.status='quarantined') AS quarantined_origin,
@@ -21,7 +22,8 @@ _SOURCE_QUERY = """
 
 
 def eligible_sources(
-    db: sqlite3.Connection, keys: list[str], scope: Scope, *, candidate: bool = False
+    db: sqlite3.Connection, keys: list[str], scope: Scope, *,
+    candidate: bool = False, for_prompt: bool = False,
 ) -> dict[str, dict[str, Any]]:
     eligible = {}
     for start in range(0, len(keys), 400):
@@ -30,6 +32,10 @@ def eligible_sources(
         for row in db.execute(sql, (*scope, *part)):
             try:
                 refs = decode_json(row["evidence_refs"])
+                if candidate or for_prompt:
+                    metadata = decode_json(row["origin_metadata"])
+                    if not isinstance(metadata, dict) or "agl_standard" in metadata:
+                        continue
             except (ValueError, yaml.YAMLError):
                 continue
             if isinstance(refs, list) and source_allowed(

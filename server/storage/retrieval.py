@@ -55,7 +55,7 @@ def _verified(db: sqlite3.Connection, keys: list[str], scope: Scope) -> dict[str
         except (ValidationError, ValueError, TypeError, yaml.YAMLError):
             continue  # Unreadable legacy evidence cannot authorize publication.
     refs = list({ref for skill in skills for ref in skill.evidence_refs})
-    sources = set(eligible_sources(db, refs, scope))
+    sources = set(eligible_sources(db, refs, scope, for_prompt=True))
     selected = {}
     for skill in skills:
         approved = bool(exams[skill.id]["approved"])

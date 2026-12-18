@@ -1,0 +1,294 @@
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from typing import Any
+
+import pytest
+from agent_growth import ConflictError, GrowthEngine, NotFoundError, StandardBook
+from pydantic import ValidationError
+
+SCOPE = dict(agent_id="desk", domain="support", intent="dispatch")
+PERMISSIONS = ["receive", "quality"]
+
+
+def open_book(path, **overrides):
+    engine = GrowthEngine(path)
+    return engine.standards(**{**SCOPE, **overrides})
+
+
+def observations(book, suffix="", second="queue"):
+    return [
+        book.contribute(
+            event_id=f"record-{index}{suffix}", contributor=actor,
+            field="stage", value=value, correction=action, observed="record",
+            evidence=f"verified-{index}{suffix}",
+        )
+        for index, (actor, value, action) in enumerate([
+            ("amy", "arrived", "inspect"), ("ben", "sent", second)
+        ])
+    ]
+
+
+def draft_of(book, suffix="", second="queue"):
+    sources = observations(book, suffix, second)
+    return book.propose(
+        event_id="proposal" + suffix, cognition_ids=sources, roles=PERMISSIONS,
+    )
+
+
+def checks(second="queue"):
+    return [
+        {"value": "arrived", "expected": "inspect", "evidence": "check1"},
+        {"value": "sent", "expected": second, "evidence": "check2"},
+        {"value": None, "expected": None, "evidence": "check3"},
+    ]
+
+
+def examine(book, draft, suffix="", second="queue"):
+    result = book.examine(draft, event_id="exam" + suffix, cases=checks(second))
+    assert result["passed"] and result["new_status"] == "needs_review"
+    return result["exam_id"]
+
+
+def approve(book, draft, exam_id, suffix=""):
+    return book.approve(draft, event_id="review" + suffix, reviewer="owner", exam_id=exam_id)
+
+
+def install(book, suffix="", second="queue", previous=None):
+    draft = draft_of(book, suffix, second)
+    exam = examine(book, draft, suffix, second)
+    review = approve(book, draft, exam, suffix)
+    assert book.activate(draft, review_id=review, previous=previous) == draft.revision
+    return draft, review
+
+
+def decide(book, run_id="job", **overrides):
+    args = dict(run_id=run_id, actor="chris", role="receive", facts={"stage": "sent"},
+                allowed_actions=["inspect", "queue", "hold"])
+    return book.decide(**{**args, **overrides})
+
+
+def test_after_handover_only_approved_and_activated_mapping_is_visible(tmp_path):
+    path = tmp_path / "trial.db"
+    book = open_book(path)
+    assert isinstance(book, StandardBook)
+    draft = draft_of(book)
+    assert draft_of(book) == draft
+    assert decide(book, "before").action is None
+    pending = examine(book, draft)
+    assert decide(book, "pending").action is None
+    with pytest.raises(ConflictError):
+        book.approve(draft, reviewer="amy", exam_id=pending, event_id="self")
+    review = approve(book, draft, pending)
+    assert approve(book, draft, pending) == review
+    assert decide(book, "not_active").action is None
+    with pytest.raises((ConflictError, NotFoundError)):
+        book.activate(draft, review_id="other-review")
+    assert book.activate(draft, review_id=review) == draft.revision
+    assert book.activate(draft, review_id=review) == draft.revision
+    other = open_book(path)
+    result = decide(other)
+    assert result.action == "queue" and result.revision == draft.revision
+    assert result == decide(other)
+    assert decide(other, "quality", actor="dave", role="quality").action == "queue"
+    assert decide(other, "next", facts={"stage": "arrived"}).action == "inspect"
+    with pytest.raises(ConflictError):
+        decide(other, actor="someone_else")
+    record = other.trace("job")
+    assert record["review_id"] == review and record["exam_id"] == pending
+    assert record["skill_id"] == draft.skill_id
+    assert len(record["sources"]) == 2
+    assert "facts" not in record and "amy" not in str(record)
+    assert "sent" not in str(record)
+
+
+def test_missing_conflicting_unallowed_or_cross_scope_never_gives_an_action(tmp_path):
+    project = tmp_path / "project.db"
+    book = open_book(project)
+    draft, review = install(book)
+    for i, change in enumerate([
+        {"facts": {}}, {"facts": {"stage": "unsure"}}, {"facts": {"other": "sent"}},
+        {"facts": {"stage": None}}, {"allowed_actions": []}, {"role": "visitor"},
+        {"allowed_actions": ["inspect"]}, {"risk_level": "high"},
+    ]):
+        result = decide(book, f"test-{i}", **change)
+        assert result.action is None and result.reason != "matched"
+    decide(book)
+    for other in [open_book(tmp_path / "different.db"), open_book(project, intent="other"),
+                  open_book(project, domain="different"), open_book(project, agent_id="outsider")]:
+        with pytest.raises(NotFoundError):
+            other.trace("job")
+        assert decide(other).action is None
+        with pytest.raises((ConflictError, NotFoundError)):
+            other.activate(draft, review_id=review)
+    invalid: list[dict[str, Any]] = [
+        {"facts": {"stage": True}}, {"role": "receive "},
+        {"allowed_actions": ["queue", "queue"]}, {"run_id": "../secret"},
+    ]
+    for change in invalid:
+        with pytest.raises(ValueError):
+            decide(book, **change)
+
+
+def test_reject_incomplete_ambiguous_or_recycled_evidence(tmp_path):
+    book = open_book(tmp_path / "a.db")
+    refs = observations(book)
+    conflict = book.contribute(event_id="bad", contributor="ben", field="stage", value="sent",
+                               observed="queue", correction="hold", evidence="new")
+    for index, keys in enumerate([refs[:1], refs * 2, [*refs, conflict]]):
+        with pytest.raises(ValueError):
+            book.propose(event_id=f"draft-{index}", cognition_ids=keys, roles=PERMISSIONS)
+    draft = draft_of(book)
+    for cases in [checks()[:-1], checks()[1:],
+                  [{**row, "evidence": "check1"} for row in checks()],
+                  [*checks()[:2], {**checks()[-1], "evidence": "verified-0"}]]:
+        with pytest.raises(ValueError):
+            book.examine(draft, event_id="bad-exam", cases=cases)
+    failed = book.examine(draft, event_id="wrong-check", cases=checks("hold"))
+    assert failed["passed"] is False
+    with pytest.raises(ConflictError):
+        approve(book, draft, failed["exam_id"])
+    exam = examine(book, draft)
+    with pytest.raises(ConflictError):
+        approve(book, draft, "wrong-exam")
+    review = approve(book, draft, exam)
+    with pytest.raises(ConflictError):
+        book.activate(draft.model_copy(update={"roles": ("visitor",)}), review_id=review)
+    with pytest.raises(ValidationError):
+        draft.roles = ("visitor",)
+
+
+def test_replacement_revocation_and_replay_are_fail_closed(tmp_path):
+    path = tmp_path / "history.db"
+    book = open_book(path)
+    old, review = install(book)
+    assert decide(book).action == "queue"
+    candidate = draft_of(book, "-two", "hold")
+    pending = examine(book, candidate, "-two", "hold")
+    updated = approve(book, candidate, pending, "-two")
+    with pytest.raises(ConflictError):
+        book.activate(candidate, review_id=updated)
+    assert decide(book, "old").action == "queue"
+    book.activate(candidate, review_id=updated, previous=old.revision)
+    assert decide(book, "new").action == "hold"
+    with pytest.raises(ConflictError):
+        decide(book)
+    with pytest.raises(ConflictError):
+        book.activate(old, review_id=review, previous=candidate.revision)
+    GrowthEngine(path).review(object_type="skill", object_id=candidate.skill_id,
+                              skill_version=candidate.version, decision="quarantine",
+                              reviewer="owner", event_id="withdraw")
+    assert decide(book, "after").action is None
+    with pytest.raises(ConflictError):
+        decide(book, "new")
+    assert book.trace("job")["revision"] == old.revision
+    assert book.trace("new")["action"] == "hold"
+
+
+@pytest.mark.parametrize("strategy", ["recency", "bm25"])
+def test_structured_contributions_never_leak_to_prompt_guidance(tmp_path, strategy):
+    engine = GrowthEngine(tmp_path / "trusted.db", retrieval_strategy=strategy)
+    book = engine.standards(**SCOPE)
+    refs = observations(book)
+
+    def offered():
+        return engine.guide(**SCOPE, risk_level="medium", context={"message": "stage sent queue"})
+
+    assert set(refs).isdisjoint(rule["id"] for rule in offered().rules)
+    draft, _ = install(book)
+    assert draft.skill_id not in {rule["id"] for rule in offered().rules}
+    assert "queue" not in offered().to_prompt()
+
+
+def test_revoke_source_and_retry_concurrently(tmp_path):
+    path = tmp_path / "test.db"
+    book = open_book(path)
+    draft, _ = install(book)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda _: decide(book), range(6)))
+    assert all(r == results[0] and r.action == "queue" for r in results)
+    GrowthEngine(path).review(object_type="cognition", object_id=draft.examples[0].cognition_id,
+                              decision="quarantine", reviewer="owner", event_id="revoke-source")
+    assert decide(book, "later").action is None
+    with pytest.raises(ConflictError):
+        decide(book)
+
+
+def test_changed_draft_and_passing_generic_exam_cannot_authorize_actions(tmp_path):
+    book = open_book(tmp_path / "generic.db")
+    draft = draft_of(book)
+    with pytest.raises(ConflictError):
+        book.examine(draft.model_copy(update={"roles": ("visitor",)}),
+                     event_id="hidden", cases=checks())
+    result = book.engine.run_exam(
+        draft.skill_id, event_id="passing", skill_version=draft.version, evaluator="checks",
+        case_version=draft.revision, require_human_review=True,
+        cases=[{"input": "a", "actual_output": "ok", "expected_behavior": ["ok"]}],
+    )
+    assert result["passed"]
+    with pytest.raises(ConflictError):
+        approve(book, draft, result["exam_id"])
+    generic = book.engine.review(
+        object_type="skill", object_id=draft.skill_id, skill_version=draft.version,
+        decision="approve", reviewer="owner", event_id="generic-review",
+        exam_id=result["exam_id"], metadata={"standard": draft.revision},
+    )
+    with pytest.raises(ConflictError):
+        book.activate(draft, review_id=generic["review_id"])
+    assert decide(book).action is None
+
+
+def test_no_placeholder_values_or_invalid_reviewer_identity(tmp_path):
+    book = open_book(tmp_path / "placeholder.db")
+    for value in ["unknown", "conflict", "defer"]:
+        with pytest.raises(ValueError):
+            book.contribute(event_id="record", contributor="amy", field="stage", value=value,
+                            observed="inspect", correction="queue", evidence="not-real")
+    draft = draft_of(book)
+    exam = examine(book, draft)
+    other = book.engine.review(
+        object_type="skill", object_id=draft.skill_id, skill_version=draft.version,
+        decision="approve", reviewer="amy ", event_id="not-independent",
+        exam_id=exam, metadata={"standard": draft.revision},
+    )
+    with pytest.raises(ConflictError):
+        book.activate(draft, review_id=other["review_id"])
+    assert decide(book).action is None
+
+
+def test_parallel_publications_require_a_single_winner(tmp_path):
+    book = open_book(tmp_path / "race.db")
+    old, _ = install(book)
+    jobs = []
+    for suffix, action in [("-one", "hold"), ("-two", "record")]:
+        draft = draft_of(book, suffix, action)
+        exam = examine(book, draft, suffix, action)
+        jobs.append((draft, approve(book, draft, exam, suffix)))
+
+    def attempt(job):
+        try:
+            return book.activate(job[0], review_id=job[1], previous=old.revision)
+        except ConflictError:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        published = list(filter(None, pool.map(attempt, jobs)))
+    assert len(published) == 1
+    result = decide(book, allowed_actions=["hold", "record"])
+    assert result.revision == published[0]
+    assert result.action == next(
+        item.action("sent") for item, _ in jobs if item.revision == published[0]
+    )
+
+
+def test_inconsistent_evidence_is_not_served_as_a_current_decision(tmp_path):
+    path = tmp_path / "changed.db"
+    book = open_book(path)
+    draft, _ = install(book)
+    assert decide(book).action == "queue"
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("UPDATE exams SET cases=? WHERE skill_id=?", ("[]", draft.skill_id))
+    assert decide(book, "invalidated").action is None
+    with pytest.raises(ConflictError):
+        decide(book)
+    assert book.trace("job")["action"] == "queue"

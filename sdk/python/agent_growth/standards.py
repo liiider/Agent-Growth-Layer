@@ -1,0 +1,149 @@
+"""Trusted local adapter for reviewed, scoped standards. It never calls a tool."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from sqlite3 import Connection
+from typing import Any, Protocol
+
+from pydantic import TypeAdapter
+
+from server.core.errors import ConflictError
+from server.core.standards import evaluate_cases
+from server.models.standard import (
+    Approval,
+    Code,
+    Contribution,
+    Decision,
+    Proposal,
+    Publication,
+    ReceiptKey,
+    Request,
+    Scope,
+    ValidationCase,
+)
+from server.models.tracking import Identifier
+from server.storage import standard_proof, standards
+from server.storage.sqlite import busy_timeout, connect
+
+
+class _LocalEngine(Protocol):
+    database: Path
+    timeout: float
+
+    def learn(self, **values: Any) -> dict[str, Any]: ...
+    def build_skill(self, **values: Any) -> dict[str, Any]: ...
+    def run_exam(self, skill_id: str, **values: Any) -> dict[str, Any]: ...
+    def review(self, **values: Any) -> dict[str, Any]: ...
+
+
+@dataclass(frozen=True)
+class StandardBook:
+    """One project/workflow. Bind actor, role, facts and permissions in the trusted host."""
+
+    engine: _LocalEngine
+    scope: Scope
+
+    def __post_init__(self) -> None:
+        with self._open(write=True) as db:
+            standards.initialize(db)
+
+    @contextmanager
+    def _open(self, *, write: bool = False) -> Iterator[Connection]:
+        url = f"sqlite:///{self.engine.database}"
+        with busy_timeout(self.engine.timeout), connect(url, write=write) as db:
+            yield db
+
+    def contribute(
+        self, *, event_id: str, contributor: str, field: str, value: str,
+        observed: str, correction: str, evidence: str,
+    ) -> str:
+        """Record an observation with an opaque host execution reference."""
+        row = Contribution(
+            contributor=contributor, field=field, value=value, observed=observed,
+            correction=correction, evidence=evidence,
+        )
+        result = self.engine.learn(
+            **self.scope.model_dump(), event_id=event_id, risk_level="medium",
+            user_input=f"{field}={value}", agent_output=observed,
+            result_status="corrected" if observed != correction else "success",
+            feedback=f"{field}={value} -> {correction}", execution_refs=[evidence],
+            metadata={"agl_standard": row.model_dump()},
+        )
+        if result["extraction_status"] != "succeeded" or len(result["cognition_ids"]) != 1:
+            raise ConflictError("Contribution has no single completed extraction.")
+        return result["cognition_ids"][0]
+
+    def propose(
+        self, *, event_id: str, cognition_ids: list[str], roles: list[str],
+    ) -> Proposal:
+        """Build a new candidate. Nothing here is published to the recipient."""
+        ids = TypeAdapter(list[Identifier]).validate_python(cognition_ids)
+        permissions = TypeAdapter(list[Code]).validate_python(roles)
+        with self._open() as db:
+            examples = standard_proof.contributions(db, self.scope, ids)
+        candidate = Proposal(
+            scope=self.scope, skill_id="draft", version="pending",
+            roles=tuple(sorted(permissions)), examples=examples,
+        )
+        skill = self.engine.build_skill(
+            **self.scope.model_dump(), event_id=event_id, cognition_ids=ids,
+            name=candidate.candidate_name,
+        )
+        return Proposal(
+            scope=self.scope, skill_id=skill["id"], version=skill["version"],
+            roles=candidate.roles, examples=examples,
+        )
+
+    def examine(
+        self, draft: Proposal, *, event_id: str, cases: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Evaluate all branches, including absent evidence, before review."""
+        with self._open() as db:
+            standard_proof.verify_sources(db, self.scope, draft)
+        checks = evaluate_cases(draft, TypeAdapter(list[ValidationCase]).validate_python(cases))
+        return self.engine.run_exam(
+            draft.skill_id, event_id=event_id, skill_version=draft.version,
+            case_version=draft.revision, evaluator="checks", require_human_review=True,
+            cases=checks,
+        )
+
+    def approve(
+        self, draft: Proposal, *, event_id: str, reviewer: str, exam_id: str,
+    ) -> str:
+        """Record an actual independent decision. Never infer it from a passing test."""
+        approval = Approval(reviewer=reviewer, exam_id=exam_id)
+        if approval.reviewer in {item.contributor for item in draft.examples}:
+            raise ConflictError("Review requires an independent person.")
+        with self._open() as db:
+            skill = standard_proof.verify_sources(db, self.scope, draft)
+            standard_proof.verify_exam(db, draft, skill, exam_id)
+        response = self.engine.review(
+            object_type="skill", object_id=draft.skill_id, skill_version=draft.version,
+            **approval.model_dump(), decision="approve", event_id=event_id,
+            metadata={"standard": draft.revision},
+        )
+        return response["review_id"]
+
+    def activate(
+        self, draft: Proposal, *, review_id: str, previous: str | None = None,
+    ) -> str:
+        """Atomically publish only against the revision the caller intended to replace."""
+        publication = Publication(review_id=review_id, previous=previous)
+        with self._open(write=True) as db:
+            return standards.activate(db, self.scope, draft, **publication.model_dump())
+
+    def decide(self, **values: Any) -> Decision:
+        """Use a fresh run_id for every new task. Retry only identical requests."""
+        request = Request.model_validate(values)
+        with self._open(write=True) as db:
+            return standards.record(db, self.scope, request)
+
+    def trace(self, run_id: str) -> dict[str, Any]:
+        """Local owner audit. A historical receipt does not authorize execution."""
+        key = ReceiptKey(run_id=run_id)
+        with self._open() as db:
+            return standards.trace(db, self.scope, key.run_id)
