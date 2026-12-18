@@ -1,0 +1,198 @@
+"""Recount public development studies without network calls, model weights or training data."""
+
+import argparse
+import json
+from pathlib import Path
+
+from benchmark.datasets import FILES
+from benchmark.protocol import canonical, check, hash_value
+from scripts.value import (
+    adaptive_answers,
+    adaptive_study,
+    amend_study,
+    answers,
+    authors,
+    batches,
+    budgets,
+    contributors,
+    cost_trial,
+    efficiency,
+    fact_baseline,
+    field_replay,
+    handover,
+    hosts,
+    memory,
+    models,
+    robust_study,
+    semantic,
+    sparse,
+    strong,
+    transfer_evidence,
+)
+from scripts.value.decisions import ARCHIVES, BANK, Row, archived, public
+from scripts.value.robust_study import RESULTS, save
+
+
+def require_result(bundle: Row, result: Row, key: str = "summary") -> Row:
+    check(canonical(bundle[key]) == canonical(result), "Different recorded and recomputed results")
+    return result
+
+
+def check_manifest(current: Row, recorded: Row) -> None:
+    check(canonical(current) == canonical(recorded), "Different files, inputs or aggregate results")
+
+
+class Checks:
+    def __init__(self):
+        self.files: dict[str, str] = {}
+        self.cache: dict[str, Row] = {}
+
+    def read(self, name: str) -> Row:
+        # Caller uses only literal artifact names and the five fixed public sources.
+        if name not in self.cache:
+            record = json.loads((RESULTS / (name + ".json")).read_bytes())
+            self.files[name] = hash_value(record)
+            self.cache[name] = record
+        return self.cache[name]
+
+    def small(self) -> Row:
+        original = self.read("memory")
+        check(original["embedding"] == archived("qwen")["meta"]["model_sha256"]
+              and original["versions"] == {"mem0ai": "1.0.11", "qdrant-client": "1.20.1"},
+              "Different retrieval setup")
+        require_result(original, memory.verify(public(), original))
+        vectors = self.read("semantic")
+        require_result(vectors, semantic.score(vectors), "score")
+        baseline = self.read("facts")
+        require_result(baseline, fact_baseline.replay(baseline, vectors, strong.fields()), "score")
+        total = disagreement = 0
+        for name in ARCHIVES:
+            item = self.read(name)
+            check(item["meta"]["model"] == name, "Wrong model")
+            report = require_result(item, models.replay(item, original))
+            total += len(item["rows"])
+            disagreement += report["M"]["disagreement"]
+        return {"choices": total, "same_prompt_disagreements": disagreement}
+
+    def workflow(self) -> Row:
+        sources = {"handover": handover, "batches": batches, "hosts": hosts,
+                   "contributors": contributors}
+        for key, module in sources.items():
+            data = self.read(key)
+            require_result(data, module.replay(data))
+        table = self.read("handover")["summary"]
+        people = self.read("contributors")["summary"]
+        return {"unauthorized": table["unwanted"] + people["unexpected"],
+                "jobs": table["latency_us"]["count"], "conflicts": people["conflicts_blocked"]}
+
+    def retrieval(self) -> Row:
+        doc = self.read("ranking")
+        scores = require_result(doc, transfer_evidence.replay(doc))
+        controls = self.read("robustness")
+        require_result(controls, robust_study.replay(controls, doc))
+        single = self.read("sparse")
+        require_result(single, sparse.replay(single, doc))
+        limited = self.read("budgets")
+        quantities = require_result(limited, budgets.replay(limited, doc, controls))
+        proposal = self.read("adaptive")
+        require_result(proposal, adaptive_study.replay(proposal, doc))
+        passed = sorted(k for k, v in scores.items() if v["strong"])
+        broad = len(passed) >= 3 and all(
+            s["arms"]["team"]["all5"] >= s["arms"]["fixed"]["all5"] for s in scores.values()
+        )
+        return {"scored": sum(s["scored"] for s in scores.values()), "strong": passed,
+                "broad": broad, "eligible_cost_calls": sum(v["calls"] for v in quantities.values())}
+
+    def matched(self) -> Row:
+        doc = self.read("amend")
+        scores = require_result(doc, amend_study.replay(doc, self.read("ranking")))
+        return {"verified_and_withdrawn": sum(v["approvals"] for d in scores.values()
+                                              for v in d.values()),
+                "signal": sorted(k for k, v in scores.items() if v["fixed"]["signal"])}
+
+    def recipient(self) -> Row:
+        data, spec = self.read("semantic"), strong.fields()
+        main = self.read("recipient")
+        require_result(main, strong.replay(main, data, spec))
+        sdk = self.read("read")
+        result = require_result(sdk, field_replay.replay(sdk, main, data, spec))
+        return {"choices": len(main["rows"]), "facts": result["ordinary_fact_gate"],
+                "sdk": result["sdk_decisions"], "embedding_gate": result["routing"]["passed"]}
+
+    def drafts(self) -> Row:
+        self.read("diagnostic-map")
+        data, spec = self.read("semantic"), strong.fields()
+        count, accepted = 0, []
+        for name in (*ARCHIVES, "strong"):
+            draft = self.read(name + "-draft")
+            check(draft["meta"]["model"] == name, "Wrong draft model")
+            summary = require_result(draft, authors.summarize(draft, data, spec))
+            reference = self.read("recipient" if name == "strong" else name)["summary"]["C"]
+            if (efficiency.should_advance(reference, summary["scores"]["D"])
+                    and summary["stress_errors"]["D"]["all"] == 0):
+                accepted.append(name)
+            count += len(draft["rows"])
+        return {"choices": count, "cleared_normal_and_stress": accepted}
+
+    def short(self) -> Row:
+        count, passed, harm = 0, [], []
+        for name in FILES:
+            trial = self.read(name + "-answers")
+            check(name == trial["source"], "Unpaired answers")
+            summary = require_result(trial, answers.replay(trial, self.read("robustness")))
+            count += len(trial["rows"])
+            if summary["strong"]:
+                passed.append(name)
+            arms = summary["arms"]
+            if any(arms["T"][k] < arms["S"][k] for k in ("em", "f1")):
+                harm.append(name)
+        return {"calls": count, "strong": passed, "loss": harm, "broad": len(passed) >= 3
+                and not harm}
+
+    def costs(self) -> Row:
+        fixed, variable = {}, {}
+        for name in FILES:
+            trial = self.read(name + "-cost")
+            adjusted = self.read(name + "-adaptive")
+            check(name == trial["source"] == adjusted["source"], "Unpaired costs")
+            fixed[name] = require_result(trial, cost_trial.replay(
+                trial, self.read(name + "-answers"), self.read("budgets"), self.read("robustness"),
+            ))
+            variable[name] = require_result(
+                adjusted, adaptive_answers.replay(adjusted, self.read("adaptive")),
+            )
+        return {"fixed_calls": sum(v["calls"] for v in fixed.values()),
+                "adaptive_calls": sum(v["calls"] for v in variable.values()),
+                "fixed": [k for k, v in fixed.items() if v["savings"]],
+                "adaptive": [k for k, v in variable.items() if v["savings"]["B"]],
+                "adaptive_vs_scored_fixed": [k for k, v in variable.items() if v["savings"]["H"]]}
+
+
+GROUPS = ("small", "workflow", "retrieval", "matched", "recipient", "drafts", "short", "costs")
+
+
+def audit(groups: tuple[str, ...] = GROUPS) -> Row:
+    check(bool(groups) and set(groups) <= set(GROUPS), "Unknown study")
+    recorder = Checks()
+    summary = {k: getattr(recorder, k)() for k in groups}
+    return {"protocol": "public-check-1", "public": BANK, "model_baselines": ARCHIVES,
+            "fields": hash_value(strong.fields()), "files": recorder.files, "results": summary}
+
+
+def main() -> None:
+    cli = argparse.ArgumentParser(description=__doc__)
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--group", choices=GROUPS, nargs="+")
+    mode.add_argument("--save", type=Path)
+    args = cli.parse_args()
+    result = audit(tuple(args.group) if args.group else GROUPS)
+    if args.save:
+        save(args.save, result)
+    elif not args.group:
+        check_manifest(result, json.loads((RESULTS / "manifest.json").read_bytes()))
+    print(len(result["files"]), "public files checked")
+    print(canonical(result["results"]))
+
+
+if __name__ == "__main__":
+    main()
