@@ -1,0 +1,50 @@
+{
+  "gift_refund": [
+    "ledger",
+    "standard"
+  ],
+  "locker_delay": [
+    "locker",
+    "ticket"
+  ],
+  "invoice_split": [
+    "split",
+    "portal"
+  ],
+  "contract_check": [
+    "contract",
+    "unit"
+  ],
+  "schema_change": [
+    "shadow",
+    "check"
+  ],
+  "time_boundary": [
+    "clock",
+    "regular"
+  ],
+  "policy_version": [
+    "old",
+    "new"
+  ],
+  "report_source": [
+    "erp",
+    "dash"
+  ],
+  "name_collision": [
+    "clarify",
+    "latest"
+  ],
+  "meeting_zone": [
+    "ask",
+    "base"
+  ],
+  "shipment_pack": [
+    "cold",
+    "paper"
+  ],
+  "approval_change": [
+    "finance",
+    "lead"
+  ]
+}
