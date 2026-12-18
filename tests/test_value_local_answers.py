@@ -100,3 +100,29 @@ def test_local_check_uses_the_correct_inputs_and_rejects_an_ambiguous_run(
     save(copy / filename, {"rows": rows})
     with pytest.raises(ValueError, match="one completed run"):
         local_answers.main()
+
+
+def test_looking_for_reference_text_does_not_change_grades_or_join_separate_passages():
+    from scripts.value.local_answers import passage_changes
+
+    passages = [
+        (["a red", "red fox", "fox"], ["fox", "the red", "fox"]),
+        (["a", "b"], ["b", "a"]),
+        (["cat", "cat", "dog"], ["cat", "dog", "dog"]),
+        (["no"], ["no"]),
+    ]
+    items = [{"id": str(i), "passages": {"S": a, "T": b}} for i, (a, b) in enumerate(passages)]
+    refs = {"0": ["THE RED FOX"], "1": ["unrelated", "B"], "2": ["No"], "3": ["Yes"]}
+    rows = [{"id": str(i), "arm": k, "exact": (i == 1) == (k == "T") and i != 3,
+             "overlap": 1, "finish": "length" if i == 0 else "stop"}
+            for i in range(len(items)) for k in "ST"]
+    trial = passage_changes(items, refs, rows, "S", "T")
+    assert trial["count"] == {"content": 2, "order": 1, "same": 1}
+    assert trial["gained"]["both"] == 1 and trial["gained"]["order"] == 1
+    assert trial["lost"]["before_only"] == 1 and trial["lost"]["boolean"] == 1
+    assert trial["lost"]["clipped_output"] == 1
+    assert trial["lost"]["overlap"] == 2 and trial["lost"]["content"] == 2
+    with pytest.raises(ValueError):
+        passage_changes(items, refs, rows[:-1], "S", "T")
+    with pytest.raises(ValueError):
+        passage_changes(items, refs, rows[::-1], "S", "T")

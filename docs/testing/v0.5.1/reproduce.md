@@ -147,6 +147,8 @@ Invoke-AglStudy queue_answers @("--weights",$model,"--inputs",$fourth,"--out","$
 
 本机复核使用 `scripts.value.local_answers` 比对**同一次**运行的本地原件和公开副本，再用独立的 Unicode 分词、整数交集和分数比较逐题计分。示例命令为 `python -B -m scripts.value.local_answers --stage answers --inputs $first --out "$base/answers"`，另有 `effect`、`cost`、`adaptive` 与 `queue`。新实验的时长和审核 ID 等会变化，用新实验与本次公开副本比较应当报错。公开复算无法替代这一步。
 
+这条命令还在 `answers`、`effect` 和 `queue` 输出[片段变化统计](passages-plan.md)。两个字母依次是对照组和待评组。`count` 记录片段的顺序和内容变化。`gained` 和 `lost` 只计精确匹配发生变化的题，同时按材料变化、参考词是否出现和未匹配一侧的输出特征分类。这三类统计不能相加。没有输出的计数项为零。
+
 ## 实测环境与限制
 
 - Windows 11 x64，AMD Ryzen 9 6900HX，16 个逻辑处理器。CPython 3.12.10，SQLite 3.49.1，Pydantic 2.14.4，HTTPX 0.29.0，FastAPI 0.168.3。

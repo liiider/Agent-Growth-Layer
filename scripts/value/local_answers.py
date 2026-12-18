@@ -3,6 +3,7 @@
 import argparse
 import json
 import unicodedata
+from collections import Counter
 from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
@@ -52,6 +53,48 @@ def inspect_calls(
     return len(calls)
 
 
+def _presence(aliases: list[str], before: list[str], after: list[str]) -> str:
+    names = [tokens for alias in aliases if (tokens := _terms(alias))]
+    if ["yes"] in names or ["no"] in names:
+        return "boolean"
+
+    def present(passages: list[str]) -> bool:
+        for passage in passages:
+            words = _terms(passage)
+            for name in names:
+                if any(words[i:i + len(name)] == name for i in range(len(words) - len(name) + 1)):
+                    return True
+        return False
+
+    a, b = present(before), present(after)
+    if a and b:
+        return "both"
+    return "before_only" if a else "after_only" if b else "neither"
+
+
+def passage_changes(
+    items: list[Row], refs: dict[str, list[str]], rows: list[Row], before: str, after: str,
+) -> Row:
+    report: Row = {"count": dict.fromkeys(("same", "order", "content"), 0),
+                   "gained": Counter(), "lost": Counter()}
+    previous = (r for r in rows if r["arm"] == before)
+    current = (r for r in rows if r["arm"] == after)
+    for item, left, right in zip(items, previous, current, strict=True):
+        check(item["id"] == left["id"] == right["id"], "Different order of test items")
+        a, b = (item["passages"][key][:5] for key in (before, after))
+        kind = "same" if a == b else "order" if sorted(a) == sorted(b) else "content"
+        report["count"][kind] += 1
+        if left["exact"] == right["exact"]:
+            continue
+        changes = report["gained" if right["exact"] else "lost"]
+        bad = left if right["exact"] else right
+        changes[kind] += 1
+        changes[_presence(refs[item["id"]], a, b)] += 1
+        changes["clipped_output"] += int(bad["finish"] == "length")
+        changes["overlap"] += int(bad["overlap"] > 0)
+    return report
+
+
 def inspect_source(name: str, stage: str, inputs: Path, capture: Path) -> int:
     selector = {"adaptive": "adaptive.json", "effect": "effect.json",
                 "queue": "queue.json"}.get(stage, "robustness.json")
@@ -77,7 +120,12 @@ def inspect_source(name: str, stage: str, inputs: Path, capture: Path) -> int:
     if archive["rows"] or journal.exists():
         with journal.open(encoding="utf8") as f:
             calls = [json.loads(line) for line in f]
-    return inspect_calls(requests, calls, archive["rows"], refs)
+    count = inspect_calls(requests, calls, archive["rows"], refs)
+    pairs = {"answers": ["ST"], "effect": ["VM", "SM"], "queue": ["VM", "SM"]}
+    for a, b in pairs.get(stage, []):
+        result = passage_changes(items, refs, archive["rows"], a, b)
+        print(name, a, b, json.dumps(result, sort_keys=True))
+    return count
 
 
 def main() -> None:
