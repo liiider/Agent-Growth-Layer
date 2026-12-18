@@ -42,6 +42,7 @@ from scripts.value import (
     role_study,
     roles,
     semantic,
+    service_scoring,
     single,
     sparse,
     split_study,
@@ -319,6 +320,14 @@ class Checks:
             {name: self.read(name) for name in sorted(files)},
         )
 
+    def service(self) -> Row:
+        data = self.read("service")
+        result = require_result(data, service_scoring.replay(
+            data, self.read("procedures"), self.read("procedure-scores"),
+            self.read("service-roster"),
+        ))
+        return {k: v for k, v in result.items() if k not in ("all", "eligible", "outside")}
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -361,7 +370,7 @@ class Checks:
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
-    "sensitivity", "donors", "splits", "gaps", "calendar", "procedures",
+    "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service",
 )
 
 
