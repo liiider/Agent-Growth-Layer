@@ -138,6 +138,12 @@ def grade(inputs: Row, studies: Row, vault: Row, sources: dict[str, Path]) -> Ro
     return {"lock": hash_value(inputs), "scores": totals}
 
 
+def same_inputs(published: Row, local: Row) -> None:
+    """A fresh run has new timing. Every other input, proposal and prediction must match."""
+    check(hash_value({**published, "timing": local["timing"]}) == hash_value(local),
+          "Different inputs, workflow plans or recipient choices")
+
+
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--local", type=Path, required=True)
@@ -146,9 +152,12 @@ def main() -> None:
         cli.add_argument("--" + key, type=Path, required=True)
     args = cli.parse_args()
     inputs = json.loads((RESULTS / "procedures.json").read_bytes())
-    answers.verified(args.local / "procedures.json", hash_value(inputs))
+    local = json.loads((args.local / "procedures.json").read_bytes())
+    studies = frozen.controls()
+    frozen.replay(local, studies)
+    same_inputs(inputs, local)
     vault = json.loads((args.local / "local-titles.json").read_bytes())
-    scores = grade(inputs, frozen.controls(), vault, {k: getattr(args, k) for k in frozen.SOURCES})
+    scores = grade(inputs, studies, vault, {k: getattr(args, k) for k in frozen.SOURCES})
     folder = fresh(args.out)
     save(folder / "procedure-scores.json", scores)
     print("Scored", folder.name)

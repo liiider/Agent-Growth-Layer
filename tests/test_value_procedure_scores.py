@@ -35,6 +35,16 @@ def example():
                  ("Ann", "Ann"), ("E", "E")])
 
 
+def test_reproduction_preserves_frozen_choices_and_reports_new_times_separately():
+    base = {"choices": hash_value("list"), "plans": {"x": 1}, "timing": {"fit_us": 2}}
+    current = {**base, "timing": {"fit_us": 9}}
+    study.same_inputs(base, current)
+    assert base["timing"] != current["timing"]
+    for mutation in ({"plans": {}}, {"choices": hash_value("bad")}, {"unlisted": True}):
+        with pytest.raises(ValueError):
+            study.same_inputs(base, {**current, **mutation})
+
+
 def test_count_original_misses_correct_unchanged_and_new_damage_at_full_cost():
     rows, answers, grades = example()
     result = study.measure(rows, answers, grades, ["left", "left", "right", "left", None])

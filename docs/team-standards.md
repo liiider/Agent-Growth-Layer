@@ -126,6 +126,35 @@ affected = inbox.affected_artifacts(label.cognition_id)
 
 这是离线建议，需在未参与拟合和校准的任务上重新测量。校准样本很少时误差会很大。必读材料、合规策略与工具权限应单独保留。核心包不内置公开实验所用的 LightGBM 模型，也不会自动改变普通 `guide` 请求。
 
+## 4. 怎样从已核实的选择复用一个比较步骤
+
+两家仓库按同一流程挑先处理的批次。一处能直接读到承诺交付时间，另一处要从订单取回。两处都能核实两项的先后顺序，也能事后确认最后应该先处理哪项。只给出大小关系和已核验的选择，可以测试是承诺日期还是入库日期更能解释原来的做法。
+
+```python
+from hashlib import sha256
+from agent_growth.comparisons import review_comparisons
+
+scope = dict(
+    workflow="pick.batch",
+    revision=sha256(b"example:delivery-vs-intake:v1").hexdigest(),
+)
+history = [
+    dict(**scope, run_id="a", signs={"due": "lt", "intake": "lt"}, winner="left"),
+    dict(**scope, run_id="b", signs={"due": "gt", "intake": "lt"}, winner="right"),
+    dict(**scope, run_id="c", signs={"due": "lt", "intake": "gt"}, winner="left"),
+]
+plan = review_comparisons(history)
+assert plan.preview(**scope, signs={"due": "gt", "intake": "gt"}) == "right"
+assert plan.preview(**scope, signs={"intake": "lt"}) is None
+assert plan.preview(**scope, signs={"due": "eq"}) is None
+```
+
+`lt`、`gt`、`eq` 分别代表左项小于、大于、等于右项。缺失的字段不传。`winner` 可以是 `left`、`right` 或两边都不正确的 `neither`。这三个样例得到的步骤是取较早的承诺日期。真实接入时按同一口径比较数值和时间。稳定的版本摘要应包括单位、时区、字段定义、来源与读取逻辑。只接收可信宿主已核实的任务，原证据和权限仍在宿主保存。
+
+[本地计算](../sdk/python/agent_growth/comparisons.py)在最多 16 个字段中尝试取较小或较大。每种做法只在该字段已知且不相等时计数。至少有 3 项、左右都当过正确选择且没有反例，才进入候选。相同任务不重复计数。取支持数最高的一组做法。并列时，任何一种无法比较或有分歧，试算都不返回建议。如果两个选项从来都保持相对次序，就没有证据区分它们。
+
+`plan` 是离线提案，不能充当授权。保留 `history_sha256`、来源凭据和提案内容。另用每个岗位的独立任务检验方向、例外和缺证。可以像[隔离演练](../scripts/value/service_book.py)那样，把有唯一解释的步骤按版本绑定到一个事实字段，以 `lt` 和 `gt` 为两种状态，经前述标准表的考试和审核后交接。任何来源被撤回后停用依赖它的版本、重新计算提案。具体收益和覆盖率见[比较步骤实验](testing/v0.5.1/procedures.md)。
+
 ## 接入限制
 
 仅限受信任的 Python 宿主和隔离的项目库。调用方传入的身份字符串无法证明本人身份。请从已认证会话和业务系统取得身份、权限、事实与实际运行记录。不要把审核、激活、查询他人证据等接口直接暴露给模型。SQLite 文件的访问控制、备份、审计日志保管和密钥保护由宿主负责。启用本页功能会在项目库按需新建相应表。尚无共享团队服务、远程审批、自动执行或对接外部模型的撤回服务。

@@ -32,6 +32,8 @@ python -B -m scripts.value.verify
 | `short`、`costs`、`effects` | 短答逐题配对，精确匹配、词项 F1、时长、token、资料集齐和新增错误 |
 | `followup` | [有限复核后续验证](queue-answers-plan.md)中五个本地模型的依赖复查和 200 题配对短答 |
 | `calendar` | [LoCoMo 时间交接](time-plan.md)的样本排除、240 题七组配对、严格与日期等价计分、逐对话增减 |
+| `procedures` | 从 400 条历史重建[比较步骤](procedure-plan.md)和每个对照的选择，复算同一问题的正确性和可避免的模型调用 |
+| `service` | 按[实际接手演练](service-plan.md)的每个请求核对岗位、字段、审批回执、耗时、直接选择、回退和来源撤回 |
 | `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
 **能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
@@ -157,6 +159,28 @@ Invoke-AglStudy time_answers @("--weights",$model,"--inputs",$dates,"--out","$ba
 本机复核使用 `scripts.value.local_answers` 比对**同一次**运行的本地原件和公开副本，再用独立的 Unicode 分词、整数交集和分数比较逐题计分。示例命令为 `python -B -m scripts.value.local_answers --stage answers --inputs $first --out "$base/answers"`，另有 `effect`、`cost`、`adaptive`、`queue` 与 `time`。最后一组还从原始短答与参考中重新计算日期摘要。新实验的时长和审核 ID 等会变化，用新实验与本次公开副本比较应当报错。公开复算无法替代这一步。
 
 这条命令还在 `answers`、`effect` 和 `queue` 输出[片段变化统计](passages-plan.md)。两个字母依次是对照组和待评组。`count` 记录片段的顺序和内容变化。`gained` 和 `lost` 只计精确匹配发生变化的题，同时按材料变化、参考词是否出现和未匹配一侧的输出特征分类。这三类统计不能相加。没有输出的计数项为零。
+
+### 复用已验证的比较步骤
+
+前面的四组常规英文输入准备好后，第一个程序从 400 道历史题学习，按[预先方案](procedure-plan.md)冻结所有接手题的选择。第二个程序才合并接手题的答案。第三个程序产生[换班演练](service-plan.md)的教学清单。三个阶段各自写入新目录。代码只把仓库内已封存的选择和计分作为下一步的公开对照。
+
+```powershell
+$materials = @("--answers",$first,"--adaptive",$second,"--effect",$third,"--queue",$fourth)
+Invoke-AglStudy procedure_inputs ($materials + @("--out","$base/procedures"))
+$choices = Get-AglRun "$base/procedures"
+Invoke-AglStudy procedure_scores ($materials + @("--local",$choices,"--out","$base/procedure-scores"))
+Invoke-AglStudy service @("--prepare","--out","$base/roster")
+```
+
+重做时本地准备、读取和选择的耗时会变化。第二步保留新时间，并核对除时间外的每项内容与[已归档的选择](procedures.json)一致。计分文件绑定归档的摘要，以便逐字节比较[已归档的计分](procedure-scores.json)。第三步只用历史与主比较建立审核范围。运行端校验[教学清单](service-roster.json)的内容摘要。
+
+完成前面的模型测量后，再独立运行下面这组 200 题。它共处理 600 次请求，有步骤可用时直接答题。原先的复查短答不受影响。
+
+```powershell
+Invoke-AglStudy service @("--weights",$model,"--inputs",$fourth,"--out","$base/service")
+```
+
+要核对同一次运行的原件，可用 `python -B -m scripts.value.service --inputs $fourth --verify-run (Get-AglRun "$base/service")`。它会读取本次的逐条输出，单独复核标题选择、模型答案、时间和规范化匹配。只有产生公开记录的那次运行才能与它完整一致。
 
 ## 实测环境与限制
 

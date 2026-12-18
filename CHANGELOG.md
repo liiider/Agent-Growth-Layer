@@ -6,6 +6,7 @@
 - Added batched decisions, strict role and action checks, and conflict detection for late or repeated reports. A host can collect missing references, recheck source permissions and preview an evidence budget on separate calibration data.
 - Added lookup of affected requests and offline models after a withdrawal. The host can recheck a model’s registered feedback dependencies against current permissions and approvals before reuse.
 - Added a read-only review queue for overlooked sources. Hosts provide scores from other contributors and the original worker’s current permissions.
+- Added an offline comparison proposal for recurring two-option tasks. It uses reviewed choices and relative values, and defers on missing or conflicting comparisons.
 - Added two [offline examples](examples/) and [public development studies](docs/testing/v0.5.1/README.md). No change to the default guidance strategy or existing approval requirements. Training dependencies stay outside the base installation.
 
 ## 0.5.0 developer preview
