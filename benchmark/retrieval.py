@@ -5,10 +5,12 @@ import sqlite3
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from contextlib import closing
+from typing import Any
 
 from .datasets import Batch
 
 Retriever = Callable[[list[str], list[str]], list[list[int]]]
+Record = dict[str, Any]
 STOP = frozenset(
     "a an the and or of on for is are was were in by at to it from did do does "
     "what which who when where how that this i my me have has had with".split()
@@ -34,19 +36,19 @@ def search(docs: list[str], queries: list[str]) -> list[list[int]]:
     return results
 
 
-def _summary(records: list[dict]) -> dict:
+def _summary(records: list[Record]) -> Record:
     skipped = Counter(r["skip"] for r in records if "skip" in r)
     scored = len(records) - skipped.total()
-    result = {"total": len(records), "scored": scored, "skipped": dict(skipped)}
+    result: Record = {"total": len(records), "scored": scored, "skipped": dict(skipped)}
     for key in ("recall@5", "recall@10", "all@5", "all@10"):
         result[key] = sum(r.get(key, 0) for r in records) / scored if scored else None
     return result
 
 
-def evaluate(groups: Iterable[Batch], limit: int | None, retrieve: Retriever = search) -> dict:
+def evaluate(groups: Iterable[Batch], limit: int | None, retrieve: Retriever = search) -> Record:
     """Limit counts raw questions, including explicitly excluded questions."""
-    records = []
-    categories = defaultdict(list)
+    records: list[Record] = []
+    categories: defaultdict[str, list[Record]] = defaultdict(list)
     ids = set()
     for docs, cases in groups:
         if limit is not None:
@@ -60,7 +62,7 @@ def evaluate(groups: Iterable[Batch], limit: int | None, retrieve: Retriever = s
             if case.id in ids:
                 raise ValueError(f"Duplicate question ID: {case.id}")
             ids.add(case.id)
-            record = {"id": case.id, "category": case.category}
+            record: Record = {"id": case.id, "category": case.category}
             records.append(record)
             categories[case.category].append(record)
             if case.skip:

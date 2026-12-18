@@ -6,10 +6,11 @@ import urllib.request
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 SOURCES = json.loads(Path(__file__).with_name("sources.json").read_text(encoding="utf8"))
 SAG = ("hotpotqa", "2wikimultihopqa", "musique")
-FILES = {
+FILES: dict[str, tuple[str, ...]] = {
     **{name: (f"{name}.json", f"{name}_corpus.json") for name in SAG},
     "locomo": ("locomo10.json",),
     "longmemeval": ("longmemeval_s_cleaned.json",),
@@ -26,6 +27,7 @@ class Case:
 
 
 Batch = tuple[list[str], list[Case]]
+Row = dict[str, Any]
 
 
 def verify(root: Path, name: str, download: bool = False) -> dict[str, str]:
@@ -55,7 +57,7 @@ def verify(root: Path, name: str, download: bool = False) -> dict[str, str]:
     return hashes
 
 
-def _load(path: Path) -> list:
+def _load(path: Path) -> list[Row]:
     with path.open(encoding="utf8") as stream:
         return json.load(stream)
 
@@ -69,7 +71,7 @@ def _case(key, row, category, expected, positions, skip="") -> Case:
     return Case(str(key), row["question"].strip(), str(category), gold, skip)
 
 
-def _passages(root: Path, name: str, rows: list) -> Batch:
+def _passages(root: Path, name: str, rows: list[Row]) -> Batch:
     corpus = _load(root / FILES[name][1])
     docs = list(dict.fromkeys(f"{p['title'].strip()}\n{p['text']}" for p in corpus))
     positions = {doc: i for i, doc in enumerate(docs)}
@@ -94,7 +96,7 @@ def _passages(root: Path, name: str, rows: list) -> Batch:
     return docs, cases
 
 
-def _dialogue(row: dict) -> Batch:
+def _dialogue(row: Row) -> Batch:
     turns = [
         turn for key, session in row["conversation"].items()
         if key.startswith("session_") and isinstance(session, list)
@@ -110,7 +112,7 @@ def _dialogue(row: dict) -> Batch:
     return docs, cases
 
 
-def _history(row: dict) -> Batch:
+def _history(row: Row) -> Batch:
     # The upstream session IDs sometimes contain "answer_". Never index those IDs.
     sessions = {}
     for key, turns in zip(row["haystack_session_ids"], row["haystack_sessions"], strict=True):
