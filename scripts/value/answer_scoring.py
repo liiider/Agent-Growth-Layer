@@ -9,7 +9,7 @@ from benchmark.protocol import check, hash_value
 from scripts.value.answer_sources import ARM_ORDER
 from scripts.value.decisions import Row
 
-COUNTERS = ("elapsed_us", "input_tokens", "output_tokens", "clipped", "passages")
+COUNTERS = ("elapsed_us", "input_tokens", "output_tokens", "passages")
 DIGESTS = ("answer_sha256", "prompt_sha256", "prediction_sha256", "reference_sha256")
 
 
@@ -43,15 +43,18 @@ def evaluate(answer: str, references: list[str]) -> Row:
     return max((compare(ref) for ref in references), key=lambda row: (_f1(row), row["exact"]))
 
 
-def verify(row: Row) -> None:
+def verify(row: Row, *, with_clips: bool = True) -> None:
     check(all(type(row[k]) is int and row[k] >= 0 for k in (
         *COUNTERS, "overlap", "prediction", "reference",
     )), "Invalid count")
     check(all(re.fullmatch(r"[a-f0-9]{64}", row[key]) for key in DIGESTS), "Invalid hash")
+    if with_clips:
+        check(type(row["clipped"]) is int and 0 <= row["clipped"] <= row["passages"],
+              "Invalid clipping count")
     check(row["elapsed_us"] > 0 and 0 < row["input_tokens"] <= 4096 - row["output_tokens"]
           and row["output_tokens"] <= 32 and row["finish"] in ("stop", "length")
           and (row["finish"] != "length" or row["output_tokens"] == 32)
-          and 0 <= row["clipped"] <= row["passages"] <= (0 if row["arm"] == "A" else 5),
+          and row["passages"] <= (0 if row["arm"] == "A" else 5),
           "Invalid measurement")
     same = row["prediction_sha256"] == row["reference_sha256"]
     check(row["overlap"] <= min(row["prediction"], row["reference"])
@@ -74,18 +77,19 @@ def ordering(item_id: str) -> list[str]:
     return sorted(ARM_ORDER, key=lambda arm: hash_value(["paired-short-v1", item_id, arm]))
 
 
-def _summarize(rows: list[Row]) -> Row:
+def summarize(rows: list[Row], *, with_clips: bool = True) -> Row:
     return {
         "exact": sum(r["exact"] for r in rows), "em": fmean(r["exact"] for r in rows),
         "f1": fmean(map(_f1, rows)), "abstained": sum(r["abstained"] for r in rows),
         "no_answer": fmean(r["abstained"] for r in rows),
         "truncated": sum(r["finish"] == "length" for r in rows),
         "median_us": median(r["elapsed_us"] for r in rows),
+        **({"clipped": sum(r["clipped"] for r in rows)} if with_clips else {}),
         **{k: sum(r[k] for r in rows) for k in COUNTERS},
     }
 
 
-def _paired(rows: list[Row], team: list[Row]) -> Row:
+def paired_changes(rows: list[Row], team: list[Row]) -> Row:
     paired = list(zip(rows, team, strict=True))
     return {
         "gained": sum(n["exact"] and not old["exact"] for old, n in paired),
@@ -107,7 +111,7 @@ def scores(graded: list[Row], ids: list[str]) -> Row:
         check(row["id"] == key and row["arm"] == arm, "Unpaired short answer")
         verify(row)
         groups[arm].append(row)
-    arms = {name: _summarize(rows) for name, rows in groups.items()}
+    arms = {name: summarize(rows) for name, rows in groups.items()}
     return {"n": len(ids), "arms": arms, "strong": qualify(arms),
-            "vs": {name: _paired(rows, groups["T"]) for name, rows in groups.items()
+            "vs": {name: paired_changes(rows, groups["T"]) for name, rows in groups.items()
                    if name != "T"}}

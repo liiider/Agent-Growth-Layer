@@ -30,16 +30,19 @@ OPTIONS = {"model": "local", "temperature": 0, "seed": 42, "max_tokens": 32,
 META = {"protocol": "public-answers-v1", "weights": MODEL, "instruction": INSTRUCTION,
         "options": OPTIONS}
 Choose = Callable[[Prompt], Row]
+Request = tuple[tuple[str, str], Prompt]
 
 
-def create(items: list[Row]) -> Iterator[tuple[tuple[str, str], Prompt]]:
+def render(item: Row, source: str, limit: int = 5) -> Prompt:
+    text = "Question\n" + item["question"] + "\n\nPassages\n"
+    text += "\n\n".join(item["passages"][source][:limit])
+    return [{"role": "system", "content": INSTRUCTION}, {"role": "user", "content": text}]
+
+
+def create(items: list[Row]) -> Iterator[Request]:
     for item in items:
         for arm in ordering(item["id"]):
-            text = "Question\n" + item["question"] + "\n\nPassages\n"
-            text += "\n\n".join(item["passages"][arm])
-            yield (item["id"], arm), [
-                {"role": "system", "content": INSTRUCTION}, {"role": "user", "content": text},
-            ]
+            yield (item["id"], arm), render(item, arm)
 
 
 def complete(client: httpx.Client, prompt: Prompt) -> Row:
@@ -58,7 +61,11 @@ def complete(client: httpx.Client, prompt: Prompt) -> Row:
 
 
 def collect(items: list[Row], choose: Choose, stream: TextIO) -> None:
-    for n, ((key, arm), prompt) in enumerate(create(items), 1):
+    record(create(items), choose, stream)
+
+
+def record(requests: Iterator[Request], choose: Choose, stream: TextIO) -> None:
+    for n, ((key, arm), prompt) in enumerate(requests, 1):
         row = {"id": key, "arm": arm, "prompt_sha256": hash_value(prompt), **choose(prompt)}
         stream.write(canonical(row) + "\n")
         stream.flush()
@@ -66,20 +73,28 @@ def collect(items: list[Row], choose: Choose, stream: TextIO) -> None:
             print("answers", n, flush=True)
 
 
+def mark(request: Request, row: Row, refs: dict[str, list[str]]) -> Row:
+    (key, arm), prompt = request
+    check(row["id"] == key and row["arm"] == arm and row["prompt_sha256"] == hash_value(prompt),
+          "Different or missing input")
+    return {
+        "id": key, "arm": arm, "prompt_sha256": row["prompt_sha256"],
+        "input_tokens": row["input_tokens"], "output_tokens": row["output_tokens"],
+        "elapsed_us": row["elapsed_us"], "finish": row["finish"],
+        **evaluate(row["reply"], refs[key]),
+    }
+
+
 def grade(items: list[Row], refs: dict[str, list[str]], calls: list[Row]) -> list[Row]:
     inputs = {item["id"]: item for item in items}
     check(inputs.keys() == refs.keys() and len(items) == len(inputs), "Incomplete answer key")
     graded = []
-    for ((key, arm), prompt), row in zip(create(items), calls, strict=True):
-        check(row["id"] == key and row["arm"] == arm and row["prompt_sha256"] == hash_value(prompt),
-              "Different or missing input")
+    for request, row in zip(create(items), calls, strict=True):
+        (key, arm), _ = request
         item = inputs[key]
         graded.append({
-            "id": key, "arm": arm, "prompt_sha256": row["prompt_sha256"],
+            **mark(request, row, refs),
             "clipped": item["clipped"][arm], "passages": len(item["passages"][arm]),
-            "input_tokens": row["input_tokens"], "output_tokens": row["output_tokens"],
-            "elapsed_us": row["elapsed_us"], "finish": row["finish"],
-            **evaluate(row["reply"], refs[key]),
         })
     return graded
 
