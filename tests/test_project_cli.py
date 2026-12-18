@@ -264,7 +264,7 @@ def test_python_module_json_exit_status_and_no_import_side_effect(tmp_path):
         )
 
     info = launch("--version")
-    assert info.returncode == 0 and json.loads(info.stdout)["version"] == "0.5.0"
+    assert info.returncode == 0 and json.loads(info.stdout)["version"] == "0.5.1"
     failure = launch("doctor")
     assert failure.returncode and json.loads(failure.stdout)["error"] == "project"
     assert not failure.stderr and not (tmp_path / ".agl").exists()

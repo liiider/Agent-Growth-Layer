@@ -1,0 +1,28 @@
+from pathlib import Path
+
+import pytest
+from agent_growth import GrowthEngine
+
+from examples.team_standard import SCOPE, example
+
+
+def test_demo_denies_missing_facts_and_leaves_the_isolated_skill_withdrawn(tmp_path):
+    path = tmp_path / "example.db"
+    data = example(path)
+    assert data["simulation"] is True
+    assert data["first"] == "check_ledger"
+    assert data["before_review"] == "check_ledger"
+    assert data["after_review"] == "route_to_specialist"
+    assert data["exception"] == "check_payment"
+    assert data["unknown"] is None and data["withdrawn"] is None
+    assert data["corrected_runs"] == ["refund-1"]
+    assert data["original_revision"] != data["next_revision"]
+    with pytest.raises(FileExistsError):
+        example(path)
+    book = GrowthEngine(path).standards(**SCOPE)
+    assert book.pending_changes() is None
+    assert book.trace("refund-1")["action"] == data["first"]
+
+
+def test_example_is_available_from_the_source_distribution():
+    assert "include examples/team_standard.py" in Path("MANIFEST.in").read_text(encoding="utf8")

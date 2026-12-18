@@ -1,0 +1,103 @@
+"""Run a simulated refund handover. All identifiers and approvals are test fixtures."""
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+from agent_growth import ConflictError, GrowthEngine, StandardBook
+from agent_growth.standards import Proposal
+
+SCOPE = {"agent_id": "demo_desk", "domain": "support", "intent": "gift_card"}
+ACTIONS = ["check_ledger", "check_payment", "route_to_specialist"]
+
+
+def _simulated_review(
+    book: StandardBook, draft: Proposal, round_id: str, expected: str,
+) -> str:
+    # Synthetic contract examples. A production host supplies independent evidence and
+    # records the owner's explicit decision through a separate authenticated workflow.
+    exam = book.examine(draft, event_id=round_id + "-exam", cases=[
+        {"value": "redeemed", "expected": expected, "evidence": round_id + "-mixed"},
+        {"value": "purchase_only", "expected": "check_payment", "evidence": round_id + "-card"},
+        {"value": None, "expected": None, "evidence": round_id + "-absent"},
+    ])
+    if not exam["passed"] or exam["new_status"] != "needs_review":
+        raise RuntimeError("The example did not pass the contract.")
+    return book.approve(
+        draft, event_id=round_id + "-review", reviewer="demo_owner", exam_id=exam["exam_id"],
+    )
+
+
+def example(database: Path) -> dict[str, Any]:
+    database.parent.mkdir(parents=True, exist_ok=True)
+    with database.open("xb"):
+        pass  # Exclusively reserve a new file. Never use an existing team's store.
+    owner = GrowthEngine(database).standards(**SCOPE)
+    ids = [
+        owner.contribute(
+            event_id="used", contributor="demo_a", field="payment", value="redeemed",
+            observed="check_payment", correction="check_ledger", evidence="sim-receipt-a",
+        ),
+        owner.contribute(
+            event_id="bought", contributor="demo_b", field="payment", value="purchase_only",
+            observed="check_ledger", correction="check_payment", evidence="sim-receipt-b",
+        ),
+    ]
+    draft = owner.propose(event_id="initial", cognition_ids=ids, roles=["intake", "quality"])
+    review = _simulated_review(owner, draft, "v1", "check_ledger")
+    original = owner.activate(draft, review_id=review)
+
+    incoming = GrowthEngine(database).standards(**SCOPE)
+    job: dict[str, Any] = {
+        "run_id": "refund-1", "actor": "demo_c", "role": "intake",
+        "facts": {"payment": "redeemed"}, "allowed_actions": ACTIONS,
+    }
+    first = incoming.decide(**job)
+    # The organization now wants a specialist to check a redeemed balance.
+    incoming.correct(
+        event_id="handover", request=job, evidence="sim-new-case",
+        correction="route_to_specialist",
+    )
+    report = owner.pending_changes()
+    if not report or report.conflicted:
+        raise RuntimeError("A clear change was expected.")
+    revised = owner.propose_changes(event_id="revised", report=report)
+    before = incoming.decide(**{**job, "run_id": "waiting"})
+    second = _simulated_review(owner, revised, "v2", "route_to_specialist")
+    current = owner.activate(revised, review_id=second, previous=original)
+
+    next_job = {**job, "actor": "demo_d", "role": "quality", "run_id": "refund-2"}
+    other = GrowthEngine(database).standards(**SCOPE)
+    after, exception, unknown = other.decide_many([
+        next_job,
+        {**next_job, "run_id": "only", "facts": {"payment": "purchase_only"}},
+        {**next_job, "run_id": "missing", "facts": {}},
+    ])
+    owner.engine.review(
+        event_id="stop", reviewer="demo_owner", object_type="skill", decision="quarantine",
+        object_id=revised.skill_id, skill_version=revised.version, notes="End of simulation.",
+    )
+    withdrawn = other.decide(**{**next_job, "run_id": "after"})
+    return {
+        "simulation": True, "original_revision": original, "next_revision": current,
+        "first": first.action, "before_review": before.action, "after_review": after.action,
+        "exception": exception.action, "unknown": unknown.action, "withdrawn": withdrawn.action,
+        "corrected_runs": owner.trace("refund-2")["corrected_runs"],
+    }
+
+
+def main() -> None:
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("database", type=Path, help="A new SQLite file for this simulation only")
+    args = cli.parse_args()
+    try:
+        print(json.dumps(example(args.database), indent=2))
+    except FileExistsError:
+        cli.error("Choose a new database path. Existing files cannot be used.")
+    except (OSError, ConflictError, RuntimeError, ValueError):
+        cli.error("Simulation failed. Inspect the trial setup and use a new file.")
+
+
+if __name__ == "__main__":
+    main()
