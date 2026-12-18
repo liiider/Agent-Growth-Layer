@@ -97,11 +97,53 @@ def trial(
     }
 
 
+def outcomes(original: list[Row], grades: Row, choices: Row) -> Row:
+    """Derive paired outcomes after the individual trial has verified every sealed option."""
+    model = [row["exact"] for row in original]
+    correct = {"model": model}
+    for name, decisions in choices.items():
+        correct[name] = [
+            row["exact"] if side is None else grades[row["id"]][side]["exact"]
+            for row, side in zip(original, decisions, strict=True)
+        ]
+    unique = [i for i, side in enumerate(choices["team"])
+              if side and not any(choices[w][i] for w in WORKERS)]
+    return {"ids": [r["id"] for r in original], "correct": correct,
+            "unique": {"n": len(unique), "before": sum(model[i] for i in unique),
+                       "after": sum(correct["team"][i] for i in unique)}}
+
+
+def interaction(first: Row, second: Row) -> Row:
+    """Distinguish changing the processor alone from also changing its input ranking."""
+    check(first["ids"] == second["ids"], "Unpaired comparison conditions")
+
+    def changes(left: list[bool], right: list[bool]) -> Row:
+        pairs = list(zip(left, right, strict=True))
+        return {"gain": pairs.count((False, True)), "loss": pairs.count((True, False))}
+
+    def detail(group: Row) -> Row:
+        flags = group["correct"]
+        return {"unique": group["unique"],
+                "vs_team": {k: changes(v, flags["team"]) for k, v in flags.items()}}
+
+    a, b = first["correct"], second["correct"]
+    return {"first": detail(first), "second": detail(second),
+            "joint": {k: changes(a["model"], b[k]) for k in b},
+            "rerank": {k: changes(a[k], b[k]) for k in b}}
+
+
 def replay(inputs: Row, marks: Row, studies: Row, models: Row) -> Row:
     predictions = frozen.replay(inputs, studies)
     check(marks["scores"].keys() == frozen.TRIALS.keys(), "Incomplete title scores")
     reports = {name: trial(name, inputs, marks, predictions, models[f"{source}-{stage}"])
                for name, (source, stage, _, _) in frozen.TRIALS.items()}
+
+    def resolved(name: str) -> Row:
+        source, stage, arm, _ = frozen.TRIALS[name]
+        rows = [r for r in models[f"{source}-{stage}"]["rows"] if r["arm"] == arm]
+        return outcomes(rows, marks["scores"][name], predictions[name])
+
+    pairs = {k: interaction(resolved(k), resolved(k + "_m")) for k in ("main", "next")}
     primary = [reports[k] for k in ("main", "next")]
     clears = all(p["arms"]["team"]["signal"] for p in primary)
     outside = ("hot", "hot_b")
@@ -112,7 +154,7 @@ def replay(inputs: Row, marks: Row, studies: Row, models: Row) -> Row:
         {key: v for k in outside for key, v in marks["scores"][k].items()},
         [choice for k in outside for choice in predictions[k]["team"]],
     )
-    return {"trials": reports, "signal": clears, "transfer": combined,
+    return {"trials": reports, "pairs": pairs, "signal": clears, "transfer": combined,
             "large": clears and any(p["arms"]["team"]["large"] for p in primary),
             **{k: all(p[k] for p in primary) for k in ("pooled", "shared", "beats_expert")}}
 

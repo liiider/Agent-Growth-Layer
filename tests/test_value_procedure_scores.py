@@ -82,3 +82,20 @@ def test_lock_changes_wrong_reference_or_wrong_order_are_not_scoreable():
             picks[-1] = "right"
         with pytest.raises(ValueError):
             study.measure(rows, answers, grades, picks)
+
+
+def test_no_single_worker_cover_and_two_interventions_use_the_original_denominator():
+    _, rows, grades = example()
+    empty: list[str | None] = [None] * 5
+    picks = {key: empty for key in (*study.WORKERS, "own")}
+    picks["w1"] = ["left", None, None, None, None]
+    picks["team"] = ["left", "left", "left", "left", None]
+    old, new = study.outcomes(rows, grades, picks), study.outcomes(rows, grades, picks)
+    report = study.interaction(old, new)
+    assert report["first"]["unique"] == {"n": 3, "before": 2, "after": 1}
+    assert report["first"]["vs_team"]["own"] == {"gain": 1, "loss": 1}
+    assert report["joint"]["team"] == {"gain": 1, "loss": 1}
+    assert report["rerank"]["team"] == {"gain": 0, "loss": 0}
+    new["ids"].reverse()
+    with pytest.raises(ValueError):
+        study.interaction(old, new)
