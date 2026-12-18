@@ -29,6 +29,24 @@ def example():
     return roles, entries, recorded
 
 
+def test_role_contributions_distinguish_repeated_review_and_recipient_tasks():
+    from scripts.value.roles import review_roles
+
+    names, _, rows = example()
+    # Tasks 0 or 2 in each fold's local history correspond to different global IDs.
+    log = [{"groups": {"shown": [{"i": 0, "accepted": True}, {"i": 3, "accepted": False}]}}
+           for _ in range(5)]
+    positions = [{"visible": [1], "shown": [1, 2]} for _ in rows]
+    result = review_roles(names, rows, {"log": log, "positions": positions})
+    assert result["office"]["verified"] == result["office"]["reviews"] == 5
+    assert result["office"]["distinct"] == result["office"]["useful"] == 3
+    assert result["customer"]["verified"] == 0 and result["customer"]["reviews"] == 5
+    for row in result.values():
+        assert row["gained"] == row["n"] == 5 and row["lost"] == 0
+    with pytest.raises(ValueError):
+        review_roles(names[:-1], rows, {"log": log, "positions": positions})
+
+
 def test_same_roster_across_separate_and_pooled_models_with_one_or_all_source_labels():
     roles, entries, _ = example()
     calls = []

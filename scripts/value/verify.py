@@ -36,6 +36,7 @@ from scripts.value import (
     review_study,
     robust_study,
     role_study,
+    roles,
     semantic,
     single,
     sparse,
@@ -140,9 +141,15 @@ class Checks:
 
     def roles(self) -> Row:
         sample = self.read("roles")
-        result = role_study.replay(sample, self.read("ranking"), self.read("review"))
+        original, review = self.read("ranking"), self.read("review")
+        result = role_study.replay(sample, original, review)
         require_result(sample, result)
-        return {"broad": result["broad"],
+        exposure = {
+            name: roles.review_roles(bundle["roles"], original["studies"][name]["rows"],
+                                     review["studies"][name])
+            for name, bundle in sample["studies"].items()
+        }
+        return {"broad": result["broad"], "exposure": exposure,
                 "roles": sum(len(v) for v in role_study.ROSTER.values())}
 
     def challenge(self) -> Row:
@@ -246,9 +253,10 @@ class Checks:
 
     def sensitivity(self) -> Row:
         ranking, policy = self.read("ranking"), self.read("budgets")
+        assignments = self.read("roles")["studies"]
         report = {}
         for name in FILES:
-            source = ranking["studies"][name]
+            source = {**ranking["studies"][name], "roles": assignments[name]["roles"]}
             first = policy["link"][name]
             second = self.read("adaptive")["studies"][name]["links"]
             original = self.read(name + "-answers")

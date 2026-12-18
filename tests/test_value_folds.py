@@ -8,6 +8,21 @@ def answer(item, right):
             "prediction": 1, "reference": 1, "overlap": int(right)}
 
 
+def test_role_slice_keeps_small_roles_and_counts_earlier_correct_answers_lost():
+    source = {"rows": [{"fold": i} for i in range(5)],
+              "roles": ["common", "rare", "rare", "common", "unsampled"]}
+    links = [{"id": "x", "index": 1}, {"id": "y", "index": 0}]
+    trial = {"rows": [{**answer(i, (i == "x") == (k == "V")), "arm": k}
+                      for i in ("x", "y") for k in "VM"]}
+    counts = analyze(source, links, trial, "M", "V")["V"]["roles"]
+    assert counts["common"]["gained"] == 1
+    assert counts["rare"]["lost"] == 1 and counts["rare"]["delta_f1"] == -1
+    assert counts["unsampled"] == {"count": 0}
+    assert sum(row["count"] for row in counts.values()) == 2
+    with pytest.raises(ValueError):
+        analyze(source, [links[0], {**links[1], "index": 1}], trial, "M", "V")
+
+
 def test_drop_one_fold_reweights_by_remaining_question_count_and_keeps_regressions():
     old = [answer(i, i == 2) for i in range(7)]
     new = [answer(i, i < 2) for i in range(7)]

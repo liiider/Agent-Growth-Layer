@@ -104,6 +104,30 @@ def _validate_models(log: Row, counts: Counter[str], titles: list[str]) -> None:
         )), "Wrong model or training size")
 
 
+def review_roles(roles: list[str], rows: list[Row], review: Row) -> Row:
+    """Attribute original reviews and later retrieval changes separately."""
+    check(len(roles) == len(rows) == len(review["positions"]), "Inconsistent role list")
+    offers: dict[str, list[tuple[int, bool]]] = {k: [] for k in sorted(set(roles))}
+    for held, record in enumerate(review["log"]):
+        _, workers, _, _ = crossfit(held)
+        original = [i for i, r in enumerate(rows) if r["fold"] in workers]
+        for item in record["groups"]["shown"]:
+            i = original[item["i"]]
+            offers[roles[i]].append((i, item["accepted"]))
+    result = {}
+    for role, tasks in offers.items():
+        cases = [{**r, "positions": p} for k, r, p in zip(roles, rows, review["positions"],
+                                                          strict=True) if k == role]
+        result[role] = {
+            "reviews": len(tasks), "verified": sum(ok for _, ok in tasks),
+            "distinct": len({i for i, _ in tasks}), "useful": len({i for i, ok in tasks if ok}),
+            "n": len(cases), **_paired(cases, "visible", "shown"),
+            "before": score_rows(cases, "visible")["all5"],
+            "after": score_rows(cases, "shown")["all5"],
+        }
+    return result
+
+
 def _scores(rows: list[Row]) -> Row:
     result = {k: score_rows(rows, k) for k in ("own", "fixed", *COMPARE)}
     for method, base in COMPARE.items():
