@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from benchmark import calibration, datasets, growth
-from scripts import behavior_baseline, verify_trace
+from scripts import behavior_baseline, model_probe, strategy_probe, verify_trace
 from scripts.calibration_archive import details, restore
 from scripts.calibration_cost import order, summarize_cost
 from scripts.prompt_tokens import summarize
@@ -266,6 +266,24 @@ def verify_local(full: Record | None = None) -> None:
     _require(check["known_actions"]["E"]["rules_passed"] == 12, "Known-action check changed.")
 
 
+def verify_scenarios(primary: Record, paired: Record, expected: Record) -> None:
+    _require(primary["files"] == paired["files"] == expected, "Different model binaries.")
+    _require(
+        primary["temperature"] == 0
+        and primary["max_tokens"] == 1
+        and primary["external_calls"] == primary["cost_usd"] == 0,
+        "Unexpected sampling configuration or external requests.",
+    )
+    _require(
+        model_probe.verify(primary) == primary["summary"],
+        "Recorded three-scenario decisions differ.",
+    )
+    _require(
+        strategy_probe.verify(paired) == paired["summary"],
+        "Paired strategy scores differ from recordings.",
+    )
+
+
 def verify_models() -> None:
     _require(
         _hash(Path(calibration.__file__))
@@ -292,7 +310,13 @@ def verify_models() -> None:
         _require(cost["weights_sha256"] == files[f"{model}.gguf"], "Model mismatch.")
         _require(cost["server_sha256"] == files["llama-server.exe"], "Server mismatch.")
         prompts.append(verify_tokens(cost))
+        primary = _read(f"models/{model}.json")
+        paired = _read(f"models/{model}-strategies.json")
+        expected = {k: cost[k] for k in ("server_sha256", "weights_sha256")}
+        verify_scenarios(primary, paired, expected)
         print(model, archive["score"]["E-S"], archive["details"]["missed_tasks"], "missed")
+        print("AGL vs raw", model_probe.compare(primary["runs"], "raw"))
+        print("BM25 vs recency", paired["summary"]["all"]["changes"])
     _require(prompts[0] == prompts[1], "Models received different tokenizer inputs.")
 
 
@@ -302,7 +326,7 @@ def main() -> None:
     args = parser.parse_args()
     verify_local(json.loads(args.public.read_bytes()) if args.public else None)
     verify_models()
-    print("V0.5 archived trial, retrieval, migrations, tools and calibration verified.")
+    print("V0.5 archived trial, retrieval, migrations, tools, calibration and scenarios verified.")
 
 
 if __name__ == "__main__":

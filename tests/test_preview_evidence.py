@@ -117,6 +117,18 @@ def test_replay_two_local_models_on_frozen_calibration():
     verify_models()
 
 
+def test_scenario_replay_cannot_mix_weights_or_change_sampling():
+    from scripts.verify_preview import verify_scenarios
+
+    file = Path("docs/testing/v0.5/models/qwen.json")
+    study = json.loads(file.read_bytes())
+    wrong_model = {**study["files"], "weights_sha256": "0" * 64}
+    with pytest.raises(ValueError, match="binaries"):
+        verify_scenarios(study, {"files": wrong_model}, study["files"])
+    with pytest.raises(ValueError, match="sampling"):
+        verify_scenarios({**study, "temperature": 1}, {"files": study["files"]}, study["files"])
+
+
 def test_inference_cost_requires_one_complete_untruncated_decision_per_order():
     from scripts.calibration_cost import parse_log, summarize_cost
 
