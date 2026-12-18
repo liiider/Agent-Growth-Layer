@@ -1,4 +1,4 @@
-"""Record the 12-rule refund cutoff before changing any search logic."""
+"""Reproduce the 12-rule refund cutoff and replay both historical recency baselines."""
 
 import argparse
 import json
@@ -186,6 +186,9 @@ def run(directory: Path, repeats: int = 5) -> Row:
         database_url="sqlite:///" + db_path.as_posix(),
         seed_skills_dir=ROOT / "templates/seed_skills",
         llm_provider="deterministic",
+        retrieval_strategy="recency",
+        retrieval_limit=10,
+        prompt_budget=2048,
         audit_token="",
     )
     with TestClient(create_app(settings)) as client:

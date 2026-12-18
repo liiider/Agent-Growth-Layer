@@ -1,0 +1,18 @@
+{
+  "project": "Agent Growth Layer",
+  "observation": "A2 ran the real files and exposed a summary key lookup error in a new regression assertion. A3 read the per-probe duplicate count and reran the same six test modules. A Starlette test-client deprecation warning is retained in both counts.",
+  "runs": [
+    {
+      "attempt": "A2",
+      "command": "python -m pytest --basetemp <unique-workspace-directory> -p no:cacheprovider --tb=short -q tests/test_retrieval_baseline.py tests/test_guidance_api.py tests/test_guidance_contract.py tests/test_experience_learning.py tests/test_llm_provider.py tests/test_skill_exam.py -x",
+      "pytest_exit_code": 1,
+      "output": "E   KeyError: 'duplicate_instructions'\nFAILED tests/test_retrieval_baseline.py::test_archive_reproduces_the_miss_without_claiming_agent_behavior\n1 failed, 1 passed, 1 warning in 12.25s\npytest exit 1"
+    },
+    {
+      "attempt": "A3",
+      "command": "python -m pytest --basetemp <unique-workspace-directory> -p no:cacheprovider --tb=short -q tests/test_retrieval_baseline.py tests/test_guidance_api.py tests/test_guidance_contract.py tests/test_experience_learning.py tests/test_llm_provider.py tests/test_skill_exam.py -x",
+      "pytest_exit_code": 0,
+      "output": "20 passed, 1 warning in 17.67s\npytest exit 0"
+    }
+  ]
+}

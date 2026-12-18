@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -16,6 +17,9 @@ class Settings(BaseSettings):
     llm_api_key: str = Field(default="", repr=False)
     llm_model: str = ""
     llm_timeout_seconds: float = 30
+    retrieval_strategy: Literal["recency", "bm25"] = "recency"
+    retrieval_limit: int = Field(default=10, ge=1, le=100)
+    prompt_budget: int = Field(default=2048, ge=1, le=100_000)
 
 
 @lru_cache

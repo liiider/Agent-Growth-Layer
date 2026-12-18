@@ -1,11 +1,13 @@
 import sqlite3
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-import yaml
-
+from server.storage import search_index
+from server.storage.codec import decode_json as decode_json
+from server.storage.codec import encode_json as encode_json
 from server.storage.migrations import SCHEMA_VERSION, migrate
 
 
@@ -189,6 +191,8 @@ def connect(database_url: str, *, write: bool = False) -> Iterator[sqlite3.Conne
         if write:
             connection.execute("BEGIN IMMEDIATE")
         yield connection
+        if write and connection.total_changes:
+            search_index.synchronize(connection)
         connection.commit()
     except Exception:
         connection.rollback()
@@ -197,9 +201,9 @@ def connect(database_url: str, *, write: bool = False) -> Iterator[sqlite3.Conne
         connection.close()
 
 
-def encode_json(value: Any) -> str:
-    return yaml.safe_dump(value, allow_unicode=True, sort_keys=False)
-
-
-def decode_json(value: str) -> Any:
-    return yaml.safe_load(value) if value else None
+def rebuild_index(database_url: str) -> dict[str, Any]:
+    initialize_database(database_url)
+    start = time.perf_counter()
+    with connect(database_url, write=True) as db:
+        result = search_index.rebuild(db)
+    return {**result, "elapsed_ms": round((time.perf_counter() - start) * 1000, 3)}

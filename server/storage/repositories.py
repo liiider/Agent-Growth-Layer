@@ -164,7 +164,6 @@ class CognitionRepository:
         intent: str | None = None,
         status: str | None = None,
         limit: int = 50,
-        for_guidance: bool = False,
     ) -> list[CognitionRead]:
         clauses: list[str] = []
         values: list[Any] = []
@@ -178,25 +177,6 @@ class CognitionRepository:
                 clauses.append(f"{field} = ?")
                 values.append(value)
 
-        if for_guidance:
-            # The source of a governed skill must not leak back as an independent candidate.
-            clauses.extend(
-                [
-                    "risk_level != 'high'",
-                    "superseded_by IS NULL",
-                    """EXISTS (
-                        SELECT 1 FROM experiences x WHERE x.id = cognitions.experience_id
-                        AND x.agent_id = cognitions.agent_id AND x.domain = cognitions.domain
-                        AND x.intent = cognitions.intent
-                    )""",
-                    """NOT EXISTS (
-                        SELECT 1 FROM cognitions prior
-                        LEFT JOIN skill_sources s ON s.cognition_id = prior.id
-                        WHERE prior.experience_id = cognitions.experience_id
-                        AND (s.skill_id IS NOT NULL OR prior.status = 'quarantined')
-                    )""",
-                ]
-            )
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         values.append(limit)
         with connect(self.database_url) as connection:
@@ -204,11 +184,7 @@ class CognitionRepository:
                 f"SELECT * FROM cognitions {where} ORDER BY created_at DESC, rowid DESC LIMIT ?",
                 values,
             ).fetchall()
-        return [
-            _cognition_from_row(row)
-            for row in rows
-            if not for_guidance or row["experience_id"] in (decode_json(row["evidence_refs"]) or [])
-        ]
+        return [_cognition_from_row(row) for row in rows]
 
     def get(self, cognition_id: str) -> CognitionRead | None:
         with connect(self.database_url) as connection:

@@ -4,7 +4,7 @@ import sqlite3
 
 import yaml
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def migrate(connection: sqlite3.Connection, version: int) -> None:
@@ -14,6 +14,22 @@ def migrate(connection: sqlite3.Connection, version: int) -> None:
     if version < 2:
         _versioned_exams(connection)
         connection.execute("PRAGMA user_version = 2")
+    if version < 3:
+        from server.storage.search_index import create_index
+
+        connection.execute("ALTER TABLE guidance_requests ADD COLUMN diagnostics TEXT")
+        connection.execute("CREATE INDEX skill_sources_by_skill ON skill_sources(skill_id)")
+        connection.execute(
+            "CREATE INDEX skills_scope ON skills(agent_id,domain,intent,status,created_at)"
+        )
+        connection.execute(
+            "CREATE INDEX cognition_scope ON cognitions(agent_id,domain,intent,status,created_at)"
+        )
+        connection.execute(
+            "CREATE INDEX import_scope ON imported_skills(agent_id,domain,intent,status,created_at)"
+        )
+        create_index(connection)
+        connection.execute("PRAGMA user_version = 3")
 
 
 def _task_tracking(db: sqlite3.Connection) -> None:

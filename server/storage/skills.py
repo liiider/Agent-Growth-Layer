@@ -8,7 +8,6 @@ from server.core.skill_policy import (
     WITHDRAWN,
     assert_version,
     check_status_change,
-    has_passing_exam,
     next_version,
 )
 from server.models.skill import (
@@ -19,6 +18,7 @@ from server.models.skill import (
     SkillUpdateRequest,
 )
 from server.storage.events import Receipt, scope_of
+from server.storage.sources import eligible_sources
 from server.storage.sqlite import connect, decode_json, encode_json, initialize_database
 
 
@@ -31,6 +31,10 @@ def _latest_exam(db: sqlite3.Connection, skill_id: str, version: str) -> LatestE
     ).fetchone()
     if not row:
         return None
+    return _exam_from_row(row, version)
+
+
+def _exam_from_row(row: sqlite3.Row, version: str) -> LatestExam:
     return LatestExam(
         exam_id=row["id"],
         skill_version=version,
@@ -49,6 +53,10 @@ def _latest_exam(db: sqlite3.Connection, skill_id: str, version: str) -> LatestE
 
 
 def _from_row(db: sqlite3.Connection, row: sqlite3.Row) -> SkillRead:
+    return read_skill(row, _latest_exam(db, row["id"], row["version"]))
+
+
+def read_skill(row: sqlite3.Row, latest_exam: LatestExam | None) -> SkillRead:
     data = dict(row)
     for field in (
         "procedure",
@@ -60,7 +68,7 @@ def _from_row(db: sqlite3.Connection, row: sqlite3.Row) -> SkillRead:
         "evidence_refs",
     ):
         data[field] = decode_json(data[field]) or []
-    data["latest_exam"] = _latest_exam(db, row["id"], row["version"])
+    data["latest_exam"] = latest_exam
     return SkillRead.model_validate(data)
 
 
@@ -103,65 +111,22 @@ def transition(
     )
 
 
-def _is_publishable(db: sqlite3.Connection, skill: SkillRead) -> bool:
-    if not skill.evidence_refs or not has_passing_exam(skill) or not skill.latest_exam:
-        return False
-    if (
-        skill.review_required
-        and not db.execute(
-            """SELECT 1 FROM reviews WHERE object_type = 'skill' AND object_id = ?
-           AND skill_version = ? AND exam_id = ? AND decision = 'approve'""",
-            (skill.id, skill.version, skill.latest_exam.exam_id),
-        ).fetchone()
-    ):
-        return False
-    return has_valid_sources(db, skill)
-
-
-def _eligible_source(
-    db: sqlite3.Connection, key: str, scope: tuple[str, str, str]
-) -> sqlite3.Row | None:
-    source = db.execute(
-        """SELECT c.* FROM cognitions c JOIN experiences x ON x.id = c.experience_id
-           WHERE c.id = ? AND c.agent_id = ? AND c.domain = ? AND c.intent = ?
-           AND x.agent_id = c.agent_id AND x.domain = c.domain AND x.intent = c.intent
-           AND c.status IN ('candidate', 'verified') AND c.superseded_by IS NULL
-           AND (c.risk_level != 'high' OR c.status = 'verified')
-           AND NOT EXISTS (
-               SELECT 1 FROM cognitions prior
-               WHERE prior.experience_id = c.experience_id AND prior.status = 'quarantined'
-           )""",
-        (key, *scope),
-    ).fetchone()
-    if source is None or source["experience_id"] not in (
-        decode_json(source["evidence_refs"]) or []
-    ):
-        return None
-    return source
-
-
 def has_valid_sources(db: sqlite3.Connection, skill: SkillRead) -> bool:
-    scope = scope_of(skill)
-    return bool(skill.evidence_refs) and all(
-        _eligible_source(db, ref, scope) is not None for ref in skill.evidence_refs
-    )
+    refs = skill.evidence_refs
+    return bool(refs) and len(eligible_sources(db, refs, scope_of(skill))) == len(refs)
 
 
-def _sources(db: sqlite3.Connection, request: SkillBuildRequest) -> list[sqlite3.Row]:
-    if len(set(request.cognition_ids)) != len(request.cognition_ids):
+def _sources(db: sqlite3.Connection, request: SkillBuildRequest) -> list[dict[str, Any]]:
+    keys = request.cognition_ids
+    if len(set(keys)) != len(keys):
         raise ConflictError("Duplicate cognition reference.")
-    rows = []
-    for key in request.cognition_ids:
-        row = _eligible_source(db, key, scope_of(request))
-        if (
-            row is None
-            and not db.execute("SELECT 1 FROM cognitions WHERE id = ?", (key,)).fetchone()
-        ):
-            raise NotFoundError("Cognition not found.")
-        if row is None:
+    rows = eligible_sources(db, keys, scope_of(request))
+    for key in keys:
+        if key not in rows:
+            if not db.execute("SELECT 1 FROM cognitions WHERE id = ?", (key,)).fetchone():
+                raise NotFoundError("Cognition not found.")
             raise ConflictError("Cognition is not eligible for this skill scope.")
-        rows.append(row)
-    return rows
+    return [rows[key] for key in keys]
 
 
 class SkillRepository:
@@ -281,7 +246,6 @@ class SkillRepository:
         intent: str | None = None,
         status: str | None = None,
         limit: int = 50,
-        for_guidance: bool = False,
     ) -> list[SkillRead]:
         filters = {"agent_id": agent_id, "domain": domain, "intent": intent, "status": status}
         clauses = [f"{field} = ?" for field, value in filters.items() if value is not None]
@@ -293,7 +257,4 @@ class SkillRepository:
                 f"SELECT * FROM skills {where} ORDER BY created_at DESC, rowid DESC LIMIT ?",
                 (*values, limit),
             )
-            skills = [_from_row(db, row) for row in rows]
-            if for_guidance:
-                return [skill for skill in skills if _is_publishable(db, skill)]
-            return skills
+            return [_from_row(db, row) for row in rows]

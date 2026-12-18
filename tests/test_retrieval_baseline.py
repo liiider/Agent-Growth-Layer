@@ -10,13 +10,14 @@ def test_twelve_refund_rules_expose_a_recency_cutoff(tmp_path):
     destination = tmp_path / "refund"
     report = run(destination, repeats=2)
     assert json.loads((destination / "report.json").read_text(encoding="utf-8")) == report
-    assert report["policy"] == "scoped-recency-v1"
+    assert report["policy"] == "scoped-recency-v2"
     rules = report["rules_oldest_first"]
     assert len(rules) == 12 and rules[0]["key"] == "gift_card"
     assert len({r["id"] for r in rules}) == 12
     assert all(r["exam_id"] and r["version"] for r in rules)
     rows = {row["case"]: row for row in report["rows"]}
-    expected_order = [r["id"] for r in reversed(rules[-10:])]
+    # The current time policy takes the same ten IDs, then groups identical instructions.
+    expected_order = [r["id"] for r in reversed(rules[-10:]) if r["key"] != "coupon"]
     for row in rows.values():
         assert row["verified"] == expected_order
         assert len(row["latency_ms"]) == 2 and min(row["latency_ms"]) >= 0
@@ -29,7 +30,7 @@ def test_twelve_refund_rules_expose_a_recency_cutoff(tmp_path):
     assert rows["balance_zh"]["target"] == expected_order[0]
     assert rows["unrelated"]["target"] is None
     assert rows["unrelated"]["verified"]
-    assert rows["duplicate"]["duplicate_instructions"] == 1
+    assert rows["duplicate"]["duplicate_instructions"] == 0
     assert rows["gift_zh"]["candidates"] and not rows["high_risk"]["candidates"]
     assert summarize(report["rows"]) == report["summary"]
     with pytest.raises(FileExistsError):
@@ -53,4 +54,7 @@ def test_archive_reproduces_the_miss_without_claiming_agent_behavior():
         assert report["model_runs"] == "not_run"
         assert report["external_calls"] == 0
     assert legacy["summary"]["high_risk_candidates"] > 0
+    assert current["policy"] == "scoped-recency-v1"
+    duplicate = next(row for row in current["rows"] if row["case"] == "duplicate")
+    assert duplicate["duplicate_instructions"] == 1
     assert current["summary"]["high_risk_candidates"] == 0

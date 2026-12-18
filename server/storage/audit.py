@@ -167,7 +167,8 @@ def _task_sources(db: sqlite3.Connection, kind: str, key: str, scope: ScopeKey |
         guide = _checked(
             db.execute(
                 """SELECT id, agent_id, domain, intent, risk_level, created_at, task_id,
-                          run_id, event_id, policy_version FROM guidance_requests WHERE id = ?""",
+                          run_id, event_id, policy_version, diagnostics
+                   FROM guidance_requests WHERE id = ?""",
                 (key,),
             ).fetchone(),
             scope,
@@ -180,7 +181,9 @@ def _task_sources(db: sqlite3.Connection, kind: str, key: str, scope: ScopeKey |
                 (key,),
             )
         ]
-        sources["guidance"].append({**dict(guide), "rules": rules})
+        sources["guidance"].append(
+            {**dict(guide), "rules": rules, "diagnostics": json.loads(guide["diagnostics"] or "{}")}
+        )
         experience = db.execute(
             """SELECT * FROM experiences WHERE guidance_id = ?
                AND agent_id = ? AND domain = ? AND intent = ?""",

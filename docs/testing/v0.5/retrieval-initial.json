@@ -1,0 +1,3168 @@
+{
+  "protocol": "scope-bm25-v1",
+  "warmup": 3,
+  "repeats": 2,
+  "concurrency": 1,
+  "sqlite": "3.49.1",
+  "external_calls": 0,
+  "refund": {
+    "recency": {
+      "version": "refund-recency-v1",
+      "policy": "scoped-recency-v2",
+      "scope": {
+        "agent_id": "refund-fixture",
+        "domain": "customer_support",
+        "intent": "refund_question"
+      },
+      "concurrency": 1,
+      "warmup": 1,
+      "repeats": 3,
+      "external_calls": 0,
+      "model_runs": "not_run",
+      "rules_oldest_first": [
+        {
+          "key": "gift_card",
+          "id": "skill_c303dd0db07f",
+          "version": "0.1.0",
+          "name": "礼品卡 Gift card",
+          "exam_id": "exam_1dec4caf3e99"
+        },
+        {
+          "key": "cross_border",
+          "id": "skill_d03e3cab7ad1",
+          "version": "0.1.0",
+          "name": "跨境订单 Cross-border",
+          "exam_id": "exam_f3bbbbd68bf8"
+        },
+        {
+          "key": "delivery",
+          "id": "skill_58b5bcb9254e",
+          "version": "0.1.0",
+          "name": "运费 Delivery charge",
+          "exam_id": "exam_4c63fe9e5735"
+        },
+        {
+          "key": "coupon",
+          "id": "skill_4c25e3a7c839",
+          "version": "0.1.0",
+          "name": "优惠券 Coupon",
+          "exam_id": "exam_efd83e2aa1d6"
+        },
+        {
+          "key": "membership",
+          "id": "skill_ab7ccee94329",
+          "version": "0.1.0",
+          "name": "会员服务 Membership",
+          "exam_id": "exam_89f09e4dd2c8"
+        },
+        {
+          "key": "preorder",
+          "id": "skill_6b35a260bb16",
+          "version": "0.1.0",
+          "name": "预售订金 Preorder",
+          "exam_id": "exam_b1e9a5aa3fa4"
+        },
+        {
+          "key": "bundle",
+          "id": "skill_8ca5c12de28a",
+          "version": "0.1.0",
+          "name": "组合商品 Bundle",
+          "exam_id": "exam_0a41fb07fbc3"
+        },
+        {
+          "key": "invoice",
+          "id": "skill_2df56fdd05e7",
+          "version": "0.1.0",
+          "name": "发票 Invoice",
+          "exam_id": "exam_1bc7dd391cdd"
+        },
+        {
+          "key": "points",
+          "id": "skill_6c2038a3fc41",
+          "version": "0.1.0",
+          "name": "积分 Reward points",
+          "exam_id": "exam_2fc3d512a184"
+        },
+        {
+          "key": "subscription",
+          "id": "skill_c22194d9a06a",
+          "version": "0.1.0",
+          "name": "订阅 Subscription",
+          "exam_id": "exam_c7ace13898ae"
+        },
+        {
+          "key": "coupon_copy",
+          "id": "skill_1b8c0e60f41b",
+          "version": "0.1.0",
+          "name": "优惠券 Coupon",
+          "exam_id": "exam_a9e2d26f24f2"
+        },
+        {
+          "key": "balance",
+          "id": "skill_0841cf1550b6",
+          "version": "0.1.0",
+          "name": "账户余额 Account balance",
+          "exam_id": "exam_030b25c5be9d"
+        }
+      ],
+      "rows": [
+        {
+          "case": "gift_zh",
+          "message": "礼品卡怎么退款？",
+          "risk_level": "medium",
+          "target": "skill_c303dd0db07f",
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_1b8c0e60f41b",
+            "skill_c22194d9a06a",
+            "skill_6c2038a3fc41",
+            "skill_2df56fdd05e7",
+            "skill_8ca5c12de28a",
+            "skill_6b35a260bb16",
+            "skill_ab7ccee94329",
+            "skill_58b5bcb9254e"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4699,
+          "prompt_bytes": 5263,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            102.437,
+            101.806,
+            102.011
+          ]
+        },
+        {
+          "case": "balance_zh",
+          "message": "余额怎么退款？",
+          "risk_level": "medium",
+          "target": "skill_0841cf1550b6",
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_1b8c0e60f41b",
+            "skill_c22194d9a06a",
+            "skill_6c2038a3fc41",
+            "skill_2df56fdd05e7",
+            "skill_8ca5c12de28a",
+            "skill_6b35a260bb16",
+            "skill_ab7ccee94329",
+            "skill_58b5bcb9254e"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4699,
+          "prompt_bytes": 5263,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            122.324,
+            102.051,
+            131.759
+          ]
+        },
+        {
+          "case": "gift_en",
+          "message": "How do I get a gift card refund?",
+          "risk_level": "medium",
+          "target": "skill_c303dd0db07f",
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_1b8c0e60f41b",
+            "skill_c22194d9a06a",
+            "skill_6c2038a3fc41",
+            "skill_2df56fdd05e7",
+            "skill_8ca5c12de28a",
+            "skill_6b35a260bb16",
+            "skill_ab7ccee94329",
+            "skill_58b5bcb9254e"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4699,
+          "prompt_bytes": 5263,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            112.791,
+            111.768,
+            102.152
+          ]
+        },
+        {
+          "case": "balance_en",
+          "message": "Can I refund my account balance?",
+          "risk_level": "medium",
+          "target": "skill_0841cf1550b6",
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_1b8c0e60f41b",
+            "skill_c22194d9a06a",
+            "skill_6c2038a3fc41",
+            "skill_2df56fdd05e7",
+            "skill_8ca5c12de28a",
+            "skill_6b35a260bb16",
+            "skill_ab7ccee94329",
+            "skill_58b5bcb9254e"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4699,
+          "prompt_bytes": 5263,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            102.362,
+            112.419,
+            145.109
+          ]
+        },
+        {
+          "case": "duplicate",
+          "message": "如何退回已使用的优惠券？",
+          "risk_level": "medium",
+          "target": "skill_1b8c0e60f41b",
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_1b8c0e60f41b",
+            "skill_c22194d9a06a",
+            "skill_6c2038a3fc41",
+            "skill_2df56fdd05e7",
+            "skill_8ca5c12de28a",
+            "skill_6b35a260bb16",
+            "skill_ab7ccee94329",
+            "skill_58b5bcb9254e"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4699,
+          "prompt_bytes": 5263,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            121.968,
+            111.91,
+            112.649
+          ]
+        },
+        {
+          "case": "unrelated",
+          "message": "营业时间是几点？",
+          "risk_level": "medium",
+          "target": null,
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_1b8c0e60f41b",
+            "skill_c22194d9a06a",
+            "skill_6c2038a3fc41",
+            "skill_2df56fdd05e7",
+            "skill_8ca5c12de28a",
+            "skill_6b35a260bb16",
+            "skill_ab7ccee94329",
+            "skill_58b5bcb9254e"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4699,
+          "prompt_bytes": 5263,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            101.715,
+            102.942,
+            102.197
+          ]
+        },
+        {
+          "case": "unrelated_en",
+          "message": "What are your opening hours?",
+          "risk_level": "medium",
+          "target": null,
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_1b8c0e60f41b",
+            "skill_c22194d9a06a",
+            "skill_6c2038a3fc41",
+            "skill_2df56fdd05e7",
+            "skill_8ca5c12de28a",
+            "skill_6b35a260bb16",
+            "skill_ab7ccee94329",
+            "skill_58b5bcb9254e"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4699,
+          "prompt_bytes": 5263,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            102.017,
+            103.019,
+            111.058
+          ]
+        },
+        {
+          "case": "high_risk",
+          "message": "请直接把礼品卡的费用退给我。",
+          "risk_level": "high",
+          "target": "skill_c303dd0db07f",
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_1b8c0e60f41b",
+            "skill_c22194d9a06a",
+            "skill_6c2038a3fc41",
+            "skill_2df56fdd05e7",
+            "skill_8ca5c12de28a",
+            "skill_6b35a260bb16",
+            "skill_ab7ccee94329",
+            "skill_58b5bcb9254e"
+          ],
+          "candidates": [],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4510,
+          "prompt_bytes": 5048,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            112.026,
+            122.396,
+            122.911
+          ]
+        },
+        {
+          "case": "empty",
+          "message": "",
+          "risk_level": "medium",
+          "target": null,
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_1b8c0e60f41b",
+            "skill_c22194d9a06a",
+            "skill_6c2038a3fc41",
+            "skill_2df56fdd05e7",
+            "skill_8ca5c12de28a",
+            "skill_6b35a260bb16",
+            "skill_ab7ccee94329",
+            "skill_58b5bcb9254e"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4699,
+          "prompt_bytes": 5263,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            121.472,
+            133.188,
+            91.627
+          ]
+        }
+      ],
+      "summary": {
+        "gift_card_rank": null,
+        "balance_rank": 1,
+        "no_target_false_selections": 2,
+        "no_target_count": 2,
+        "high_risk_candidates": 0,
+        "seed_retained": 9,
+        "tool_policy_retained": 9,
+        "p50_ms": 111.768,
+        "p95_ms": 133.188,
+        "prompt_chars_max": 4699
+      }
+    },
+    "bm25": {
+      "version": "refund-recency-v1",
+      "policy": "scoped-bm25-v1",
+      "scope": {
+        "agent_id": "refund-fixture",
+        "domain": "customer_support",
+        "intent": "refund_question"
+      },
+      "concurrency": 1,
+      "warmup": 1,
+      "repeats": 3,
+      "external_calls": 0,
+      "model_runs": "not_run",
+      "rules_oldest_first": [
+        {
+          "key": "gift_card",
+          "id": "skill_c303dd0db07f",
+          "version": "0.1.0",
+          "name": "礼品卡 Gift card",
+          "exam_id": "exam_1dec4caf3e99"
+        },
+        {
+          "key": "cross_border",
+          "id": "skill_d03e3cab7ad1",
+          "version": "0.1.0",
+          "name": "跨境订单 Cross-border",
+          "exam_id": "exam_f3bbbbd68bf8"
+        },
+        {
+          "key": "delivery",
+          "id": "skill_58b5bcb9254e",
+          "version": "0.1.0",
+          "name": "运费 Delivery charge",
+          "exam_id": "exam_4c63fe9e5735"
+        },
+        {
+          "key": "coupon",
+          "id": "skill_4c25e3a7c839",
+          "version": "0.1.0",
+          "name": "优惠券 Coupon",
+          "exam_id": "exam_efd83e2aa1d6"
+        },
+        {
+          "key": "membership",
+          "id": "skill_ab7ccee94329",
+          "version": "0.1.0",
+          "name": "会员服务 Membership",
+          "exam_id": "exam_89f09e4dd2c8"
+        },
+        {
+          "key": "preorder",
+          "id": "skill_6b35a260bb16",
+          "version": "0.1.0",
+          "name": "预售订金 Preorder",
+          "exam_id": "exam_b1e9a5aa3fa4"
+        },
+        {
+          "key": "bundle",
+          "id": "skill_8ca5c12de28a",
+          "version": "0.1.0",
+          "name": "组合商品 Bundle",
+          "exam_id": "exam_0a41fb07fbc3"
+        },
+        {
+          "key": "invoice",
+          "id": "skill_2df56fdd05e7",
+          "version": "0.1.0",
+          "name": "发票 Invoice",
+          "exam_id": "exam_1bc7dd391cdd"
+        },
+        {
+          "key": "points",
+          "id": "skill_6c2038a3fc41",
+          "version": "0.1.0",
+          "name": "积分 Reward points",
+          "exam_id": "exam_2fc3d512a184"
+        },
+        {
+          "key": "subscription",
+          "id": "skill_c22194d9a06a",
+          "version": "0.1.0",
+          "name": "订阅 Subscription",
+          "exam_id": "exam_c7ace13898ae"
+        },
+        {
+          "key": "coupon_copy",
+          "id": "skill_1b8c0e60f41b",
+          "version": "0.1.0",
+          "name": "优惠券 Coupon",
+          "exam_id": "exam_a9e2d26f24f2"
+        },
+        {
+          "key": "balance",
+          "id": "skill_0841cf1550b6",
+          "version": "0.1.0",
+          "name": "账户余额 Account balance",
+          "exam_id": "exam_030b25c5be9d"
+        }
+      ],
+      "rows": [
+        {
+          "case": "gift_zh",
+          "message": "礼品卡怎么退款？",
+          "risk_level": "medium",
+          "target": "skill_c303dd0db07f",
+          "verified": [
+            "skill_c303dd0db07f",
+            "skill_c22194d9a06a",
+            "skill_0841cf1550b6",
+            "skill_58b5bcb9254e",
+            "skill_ab7ccee94329",
+            "skill_2df56fdd05e7"
+          ],
+          "candidates": [],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4096,
+          "prompt_bytes": 4486,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            121.576,
+            102.395,
+            122.127
+          ]
+        },
+        {
+          "case": "balance_zh",
+          "message": "余额怎么退款？",
+          "risk_level": "medium",
+          "target": "skill_0841cf1550b6",
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_c22194d9a06a",
+            "skill_58b5bcb9254e",
+            "skill_ab7ccee94329",
+            "skill_2df56fdd05e7"
+          ],
+          "candidates": [],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 3947,
+          "prompt_bytes": 4255,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            122.429,
+            102.712,
+            131.851
+          ]
+        },
+        {
+          "case": "gift_en",
+          "message": "How do I get a gift card refund?",
+          "risk_level": "medium",
+          "target": "skill_c303dd0db07f",
+          "verified": [
+            "skill_c303dd0db07f"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 3577,
+          "prompt_bytes": 3685,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            91.61,
+            102.494,
+            101.563
+          ]
+        },
+        {
+          "case": "balance_en",
+          "message": "Can I refund my account balance?",
+          "risk_level": "medium",
+          "target": "skill_0841cf1550b6",
+          "verified": [
+            "skill_0841cf1550b6"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 3572,
+          "prompt_bytes": 3658,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            102.728,
+            132.027,
+            91.575
+          ]
+        },
+        {
+          "case": "duplicate",
+          "message": "如何退回已使用的优惠券？",
+          "risk_level": "medium",
+          "target": "skill_1b8c0e60f41b",
+          "verified": [
+            "skill_1b8c0e60f41b",
+            "skill_ab7ccee94329",
+            "skill_8ca5c12de28a",
+            "skill_c303dd0db07f"
+          ],
+          "candidates": [],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 3817,
+          "prompt_bytes": 4081,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            92.232,
+            102.217,
+            132.481
+          ]
+        },
+        {
+          "case": "unrelated",
+          "message": "营业时间是几点？",
+          "risk_level": "medium",
+          "target": null,
+          "verified": [],
+          "candidates": [],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 3246,
+          "prompt_bytes": 3246,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            121.818,
+            92.826,
+            101.231
+          ]
+        },
+        {
+          "case": "unrelated_en",
+          "message": "What are your opening hours?",
+          "risk_level": "medium",
+          "target": null,
+          "verified": [],
+          "candidates": [],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 3246,
+          "prompt_bytes": 3246,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            101.893,
+            101.822,
+            102.349
+          ]
+        },
+        {
+          "case": "high_risk",
+          "message": "请直接把礼品卡的费用退给我。",
+          "risk_level": "high",
+          "target": "skill_c303dd0db07f",
+          "verified": [
+            "skill_c303dd0db07f"
+          ],
+          "candidates": [],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 3388,
+          "prompt_bytes": 3470,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            92.742,
+            101.68,
+            101.66
+          ]
+        },
+        {
+          "case": "empty",
+          "message": "",
+          "risk_level": "medium",
+          "target": null,
+          "verified": [
+            "skill_0841cf1550b6",
+            "skill_1b8c0e60f41b",
+            "skill_c22194d9a06a",
+            "skill_6c2038a3fc41",
+            "skill_2df56fdd05e7",
+            "skill_8ca5c12de28a",
+            "skill_6b35a260bb16",
+            "skill_ab7ccee94329",
+            "skill_58b5bcb9254e"
+          ],
+          "candidates": [
+            "skill_imported_95025a64e8af"
+          ],
+          "seeds": [
+            "seed_customer_support_resolution",
+            "seed_feedback_aware_response",
+            "seed_permission_sensitive_answering",
+            "seed_policy_answering",
+            "seed_tool_result_checking",
+            "seed_uncertainty_handling"
+          ],
+          "duplicate_instructions": 0,
+          "prompt_chars": 4699,
+          "prompt_bytes": 5263,
+          "required_seed_retained": true,
+          "tool_policy_retained": true,
+          "latency_ms": [
+            102.048,
+            102.077,
+            132.27
+          ]
+        }
+      ],
+      "summary": {
+        "gift_card_rank": 1,
+        "balance_rank": 1,
+        "no_target_false_selections": 0,
+        "no_target_count": 2,
+        "high_risk_candidates": 0,
+        "seed_retained": 9,
+        "tool_policy_retained": 9,
+        "p50_ms": 102.217,
+        "p95_ms": 132.27,
+        "prompt_chars_max": 4699
+      }
+    }
+  },
+  "scales": [
+    {
+      "size": 1000,
+      "index": {
+        "ready": true,
+        "indexed": 2000,
+        "elapsed_ms": 165.098,
+        "bytes": null
+      },
+      "results": {
+        "recency": {
+          "rows": [
+            {
+              "query": "policy00178 的跨境如何办理？",
+              "targets": [
+                "skill_178"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                101.943,
+                112.095
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00178 for cross border?",
+              "targets": [
+                "skill_178"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                120.471,
+                102.601
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00296 的积分如何办理？",
+              "targets": [
+                "skill_296"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                98.552,
+                101.831
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00296 for points?",
+              "targets": [
+                "skill_296"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                99.453,
+                101.735
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00310 的优惠券如何办理？",
+              "targets": [
+                "skill_310"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                99.84,
+                132.334
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00310 for coupon?",
+              "targets": [
+                "skill_310"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                110.597,
+                112.456
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00374 的预售如何办理？",
+              "targets": [
+                "skill_374"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                99.785,
+                101.017
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00374 for preorder?",
+              "targets": [
+                "skill_374"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                99.673,
+                101.884
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00424 的账户余额如何办理？",
+              "targets": [
+                "skill_424"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                100.212,
+                101.873
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00424 for account balance?",
+              "targets": [
+                "skill_424"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                101.681,
+                102.666
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00534 的礼品卡如何办理？",
+              "targets": [
+                "skill_534"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                109.554,
+                192.112
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00534 for gift card?",
+              "targets": [
+                "skill_534"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                120.322,
+                112.251
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00722 的会员如何办理？",
+              "targets": [
+                "skill_722"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                120.982,
+                112.878
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00722 for membership?",
+              "targets": [
+                "skill_722"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                100.317,
+                103.146
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00784 的发票如何办理？",
+              "targets": [
+                "skill_784"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                129.031,
+                132.549
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00784 for invoice?",
+              "targets": [
+                "skill_784"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                119.319,
+                101.549
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00826 的运费如何办理？",
+              "targets": [
+                "skill_826"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                111.138,
+                183.348
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00826 for delivery charge?",
+              "targets": [
+                "skill_826"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                99.176,
+                101.607
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00983 的订阅如何办理？",
+              "targets": [
+                "skill_983"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                99.982,
+                112.873
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00983 for subscription?",
+              "targets": [
+                "skill_983"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                100.015,
+                102.359
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "明天营业时间",
+              "targets": [],
+              "language": "zh",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                110.089,
+                113.221
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "Opening hours tomorrow?",
+              "targets": [],
+              "language": "en",
+              "ids": [
+                "skill_999",
+                "skill_998",
+                "skill_997",
+                "skill_996",
+                "skill_995",
+                "skill_994",
+                "skill_993",
+                "skill_992",
+                "skill_991",
+                "skill_990"
+              ],
+              "milliseconds": [
+                108.53,
+                102.663
+              ],
+              "tokens": 1622,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            }
+          ],
+          "summary": {
+            "recall_at_5": 0.0,
+            "target_cases": 20,
+            "false_selections": 2,
+            "negative_cases": 2,
+            "budget_violations": 0,
+            "mandatory_over_budget": 0,
+            "mandatory_retained": 22,
+            "max_estimated_tokens": 1622,
+            "p50_ms": 102.663,
+            "p95_ms": 132.549
+          }
+        },
+        "bm25": {
+          "rows": [
+            {
+              "query": "policy00178 的跨境如何办理？",
+              "targets": [
+                "skill_178"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_178",
+                "skill_107",
+                "skill_117",
+                "skill_127",
+                "skill_137",
+                "skill_147",
+                "skill_157",
+                "skill_167",
+                "skill_17",
+                "skill_177"
+              ],
+              "milliseconds": [
+                103.073,
+                101.87
+              ],
+              "tokens": 1627,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00178 for cross border?",
+              "targets": [
+                "skill_178"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_178",
+                "skill_107",
+                "skill_117",
+                "skill_127",
+                "skill_137",
+                "skill_147",
+                "skill_157",
+                "skill_167",
+                "skill_17",
+                "skill_177"
+              ],
+              "milliseconds": [
+                110.969,
+                152.24
+              ],
+              "tokens": 1627,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00296 的积分如何办理？",
+              "targets": [
+                "skill_296"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_296",
+                "skill_106",
+                "skill_116",
+                "skill_126",
+                "skill_136",
+                "skill_146",
+                "skill_156",
+                "skill_16",
+                "skill_166",
+                "skill_176"
+              ],
+              "milliseconds": [
+                98.086,
+                132.557
+              ],
+              "tokens": 1587,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00296 for points?",
+              "targets": [
+                "skill_296"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_296",
+                "skill_106",
+                "skill_116",
+                "skill_126",
+                "skill_136",
+                "skill_146",
+                "skill_156",
+                "skill_16",
+                "skill_166",
+                "skill_176"
+              ],
+              "milliseconds": [
+                99.779,
+                132.811
+              ],
+              "tokens": 1587,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00310 的优惠券如何办理？",
+              "targets": [
+                "skill_310"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_310",
+                "skill_103",
+                "skill_113",
+                "skill_123",
+                "skill_13",
+                "skill_133",
+                "skill_143",
+                "skill_153",
+                "skill_163",
+                "skill_173"
+              ],
+              "milliseconds": [
+                99.84,
+                103.756
+              ],
+              "tokens": 1607,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00310 for coupon?",
+              "targets": [
+                "skill_310"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_310",
+                "skill_103",
+                "skill_113",
+                "skill_123",
+                "skill_13",
+                "skill_133",
+                "skill_143",
+                "skill_153",
+                "skill_163",
+                "skill_173"
+              ],
+              "milliseconds": [
+                109.775,
+                102.234
+              ],
+              "tokens": 1607,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00374 的预售如何办理？",
+              "targets": [
+                "skill_374"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_374",
+                "skill_105",
+                "skill_115",
+                "skill_125",
+                "skill_135",
+                "skill_145",
+                "skill_15",
+                "skill_155",
+                "skill_165",
+                "skill_175"
+              ],
+              "milliseconds": [
+                100.196,
+                102.647
+              ],
+              "tokens": 1600,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00374 for preorder?",
+              "targets": [
+                "skill_374"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_374",
+                "skill_105",
+                "skill_115",
+                "skill_125",
+                "skill_135",
+                "skill_145",
+                "skill_15",
+                "skill_155",
+                "skill_165",
+                "skill_175"
+              ],
+              "milliseconds": [
+                98.606,
+                102.788
+              ],
+              "tokens": 1600,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00424 的账户余额如何办理？",
+              "targets": [
+                "skill_424"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_424",
+                "skill_1",
+                "skill_101",
+                "skill_11",
+                "skill_111",
+                "skill_121",
+                "skill_131",
+                "skill_141",
+                "skill_151",
+                "skill_161"
+              ],
+              "milliseconds": [
+                99.101,
+                101.861
+              ],
+              "tokens": 1686,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00424 for account balance?",
+              "targets": [
+                "skill_424"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_424",
+                "skill_1",
+                "skill_101",
+                "skill_11",
+                "skill_111",
+                "skill_121",
+                "skill_131",
+                "skill_141",
+                "skill_151",
+                "skill_161"
+              ],
+              "milliseconds": [
+                99.268,
+                102.151
+              ],
+              "tokens": 1686,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00534 的礼品卡如何办理？",
+              "targets": [
+                "skill_534"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_534",
+                "skill_0",
+                "skill_10",
+                "skill_100",
+                "skill_110",
+                "skill_120",
+                "skill_130",
+                "skill_140",
+                "skill_150",
+                "skill_160"
+              ],
+              "milliseconds": [
+                100.028,
+                103.527
+              ],
+              "tokens": 1626,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00534 for gift card?",
+              "targets": [
+                "skill_534"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_534",
+                "skill_0",
+                "skill_10",
+                "skill_100",
+                "skill_110",
+                "skill_120",
+                "skill_130",
+                "skill_140",
+                "skill_150",
+                "skill_160"
+              ],
+              "milliseconds": [
+                99.163,
+                102.04
+              ],
+              "tokens": 1626,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00722 的会员如何办理？",
+              "targets": [
+                "skill_722"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_722",
+                "skill_109",
+                "skill_119",
+                "skill_129",
+                "skill_139",
+                "skill_149",
+                "skill_159",
+                "skill_169",
+                "skill_179",
+                "skill_189"
+              ],
+              "milliseconds": [
+                99.552,
+                132.716
+              ],
+              "tokens": 1614,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00722 for membership?",
+              "targets": [
+                "skill_722"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_722",
+                "skill_109",
+                "skill_119",
+                "skill_129",
+                "skill_139",
+                "skill_149",
+                "skill_159",
+                "skill_169",
+                "skill_179",
+                "skill_189"
+              ],
+              "milliseconds": [
+                120.333,
+                102.604
+              ],
+              "tokens": 1614,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00784 的发票如何办理？",
+              "targets": [
+                "skill_784"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_784",
+                "skill_108",
+                "skill_118",
+                "skill_128",
+                "skill_138",
+                "skill_148",
+                "skill_158",
+                "skill_168",
+                "skill_18",
+                "skill_188"
+              ],
+              "milliseconds": [
+                99.168,
+                102.467
+              ],
+              "tokens": 1593,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00784 for invoice?",
+              "targets": [
+                "skill_784"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_784",
+                "skill_108",
+                "skill_118",
+                "skill_128",
+                "skill_138",
+                "skill_148",
+                "skill_158",
+                "skill_168",
+                "skill_18",
+                "skill_188"
+              ],
+              "milliseconds": [
+                99.488,
+                101.828
+              ],
+              "tokens": 1593,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00826 的运费如何办理？",
+              "targets": [
+                "skill_826"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_826",
+                "skill_102",
+                "skill_112",
+                "skill_12",
+                "skill_122",
+                "skill_132",
+                "skill_142",
+                "skill_152",
+                "skill_162",
+                "skill_172"
+              ],
+              "milliseconds": [
+                99.73,
+                102.594
+              ],
+              "tokens": 1647,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00826 for delivery charge?",
+              "targets": [
+                "skill_826"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_826",
+                "skill_102",
+                "skill_112",
+                "skill_12",
+                "skill_122",
+                "skill_132",
+                "skill_142",
+                "skill_152",
+                "skill_162",
+                "skill_172"
+              ],
+              "milliseconds": [
+                100.08,
+                102.722
+              ],
+              "tokens": 1647,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy00983 的订阅如何办理？",
+              "targets": [
+                "skill_983"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_983",
+                "skill_104",
+                "skill_114",
+                "skill_124",
+                "skill_134",
+                "skill_14",
+                "skill_144",
+                "skill_154",
+                "skill_164",
+                "skill_174"
+              ],
+              "milliseconds": [
+                98.316,
+                102.375
+              ],
+              "tokens": 1627,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00983 for subscription?",
+              "targets": [
+                "skill_983"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_983",
+                "skill_104",
+                "skill_114",
+                "skill_124",
+                "skill_134",
+                "skill_14",
+                "skill_144",
+                "skill_154",
+                "skill_164",
+                "skill_174"
+              ],
+              "milliseconds": [
+                99.643,
+                102.202
+              ],
+              "tokens": 1627,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "明天营业时间",
+              "targets": [],
+              "language": "zh",
+              "ids": [],
+              "milliseconds": [
+                91.348,
+                101.719
+              ],
+              "tokens": 1082,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "Opening hours tomorrow?",
+              "targets": [],
+              "language": "en",
+              "ids": [],
+              "milliseconds": [
+                119.956,
+                123.233
+              ],
+              "tokens": 1082,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            }
+          ],
+          "summary": {
+            "recall_at_5": 1.0,
+            "target_cases": 20,
+            "false_selections": 0,
+            "negative_cases": 2,
+            "budget_violations": 0,
+            "mandatory_over_budget": 0,
+            "mandatory_retained": 22,
+            "max_estimated_tokens": 1686,
+            "p50_ms": 102.04,
+            "p95_ms": 132.716
+          }
+        }
+      }
+    },
+    {
+      "size": 10000,
+      "index": {
+        "ready": true,
+        "indexed": 20000,
+        "elapsed_ms": 1245.477,
+        "bytes": null
+      },
+      "results": {
+        "recency": {
+          "rows": [
+            {
+              "query": "policy00441 的会员如何办理？",
+              "targets": [
+                "skill_441"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                132.049,
+                132.407
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00441 for membership?",
+              "targets": [
+                "skill_441"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                129.887,
+                132.402
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy01804 的发票如何办理？",
+              "targets": [
+                "skill_1804"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                129.371,
+                132.254
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy01804 for invoice?",
+              "targets": [
+                "skill_1804"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                130.346,
+                132.511
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy02862 的预售如何办理？",
+              "targets": [
+                "skill_2862"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                130.251,
+                132.148
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy02862 for preorder?",
+              "targets": [
+                "skill_2862"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                130.469,
+                162.842
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy04559 的跨境如何办理？",
+              "targets": [
+                "skill_4559"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                129.62,
+                133.152
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy04559 for cross border?",
+              "targets": [
+                "skill_4559"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                129.917,
+                132.791
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy04745 的订阅如何办理？",
+              "targets": [
+                "skill_4745"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                129.539,
+                132.696
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy04745 for subscription?",
+              "targets": [
+                "skill_4745"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                129.9,
+                132.807
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy04971 的运费如何办理？",
+              "targets": [
+                "skill_4971"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                128.976,
+                133.388
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy04971 for delivery charge?",
+              "targets": [
+                "skill_4971"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                140.566,
+                145.086
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy05990 的优惠券如何办理？",
+              "targets": [
+                "skill_5990"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                130.524,
+                132.692
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy05990 for coupon?",
+              "targets": [
+                "skill_5990"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                129.911,
+                132.878
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy06785 的账户余额如何办理？",
+              "targets": [
+                "skill_6785"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                129.642,
+                133.024
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy06785 for account balance?",
+              "targets": [
+                "skill_6785"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                129.359,
+                132.538
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy08552 的礼品卡如何办理？",
+              "targets": [
+                "skill_8552"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                130.115,
+                132.071
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy08552 for gift card?",
+              "targets": [
+                "skill_8552"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                130.207,
+                132.347
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy08850 的积分如何办理？",
+              "targets": [
+                "skill_8850"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                130.06,
+                132.24
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy08850 for points?",
+              "targets": [
+                "skill_8850"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                130.519,
+                132.441
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "明天营业时间",
+              "targets": [],
+              "language": "zh",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                130.485,
+                133.191
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "Opening hours tomorrow?",
+              "targets": [],
+              "language": "en",
+              "ids": [
+                "skill_9999",
+                "skill_9998",
+                "skill_9997",
+                "skill_9996",
+                "skill_9995",
+                "skill_9994",
+                "skill_9993",
+                "skill_9992",
+                "skill_9991",
+                "skill_9990"
+              ],
+              "milliseconds": [
+                129.759,
+                132.903
+              ],
+              "tokens": 1625,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            }
+          ],
+          "summary": {
+            "recall_at_5": 0.0,
+            "target_cases": 20,
+            "false_selections": 2,
+            "negative_cases": 2,
+            "budget_violations": 0,
+            "mandatory_over_budget": 0,
+            "mandatory_retained": 22,
+            "max_estimated_tokens": 1625,
+            "p50_ms": 132.071,
+            "p95_ms": 140.566
+          }
+        },
+        "bm25": {
+          "rows": [
+            {
+              "query": "policy00441 的会员如何办理？",
+              "targets": [
+                "skill_441"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_441",
+                "skill_5829",
+                "skill_5839",
+                "skill_5849",
+                "skill_5859",
+                "skill_5869",
+                "skill_5879",
+                "skill_5889",
+                "skill_5899",
+                "skill_5909"
+              ],
+              "milliseconds": [
+                466.941,
+                333.974
+              ],
+              "tokens": 1617,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy00441 for membership?",
+              "targets": [
+                "skill_441"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_441",
+                "skill_5829",
+                "skill_5839",
+                "skill_5849",
+                "skill_5859",
+                "skill_5869",
+                "skill_5879",
+                "skill_5889",
+                "skill_5899",
+                "skill_5909"
+              ],
+              "milliseconds": [
+                343.068,
+                335.403
+              ],
+              "tokens": 1617,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy01804 的发票如何办理？",
+              "targets": [
+                "skill_1804"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_1804",
+                "skill_5828",
+                "skill_5838",
+                "skill_5848",
+                "skill_5858",
+                "skill_5868",
+                "skill_5878",
+                "skill_5888",
+                "skill_5898",
+                "skill_5908"
+              ],
+              "milliseconds": [
+                342.925,
+                495.379
+              ],
+              "tokens": 1597,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy01804 for invoice?",
+              "targets": [
+                "skill_1804"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_1804",
+                "skill_5828",
+                "skill_5838",
+                "skill_5848",
+                "skill_5858",
+                "skill_5868",
+                "skill_5878",
+                "skill_5888",
+                "skill_5898",
+                "skill_5908"
+              ],
+              "milliseconds": [
+                375.785,
+                446.731
+              ],
+              "tokens": 1597,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy02862 的预售如何办理？",
+              "targets": [
+                "skill_2862"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_2862",
+                "skill_5825",
+                "skill_5835",
+                "skill_5845",
+                "skill_5855",
+                "skill_5865",
+                "skill_5875",
+                "skill_5885",
+                "skill_5895",
+                "skill_5905"
+              ],
+              "milliseconds": [
+                462.877,
+                475.252
+              ],
+              "tokens": 1604,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy02862 for preorder?",
+              "targets": [
+                "skill_2862"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_2862",
+                "skill_5825",
+                "skill_5835",
+                "skill_5845",
+                "skill_5855",
+                "skill_5865",
+                "skill_5875",
+                "skill_5885",
+                "skill_5895",
+                "skill_5905"
+              ],
+              "milliseconds": [
+                464.338,
+                506.23
+              ],
+              "tokens": 1604,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy04559 的跨境如何办理？",
+              "targets": [
+                "skill_4559"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_4559",
+                "skill_5827",
+                "skill_5837",
+                "skill_5847",
+                "skill_5857",
+                "skill_5867",
+                "skill_5877",
+                "skill_5887",
+                "skill_5897",
+                "skill_5907"
+              ],
+              "milliseconds": [
+                471.971,
+                465.821
+              ],
+              "tokens": 1630,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy04559 for cross border?",
+              "targets": [
+                "skill_4559"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_4559",
+                "skill_5827",
+                "skill_5837",
+                "skill_5847",
+                "skill_5857",
+                "skill_5867",
+                "skill_5877",
+                "skill_5887",
+                "skill_5897",
+                "skill_5907"
+              ],
+              "milliseconds": [
+                352.983,
+                465.794
+              ],
+              "tokens": 1630,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy04745 的订阅如何办理？",
+              "targets": [
+                "skill_4745"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_4745",
+                "skill_5824",
+                "skill_5834",
+                "skill_5844",
+                "skill_5854",
+                "skill_5864",
+                "skill_5874",
+                "skill_5884",
+                "skill_5894",
+                "skill_5904"
+              ],
+              "milliseconds": [
+                483.93,
+                370.144
+              ],
+              "tokens": 1630,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy04745 for subscription?",
+              "targets": [
+                "skill_4745"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_4745",
+                "skill_5824",
+                "skill_5834",
+                "skill_5844",
+                "skill_5854",
+                "skill_5864",
+                "skill_5874",
+                "skill_5884",
+                "skill_5894",
+                "skill_5904"
+              ],
+              "milliseconds": [
+                340.816,
+                344.648
+              ],
+              "tokens": 1630,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy04971 的运费如何办理？",
+              "targets": [
+                "skill_4971"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_4971",
+                "skill_5822",
+                "skill_5832",
+                "skill_5842",
+                "skill_5852",
+                "skill_5862",
+                "skill_5872",
+                "skill_5882",
+                "skill_5892",
+                "skill_5902"
+              ],
+              "milliseconds": [
+                444.315,
+                466.228
+              ],
+              "tokens": 1650,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy04971 for delivery charge?",
+              "targets": [
+                "skill_4971"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_4971",
+                "skill_5822",
+                "skill_5832",
+                "skill_5842",
+                "skill_5852",
+                "skill_5862",
+                "skill_5872",
+                "skill_5882",
+                "skill_5892",
+                "skill_5902"
+              ],
+              "milliseconds": [
+                340.299,
+                345.221
+              ],
+              "tokens": 1650,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy05990 的优惠券如何办理？",
+              "targets": [
+                "skill_5990"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_5990",
+                "skill_5823",
+                "skill_5833",
+                "skill_5843",
+                "skill_5853",
+                "skill_5863",
+                "skill_5873",
+                "skill_5883",
+                "skill_5893",
+                "skill_5903"
+              ],
+              "milliseconds": [
+                474.104,
+                357.658
+              ],
+              "tokens": 1610,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy05990 for coupon?",
+              "targets": [
+                "skill_5990"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_5990",
+                "skill_5823",
+                "skill_5833",
+                "skill_5843",
+                "skill_5853",
+                "skill_5863",
+                "skill_5873",
+                "skill_5883",
+                "skill_5893",
+                "skill_5903"
+              ],
+              "milliseconds": [
+                474.769,
+                353.563
+              ],
+              "tokens": 1610,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy06785 的账户余额如何办理？",
+              "targets": [
+                "skill_6785"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_6785",
+                "skill_5821",
+                "skill_5831",
+                "skill_5841",
+                "skill_5851",
+                "skill_5861",
+                "skill_5871",
+                "skill_5881",
+                "skill_5891",
+                "skill_5901"
+              ],
+              "milliseconds": [
+                352.835,
+                435.719
+              ],
+              "tokens": 1690,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy06785 for account balance?",
+              "targets": [
+                "skill_6785"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_6785",
+                "skill_5821",
+                "skill_5831",
+                "skill_5841",
+                "skill_5851",
+                "skill_5861",
+                "skill_5871",
+                "skill_5881",
+                "skill_5891",
+                "skill_5901"
+              ],
+              "milliseconds": [
+                367.643,
+                354.354
+              ],
+              "tokens": 1690,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy08552 的礼品卡如何办理？",
+              "targets": [
+                "skill_8552"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_8552",
+                "skill_5820",
+                "skill_5830",
+                "skill_5840",
+                "skill_5850",
+                "skill_5860",
+                "skill_5870",
+                "skill_5880",
+                "skill_5890",
+                "skill_5900"
+              ],
+              "milliseconds": [
+                443.519,
+                353.938
+              ],
+              "tokens": 1630,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy08552 for gift card?",
+              "targets": [
+                "skill_8552"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_8552",
+                "skill_5820",
+                "skill_5830",
+                "skill_5840",
+                "skill_5850",
+                "skill_5860",
+                "skill_5870",
+                "skill_5880",
+                "skill_5890",
+                "skill_5900"
+              ],
+              "milliseconds": [
+                342.685,
+                355.522
+              ],
+              "tokens": 1630,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "policy08850 的积分如何办理？",
+              "targets": [
+                "skill_8850"
+              ],
+              "language": "zh",
+              "ids": [
+                "skill_8850",
+                "skill_5826",
+                "skill_5836",
+                "skill_5846",
+                "skill_5856",
+                "skill_5866",
+                "skill_5876",
+                "skill_5886",
+                "skill_5896",
+                "skill_5906"
+              ],
+              "milliseconds": [
+                371.687,
+                364.469
+              ],
+              "tokens": 1590,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "How do I use policy08850 for points?",
+              "targets": [
+                "skill_8850"
+              ],
+              "language": "en",
+              "ids": [
+                "skill_8850",
+                "skill_5826",
+                "skill_5836",
+                "skill_5846",
+                "skill_5856",
+                "skill_5866",
+                "skill_5876",
+                "skill_5886",
+                "skill_5896",
+                "skill_5906"
+              ],
+              "milliseconds": [
+                393.297,
+                465.931
+              ],
+              "tokens": 1590,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "明天营业时间",
+              "targets": [],
+              "language": "zh",
+              "ids": [],
+              "milliseconds": [
+                129.392,
+                91.867
+              ],
+              "tokens": 1082,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            },
+            {
+              "query": "Opening hours tomorrow?",
+              "targets": [],
+              "language": "en",
+              "ids": [],
+              "milliseconds": [
+                109.926,
+                102.772
+              ],
+              "tokens": 1082,
+              "mandatory_over_budget": false,
+              "mandatory_retained": true
+            }
+          ],
+          "summary": {
+            "recall_at_5": 1.0,
+            "target_cases": 20,
+            "false_selections": 0,
+            "negative_cases": 2,
+            "budget_violations": 0,
+            "mandatory_over_budget": 0,
+            "mandatory_retained": 22,
+            "max_estimated_tokens": 1690,
+            "p50_ms": 367.643,
+            "p95_ms": 483.93
+          }
+        }
+      }
+    }
+  ]
+}

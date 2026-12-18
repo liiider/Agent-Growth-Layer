@@ -1,6 +1,7 @@
 import json
 import sqlite3
 from collections.abc import Callable
+from typing import Any
 
 from server.core.errors import ConflictError
 from server.models.experience import ExperienceCreate
@@ -12,15 +13,23 @@ from server.storage.sqlite import connect
 def record_guidance(
     database_url: str,
     request: GuidanceRequest,
-    build: Callable[[GuidanceRequest], GuidanceResponse],
+    build: Callable[[sqlite3.Connection, GuidanceRequest], tuple[GuidanceResponse, dict[str, Any]]],
 ) -> GuidanceResponse:
     # Keep selection and the trace on the same side of any concurrent revision/quarantine.
     with connect(database_url, write=True) as db:
         receipt = Receipt(db, request, "guidance", request, run_id=request.run_id)
         if receipt.replay is not None:
             previous = GuidanceResponse.model_validate_json(receipt.replay)
-            current = {(r.id, r.version, r.layer, r.exam_id) for r in build(request).rules}
-            if any((r.id, r.version, r.layer, r.exam_id) not in current for r in previous.rules):
+            rebuilt, _ = build(db, request)
+            current = {r.id: r for r in rebuilt.rules}
+            if any(
+                r.id not in current
+                or r.version != current[r.id].version
+                or r.layer != current[r.id].layer
+                or r.exam_id != current[r.id].exam_id
+                or r.evidence_refs != current[r.id].evidence_refs
+                for r in previous.rules
+            ):
                 raise ConflictError("Guidance has changed. Start a new run to get current rules.")
             return previous
         if (
@@ -32,11 +41,12 @@ def record_guidance(
             ).fetchone()
         ):
             raise ConflictError("Run already has guidance. Retry using the original event ID.")
-        response = build(request)
+        response, diagnostics = build(db, request)
         db.execute(
             """INSERT INTO guidance_requests
-               (id, agent_id, domain, intent, risk_level, task_id, run_id, event_id, policy_version)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               (id, agent_id, domain, intent, risk_level, task_id, run_id, event_id,
+                policy_version, diagnostics)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 response.id,
                 *scope_of(request),
@@ -45,6 +55,7 @@ def record_guidance(
                 request.run_id,
                 request.event_id,
                 response.policy_version,
+                json.dumps(diagnostics),
             ),
         )
         db.executemany(

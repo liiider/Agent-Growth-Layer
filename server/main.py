@@ -28,7 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(
         title="Agent Growth Layer",
-        version="0.3.1",
+        version="0.4.0",
         lifespan=lifespan,
     )
     if settings is not None:

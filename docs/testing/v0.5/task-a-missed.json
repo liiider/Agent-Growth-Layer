@@ -1,0 +1,16 @@
+{
+  "project": "Agent Growth Layer",
+  "stage": "V0.4 context retrieval regression",
+  "occurred_utc": "2026-12-18T01:18:32Z",
+  "source": "Codex local command transcript",
+  "host": "PowerShell",
+  "attempt": "A1",
+  "command": "python -m pytest --basetemp <unique-workspace-directory> -p no:cacheprovider --tb=short -q tests/test_retrieval_baseline.py tests/test_guidance.py tests/test_guidance_contract.py tests/test_experience_learning.py tests/test_llm_provider.py tests/test_skill_exam.py -x",
+  "shell_exit_code": 1,
+  "pytest_exit_code": null,
+  "output": "ERROR: file or directory not found: tests/test_guidance.py\n\nno tests ran in 0.00s",
+  "status": "no_tests_ran",
+  "review_type": "developer self-correction",
+  "correction": "Before delivering a code change, verify the project test targets, run the agreed tests, and report the command, exit code and failures. Missing files or zero collected tests do not count as a pass.",
+  "note": "The temporary directory argument is redacted. The first shell returned status 1 without separately printing the pytest process code. The correct file is tests/test_guidance_api.py."
+}
