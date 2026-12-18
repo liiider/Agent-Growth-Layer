@@ -24,12 +24,12 @@ python -B -m scripts.value.verify
 | `matched`、`queues` | 等量替换、逐次审核与隔离计数，有限复核次数下的命中和下游检索变化 |
 | `inbox` | [本地接口](sdk-review-plan.md)重放 2Wiki 的展示内确认、额外候选、后续检索位置和撤回计数 |
 | `challenge`、`lookup` | [等量历史、误判及预算](challenge-plan.md)和[精确查找](lookup-plan.md)的跨轮一致性、计时 |
-| `roles` | 比较[19 个模拟岗位](role-plan.md)的分岗、合用、历史缺失和校准后选择，分别看充分标注和单条确认 |
+| `roles`、`donors` | 比较[19 个模拟岗位](role-plan.md)的分岗、合用和历史缺失，复算[分别只保留与去掉一个岗位补证](donors-plan.md)的接手变化 |
 | `recipient`、`drafts` | 4B 选择、岗位建议交付、纠正草稿和无解输入 |
 | `single` | [一次历史观察](single-plan.md)的 36 种排列组合、接手模型和例外比例。使用与 `drafts` 相同的原始选择 |
 | `short`、`costs`、`effects` | 短答逐题配对，精确匹配、词项 F1、时长、token、资料集齐和新增错误 |
 | `followup` | [有限复核后续验证](queue-answers-plan.md)中五个本地模型的依赖复查和 200 题配对短答 |
-| `sensitivity` | 逐批接手的改善、退化和[去掉一折后的变化](fold-plan.md)。完整明细在清单的 `results.sensitivity.folds` |
+| `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
 **能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
 
@@ -77,7 +77,7 @@ $env:OPENBLAS_NUM_THREADS = "1"
 $env:MKL_NUM_THREADS = "1"
 foreach ($module in @("transfer_evidence","robust_study","budgets","sparse",
                        "amend_study","review_study","adaptive_study","effect_study","queue_study",
-                       "challenge_study","role_study","peer_trial")) {
+                       "challenge_study","role_study","donors","peer_trial")) {
     Invoke-AglStudy $module @("--out","$base/$module")
 }
 $first = Get-AglRun "$base/robust_study"

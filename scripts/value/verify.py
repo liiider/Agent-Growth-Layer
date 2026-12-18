@@ -17,6 +17,7 @@ from scripts.value import (
     challenge_study,
     contributors,
     cost_trial,
+    donors,
     effect,
     effect_study,
     efficiency,
@@ -151,6 +152,15 @@ class Checks:
         }
         return {"broad": result["broad"], "exposure": exposure,
                 "roles": sum(len(v) for v in role_study.ROSTER.values())}
+
+    def donors(self) -> Row:
+        sample = self.read("donors")
+        result = donors.replay(
+            sample, self.read("ranking"), self.read("review"), self.read("roles"),
+        )
+        require_result(sample, result)
+        return {"recipients": sum(len(v) for v in result.values()),
+                "comparisons": sum(len(a) for v in result.values() for a in v.values())}
 
     def challenge(self) -> Row:
         data = self.read("challenge")
@@ -305,7 +315,7 @@ class Checks:
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
-    "sensitivity",
+    "sensitivity", "donors",
 )
 
 
