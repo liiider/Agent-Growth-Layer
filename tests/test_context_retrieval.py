@@ -229,3 +229,14 @@ def test_weight_and_negation_survive_candidates(tmp_path):
         assert imported["id"] in learned(response)
         assert "unverified" in Guidance.from_response(response).to_prompt()
         assert not learned(request(client, "zircon", risk_level="high"))
+
+
+def test_candidate_heading_does_not_duplicate_or_truncate_a_condition(tmp_path):
+    correction = "Check the zircon warranty before refunding, unless the purchase was a gift."
+    with TestClient(create_app(config(tmp_path / "once.db"))) as client:
+        add(client, correction)
+        response = request(client, "zircon")
+        prompt = Guidance.from_response(response).to_prompt()
+        assert prompt.count(correction) == 1
+        assert prompt.count("Check the zircon warranty") == 1
+        assert "Constraints:\n- " + correction in prompt

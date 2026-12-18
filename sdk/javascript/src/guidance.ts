@@ -119,12 +119,16 @@ function renderSection(layer: Layer, skills: Rule[] = []): string {
   const warning = layer === 'Candidate'
     ? 'Candidate Skills are unverified. Use them cautiously.\n\n'
     : ''
-  const rendered = skills.map((skill, index) => [
-    `${index + 1}. ${title(layer, skill)}`,
-    ...(skill.applies_when ?? []).map(condition => 'Use when: ' + condition),
-    bullets('Instructions', skill.instructions),
-    bullets('Constraints', skill.constraints),
-    bullets('Evidence', skill.evidence_refs),
-  ].filter(Boolean).join('\n'))
+  const rendered = skills.map((skill, index) => {
+    const constraints = new Set(skill.constraints)
+    const steps = [...new Set(skill.instructions)].filter(step => !constraints.has(step))
+    return [
+      `${index + 1}. ${title(layer, skill)}`,
+      ...(skill.applies_when ?? []).map(condition => 'Use when: ' + condition),
+      bullets('Instructions', steps),
+      bullets('Constraints', [...constraints]),
+      bullets('Evidence', skill.evidence_refs),
+    ].filter(Boolean).join('\n')
+  })
   return header + warning + rendered.join('\n\n')
 }

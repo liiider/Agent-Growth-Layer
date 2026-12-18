@@ -7,6 +7,11 @@ __pycache__
 .env
 data
 .agl
+.agents
+.codex
+.aws
+.env.*
+!.env.example
 sdk/javascript/node_modules
 sdk/javascript/dist
 agent_growth_layer.egg-info

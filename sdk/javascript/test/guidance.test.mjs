@@ -42,6 +42,20 @@ test('shared Python and TypeScript guidance contract', async t => {
   assert.equal(calls.at(-1).url, 'http://example.test/v1/audit/run/attempt-1?agent_id=support&domain=customer_support&intent=refund')
 })
 
+test('literal duplicates render once and the constraint keeps its label', () => {
+  const skill = {
+    name: 'Refunds',
+    instructions: ['Check order.', 'Check order.', 'Refund with proof.', 'Do not refund.'],
+    constraints: ['Do not refund.', 'Do not refund.'],
+    evidence_refs: ['one', 'two'],
+  }
+  const prompt = new Guidance({ verified_skills: [skill] }).toPrompt()
+  assert.equal(prompt.split('Check order.').length, 2)
+  assert.equal(prompt.split('Do not refund.').length, 2)
+  assert.ok(prompt.includes('Refund with proof.\nConstraints:\n- Do not refund.\nEvidence:\n- one\n- two'))
+  assert.equal(skill.instructions.length, 4)
+})
+
 test('legacy constructor', () => {
   const guide = new Guidance({ seed_skills: [] })
   assert.equal(guide.id, undefined)

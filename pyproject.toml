@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-growth-layer"
-version = "0.4.1"
+version = "0.5.0"
 description = "Runtime guidance layer for AI agents that improves from real experience."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -15,12 +15,17 @@ dependencies = [
   "pyyaml>=6.0.0",
 ]
 
+[project.scripts]
+agl = "agent_growth.cli:main"
+
 [project.optional-dependencies]
+mcp = ["mcp>=1.30,<2"]
 server = [
   "fastapi>=0.110.0",
   "uvicorn[standard]>=0.27.0",
 ]
 dev = [
+  "mcp>=1.30,<2",
   "fastapi>=0.110.0",
   "uvicorn[standard]>=0.27.0",
   "build>=1.2.0",
@@ -43,12 +48,14 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.setuptools]
 packages = [
   "server", "server.api", "server.core", "server.models", "server.storage",
-  "server._seeds", "agent_growth",
+  "server._seeds", "agent_growth", "agent_growth._skill",
 ]
 
 [tool.setuptools.package-dir]
 agent_growth = "sdk/python/agent_growth"
 "server._seeds" = "templates/seed_skills"
+"agent_growth._skill" = "skills/agent-growth"
 
 [tool.setuptools.package-data]
 "server._seeds" = ["*.yaml"]
+"agent_growth._skill" = ["SKILL.md"]

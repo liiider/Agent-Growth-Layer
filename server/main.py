@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from server import __version__
 from server.api import (
     audit,
     cognitions,
@@ -28,7 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(
         title="Agent Growth Layer",
-        version="0.4.1",
+        version=__version__,
         lifespan=lifespan,
     )
     if settings is not None:

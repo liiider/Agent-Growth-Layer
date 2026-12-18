@@ -6,6 +6,7 @@ COPY pyproject.toml README.md ./
 COPY server ./server
 COPY sdk ./sdk
 COPY templates ./templates
+COPY skills ./skills
 
 RUN pip install --no-cache-dir ".[server]"
 

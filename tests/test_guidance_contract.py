@@ -10,6 +10,19 @@ SCOPE = {"agent_id": "support", "domain": "customer_support", "intent": "refund"
 TASK = {**SCOPE, "task_id": "order-check", "run_id": "attempt-1"}
 
 
+def test_exact_constraint_repeats_render_once_without_merging_exceptions():
+    skill = {
+        "name": "Refunds",
+        "instructions": ["Check order.", "Check order.", "Refund with proof.", "Do not refund."],
+        "constraints": ["Do not refund.", "Do not refund."],
+        "evidence_refs": ["one", "two"],
+    }
+    prompt = Guidance({"verified_skills": [skill]}).to_prompt()
+    assert prompt.count("Check order.") == prompt.count("Do not refund.") == 1
+    assert "Refund with proof.\nConstraints:\n- Do not refund.\nEvidence:\n- one\n- two" in prompt
+    assert len(skill["instructions"]) == 4
+
+
 def test_python_retains_the_shared_response_and_forwards_confirmations(monkeypatch):
     calls = []
 

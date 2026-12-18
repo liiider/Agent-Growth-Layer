@@ -77,12 +77,15 @@ def _render_numbered_skills(skills: list[dict[str, Any]], *, status: str) -> str
         for condition in skill.get("applies_when", []):
             lines.append(f"Use when: {condition}")
 
-        instructions = skill.get("instructions", [])
+        constraints = list(dict.fromkeys(skill.get("constraints", [])))
+        required = set(constraints)
+        instructions = [
+            step for step in dict.fromkeys(skill.get("instructions", [])) if step not in required
+        ]
         if instructions:
             lines.append("Instructions:")
             lines.append(_render_bullets(instructions))
 
-        constraints = skill.get("constraints", [])
         if constraints:
             lines.append("Constraints:")
             lines.append(_render_bullets(constraints))

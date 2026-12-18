@@ -80,11 +80,10 @@ def _candidates(db: sqlite3.Connection, keys: list[str], scope: Scope) -> dict[s
     selected = {}
     for key, row in eligible_sources(db, keys, scope, candidate=True).items():
         content = row["content"]
-        title = content.strip().rstrip(".")
         selected[key] = {
             "id": key,
             "version": "1",
-            "name": title if len(title) <= 64 else title[:61] + "...",
+            "name": "Learned " + row["type"].replace("_", " "),
             "status": "candidate",
             "weight": "low" if row["risk_level"] == "medium" else row["weight"],
             "confidence": row["confidence"],

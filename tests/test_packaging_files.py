@@ -13,6 +13,7 @@ def test_dockerfile_installs_after_copying_source() -> None:
     assert server_copy_index < install_index
     assert sdk_copy_index < install_index
     assert dockerfile.index("COPY templates ./templates") < install_index
+    assert dockerfile.index("COPY skills ./skills") < install_index
 
 
 def test_embedded_dependencies_do_not_require_a_web_server() -> None:
@@ -24,6 +25,24 @@ def test_embedded_dependencies_do_not_require_a_web_server() -> None:
         assert any(item.startswith(name) for item in server)
         assert not any(item.startswith(name) for item in config["project"]["dependencies"])
     assert config["tool"]["setuptools"]["package-data"]["server._seeds"] == ["*.yaml"]
+    assert config["tool"]["setuptools"]["package-data"]["agent_growth._skill"] == ["SKILL.md"]
+    assert config["project"]["scripts"]["agl"] == "agent_growth.cli:main"
+    assert "mcp" in config["project"]["optional-dependencies"]
+    assert not any(item.startswith("mcp") for item in config["project"]["dependencies"])
+
+
+def test_server_and_installable_clients_share_the_release_version():
+    import json
+    import tomllib
+
+    from server import __version__
+    from server.main import app
+
+    py = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+    assert __version__ == py["project"]["version"] == app.version
+    for name in ("package.json", "package-lock.json"):
+        js = json.loads((Path("sdk/javascript") / name).read_text(encoding="utf-8"))
+        assert js["version"] == __version__
 
 
 def test_dockerignore_excludes_generated_outputs() -> None:
