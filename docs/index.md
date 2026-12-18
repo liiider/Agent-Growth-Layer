@@ -21,6 +21,7 @@
 - [Refund retrieval baseline](testing/retrieval/README.md) reproduces the 12-rule cutoff with the original and current selectors.
 - `testing/user-value-validation-plan.md`: User-facing developer and enterprise value validation plan.
 - [Public retrieval benchmarks](../benchmark/README.md) cover five datasets, offline scoring and the local BM25 baseline.
+- [One-correction benchmark](../benchmark/PROTOCOL.md) includes [blind reviews](../benchmark/review/README.md) and [replayable Qwen and Gemma results](../benchmark/results/v2.1.1/README.md). The separate holdout remains sealed.
 - `testing/supervised-mvp-test-plan.md`: Supervisor-friendly local engineering acceptance plan.
 - `architecture/reference-project-lessons.md`: Lessons from Mem0, LangMem, MemAlign, skill registries, and eval loops.
 
