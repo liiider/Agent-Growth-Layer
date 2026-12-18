@@ -41,3 +41,29 @@ def test_saved_positions_and_control_replay_uses_no_optional_training_packages(m
     assert result["results"]["retrieval"]["broad"] is False
     assert result["results"]["retrieval"]["eligible_cost_calls"] == 1700
     assert len(result["files"]) == 5
+
+
+def test_offline_recount_keeps_permutations_and_repeat_reviews_separate(monkeypatch):
+    def reject(*args, **kwargs):
+        raise AssertionError("Recount requires only published selections")
+
+    monkeypatch.setattr("socket.socket.connect", reject)
+    monkeypatch.setattr("scripts.value.ranking.import_module", reject)
+    monkeypatch.setattr("scripts.value.transfer_evidence.load_inputs", reject)
+    part = audit(("matched", "queues", "recipient", "drafts", "single", "challenge"))
+    results = part["results"]
+    assert len(part["files"]) == 13
+    assert results["matched"]["verified_and_withdrawn"] == 1000
+    assert results["queues"]["reviewed"] == 1250 and results["queues"]["verified"] == 370
+    assert results["queues"]["signal"] == ["2wikimultihopqa"]
+    claims = results["queues"]["exposure"]["2wikimultihopqa"]["shown"]
+    assert claims["distinct"] == 162 and claims["useful"] == 118
+    assert results["recipient"]["sdk"] == 288 and not results["recipient"]["facts"]
+    assert results["drafts"]["choices"] == 2736
+    assert not results["drafts"]["cleared_normal_and_stress"]
+    assert not results["drafts"]["stable_preferences"]
+    assert results["challenge"]["conditions"] == 26
+    assert results["single"]["stable"] == []
+    same = results["single"]["selection"]["strong"]["strong"]
+    assert same["forward"]["correct"] == pytest.approx(124 + 2 / 36)
+    assert same["reverse"]["correct"] == pytest.approx(130 + 12 / 36)

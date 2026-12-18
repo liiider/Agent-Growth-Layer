@@ -58,3 +58,43 @@ def test_index_measurement_rejects_different_models_sources_scores_or_unsafe_cla
             lookup_change(trace, bad)
     with pytest.raises(ValueError):
         lookup_change(trace, {**after, "positions": [[1], [3]]})
+
+
+def test_end_to_end_queue_only_teaches_reviewed_omissions_and_quarantines_all_sources(
+    tmp_path, monkeypatch,
+):
+    from contextlib import closing
+    from sqlite3 import connect
+
+    from scripts.value import peer_trial, review_queue
+    from scripts.value.candidates import Pool
+    from scripts.value.ranking import Entry
+    from scripts.value.review_queue import Offer
+
+    ids = tuple(range(7))
+    pool = Pool(ids, tuple((float(i),) for i in ids), {"text": list(ids)})
+    cases = [Entry(pool, frozenset([0, 6 if i == 1 else 5]), i) for i in range(3)]
+    offers = review_queue.queue([Offer(i, 6, 999) for i in range(3)])
+    _, previous = review_queue.evaluate(cases, "text", offers)
+    trained = []
+
+    def learn(rows, targets, *, scores_out=None):
+        if scores_out is not None:
+            assert len(rows) == 2 and all(r.pool.ids == ids[:5] and r.gold == {0} for r in rows)
+            assert len(targets) == 1
+            scores_out.append({k: 999 if k == 6 else k for k in ids})
+        else:
+            trained.extend(next(iter(r.gold)) for r in rows)
+        return [list(ids) for _ in targets], {"artifact": "7" * 64}
+
+    monkeypatch.setattr(peer_trial, "learn", learn)
+    monkeypatch.setattr(review_queue, "LIMIT", 3)
+    targets = [Entry(pool, frozenset([1, 3]), 4)]
+    orders, report = peer_trial._run(
+        tmp_path, 4, cases, "text", (0, 1, 2), targets, {"groups": {"shown": previous}},
+    )
+    assert orders == [list(ids)] and trained == [0, 6, 0]
+    assert report["unauthorized"] == 0 and report["retired"] == 4
+    assert report["overlap"] == 3 and report["queue"] == previous
+    with closing(connect(tmp_path / "history-4.db")) as db:
+        assert db.execute("SELECT status FROM cognitions").fetchall() == [("quarantined",)] * 4
