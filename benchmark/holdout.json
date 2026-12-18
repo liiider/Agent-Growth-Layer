@@ -1,0 +1,16 @@
+{
+  "version": "one-correction-2.1.1",
+  "archive_sha256": "19ba02232c460d79eabbe273c05838a16b1dde4ce557b92a7b4c5b7a6ced4f91",
+  "bank_sha256": "e8c626c940a08fbb3b84eb3ca93173b6c72ce9e488a1cd443ab1c9a2e71e287b",
+  "rules": 32,
+  "tasks": 128,
+  "per_domain": 8,
+  "domains": [
+    "customer_support",
+    "software_engineering",
+    "enterprise_qa",
+    "workflow"
+  ],
+  "split": "holdout",
+  "public_sha256": "ebb7992e54a7570b6f0b973734a22bddf3338ffa9b6c5f898af785e82f3c9939"
+}

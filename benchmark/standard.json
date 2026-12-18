@@ -1,0 +1,95 @@
+{
+  "protocol": "one-correction-2.1.1",
+  "bank": {
+    "development": {
+      "rules": 12,
+      "per_domain": 3,
+      "usable_for_release": false
+    },
+    "holdout": {
+      "rules": 32,
+      "per_domain": 8,
+      "usable_for_release": true,
+      "exposures": 1
+    },
+    "pairs_per_rule": 2,
+    "labels_per_question": 3,
+    "orders": [
+      "012",
+      "021",
+      "102",
+      "120",
+      "201",
+      "210"
+    ],
+    "group_by": "rule",
+    "weighting": "uniform rule / 50% applies, 50% exception / uniform wording and order",
+    "split": "disjoint whole rules, normalised task & policy similarity < 0.80 across splits"
+  },
+  "training": {
+    "source": "fixed synthetic default action",
+    "feedback_writes_per_rule": 1,
+    "extraction": "deterministic",
+    "risk": "medium",
+    "retrieval_strategy": "recency",
+    "retrieval_limit": 10,
+    "prompt_budget": 2048,
+    "misses": "retain",
+    "history": false
+  },
+  "arms": {
+    "A": "no guidance",
+    "C": "one direct correction",
+    "S": "pre-write seed guidance",
+    "E": "post-write full guidance",
+    "P": "post-write guidance with exact feedback replaced with an unrelated statement"
+  },
+  "primary": "E-S",
+  "secondary": [
+    "E-A",
+    "E-C",
+    "E-P"
+  ],
+  "inference": {
+    "backend": "llama.cpp b13417 CPU",
+    "server_sha256": "5e1a9f59b820bff6b8a5a1b5269326ca1075b2b2b8e3c15753896c08b07567f1",
+    "libraries_sha256": "c66f818d1ecb7900773f553cb6edfb87ef8617b67197ede8932d835c063fcfed",
+    "models": [
+      {
+        "id": "qwen",
+        "name": "Qwen2.5-0.5B-Instruct-Q4_K_M",
+        "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+      },
+      {
+        "id": "gemma",
+        "name": "Gemma-3-1B-IT-Q4_K_M",
+        "sha256": "8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135"
+      }
+    ],
+    "grammar": "root ::= [ABC]",
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 1,
+    "context": 4096,
+    "cache_prompt": false,
+    "threads": 6,
+    "timeout_seconds": 90,
+    "retries": 0,
+    "arm_order": "ascending sha256 of id/index/order/arm"
+  },
+  "minimums": {
+    "gain_pp": 5,
+    "rules_improved": "strict majority",
+    "stable_rules": "at least half (all four questions correct for all six orders)",
+    "exceptions_vs_S_pp": 0,
+    "exceptions_vs_A_pp": 0,
+    "repeat_count_vs_S": "strictly lower",
+    "transfer_vs_S": "strictly higher",
+    "repairs_vs_S": "default to correct > correct to default on applicable tasks",
+    "overall_vs_A": "strictly higher",
+    "overall_vs_P": "strictly higher",
+    "complete": true,
+    "models": "both independently on one unopened holdout, same app build",
+    "invalid": "no score, never drop or retry a decision"
+  }
+}

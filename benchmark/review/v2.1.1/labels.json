@@ -1,0 +1,5 @@
+{
+  "gift_refund": {"standard": "检查原银行卡的扣款账户"},
+  "locker_delay": {"ticket": "向承运快递公司提交报障工单"},
+  "name_collision": {"latest": "按更新时间读取该编号最后更新的记录"}
+}
