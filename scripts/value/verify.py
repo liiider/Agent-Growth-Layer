@@ -27,6 +27,7 @@ from scripts.value import (
     impact,
     memory,
     models,
+    preference,
     queue_answers,
     queue_study,
     review_audit,
@@ -145,17 +146,19 @@ class Checks:
     def drafts(self) -> Row:
         self.read("diagnostic-map")
         data, spec = self.read("semantic"), strong.fields()
-        count, accepted = 0, []
+        count, accepted, selection = 0, [], {}
         for name in (*ARCHIVES, "strong"):
             draft = self.read(name + "-draft")
             check(draft["meta"]["model"] == name, "Wrong draft model")
             summary = require_result(draft, authors.summarize(draft, data, spec))
+            selection[name] = preference.replay(name, draft, self.read("recipient"), data, spec)
             reference = self.read("recipient" if name == "strong" else name)["summary"]["C"]
             if (efficiency.should_advance(reference, summary["scores"]["D"])
                     and summary["stress_errors"]["D"]["all"] == 0):
                 accepted.append(name)
             count += len(draft["rows"])
-        return {"choices": count, "cleared_normal_and_stress": accepted}
+        return {"choices": count, "cleared_normal_and_stress": accepted, "selection": selection,
+                "stable_preferences": [k for k, v in selection.items() if v["stable"]]}
 
     def short(self) -> Row:
         count, passed, harm = 0, [], []
@@ -274,7 +277,8 @@ def main() -> None:
     elif not args.group:
         check_manifest(result, json.loads((RESULTS / "manifest.json").read_bytes()))
     print(len(result["files"]), "public files checked")
-    print(canonical({k: {p: q for p, q in v.items() if p not in ("impact", "folds", "exposure")}
+    detail = {"impact", "folds", "exposure", "selection"}
+    print(canonical({k: {p: q for p, q in v.items() if p not in detail}
                      for k, v in result["results"].items()}))
 
 
