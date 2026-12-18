@@ -41,6 +41,7 @@ from scripts.value import (
     semantic,
     single,
     sparse,
+    split_study,
     strong,
     transfer_evidence,
 )
@@ -139,6 +140,13 @@ class Checks:
                 "reviewed": sum(v["arms"]["shown"]["reviewed"] for v in result.values()),
                 "exposure": tasks,
                 "signal": sorted(k for k, v in result.items() if v["signal"])}
+
+    def splits(self) -> Row:
+        study = self.read("splits")
+        summary = require_result(
+            study, split_study.replay(study, self.read("ranking"), self.read("robustness")),
+        )
+        return {k: v for k, v in summary.items() if k != "trials"}
 
     def roles(self) -> Row:
         sample = self.read("roles")
@@ -315,7 +323,7 @@ class Checks:
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
-    "sensitivity", "donors",
+    "sensitivity", "donors", "splits",
 )
 
 

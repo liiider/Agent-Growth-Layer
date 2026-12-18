@@ -24,6 +24,7 @@ python -B -m scripts.value.verify
 | `matched`、`queues` | 等量替换、逐次审核与隔离计数，有限复核次数下的命中和下游检索变化 |
 | `inbox` | [本地接口](sdk-review-plan.md)重放 2Wiki 的展示内确认、额外候选、后续检索位置和撤回计数 |
 | `challenge`、`lookup` | [等量历史、误判及预算](challenge-plan.md)和[精确查找](lookup-plan.md)的跨轮一致性、计时 |
+| `splits` | 依据无内容编号重建[五组问题分配和五组标题分配](split-plan.md)，复算每轮校准、接手题位置、补证和隔离计数。验证标题及题目编号的上游内容需要原始公开文件 |
 | `roles`、`donors` | 比较[19 个模拟岗位](role-plan.md)的分岗、合用和历史缺失，复算[分别只保留与去掉一个岗位补证](donors-plan.md)的接手变化 |
 | `recipient`、`drafts` | 4B 选择、岗位建议交付、纠正草稿和无解输入 |
 | `single` | [一次历史观察](single-plan.md)的 36 种排列组合、接手模型和例外比例。使用与 `drafts` 相同的原始选择 |
@@ -77,7 +78,7 @@ $env:OPENBLAS_NUM_THREADS = "1"
 $env:MKL_NUM_THREADS = "1"
 foreach ($module in @("transfer_evidence","robust_study","budgets","sparse",
                        "amend_study","review_study","adaptive_study","effect_study","queue_study",
-                       "challenge_study","role_study","donors","peer_trial")) {
+                       "challenge_study","role_study","donors","peer_trial","split_study")) {
     Invoke-AglStudy $module @("--out","$base/$module")
 }
 $first = Get-AglRun "$base/robust_study"
