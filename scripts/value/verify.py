@@ -71,6 +71,7 @@ from scripts.value import (
     transfer_evidence,
     visibility,
     withdrawal,
+    work_study,
 )
 from scripts.value.decisions import ARCHIVES, BANK, Row, archived, public
 from scripts.value.robust_study import RESULTS, save
@@ -421,6 +422,9 @@ class Checks:
     def withdrawal(self) -> Row:
         return withdrawal.replay(self.read)
 
+    def work(self) -> Row:
+        return work_study.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -485,7 +489,7 @@ GROUPS = (
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
-    "execution", "visibility", "qualification", "withdrawal",
+    "execution", "visibility", "qualification", "withdrawal", "work",
 )
 
 
