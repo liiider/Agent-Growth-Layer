@@ -103,6 +103,14 @@ class Checks:
     def __init__(self):
         self.files: dict[str, str] = {}
         self.cache: dict[str, Row] = {}
+        self.completed: dict[str, Row] = {}
+
+    def run(self, group: str) -> Row:
+        """Verify a dependency once within this immutable set of public inputs."""
+        check(group in GROUPS, "Unknown study")
+        if group not in self.completed:
+            self.completed[group] = getattr(self, group)()
+        return self.completed[group]
 
     def read(self, name: str) -> Row:
         # Caller uses only literal artifact names and the five fixed public sources.
@@ -227,7 +235,7 @@ class Checks:
         )}
 
     def lookup(self) -> Row:
-        self.inbox()
+        self.run("inbox")
         data = self.read("indexed")
         require_result(data, peer_trial.replay(data, self.read("ranking"), self.read("review")))
         return peer_trial.lookup_change(self.read("peer"), data)
@@ -476,14 +484,14 @@ class Checks:
         ))
 
     def cacheplans(self) -> Row:
-        self.positive()
+        self.run("positive")
         recorded = self.read("operator-cache")
         return require_result(recorded, operator_scores.replay(
             self.read("positive-inputs"), self.read("positive"), recorded,
         ))
 
     def projection(self) -> Row:
-        self.cacheplans()
+        self.run("cacheplans")
         short = self.read("2wikimultihopqa-context")
         require_result(short, context_answers.replay(short, self.read("context-read")))
         report = projection_scores.replay(
@@ -504,15 +512,15 @@ class Checks:
         return report
 
     def votes(self) -> Row:
-        self.projection()
+        self.run("projection")
         return votes.replay(self.read)
 
     def bridge(self) -> Row:
-        self.votes()
+        self.run("votes")
         return bridge_scores.replay(self.read)
 
     def windows(self) -> Row:
-        self.positive()
+        self.run("positive")
         return window_scores.replay(self.read)
 
     def sources(self) -> Row:
@@ -521,18 +529,18 @@ class Checks:
         return require_result(bundle, source_study.replay(bundle, prior))
 
     def speaker(self) -> Row:
-        self.sources()
+        self.run("sources")
         bundle = self.read("source-choice")
         return require_result(bundle, source_choice.replay(bundle, self.read("source-turns")))
 
     def ceiling(self) -> Row:
-        self.windows()
-        self.bridge()
-        self.context()
+        self.run("windows")
+        self.run("bridge")
+        self.run("context")
         return ceiling.replay(self.read)
 
     def routes(self) -> Row:
-        self.projection()
+        self.run("projection")
         return route_scores.replay(
             self.read("routes"), self.read("projection-inputs"), self.read("projection"),
             self.read("2wikimultihopqa-context"),
@@ -549,12 +557,12 @@ class Checks:
         return {k: stats[k] for k in ("calls", "procedure", "team", "ordinary")}
 
     def datecontext(self) -> Row:
-        self.calendar()
+        self.run("calendar")
         data = self.read("calendar-context")
         return require_result(data, calendar_context.replay(data, self.read("time")))
 
     def costs(self) -> Row:
-        self.gaps()
+        self.run("gaps")
         fixed, variable, explained = {}, {}, {}
         for name in FILES:
             trial = self.read(name + "-cost")
@@ -597,7 +605,7 @@ GROUPS = (
 def audit(groups: tuple[str, ...] = GROUPS) -> Row:
     check(bool(groups) and set(groups) <= set(GROUPS), "Unknown study")
     recorder = Checks()
-    summary = {k: getattr(recorder, k)() for k in groups}
+    summary = {k: recorder.run(k) for k in groups}
     return {"protocol": "public-check-1", "public": BANK, "model_baselines": ARCHIVES,
             "fields": hash_value(strong.fields()), "files": recorder.files, "results": summary}
 
@@ -614,6 +622,10 @@ def main() -> None:
     elif not args.group:
         check_manifest(result, json.loads((RESULTS / "manifest.json").read_bytes()))
     print(len(result["files"]), "public files checked")
+    if not args.group:
+        print(len(result["results"]), "groups,", "manifest saved" if args.save else
+              "manifest verified")
+        return
     detail = {"impact", "folds", "exposure", "selection", "trials"}
     print(canonical({k: {p: q for p, q in v.items() if p not in detail}
                      for k, v in result["results"].items()}))

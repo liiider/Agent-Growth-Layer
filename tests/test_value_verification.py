@@ -83,3 +83,35 @@ def test_adding_another_roles_corrections_retains_losses_and_matching_baselines(
     deltas = [group[k]["to_own"] for rows in data.values() for k, group in rows.items()]
     assert sum(t["gained"] for t in deltas) == 44
     assert sum(t["lost"] for t in deltas) == 38
+
+
+def test_shared_dependencies_recount_once_per_audit_and_are_fresh_next_time(monkeypatch):
+    from scripts.value.verify import Checks
+
+    seen = []
+    monkeypatch.setattr(Checks, "sources", lambda self: seen.append("sources") or {"ok": True})
+    monkeypatch.setattr(Checks, "speaker", lambda self: self.run("sources"))
+    for _ in range(2):
+        result = audit(("speaker", "sources"))
+        assert result["results"] == {"speaker": {"ok": True}, "sources": {"ok": True}}
+    assert seen == ["sources", "sources"]
+    with pytest.raises(ValueError):
+        Checks().run("read")
+
+
+def test_default_check_only_reports_totals_but_groups_retain_details(monkeypatch, capsys, tmp_path):
+    import sys
+
+    from scripts.value import verify
+
+    example = {"files": {"a": "digest"}, "results": {"votes": {"exact": 99}}}
+    monkeypatch.setattr(verify, "audit", lambda groups: example)
+    monkeypatch.setattr(verify, "RESULTS", tmp_path)
+    (tmp_path / "manifest.json").write_text(json.dumps(example), encoding="utf8")
+    monkeypatch.setattr(sys, "argv", ["verify"])
+    verify.main()
+    message = capsys.readouterr().out
+    assert "manifest verified" in message and "99" not in message
+    monkeypatch.setattr(sys, "argv", ["verify", "--group", "votes"])
+    verify.main()
+    assert json.loads(capsys.readouterr().out.splitlines()[-1]) == example["results"]
