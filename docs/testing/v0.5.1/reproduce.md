@@ -48,6 +48,7 @@ python -B -m scripts.value.verify
 | `withdrawal` | [业务凭据失效](withdrawal-plan.md)后按教学与考题定位发布，检查受影响和不受影响的工作流 |
 | `work`、`daily` | [日常结案](work.md)在不同可用率下，额外询问数、首次接管、错误和实际短答回退 |
 | `positive` | [Mem0 检索与重用](positive-plan.md)的分折、关系和投票、配对选择、调用成本和强查询对照 |
+| `cacheplans` | [首次理解意图](cache-plan.md)的 112 次生成，核对五折内每次查询、首次生成、缓存命中、回退和写入成本 |
 | `context` | [五套同题阅读](context-read-plan.md)的原文选取、输入摘要、交错次序、短答和调用成本 |
 | `projection` | [先决定查什么](projection-plan.md)，复算 353 道双对象任务及全体 1,000 题的直接判断和模型回退 |
 | `routes` | [从未见过的问法](routes-plan.md)，重新切分、学习每棵树、核对实际打开的正文和每笔决定、分摊训练费 |
@@ -298,14 +299,18 @@ try {
 }
 $memories = Get-AglRun "$base/memory-data"
 Invoke-AglStudy positive_study @("--weights",$model,"--inputs",$memories,"--out","$base/positive")
+$observations = Get-AglRun "$base/positive"
+$operator = @("--inputs",$paths,"--memory",$memories,"--reader",$observations)
+Invoke-AglStudy operator_study ($operator + @("--weights",$model,"--out","$base/operators"))
 $reader = @("--weights",$model,"--inputs",$reading,"--out","$base/context","--source")
 Invoke-AglStudy context_answers ($reader + @("2wikimultihopqa"))
 Invoke-AglStudy projection_run @("--weights",$model,"--inputs",$paths,"--out","$base/projection")
 Invoke-AglStudy context_answers ($reader + @("hotpotqa","musique","locomo","longmemeval"))
-Invoke-AglStudy verify @("--group","positive","context","projection","routes")
+Invoke-AglStudy verify @("--group","positive","context","projection","routes","cacheplans")
 ```
 
 - [同量记忆](positive-plan.md)先按折写入 Mem0 并查询，生成 246 组配对输入。第二条相关命令在同一份输入上调用 492 次，计分绑定这一次查询。重跑检索时的计时、实例标识会变。
+- [缓存操作](cache-plan.md)独立生成 112 次。脚本先校验去掉对象名后的问法与预先锁定的全部提示指纹。复核同一次运行时执行 `Invoke-AglStudy operator_study ($operator + @("--verify-run",(Get-AglRun "$base/operators")))`。合并全量 1,000 道题的结果放在 `projection` 的 `cache` 项。
 - [同题阅读](context-read-plan.md)核对本次输入与封存的 `context-read.json`。共 3,300 次生成，分两段执行。用 `context_answers.inspect` 对同一轮输入、原始调用记录和已存成绩逐项比对。训练和准备时长与新运行不同。新调用与旧归档不可混合。
 - [判断阅读路径](projection-plan.md)的 1,000 次原流程作答中，100 次与上一项的 2Wiki B 组共用，另 900 次新增。`projection_run` 在生成前检查输入与已归档的 `projection-inputs.json` 一致。同一轮原件可用 `python -B -m scripts.value.projection_run --inputs $paths --verify-run (Get-AglRun "$base/projection")` 核对。全量复算还会校验共用的 100 次以及与 Mem0 组合的每一项。
 - [组合工作步骤](routes-plan.md)使用同一份输入，锁定三种划分下的决定。`routes` 用原工作记录和词项摘要重建每个流程。词项是否来自对应问题的原文还需要用本机输入重做 `route_trial` 确认。

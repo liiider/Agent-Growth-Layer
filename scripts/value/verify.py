@@ -40,6 +40,7 @@ from scripts.value import (
     models,
     onboard_report,
     operation_audit,
+    operator_scores,
     panel_report,
     partition,
     peer_trial,
@@ -467,15 +468,33 @@ class Checks:
             self.read("2wikimultihopqa-reading"),
         ))
 
-    def projection(self) -> Row:
+    def cacheplans(self) -> Row:
         self.positive()
+        recorded = self.read("operator-cache")
+        return require_result(recorded, operator_scores.replay(
+            self.read("positive-inputs"), self.read("positive"), recorded,
+        ))
+
+    def projection(self) -> Row:
+        self.cacheplans()
         short = self.read("2wikimultihopqa-context")
         require_result(short, context_answers.replay(short, self.read("context-read")))
-        return projection_scores.replay(
+        report = projection_scores.replay(
             self.read("projection-inputs"), self.read("projection"), short,
             self.read("positive-inputs"), self.read("positive"),
             self.read("ranking"), self.read("2wikimultihopqa-reading"),
         )
+        base = projection_scores._baseline(
+            self.read("projection-inputs"), self.read("projection"), short,
+        )
+        keys = self.read("2wikimultihopqa-reading")["keys"]
+        rows = self.read("ranking")["studies"]["2wikimultihopqa"]["rows"]
+        groups = {key: row["fold"] for key, row in zip(keys, rows, strict=True)}
+        report["cache"] = operator_scores.whole(
+            self.read("positive-inputs"), self.read("positive"), self.read("operator-cache"),
+            base, groups,
+        )
+        return report
 
     def routes(self) -> Row:
         self.projection()
@@ -530,7 +549,7 @@ GROUPS = (
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
     "execution", "visibility", "qualification", "withdrawal", "work", "daily",
-    "positive", "context", "projection", "routes",
+    "positive", "context", "projection", "routes", "cacheplans",
 )
 
 
