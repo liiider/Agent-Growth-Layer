@@ -6,6 +6,11 @@ __pycache__
 *.pyc
 .env
 data
+benchmark
+docs
+research
+scripts
+tests
 .agl
 .agents
 .codex

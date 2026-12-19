@@ -66,3 +66,14 @@ def test_compose_exposes_local_service_only_and_accepts_an_optional_audit_token(
     api = compose["services"]["api"]
     assert api["ports"] == ["127.0.0.1:8000:8000"]
     assert api["environment"]["AGL_AUDIT_TOKEN"] == "${AGL_AUDIT_TOKEN:-}"
+
+
+def test_compose_exposes_only_documented_settings_and_keeps_example_defaults() -> None:
+    api = yaml.safe_load(Path("docker-compose.yml").read_text(encoding="utf-8"))["services"]["api"]
+    settings = dict(line.split("=", 1) for line in Path(".env.example").read_text(
+        encoding="utf-8",
+    ).splitlines() if line.startswith("AGL_"))
+    assert "env_file" not in api
+    assert api["environment"] == {k: "${" + k + ":-" + v + "}" for k, v in settings.items()}
+    excluded = set(Path(".dockerignore").read_text(encoding="utf-8").splitlines())
+    assert {"benchmark", "docs", "research", "scripts", "tests", ".env", "data"} <= excluded

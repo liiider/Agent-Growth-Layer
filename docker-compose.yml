@@ -4,9 +4,17 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
+      AGL_DATABASE_URL: "${AGL_DATABASE_URL:-sqlite:///./data/agent_growth_layer.db}"
+      AGL_SEED_SKILLS_DIR: "${AGL_SEED_SKILLS_DIR:-./templates/seed_skills}"
       AGL_AUDIT_TOKEN: "${AGL_AUDIT_TOKEN:-}"
-    env_file:
-      - .env.example
+      AGL_LLM_PROVIDER: "${AGL_LLM_PROVIDER:-deterministic}"
+      AGL_LLM_BASE_URL: "${AGL_LLM_BASE_URL:-}"
+      AGL_LLM_API_KEY: "${AGL_LLM_API_KEY:-}"
+      AGL_LLM_MODEL: "${AGL_LLM_MODEL:-}"
+      AGL_LLM_TIMEOUT_SECONDS: "${AGL_LLM_TIMEOUT_SECONDS:-30}"
+      AGL_RETRIEVAL_STRATEGY: "${AGL_RETRIEVAL_STRATEGY:-recency}"
+      AGL_RETRIEVAL_LIMIT: "${AGL_RETRIEVAL_LIMIT:-10}"
+      AGL_PROMPT_BUDGET: "${AGL_PROMPT_BUDGET:-2048}"
     volumes:
       - ./data:/app/data
       - ./templates:/app/templates:ro
