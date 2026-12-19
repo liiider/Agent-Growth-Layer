@@ -54,6 +54,7 @@ from scripts.value import (
     robust_study,
     role_study,
     roles,
+    schedule_replay,
     semantic,
     service_scoring,
     signals,
@@ -396,6 +397,9 @@ class Checks:
     def signals(self) -> Row:
         return signals.replay(self.read)
 
+    def schedules(self) -> Row:
+        return schedule_replay.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -459,7 +463,7 @@ GROUPS = (
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
-    "onboarding", "allocation", "partitions", "spending", "signals",
+    "onboarding", "allocation", "partitions", "spending", "signals", "schedules",
 )
 
 
