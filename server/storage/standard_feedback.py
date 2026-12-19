@@ -54,6 +54,8 @@ def successor(active: Proposal, report: ChangeSet) -> list[str]:
 
 
 def check_feedback(db: sqlite3.Connection, prior: Proposal, draft: Proposal) -> None:
+    if prior.require_role_exams and not draft.require_role_exams:
+        raise ConflictError("Feedback on a role-tested standard requires a per-role exam.")
     linked = [item for item in draft.examples if item.origin and item not in prior.examples]
     if not linked:
         return

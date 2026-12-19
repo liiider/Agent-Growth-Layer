@@ -19,12 +19,14 @@ from server.models.standard import (
     Code,
     Contribution,
     Decision,
+    FactRequirement,
     HistoryQuery,
     Proposal,
     Publication,
     ReceiptKey,
     ReceiptPage,
     Request,
+    RevisionKey,
     Scope,
     ValidationCase,
 )
@@ -32,7 +34,7 @@ from server.models.tracking import Identifier
 from server.storage import standard_proof, standards
 from server.storage.sqlite import busy_timeout, connect
 
-__all__ = ["ChangeSet", "Decision", "Proposal", "ReceiptPage", "StandardBook"]
+__all__ = ["ChangeSet", "Decision", "FactRequirement", "Proposal", "ReceiptPage", "StandardBook"]
 
 
 class _LocalEngine(Protocol):
@@ -104,11 +106,13 @@ class StandardBook:
         """Carry forward untouched evidence and roles. The result still needs exam and review."""
         with self._open() as db:
             db.execute("BEGIN")
-            ids, roles = standards.replacement(db, self.scope, report)
-        return self.propose(event_id=event_id, cognition_ids=ids, roles=roles)
+            ids, roles, separate = standards.replacement(db, self.scope, report)
+        return self.propose(event_id=event_id, cognition_ids=ids, roles=roles,
+                            require_role_exams=separate)
 
     def propose(
         self, *, event_id: str, cognition_ids: list[str], roles: list[str],
+        require_role_exams: bool = False,
     ) -> Proposal:
         """Build a new candidate. Nothing here is published to the recipient."""
         ids = TypeAdapter(list[Identifier]).validate_python(cognition_ids)
@@ -118,6 +122,7 @@ class StandardBook:
         candidate = Proposal(
             scope=self.scope, skill_id="draft", version="pending",
             roles=tuple(sorted(permissions)), examples=examples,
+            require_role_exams=require_role_exams,
         )
         skill = self.engine.build_skill(
             **self.scope.model_dump(), event_id=event_id, cognition_ids=ids,
@@ -126,6 +131,7 @@ class StandardBook:
         return Proposal(
             scope=self.scope, skill_id=skill["id"], version=skill["version"],
             roles=candidate.roles, examples=examples,
+            require_role_exams=candidate.require_role_exams,
         )
 
     def examine(
@@ -166,19 +172,36 @@ class StandardBook:
         with self._open(write=True) as db:
             return standards.activate(db, self.scope, draft, **publication.model_dump())
 
-    def decide(self, **values: Any) -> Decision:
-        """Use a fresh run_id for every new task. Retry only identical requests."""
-        return self.decide_many([values])[0]
+    def required_fact(self, **context: Any) -> FactRequirement | None:
+        """Look up a role-tested field before fetching any value. No execution or source grant.
 
-    def decide_many(self, items: list[dict[str, Any]]) -> list[Decision]:
+        Supply the same request as decide, without facts. Recheck current permissions and
+        use expected_revision when submitting the response. No lock survives this call.
+        """
+        if "facts" in context:
+            raise ValueError("Supply only the request context, without facts.")
+        request = Request.model_validate({**context, "facts": {}})
+        with self._open() as db:
+            db.execute("BEGIN")
+            return standards.requirement(db, self.scope, request)
+
+    def decide(self, *, expected_revision: str | None = None, **values: Any) -> Decision:
+        """Use a fresh run_id for every new task. Retry only identical requests."""
+        return self.decide_many([values], expected_revision=expected_revision)[0]
+
+    def decide_many(
+        self, items: list[dict[str, Any]], *, expected_revision: str | None = None,
+    ) -> list[Decision]:
         """Decide 1–64 jobs in input order. A conflict aborts all new receipts."""
         if not isinstance(items, list) or not 1 <= len(items) <= 64:
             raise ValueError("Supply 1–64 requests.")
         jobs = [Request.model_validate(item) for item in items]
         if len({job.run_id for job in jobs}) != len(jobs):
             raise ValueError("A batch must have distinct run IDs.")
+        if expected_revision is not None:
+            RevisionKey.model_validate({"revision": expected_revision}, strict=True)
         with self._open(write=True) as db:
-            return standards.record_many(db, self.scope, jobs)
+            return standards.record_many(db, self.scope, jobs, expected_revision=expected_revision)
 
     def trace(self, run_id: str) -> dict[str, Any]:
         """Local owner audit. A historical receipt does not authorize execution."""

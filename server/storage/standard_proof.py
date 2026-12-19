@@ -101,7 +101,7 @@ def verify_exam(db: sqlite3.Connection, draft: Proposal, skill: SkillRead, exam_
         checks = [
             ValidationCase(
                 value=row["context"]["value"], expected=draft.action(row["context"]["value"]),
-                evidence=row["execution_id"],
+                role=row["context"].get("role"), evidence=row["execution_id"],
             )
             for row in cases
         ]

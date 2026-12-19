@@ -5,9 +5,13 @@ from server.models.standard import Decision, Proposal, Request, ValidationCase
 
 
 def evaluate_cases(draft: Proposal, tests: list[ValidationCase]) -> list[ExamCase]:
-    observed = {row.value for row in tests}
-    if not {None, *(item.value for item in draft.examples)} <= observed:
-        raise ValueError("Test each value and missing evidence.")
+    roles: tuple[str | None, ...] = draft.roles if draft.require_role_exams else (None,)
+    if {row.role for row in tests} != set(roles):
+        raise ValueError("Supply the requested exam coverage for the approved roles.")
+    needed = {None, *(item.value for item in draft.examples)}
+    for role in roles:
+        if not needed <= {row.value for row in tests if row.role == role}:
+            raise ValueError("Test each value and missing evidence.")
     sources = {ex.evidence for ex in draft.examples}
     evidence = {row.evidence for row in tests}
     if sources & evidence or len(evidence) != len(tests):
@@ -15,7 +19,8 @@ def evaluate_cases(draft: Proposal, tests: list[ValidationCase]) -> list[ExamCas
     return [
         ExamCase(
             input=draft.field,
-            context={"value": row.value},
+            context=({"value": row.value, "role": row.role} if draft.require_role_exams
+                     else {"value": row.value}),
             execution_id=row.evidence,
             actual_output=_output(draft.action(row.value)),
             expected_behavior=[_output(row.expected)],

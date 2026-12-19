@@ -79,6 +79,7 @@ class Proposal(Record):
     version: Identifier
     roles: tuple[Code, ...] = Field(min_length=1, max_length=32)
     examples: tuple[Example, ...] = Field(min_length=2, max_length=64)
+    require_role_exams: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
     def check_table(self) -> Self:
@@ -94,6 +95,8 @@ class Proposal(Record):
             raise ValueError("Repeated source.")
         if len({row.value for row in self.examples}) != len(self.table_pairs):
             raise ValueError("Conflicting contributions need a reviewer.")
+        if self.require_role_exams and len(self.roles) * (len(self.table_pairs) + 1) > 100:
+            raise ValueError("Per-role coverage exceeds the 100-case exam limit.")
         return self
 
     @property
@@ -106,12 +109,18 @@ class Proposal(Record):
 
     @property
     def candidate_name(self) -> str:
-        content = self.model_dump(mode="json", exclude={"skill_id", "version"})
+        content = self._definition({"skill_id", "version"})
         return f"Standard {self.field} {digest(content)}"
+
+    def _definition(self, exclude: set[str]) -> dict[str, object]:
+        # Keep the original publication and skill name hashes for common exams.
+        if not self.require_role_exams:
+            exclude = exclude | {"require_role_exams"}
+        return self.model_dump(mode="json", exclude=exclude)
 
     @property
     def revision(self) -> str:
-        return digest(["decision-standard-v1", self.model_dump(mode="json")])
+        return digest(["decision-standard-v1", self._definition(set())])
 
     def action(self, value: str | None) -> str | None:
         return next((r.correction for r in self.examples if r.value == value), None)
@@ -121,6 +130,17 @@ class ValidationCase(Record):
     value: Code | None
     expected: Code | None
     evidence: Identifier
+    role: Code | None = None
+
+
+class RevisionKey(Record):
+    revision: Revision
+
+
+class FactRequirement(RevisionKey):
+    """A field name for an authorized host, never permission to read a source."""
+
+    field: Code
 
 
 class ReviewIdentity(Record):
@@ -160,8 +180,7 @@ class Decision(ReceiptKey):
     reason: Literal["matched", "unavailable", "restricted", "unknown"]
 
 
-class HistoryQuery(Record):
-    revision: Revision
+class HistoryQuery(RevisionKey):
     after: Identifier | None = None
     limit: int = Field(default=50, strict=True, ge=1, le=64)
 

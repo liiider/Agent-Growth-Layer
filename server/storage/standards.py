@@ -11,6 +11,7 @@ from server.models.standard import (
     ChangeSet,
     Contribution,
     Decision,
+    FactRequirement,
     HistoricalDecision,
     HistoryQuery,
     Origin,
@@ -107,13 +108,25 @@ def pending(db: sqlite3.Connection, scope: Scope) -> ChangeSet | None:
     return standard_feedback.collect(db, active) if active else None
 
 
+def requirement(
+    db: sqlite3.Connection, scope: Scope, request: Request,
+) -> FactRequirement | None:
+    draft = _active(db, scope)
+    if (not draft or not draft.require_role_exams or request.role not in draft.roles
+            or request.risk_level == "high"
+            or not any(row.correction in request.allowed_actions for row in draft.examples)):
+        return None
+    return FactRequirement(field=draft.field, revision=draft.revision)
+
+
 def replacement(
     db: sqlite3.Connection, scope: Scope, report: ChangeSet,
-) -> tuple[list[str], list[str]]:
+) -> tuple[list[str], list[str], bool]:
     active = _active(db, scope)
     if not active or standard_feedback.collect(db, active) != report:
         raise ConflictError("The feedback or active revision changed. Refresh before proposing.")
-    return standard_feedback.successor(active, report), list(active.roles)
+    ids = standard_feedback.successor(active, report)
+    return ids, list(active.roles), active.require_role_exams
 
 
 def correction(
@@ -142,9 +155,12 @@ def correction(
 
 def record_many(
     db: sqlite3.Connection, scope: Scope, requests: list[Request],
+    *, expected_revision: str | None = None,
 ) -> list[Decision]:
     # BEGIN IMMEDIATE pins the publication until every receipt is committed or rolled back.
     active = _active(db, scope)
+    if expected_revision is not None and (not active or active.revision != expected_revision):
+        raise ConflictError("The expected standard changed or is no longer available.")
     return [_record(db, scope, job, decide(active, job)) for job in requests]
 
 
@@ -237,6 +253,7 @@ def trace(db: sqlite3.Connection, scope: Scope, run_id: str) -> dict[str, Any]:
             raise ConflictError("Historical publication is inconsistent.")
         _check_history(result, row["role"], draft)
         data.update(skill_id=draft.skill_id, version=draft.version, review_id=row["review_id"],
+                    role_exams=draft.require_role_exams,
                     exam_id=row["exam_id"], sources=[r.cognition_id for r in draft.examples],
                     corrected_runs=[r.origin.run_id for r in draft.examples if r.origin])
     return data
