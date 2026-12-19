@@ -15,6 +15,7 @@ from scripts.value import (
     batches,
     budgets,
     challenge_study,
+    contrast_study,
     contributors,
     cost_trial,
     donors,
@@ -358,6 +359,13 @@ class Checks:
             self.read("2wikimultihopqa-queue"),
         )
 
+    def contrast(self) -> Row:
+        record = self.read("contrast")
+        return require_result(record, contrast_study.replay(
+            record, self.read("semantic"), strong.fields(), self.read("recipient"),
+            self.read("strong-draft"),
+        ))
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -401,7 +409,7 @@ GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
-    "revisions", "updates", "growth", "disputes",
+    "revisions", "updates", "growth", "disputes", "contrast",
 )
 
 
