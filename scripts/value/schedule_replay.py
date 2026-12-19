@@ -6,8 +6,10 @@ from agent_growth.comparison_review import ComparisonFinding, schedule_compariso
 
 from benchmark.protocol import check, hash_value
 from scripts.value import (
+    allocation_report,
     allocation_study,
     partition,
+    probe_report,
     probe_scores,
     probes,
     spending,
@@ -67,15 +69,18 @@ def compare(
     return decisions, costs["total"], hash_value([plan.snapshot, logged, decisions])
 
 
-def sample(read: probe_scores.Read, draw: int) -> Row:
+def sample(read: probe_scores.Read, draw: int, *, capture: Row | None = None) -> Row:
+    check(capture is None or (draw == -1 and not capture), "Only pair original assignments")
     raw, _, grades, truth = probe_scores.validate(read)
     cases = raw[WIKI]
     index = spending_study._groups(cases, draw)
     results: Row = defaultdict(dict)
+    possible = set()
     costs, evidence = defaultdict(list), defaultdict(list)
     for fold in range(FOLDS):
         pool = [study._strip(q) for q in cases if index[q["id"]] != fold]
         tasks = [study._strip(q) for q in cases if index[q["id"]] == fold]
+        possible.update(partition.possible(pool, tasks, False))
         arms = spending_study.assignments(pool)
         for n in spending_study.BUDGETS:
             answers, paid, signature = compare(
@@ -95,11 +100,38 @@ def sample(read: probe_scores.Read, draw: int) -> Row:
             "right": direct["correct"], "wrong": direct["wrong"], "cost": sum(costs[k]),
             "count": direct["n"], "checks": hash_value(evidence[k]),
         }
+    if capture is not None:
+        capture.update(results)
+        capture["requires_sharing"] = {
+            k: None if k in possible else action for k, action in results["60"].items()
+        }
     return summary
 
 
+def paired(read: probe_scores.Read, predictions: Row) -> Row:
+    cases = read("probe-inputs")["sources"][WIKI]
+    grades = read("probe-grades")[WIKI]
+    raw = read("allocation")
+    record, previous = allocation_study.run(read, prior=raw["receipts"])
+    check(record == raw, "Previous decisions changed")
+    arms = {
+        **predictions, "live": previous[allocation_study.PRIMARY],
+        "local": previous["own.60"], "expert": {q["id"]: q.get("expert") for q in cases},
+    }
+    old = probe_report.calls(read, WIKI, cases)
+    truth = {k: study.winner(v) for k, v in grades.items()}
+    return {
+        "direct": probe_scores.direct(cases, arms["requires_sharing"], truth),
+        "vs": {k: allocation_report.changes(arms["60"], arms[k])
+               for k in ("live", "local", "expert")},
+        "fallback": probe_report.fallback(cases, old, grades, arms),
+    }
+
+
 def replay(read: probe_scores.Read) -> Row:
-    reports = [sample(read, i) for i in range(-1, partition.DRAWS)]
-    return {"original": reports[0], "draws": len(reports),
+    predictions = {}
+    reports = [sample(read, -1, capture=predictions)]
+    reports.extend(sample(read, i) for i in range(partition.DRAWS))
+    return {"original": reports[0], "paired": paired(read, predictions), "draws": len(reports),
             "schedules": sum(len(v) * FOLDS for v in reports), "output": hash_value(reports),
             "cases": sum(r["count"] for g in reports for r in g.values())}

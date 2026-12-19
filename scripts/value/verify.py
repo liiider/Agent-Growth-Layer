@@ -41,6 +41,7 @@ from scripts.value import (
     partition,
     peer_trial,
     preference,
+    price_check,
     probe_report,
     procedure_inputs,
     procedure_scores,
@@ -400,6 +401,9 @@ class Checks:
     def schedules(self) -> Row:
         return schedule_replay.replay(self.read)
 
+    def prices(self) -> Row:
+        return price_check.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -463,7 +467,7 @@ GROUPS = (
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
-    "onboarding", "allocation", "partitions", "spending", "signals", "schedules",
+    "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
 )
 
 
