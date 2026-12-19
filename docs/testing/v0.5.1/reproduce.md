@@ -35,6 +35,9 @@ python -B -m scripts.value.verify
 | `procedures` | 从 400 条历史重建[比较步骤](procedure-plan.md)和每个对照的选择，复算同一问题的正确性和可避免的模型调用 |
 | `service` | 按[实际接手演练](service-plan.md)的每个请求核对岗位、字段、审批回执、耗时、直接选择、回退和来源撤回 |
 | `operations` | [四轮修改](operations.md)重建历史步骤、逐次选择和回退、漏证与反证、不同停用范围、支持记录和每个步骤的错误 |
+| `revisions`、`updates` | [维护成本](maintenance.md)对照逐次撤回、贡献者退出与新结果到达后的全部建议变化。检查四种实现的拟合与历史指纹 |
+| `growth`、`disputes` | 把同一批新结果用于后续 200 题，逐项检查原提案、原始字段与另行核实的历史证据、按影响决定的复核顺序 |
+| `contrast` | [两条相反案例](contrast.md)与最邻近案例、完整动作菜单和转人工选择的正反向配对、生成成本与新错误 |
 | `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
 **能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
@@ -202,6 +205,26 @@ Invoke-AglStudy verify @("--group","operations")
 ```
 
 `step_scores` 在计分前比较本次输入与已归档记录，忽略准备时长。它再用本机原文核实候选摘要，输出可与同分组的公开记录比较。复算时 `operation_audit` 和 `verify` 都使用仓库原始记录，不能用这两个命令给新模型生成的回答打分。[选择锁](operation-lock.json)覆盖接手题、候选、复核顺序和各个版本的选择。`outcome_study` 重跑时保留新的准备时间。原始特征、选择和审批序列均需一致。
+
+### 维护、冲突与接手结果
+
+前两个程序只需要公开的比较记录。第三个使用原始公开数据中的教学依据，另需前文两组英文输入。用它核对两份字段清单及复核人能确认的相对关系。只保存脱敏关系和判断摘要。第四条命令重算已归档记录的后续成效。
+
+```powershell
+Invoke-AglStudy revision_study @("--out","$base/revision")
+Invoke-AglStudy incremental @("--out","$base/incremental")
+Invoke-AglStudy fact_study @("--effect",$third,"--queue",$fourth,"--out","$base/fact-review")
+Invoke-AglStudy verify @("--group","revisions","updates","growth","disputes")
+```
+
+### 让新同事看到经过核实的两种相反情形
+
+使用已封存的 BGE 特征和 4B 归档作为对照。新运行包括 [3,744 次选择](contrast-plan.md)。原背景与不同背景分开处理。无答案题没有参与教学。运行器对模型给出的第一个字母计分。
+
+```powershell
+Invoke-AglStudy contrast_study @("--weights",$model,"--out","$base/contrast")
+Invoke-AglStudy verify @("--group","contrast")
+```
 
 ## 实测环境与限制
 
