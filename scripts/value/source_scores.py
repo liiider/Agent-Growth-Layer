@@ -22,11 +22,11 @@ def read(row: Row, arm: str, count: int, budget: int | None = None) -> tuple[int
     return hits, used, spent
 
 
-def _validate(row: Row) -> None:
+def _validate(row: Row, arms: tuple[str, ...]) -> None:
     n, gold, orders, sizes = (row[k] for k in ("n", "gold", "orders", "sizes"))
     check(type(n) is int and n > 0 and type(row["fold"]) is int and 0 <= row["fold"] < 5
           and 0 <= row["user_marks"] <= len(gold) and sorted(set(gold)) == gold
-          and bool(gold) and set(orders) == set(ARMS), "Incomplete task")
+          and bool(gold) and set(orders) == set(arms), "Incomplete task")
     check(all(len(a) == len(set(a)) == min(10, n) for a in orders.values()),
           "Repeated message")
     used = {i for a in orders.values() for i in a}
@@ -57,42 +57,43 @@ def _breakdowns(rows: list[Row], success: dict[str, list[bool]]) -> Row:
         ):
             state = result.setdefault(label, Counter())
             state["n"] += 1
-            for arm in ARMS:
+            for arm in success:
                 state[arm] += int(success[arm][i])
     return {k: dict(t) for k, t in result.items()}
 
 
-def summarize(rows: list[Row]) -> Row:
+def summarize(rows: list[Row], arms: tuple[str, ...] = tuple(ARMS)) -> Row:
+    target = arms[-1]
     check({r["fold"] for r in rows} == set(range(5)), "Incomplete folds")
     for row in rows:
-        _validate(row)
+        _validate(row, arms)
     totals: Row = {}
     hit: dict[str, dict[str, list[bool]]] = {}
-    for arm in ARMS:
+    for arm in arms:
         totals[arm], hit[arm] = {}, {}
         for key, count, budget in LIMITS:
             totals[arm][key], hit[arm][key] = _score(rows, arm, count, budget)
 
     def pair(key: str, other: str, baseline: str) -> Row:
-        outcomes = zip(hit[other][baseline], hit["T"][key], strict=True)
+        outcomes = zip(hit[other][baseline], hit[target][key], strict=True)
         changes = [int(y) - int(x) for x, y in outcomes]
         diffs = [sum(v for r, v in zip(rows, changes, strict=True) if r["fold"] == f)
                  for f in range(5)]
-        after, before = totals["T"][key], totals[other][baseline]
+        after, before = totals[target][key], totals[other][baseline]
         steady = sum(d >= 0 for d in diffs) >= 4 and after["recall"] >= before["recall"]
         passed = (100 * sum(diffs) >= 15 * len(rows) if key == "5" else
                   sum(diffs) >= 0 and 2 * after["bytes"] <= before["bytes"])
         return {"gain": changes.count(1), "loss": changes.count(-1),
                 "folds": diffs, "passed": steady and passed}
 
-    pairs = {k: pair("5", k, "5") for k in ARMS[:-1]}
-    budgets = {k: pair("half", k, "full") for k in ARMS[:-1]}
+    pairs = {k: pair("5", k, "5") for k in arms[:-1]}
+    budgets = {k: pair("half", k, "full") for k in arms[:-1]}
     return {
         "n": len(rows), "available": sum(r["n"] for r in rows),
         "marked": sum(len(r["gold"]) for r in rows),
         "users": sum(r["user_marks"] for r in rows),
         "arms": totals, "pairs": pairs, "budgets": budgets,
-        "groups": _breakdowns(rows, {k: hit[k]["5"] for k in ARMS}),
+        "groups": _breakdowns(rows, {k: hit[k]["5"] for k in arms}),
         "advantage": all(v["passed"] for v in pairs.values()),
         "lean": all(v["passed"] for v in budgets.values()),
     }

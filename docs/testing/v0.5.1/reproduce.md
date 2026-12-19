@@ -57,6 +57,7 @@ python -B -m scripts.value.verify
 | `windows` | [跨窗口交接](windows-plan.md)，逐折检查五个已退出的写入者、35 个新读者和 1,722 个实际请求的摘要 |
 | `ceiling` | [提升上限](ceiling-plan.md)在已测输入中逐题选取最有利的结果，单独求保持正确数的最低费用 |
 | `sources` | [原话定位](source-plan.md)，从原始发言的位置和字节数重算取材、训练折次与配对开销 |
+| `speaker` | [选择该向谁取证](source-choice-plan.md)，检查历史标签是否确实产生了差异，按原件重算查询结果 |
 | `routes` | [从未见过的问法](routes-plan.md)，重新切分、学习每棵树、核对实际打开的正文和每笔决定、分摊训练费 |
 | `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
@@ -117,11 +118,14 @@ $fourth = Get-AglRun "$base/queue_study"
 $dates = Get-AglRun "$base/time_study"
 Invoke-AglStudy gaps @("--out","$base/gaps")
 Invoke-AglStudy source_study @("--out","$base/source_study")
+Invoke-AglStudy source_choice @("--out","$base/source_choice")
 ```
 
 `gaps` 只重用本报告中封存的数值和缺证标记，无需训练库。其它步骤需要上面的原始数据或各步骤指定的依赖。
 
 `source_study` 只打开指定的 LongMemEval-S 文件。用原折次与依赖重训时，比对 `source-turns.json` 的 `rows`、`meta` 和 `models` 中的 `artifact`。计时不参与重跑一致性核对。按时间、单个空格、角色、冒号、单个空格、原话和两个 LF 计算一条发言的 UTF-8 字节数。话语保留原有换行。相同输入也逐次计费。
+
+`source_choice` 只需原始 LongMemEval-S 文件和既有 `source-turns.json`。比对 `source-choice.json` 的 `routes` 以及 `fits` 里的模型摘要和历史摘要。离线命令 `verify --group speaker` 不依赖训练包或原文，使用已记录的选择。
 
 五个输入目录分别包含独立的问题资料文件和判卷文件。输入文件中的候选片段按问题截取。原始语料、标注或排序发生变化会导致校验失败。对于本轮短答，生成端先逐题落盘，在关闭对应的模型进程以后才加载判卷文件。这里只是评测程序的数据分离，没有操作系统级答案隔离。
 

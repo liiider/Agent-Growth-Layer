@@ -71,6 +71,7 @@ from scripts.value import (
     service_scoring,
     signals,
     single,
+    source_choice,
     source_study,
     sparse,
     spending_study,
@@ -519,6 +520,11 @@ class Checks:
         bundle = self.read("source-turns")
         return require_result(bundle, source_study.replay(bundle, prior))
 
+    def speaker(self) -> Row:
+        self.sources()
+        bundle = self.read("source-choice")
+        return require_result(bundle, source_choice.replay(bundle, self.read("source-turns")))
+
     def ceiling(self) -> Row:
         self.windows()
         self.bridge()
@@ -584,7 +590,7 @@ GROUPS = (
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
     "execution", "visibility", "qualification", "withdrawal", "work", "daily",
     "positive", "context", "projection", "routes", "cacheplans", "datecontext", "votes", "bridge",
-    "windows", "ceiling", "sources",
+    "windows", "ceiling", "sources", "speaker",
 )
 
 
