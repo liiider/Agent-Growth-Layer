@@ -38,6 +38,7 @@ from scripts.value import (
     onboard_report,
     operation_audit,
     panel_report,
+    partition,
     peer_trial,
     preference,
     probe_report,
@@ -384,6 +385,9 @@ class Checks:
     def allocation(self) -> Row:
         return allocation_report.replay(self.read)
 
+    def partitions(self) -> Row:
+        return partition.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -447,7 +451,7 @@ GROUPS = (
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
-    "onboarding", "allocation",
+    "onboarding", "allocation", "partitions",
 )
 
 
