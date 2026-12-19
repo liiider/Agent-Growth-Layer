@@ -23,6 +23,7 @@ from scripts.value import (
     effect,
     effect_study,
     efficiency,
+    execution_score,
     fact_baseline,
     fact_study,
     field_replay,
@@ -404,6 +405,10 @@ class Checks:
     def prices(self) -> Row:
         return price_check.replay(self.read)
 
+    def execution(self) -> Row:
+        data = self.read("execution")
+        return require_result(data, execution_score.replay(data, self.read))
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -468,6 +473,7 @@ GROUPS = (
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
+    "execution",
 )
 
 
