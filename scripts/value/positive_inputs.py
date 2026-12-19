@@ -8,7 +8,6 @@ from time import perf_counter_ns
 from typing import Any
 
 from benchmark.datasets import batches, verify
-from benchmark.memory_arm import LocalMemory
 from benchmark.protocol import check, hash_value
 from scripts.value import answer_scoring, answer_sources, context_sources
 from scripts.value import positive as p
@@ -16,6 +15,7 @@ from scripts.value.compare_passages import extract
 from scripts.value.decisions import Row, prompt_hash
 from scripts.value.encoder import encoder
 from scripts.value.evidence import FOLDS, crossfit
+from scripts.value.memory import AuthenticatedMemory
 from scripts.value.procedure_inputs import WIKI
 from scripts.value.robust_study import RESULTS, save
 from scripts.value.semantic import BGE
@@ -149,7 +149,7 @@ def main() -> None:
     refs = {answer_sources.identity(WIKI, k): v
             for k, v in answer_sources._answers(WIKI, args.root).items()}
     with encoder(args.runtime, args.bge, folder, BGE) as client:
-        memory = LocalMemory(folder, client)
+        memory = AuthenticatedMemory(folder, client)
         try:
             rows, folds, prompts = run(memory.engine, cases, visible, refs)
         finally:

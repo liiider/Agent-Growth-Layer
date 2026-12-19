@@ -128,9 +128,8 @@ def score(evidence: Row) -> Row:
 def collect(runtime: Path, weights: Path, out: Path) -> Row:
     from importlib.metadata import version
 
-    from benchmark.memory_arm import LocalMemory
     from scripts.value.encoder import encoder, features
-    from scripts.value.memory import lookup
+    from scripts.value.memory import AuthenticatedMemory, lookup
 
     folder = out / uuid4().hex
     folder.mkdir(parents=True)
@@ -139,7 +138,7 @@ def collect(runtime: Path, weights: Path, out: Path) -> Row:
     packages = {key: version(key) for key in ("mem0ai", "qdrant-client")}
     check(packages == {"mem0ai": "1.0.11", "qdrant-client": "1.20.1"}, "Unexpected store")
     with encoder(runtime, weights, folder, BGE) as client:
-        store = LocalMemory(folder, client)
+        store = AuthenticatedMemory(folder, client)
         try:
             shared = lookup(cases, store)
         finally:

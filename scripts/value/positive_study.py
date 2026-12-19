@@ -12,6 +12,7 @@ from scripts.value import answers, context_sources, folds
 from scripts.value import positive as p
 from scripts.value.decisions import Row, prompt_hash
 from scripts.value.evidence import FOLDS, crossfit
+from scripts.value.models import Prompt
 from scripts.value.positive_inputs import META, WIKI, winner
 from scripts.value.robust_study import RESULTS, save
 from scripts.value.strong import MODEL, recipient
@@ -167,6 +168,14 @@ def replay(bundle: Row, plan: Row, ranking: Row, index: Row) -> Row:
     }
 
 
+def wire(messages: Prompt) -> Prompt:
+    # Artifact keys are sorted. The frozen Recorder hashes the actual insertion order.
+    check([m.get("role") for m in messages] == ["system", "user"] and all(
+        set(m) == {"role", "content"} and isinstance(m["content"], str) for m in messages
+    ), "Invalid comparison prompt")
+    return [{"role": m["role"], "content": m["content"]} for m in messages]
+
+
 def run(runtime: Path, weights: Path, folder: Path, inputs: Path) -> None:
     plan = json.loads((inputs / "positive-inputs.json").read_bytes())
     prompts = answers.verified(inputs / "prompts.json", plan["prompts"])
@@ -177,7 +186,7 @@ def run(runtime: Path, weights: Path, folder: Path, inputs: Path) -> None:
         recorder = Recorder(client, stream)
         for i, row in enumerate(plan["rows"], 1):
             for arm in p.order(row["id"]):
-                prompt = prompts[row["id"]][arm]
+                prompt = wire(prompts[row["id"]][arm])
                 check(prompt_hash(prompt) == row["prompts"][arm], "Changed reader input")
                 recorder(prompt, p.CODES)
             if i % 50 == 0:

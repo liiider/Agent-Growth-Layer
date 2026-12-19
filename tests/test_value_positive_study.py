@@ -50,3 +50,18 @@ def test_breakthrough_is_predefined_for_all_rows_and_across_folds():
     assert not evaluate.compare(ids, [rows] * 100, "A", "G")["passed"]
     assert not evaluate.compare(ids[:5], [rows] * 5, "M", "G")["passed"]
     assert result["gained"] == 100 and result["lost"] == 0
+
+
+def test_reopen_sorted_prompt_artifact_in_original_recorder_order():
+    import json
+
+    from benchmark.protocol import canonical
+    from scripts.value.decisions import prompt_hash
+
+    original = p.prompt({"signs": {"start": "lt"}}, "Which is older?", ["一", "二"], [])
+    stored = json.loads(canonical(original))
+    assert prompt_hash(stored) != prompt_hash(original)
+    assert prompt_hash(evaluate.wire(stored)) == prompt_hash(original)
+    stored[0]["unapproved"] = "changed"
+    with pytest.raises(ValueError):
+        evaluate.wire(stored)

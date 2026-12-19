@@ -2,14 +2,18 @@
 
 import argparse
 import json
+import os
+import re
 import time
+from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
 from typing import Protocol
 from uuid import uuid4
 
+import httpx
+
 from benchmark.local_models import fingerprint
-from benchmark.memory_arm import LocalMemory
 from benchmark.protocol import canonical, check, hash_value, normalized
 from scripts.value.decisions import BANK, Row, archived, public
 from scripts.value.loopback import session
@@ -18,6 +22,46 @@ from scripts.value.loopback import session
 class Store(Protocol):
     def add(self, scope: str, correction: str, /) -> None: ...
     def search(self, scope: str, question: str, /) -> str: ...
+
+
+class AuthenticatedMemory:
+    """Keep the public adapter's storage and queries, with the session key on both clients."""
+
+    def __init__(self, folder: Path, embedding: httpx.Client) -> None:
+        base = str(embedding.base_url).rstrip("/")
+        header = embedding.headers.get("Authorization", "")
+        check(bool(re.fullmatch(r"http://127\.0\.0\.1:[1-9]\d{0,4}", base)
+                   and re.fullmatch(r"Bearer [A-Za-z0-9_-]{43}", header)),
+              "Expected authenticated loopback encoder")
+        os.environ["MEM0_TELEMETRY"] = "False"
+        os.environ["MEM0_DIR"] = str(folder.absolute())
+        os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+        memory = import_module("mem0").Memory
+        dims = len(embedding.post("/v1/embeddings", json={
+            "model": "local", "input": ["dimensions"], "encoding_format": "float",
+        }).raise_for_status().json()["data"][0]["embedding"])
+        local = {"openai_base_url": base + "/v1", "model": "local",
+                 "api_key": header.removeprefix("Bearer ")}
+        self.engine = memory.from_config({
+            "vector_store": {"provider": "qdrant", "config": {
+                "path": str(folder / "vectors"), "embedding_model_dims": dims, "on_disk": True,
+            }},
+            "embedder": {"provider": "openai", "config": local.copy()},
+            "llm": {"provider": "openai", "config": local.copy()},
+            "history_db_path": str(folder / "history.db"),
+        })
+
+    def add(self, scope: str, correction: str) -> None:
+        written = self.engine.add(correction, user_id=scope, infer=False)
+        check(len(written["results"]) == 1, "Expected one raw Mem0 write")
+
+    def search(self, scope: str, question: str) -> str:
+        response = self.engine.search(question, user_id=scope, limit=1, rerank=False)
+        hits = response["results"]
+        return hits[0]["memory"] if hits else ""
+
+    def close(self) -> None:
+        self.engine.vector_store.client.close()
 
 
 def runtime(root: Path, name: str) -> tuple[Path, Path]:
@@ -121,7 +165,7 @@ def main() -> None:
     packages = {pkg: version(pkg) for pkg in ("mem0ai", "qdrant-client")}
     check(packages == {"mem0ai": "1.0.11", "qdrant-client": "1.20.1"}, "Mem0 versions")
     with session(binary, weights, folder / "embedding.log", embed=True) as client:
-        engine = LocalMemory(folder, client)
+        engine = AuthenticatedMemory(folder, client)
         try:
             data = lookup(cases, engine)
         finally:
