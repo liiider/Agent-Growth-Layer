@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from benchmark.measure import Recorder
@@ -109,6 +110,7 @@ def validate(plan: Row, graded: Row, groups: list[int], keys: list[str]) -> None
         i = q["index"]
         check(0 <= i < len(keys) and keys[i] == q["id"] and groups[i] == q["fold"]
               and q["role"] in {"direct", "linked"}
+              and all(re.fullmatch(r"[a-f0-9]{64}", q["prompts"][k]) for k in "FM")
               and bool(set(q["signs"].values()) & {"lt", "gt"})
               and set(q["times"]) == set(q["picks"]) == set(p.SHORTCUTS)
               and min(q["search_us"], q["extract_us"], *q["times"].values()) >= 0,
@@ -116,11 +118,7 @@ def validate(plan: Row, graded: Row, groups: list[int], keys: list[str]) -> None
         scored = graded[q["id"]]
         right = []
         for side, data in scored["marks"].items():
-            metric.verify({
-                **data, "input_tokens": 1, "output_tokens": 1, "passages": 0,
-                "prompt_sha256": q["prompts"]["M"], "arm": "M", "finish": "stop",
-                "elapsed_us": 1,
-            }, with_clips=False)
+            metric.verify_grade(data)
             if side in p.SIDES:
                 check(data["prediction_sha256"] == q["options"][p.SIDES.index(side)],
                       "Option mismatch")

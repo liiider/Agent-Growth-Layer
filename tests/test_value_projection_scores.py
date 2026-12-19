@@ -63,3 +63,31 @@ def test_reader_reuses_only_the_preassigned_slice_and_checks_every_prompt():
     tasks[1]["question"] = "Different?"
     with pytest.raises(ValueError):
         projection_run.grade(tasks, plan, calls, truth)
+
+
+def test_how_many_recipient_options_are_new_to_the_history():
+    """Title hashes identify normalized options, not every mention or entity alias."""
+    import json
+    from collections import Counter
+
+    from scripts.value.evidence import crossfit
+    from scripts.value.robust_study import RESULTS
+
+    cases = json.loads((RESULTS / "projection-inputs.json").read_bytes())["rows"]
+    trials = json.loads((RESULTS / "routes.json").read_bytes())["trials"]
+    counts = {}
+    for name, batch in trials.items():
+        groups = batch["folds"]
+        shared = Counter()
+        for current, held in zip(cases, groups, strict=True):
+            first, history, _, _ = crossfit(held)
+            folds = (first,) if name == "single" else history
+            prior = [r for r, group in zip(cases, groups, strict=True) if group in folds]
+            old = {opt for r in prior for opt in r["options"]}
+            workflow = [r for r in prior if r["workflow"] == current["workflow"]]
+            if name == "unseen":
+                assert not workflow
+            assert all(set(current["options"]).isdisjoint(r["options"]) for r in workflow)
+            shared[len(old.intersection(current["options"]))] += 1
+        counts[name] = [shared[i] for i in range(3)]
+    assert counts == {"ordinary": [346, 5, 2], "unseen": [348, 4, 1], "single": [352, 1, 0]}

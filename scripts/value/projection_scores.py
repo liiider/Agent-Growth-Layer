@@ -33,10 +33,7 @@ def validate(plan: Row, grades: Row, keys: list[str], groups: list[int]) -> None
         actual = []
         for k, side in enumerate(("left", "right", "neither")):
             mark = target["marks"][side]
-            metrics.verify({
-                **mark, "arm": "B", "elapsed_us": 1, "output_tokens": 1, "input_tokens": 1,
-                "prompt_sha256": plan["prompts"][q["id"]], "finish": "stop", "passages": 0,
-            }, with_clips=False)
+            metrics.verify_grade(mark)
             if side == "neither":
                 check(mark["abstained"], "Invalid unknown label")
             else:
