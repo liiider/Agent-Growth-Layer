@@ -46,6 +46,7 @@ from scripts.value import (
     probe_report,
     procedure_inputs,
     procedure_scores,
+    qualification,
     queue_answers,
     queue_study,
     reading_diagnostics,
@@ -413,6 +414,9 @@ class Checks:
     def visibility(self) -> Row:
         return visibility.replay(self.read)
 
+    def qualification(self) -> Row:
+        return qualification.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -477,7 +481,7 @@ GROUPS = (
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
-    "execution", "visibility",
+    "execution", "visibility", "qualification",
 )
 
 

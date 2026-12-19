@@ -88,7 +88,7 @@ def _check(book: StandardBook, case: str, rules: Row) -> str:
     return result.reason
 
 
-def publish(path: Path, key: str, rules: Row) -> Active:
+def publish(path: Path, key: str, rules: Row, *, role_exams: bool = False) -> Active:
     start = perf_counter_ns()
     book = open_book(path, key)
     sources = []
@@ -98,7 +98,8 @@ def publish(path: Path, key: str, rules: Row) -> Active:
             contributor="sim_" + row["worker"], field=rules["code"], value=row["sign"],
             observed=outcome, correction=outcome, event_id=row["source"], evidence=row["source"],
         ))
-    draft = book.propose(event_id="draft-" + key, cognition_ids=sources, roles=rules["roles"])
+    draft = book.propose(event_id="draft-" + key, cognition_ids=sources, roles=rules["roles"],
+                         require_role_exams=role_exams)
     exam = book.examine(draft, event_id="exam-" + key, cases=rules["tests"])
     check(exam["passed"] and exam["new_status"] == "needs_review", "Unqualified procedure")
     review = book.approve(
