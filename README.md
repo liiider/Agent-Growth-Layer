@@ -15,12 +15,15 @@ an independent owner can check the evidence and the next authorized worker can
 use the reviewed correction. A purchase without redemption keeps its own procedure.
 Withdrawal stops new suggestions and preserves the original receipt.
 
-Try both [local simulations](docs/team-standards.md) after installing the package.
-Each uses a new database and fictional identities.
+Try the [local simulations](docs/team-standards.md) after installing the package.
+The first two use new SQLite databases. The third plans seven reviews for two
+roles, checks an exception and identifies the previous suggestion to revisit.
+All identities are fictional.
 
 ```powershell
 python examples/team_standard.py ("data/standard-" + [guid]::NewGuid().ToString("N") + ".db")
 python examples/reviewed_sources.py ("data/sources-" + [guid]::NewGuid().ToString("N") + ".db")
+python -m examples.comparison_reviews
 ```
 
 These opt-in Python APIs depend on a trusted host for identity, permissions, evidence

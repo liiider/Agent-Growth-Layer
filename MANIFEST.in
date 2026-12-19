@@ -3,3 +3,4 @@ prune tests
 include examples/embedded_growth.py
 include examples/team_standard.py
 include examples/reviewed_sources.py
+include examples/comparison_reviews.py

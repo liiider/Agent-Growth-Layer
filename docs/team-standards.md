@@ -1,14 +1,15 @@
 # 在本机演练换人、改规则和补证据
 
-这两个例子只使用 Python 基础包和独立 SQLite 文件。所有人物、授权和审核结果均为模拟数据，不执行退款、发信或修改业务系统。首次安装和打开数据库前请阅读[升级说明](quickstart.md#upgrading-an-existing-database)。请在可信项目的新环境运行。
+这三个例子只使用 Python 基础包。前两个分别写入独立 SQLite 文件，第三个在内存中计算。所有人物、授权和审核结果均为模拟数据，不执行退款、发信或修改业务系统。首次安装和打开数据库前请阅读[升级说明](quickstart.md#upgrading-an-existing-database)。请在可信项目的新环境运行。
 
 ```powershell
 python -m pip install .
 python examples/team_standard.py ("data/standard-" + [guid]::NewGuid().ToString("N") + ".db")
 python examples/reviewed_sources.py ("data/sources-" + [guid]::NewGuid().ToString("N") + ".db")
+python -m examples.comparison_reviews
 ```
 
-两个程序都拒绝使用已有文件。可查看[完整岗位示例](../examples/team_standard.py)和[完整补证示例](../examples/reviewed_sources.py)。安装后的 `agent_growth` 无需模型服务、网络或排序训练库。示例脚本在仓库和源码发行包内。
+前两个程序都拒绝使用已有文件。可查看[完整岗位示例](../examples/team_standard.py)、[完整补证示例](../examples/reviewed_sources.py)和[教学与考试示例](../examples/comparison_reviews.py)。安装后的 `agent_growth` 无需模型服务、网络或排序训练库。示例脚本在仓库和源码发行包内。
 
 ## 1. 一笔退款，两个岗位
 
@@ -156,6 +157,40 @@ assert plan.preview(**scope, signs={"due": "eq"}) is None
 [本地计算](../sdk/python/agent_growth/comparisons.py)在最多 16 个字段中尝试取较小或较大。每种做法只在该字段已知且不相等时计数。至少有 3 项、左右都当过正确选择且没有反例，才进入候选。相同任务不重复计数。取支持数最高的一组做法。并列时，任何一种无法比较或有分歧，试算都不返回建议。如果两个选项从来都保持相对次序，就没有证据区分它们。
 
 `plan` 是离线提案，不能充当授权。保留 `history_sha256`、来源凭据和提案内容。另用每个岗位的独立任务检验方向、例外和缺证。可以像[隔离演练](../scripts/value/service_book.py)那样，把有唯一解释的步骤按版本绑定到一个事实字段，以 `lt` 和 `gt` 为两种状态，经前述标准表的考试和审核后交接。任何来源被撤回后停用依赖它的版本、重新计算提案。具体收益和覆盖率见[比较步骤实验](testing/v0.5.1/procedures.md)。
+
+## 5. 预算只够问七次，如何留下独立的岗位考题
+
+[仓库与调度示例](../examples/comparison_reviews.py)中，两个岗位都要按同样口径安排出库先后。调度岗只有两份可比记录。如果拿来教系统，就没有材料考核该岗位。系统从仓库岗中找出可区分“较早承诺交付”和“较早入库”的三笔旧单。两岗各留两条用于独立考试。所有案例只作模拟。宿主必须先确认两岗确实共用这条标准，且有权在此范围内复用材料。
+
+```python
+from agent_growth.comparison_review import schedule_comparisons
+
+schedule = schedule_comparisons(rows, limit=7)
+teaching = [q.answer(verified[q.run_id]) for q in schedule.teaching]
+questions = schedule.exams(rows, teaching)
+exam = [q.answer(verified[q.run_id]) for q in questions]
+findings = schedule.assess(rows, teaching, exam, known=other_verified)
+```
+
+- `rows` 每条提供 `workflow`、`revision`、`role`、`run_id`、`signs`。后者是上节的大小关系。不得附上结果。宿主先限定单个可信项目范围，每项任务编号在整批唯一。同一流程只用一个版本，最多 16 个比较字段、32 个岗位。
+- `limit` 是教学加考试的总询问上限。`reserved` 是计划数。每个候选流程的三笔教学案例必须有望区分字段和方向，还要留出独立考题。按历史可比任务数与新增询问数之比优先安排，每个拟考岗位两条。每次选用的三个例子可以来自不同岗位。字段关系和岗位完全相同的案例，只用其中最多三个作教学候选。每个流程最多枚举 32 条候选的三项组合，触及截取时列入 `restricted_workflows`。未入选的任务仍可参加考试。大批量时须另测代表性和延迟。
+- `verified` 表示宿主经独立证据核实的选择。在生产里按实际需要分两次取得。只有一项做法能解释教学记录时才出考题。先核实来源和权限再提交结果。每道题绑定批次，考试还绑定这个流程的教学结果。少一笔、重复提交、材料变化、错用其他批次或旧答案都会报错。重排相同输入不会改变分配。
+- `other_verified` 是其它已核实的记录，每项包含同批次的 `run_id` 和 `winner`，没有则传空列表。宿主需主动提供全部已知反例。对已形成唯一提案的流程，任何已知的相反结论都会使整条流程的 `roles` 为空，`conflicts` 列出相关任务。字段缺失时无法用该项确认方向。没有核验的投诉应由负责人另行调查。旧单被撤回或权限变化时停用对应版本，再以当前获准的材料重算。
+- `findings` 只提供离线候选。例子中 `requested=7`、`roles=["dispatch", "warehouse"]`。第三方证据推翻一条选择后，`after_conflict=[]`，建议复查 `new-1`。这些记录无法证明相对大小本身是否读对、上报人是否有权或每个例外都有人报告。实际采用前，仍要补做缺证、例外和权限检查并走第 1 节的考试、独立人审与发布程序。
+
+### 撤回前后，哪些任务需要查证
+
+```python
+from agent_growth.comparisons import index_comparisons
+
+index = index_comparisons(received_cases)
+report = index.compare(before=previous_proposal, after=None)
+affected = [(c.run_id, c.role, c.before, c.after) for c in report.changes]
+```
+
+`received_cases` 使用相同五个字段，只限一个工作流、一个版本，包含曾经没有收到建议的案例。比较两个同口径提案时也可以传入 `after=new_proposal`。同样的大小关系只试算一次，再还原所有任务的差异。必须核对索引的完整性与访问许可。只要口径、输入读取或授权范围发生变化，这份索引就不能代表新状态。
+
+这里计算的是同一输入下的建议变化。来源撤销时，所有依赖版本仍需处置，即使这张差异清单为空。不要据此自动恢复建议或重做订单。详见[教学与考试的实测](testing/v0.5.1/review-cost.md)和[维护与异议](testing/v0.5.1/maintenance.md)。
 
 ## 接入限制
 
