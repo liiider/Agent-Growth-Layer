@@ -6,7 +6,7 @@ from typing import Any
 
 from server.core.errors import ConflictError
 from server.core.skill_policy import has_passing_exam
-from server.core.standards import evaluate_cases
+from server.core.standards import checked_cases
 from server.models.skill import SkillRead
 from server.models.standard import (
     Approval,
@@ -16,11 +16,11 @@ from server.models.standard import (
     Proposal,
     Request,
     Scope,
-    ValidationCase,
 )
 from server.storage.events import digest, scope_of
 from server.storage.skills import load_skill
 from server.storage.sources import eligible_sources
+from server.storage.standard_withdrawals import require_available
 
 
 def receipt(db: sqlite3.Connection, scope: Scope, request: Request) -> Decision | None:
@@ -74,7 +74,9 @@ def contributions(db: sqlite3.Connection, scope: Scope, ids: list[str]) -> tuple
     rows = eligible_sources(db, ids, scope.key)
     if set(rows) != set(ids):
         raise ConflictError("Standard sources are no longer available.")
-    return tuple(read_example(db, scope, k, rows[k]) for k in ids)
+    items = tuple(read_example(db, scope, k, rows[k]) for k in ids)
+    require_available(db, scope, [r.evidence for r in items])
+    return items
 
 
 def verify_sources(db: sqlite3.Connection, scope: Scope, draft: Proposal) -> SkillRead:
@@ -98,18 +100,10 @@ def verify_exam(db: sqlite3.Connection, draft: Proposal, skill: SkillRead, exam_
     ).fetchone()
     try:
         cases = json.loads(stored["cases"])
-        checks = [
-            ValidationCase(
-                value=row["context"]["value"], expected=draft.action(row["context"]["value"]),
-                role=row["context"].get("role"), evidence=row["execution_id"],
-            )
-            for row in cases
-        ]
-        rebuilt = [c.model_dump() for c in evaluate_cases(draft, checks)]
     except (TypeError, KeyError, ValueError) as exc:
         raise ConflictError("Incomplete standard exam evidence.") from exc
-    if cases != rebuilt or exam.evidence_refs != ["sha256:" + digest(c) for c in rebuilt]:
-        raise ConflictError("Stored evidence differs from the tested standard.")
+    checks = checked_cases(draft, cases, exam.evidence_refs)
+    require_available(db, draft.scope, [r.evidence for r in checks])
 
 
 def approved(

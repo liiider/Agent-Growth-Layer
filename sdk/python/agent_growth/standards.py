@@ -19,6 +19,8 @@ from server.models.standard import (
     Code,
     Contribution,
     Decision,
+    EvidenceImpact,
+    EvidenceKey,
     FactRequirement,
     HistoryQuery,
     Proposal,
@@ -29,12 +31,17 @@ from server.models.standard import (
     RevisionKey,
     Scope,
     ValidationCase,
+    Withdrawal,
+    WithdrawalRecord,
 )
 from server.models.tracking import Identifier
-from server.storage import standard_proof, standards
+from server.storage import standard_proof, standard_withdrawals, standards
 from server.storage.sqlite import busy_timeout, connect
 
-__all__ = ["ChangeSet", "Decision", "FactRequirement", "Proposal", "ReceiptPage", "StandardBook"]
+__all__ = [
+    "ChangeSet", "Decision", "EvidenceImpact", "FactRequirement", "Proposal", "ReceiptPage",
+    "StandardBook", "WithdrawalRecord",
+]
 
 
 class _LocalEngine(Protocol):
@@ -57,6 +64,7 @@ class StandardBook:
     def __post_init__(self) -> None:
         with self._open(write=True) as db:
             standards.initialize(db)
+            standard_withdrawals.initialize(db)
 
     @contextmanager
     def _open(self, *, write: bool = False) -> Iterator[Connection]:
@@ -85,6 +93,8 @@ class StandardBook:
         return self._save(event_id, row)
 
     def _save(self, event_id: str, row: Contribution) -> str:
+        with self._open() as db:
+            standard_withdrawals.require_available(db, self.scope, [row.evidence])
         result = self.engine.learn(
             **self.scope.model_dump(), event_id=event_id, risk_level="medium",
             user_input=f"{row.field}={row.value}", agent_output=row.observed,
@@ -138,9 +148,11 @@ class StandardBook:
         self, draft: Proposal, *, event_id: str, cases: list[dict[str, Any]],
     ) -> dict[str, Any]:
         """Evaluate all branches, including absent evidence, before review."""
+        tests = TypeAdapter(list[ValidationCase]).validate_python(cases)
         with self._open() as db:
             standard_proof.verify_sources(db, self.scope, draft)
-        checks = evaluate_cases(draft, TypeAdapter(list[ValidationCase]).validate_python(cases))
+            standard_withdrawals.require_available(db, self.scope, [r.evidence for r in tests])
+        checks = evaluate_cases(draft, tests)
         return self.engine.run_exam(
             draft.skill_id, event_id=event_id, skill_version=draft.version,
             case_version=draft.revision, evaluator="checks", require_human_review=True,
@@ -202,6 +214,27 @@ class StandardBook:
             RevisionKey.model_validate({"revision": expected_revision}, strict=True)
         with self._open(write=True) as db:
             return standards.record_many(db, self.scope, jobs, expected_revision=expected_revision)
+
+    def withdraw_evidence(
+        self, evidence: str, *, event_id: str, reviewer: str, reason: str,
+    ) -> WithdrawalRecord:
+        """Owner only. Permanently reject an execution ID in this workflow, including exams.
+
+        Authenticate the reviewer and verify revocation in the host first. This also
+        covers references not yet published. Use fresh evidence for any replacement.
+        """
+        event = Withdrawal.model_validate({
+            "event_id": event_id, "evidence": evidence, "reviewer": reviewer, "reason": reason,
+        }, strict=True)
+        with self._open(write=True) as db:
+            return standard_withdrawals.withdraw(db, self.scope, event)
+
+    def evidence_impact(self, evidence: str) -> EvidenceImpact:
+        """Owner audit of published uses in this scope. Latest does not mean currently valid."""
+        key = EvidenceKey.model_validate({"evidence": evidence}, strict=True)
+        with self._open() as db:
+            db.execute("BEGIN")
+            return standard_withdrawals.impact(db, self.scope, key.evidence)
 
     def trace(self, run_id: str) -> dict[str, Any]:
         """Local owner audit. A historical receipt does not authorize execution."""

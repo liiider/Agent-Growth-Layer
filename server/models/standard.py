@@ -4,7 +4,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from server.models.tracking import Identifier
+from server.models.tracking import EventRequest, Identifier
 from server.storage.events import digest
 
 Code = Annotated[str, StringConstraints(strict=True, pattern=r"^[a-z][a-z0-9_-]{0,63}$")]
@@ -193,3 +193,35 @@ class HistoricalDecision(Decision):
 class ReceiptPage(Record):
     items: tuple[HistoricalDecision, ...]
     next_after: Identifier | None
+
+
+class EvidenceKey(Record):
+    evidence: Identifier
+
+
+class Withdrawal(EventRequest, EvidenceKey):
+    reviewer: Code
+    reason: Code
+
+    @model_validator(mode="after")
+    def require_event(self) -> Self:
+        if self.event_id is None:
+            raise ValueError("An owner withdrawal needs an explicit event ID.")
+        return self
+
+
+class WithdrawalRecord(Withdrawal):
+    created_at: str
+
+
+class EvidenceUse(RevisionKey):
+    skill_id: Identifier
+    exam_id: Identifier
+    kind: Literal["teaching", "exam"]
+    role: Code | None
+    latest: bool
+
+
+class EvidenceImpact(EvidenceKey):
+    withdrawal: WithdrawalRecord | None
+    uses: tuple[EvidenceUse, ...]

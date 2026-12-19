@@ -1,7 +1,11 @@
 """A standard never executes tools or substitutes for the host's permission checks."""
 
+from typing import Any
+
+from server.core.errors import ConflictError
 from server.models.exam import ExamCase
 from server.models.standard import Decision, Proposal, Request, ValidationCase
+from server.storage.events import digest
 
 
 def evaluate_cases(draft: Proposal, tests: list[ValidationCase]) -> list[ExamCase]:
@@ -27,6 +31,24 @@ def evaluate_cases(draft: Proposal, tests: list[ValidationCase]) -> list[ExamCas
         )
         for row in tests
     ]
+
+
+def checked_cases(draft: Proposal, cases: Any, refs: list[str]) -> list[ValidationCase]:
+    """Recover only an intact exam of this exact decision table, including past releases."""
+    try:
+        checks = [
+            ValidationCase(
+                value=row["context"]["value"], expected=draft.action(row["context"]["value"]),
+                role=row["context"].get("role"), evidence=row["execution_id"],
+            )
+            for row in cases
+        ]
+        rebuilt = [c.model_dump() for c in evaluate_cases(draft, checks)]
+    except (AttributeError, TypeError, KeyError, ValueError) as exc:
+        raise ConflictError("Incomplete standard exam evidence.") from exc
+    if cases != rebuilt or refs != ["sha256:" + digest(c) for c in rebuilt]:
+        raise ConflictError("Stored evidence differs from the tested standard.")
+    return checks
 
 
 def _output(action: str | None) -> str:

@@ -20,12 +20,16 @@ def collect(db: sqlite3.Connection, active: Proposal) -> ChangeSet:
            ORDER BY c.rowid""", (*scope.key, revision),
     )]
     rows = eligible_sources(db, ids, scope.key)
+    withdrawn = {r[0] for r in db.execute(
+        """SELECT evidence FROM standard_withdrawals
+           WHERE agent_id=? AND domain=? AND intent=?""", scope.key,
+    )}
     groups: dict[tuple[str, str], list[Example]] = defaultdict(list)
     for key in ids:
         if key not in rows:
             continue
         item = read_example(db, scope, key, rows[key])
-        if not item.origin or item.origin.revision != revision:
+        if item.evidence in withdrawn or not item.origin or item.origin.revision != revision:
             continue
         if item.field != active.field or item.observed != active.action(item.value):
             raise ConflictError("Feedback does not describe the active recommendation.")
