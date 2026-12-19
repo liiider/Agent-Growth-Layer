@@ -1,5 +1,12 @@
 # Documentation
 
+## V0.5.1 value study
+
+- [Results and decision](testing/v0.5.1/README.md) compares task accuracy, input tokens and elapsed time on public data.
+- [Why AGL](why-agl.md) and [enterprise context](context-platform.md) cover the proposed role of verified outcomes alongside existing tools.
+- [Local examples](team-standards.md) use simulated workers and approvals.
+- [Reproduction](testing/v0.5.1/reproduce.md) separates offline checks from full local reruns.
+
 ## V0.5 developer preview
 
 - [试用指南](developer-preview.md) covers CLI, offline Python, project-local skills, MCP and rollback.

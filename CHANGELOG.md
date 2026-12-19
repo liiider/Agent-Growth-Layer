@@ -2,6 +2,8 @@
 
 ## 0.5.1 developer preview
 
+- Added a local [context handover prototype](docs/context-platform.md). A trusted host supplies identity and grants. A recipient rebuilds the applicable context from versioned sources.
+- Added [positive comparisons](docs/testing/v0.5.1/README.md) with a local Mem0 configuration, retained SAG2 rankings, direct lookups and cached operations. The experimental readers and training code stay out of the installed SDK.
 - Added owner lookup and withdrawal of an execution reference used in teaching or assessment. The embedded standard checks both kinds before use. Hosts must retire older clients and handle other workflows and external copies separately.
 - Added [reviewed handovers](docs/team-standards.md) to the embedded Python SDK. Owners can examine a small decision table, approve and replace a version, group later corrections and withdraw a standard while keeping past receipts.
 - Added batched decisions, strict role and action checks, and conflict detection for late or repeated reports. A host can collect missing references, recheck source permissions and preview an evidence budget on separate calibration data.

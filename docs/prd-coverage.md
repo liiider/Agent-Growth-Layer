@@ -1,6 +1,14 @@
 # PRD Coverage
 
-Updated 2026-12-18. V0.5 is a local developer preview. The [evidence report](testing/v0.5/README.md) lists outstanding acceptance criteria.
+Updated 2026-12-19. V0.5 is a local developer preview. The [evidence report](testing/v0.5/README.md) lists outstanding acceptance criteria.
+
+## V0.5.1 research scope
+
+[Core value studies](testing/v0.5.1/README.md) use public development tasks to check how
+much a later worker gains from confirmed outcomes. [Local Python examples](team-standards.md)
+exercise a host-supplied role, a reviewed standard and withdrawal. The [context prototype](context-platform.md)
+uses the same trusted-host assumption. Production identity, enterprise access control,
+independent business trials and acceptance by a maintainer remain open.
 
 ## Current delivery
 

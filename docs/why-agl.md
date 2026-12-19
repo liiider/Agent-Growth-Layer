@@ -23,7 +23,7 @@
 | 可测试的规则与审计 | [Open Policy Agent 的策略测试](https://www.openpolicyagent.org/docs/policy-testing)与[决策日志](https://www.openpolicyagent.org/docs/management-decision-logs)已有成熟实践 | 能否把具体工作里的漏证和返工连到待审变更，再查出受影响的任务？ |
 | 多跳检索 | [SAG2 实验](https://github.com/Zleap-AI/SAG-Benchmark/blob/main/sag2/README.md)提供多跳问答与证据评估参考 | 在同样候选中，同事确认的有效依据能否让接手者少读、读对并最终答对？ |
 
-本轮运行指定版本和配置的 Mem0 OSS，并使用 [SAG2 公开留存的检索结果](testing/v0.5.1/context-read-plan.md)做下游阅读验证。其它项目用于核对已有能力，没有做性能排名。多跳数据、排序模型和人工整理的动作表同样可以供别的系统使用。
+本轮运行指定版本和配置的 [Mem0 OSS](testing/v0.5.1/positive-plan.md)，使用 [SAG2 公开留存的检索结果](testing/v0.5.1/context-read-plan.md)做下游阅读验证，另试用 [SAG-Mem 的日期组件](testing/v0.5.1/calendar-context-plan.md)。其它项目用于核对已有能力，没有做性能排名。多跳数据、排序模型和人工整理的动作表同样可以供别的系统使用。
 
 ### 项目成立需要迈过的三道关
 

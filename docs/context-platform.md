@@ -30,6 +30,7 @@
 
 - **取材。** 工作记录沿用原系统。检索可接 [Mem0 的记忆与流程经验](https://mem0.ai/blog/procedural-memory-explained-teaching-ai-agents-how-to-perform-tasks)或其它已有来源。多跳查证参考 [SAG2](https://github.com/Zleap-AI/SAG-Benchmark/tree/bb7f82751ba1576219f9d9ebd021128603d130c3/sag2)。本轮实际运行指定本地 Mem0，另在 SAG2 公开保留的原文次序上重新作答。SAG2 的检索服务成本没有重测。
 - **留下步骤。** 有完整轨迹时，[Acontext](https://docs.acontext.io/)可提炼技能，[TraceCompiler](https://arxiv.org/abs/2608.02680)研究从工具轨迹中恢复执行步骤。只有材料和结果时，本轮借鉴[示例编程](https://www.microsoft.com/en-us/research/project/prose-framework/)，在有限操作里挑出有依据的[查证路径](testing/v0.5.1/projection-plan.md)。[跨问法实验](testing/v0.5.1/routes-plan.md)再检验能否遇到新组合仍有效。
+- **还原当时的事实。** 原话、说话日期和事件发生时间要分开保留。本轮[时间交接对照](testing/v0.5.1/calendar-context-plan.md)直接使用 [SAG-Mem 的日期解析器](https://github.com/Zleap-AI/SAG-Mem-Benchmark/blob/d72551e648e90575b3ec21d7e77d24891145f9ff/src/harness/relative_time.py)。它能解析消息里的相对时间，仍要验证哪一处对应当前事件。
 - **减少重复推理。** [Agentic Plan Caching](https://arxiv.org/abs/2506.14852)研究参数化计划复用。本轮把范围缩到一项可核对的字段操作，与[同等条件下缓存结论](testing/v0.5.1/cache-plan.md)直接比较。即使能省一大半推理，也须区别是通用缓存的贡献，还是处理工作记录产生的增量。
 - **决定是否保留。** 对每个流程比较相同接手任务的正确数、修复和新增错误、输入与总时长。按任务数汇总，另外保留适用任务占比。只重复出现而没有改善的经验不应增加提示长度。缺少真实业务工时和事故成本时，不推算采购回报。
 
@@ -37,4 +38,4 @@
 
 ## 验收边界
 
-当前单机原型只做来源组装、版本核对和换人交接。示例身份是模拟的。身份、来源真实性、授权与实际执行仍归宿主负责。反馈闭环和操作端是待验证用途。用既有公开数据另验检索、回答、资源开销和失败边界。通过权限测试只说明这些边界按预期工作，无法证明业务价值。
+当前[单机原型](../sdk/python/agent_growth/context.py)只做来源组装、版本核对和[换人交接](../tests/test_context_workspace.py)。示例身份是模拟的。身份、来源真实性、授权与实际执行仍归宿主负责。实验脚本独立运行，未切换默认指导策略。判断方向请先看[同一批问题的得分和成本](testing/v0.5.1/README.md)。通过权限测试只能说明这些边界按预期工作。

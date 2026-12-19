@@ -2,11 +2,16 @@
 
 [![CI](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg)](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml)
 
-**V0.5.1 developer preview** · [为什么做 AGL](docs/why-agl.md) · [交接演练](docs/team-standards.md) · [实测与限制](docs/testing/v0.5.1/README.md)
+**V0.5.1 developer preview** · [实测与限制](docs/testing/v0.5.1/README.md) · [上下文与记忆](docs/context-platform.md) · [为什么做 AGL](docs/why-agl.md) · [交接演练](docs/team-standards.md)
 
-Agent Growth Layer records a task correction, tests a proposed rule against execution
-evidence and shows which version reached a later task. It runs locally with SQLite.
-The host chooses what to inject and reports what actually happened.
+Agent Growth Layer helps a team reuse a verified way of working on a new case.
+The next worker checks today's facts under their own permissions. The host decides
+what to inject and records the outcome. The developer preview runs locally with SQLite.
+
+Our [development studies](docs/testing/v0.5.1/README.md) ask whether the next worker
+can get more tasks right or spend less time and context per task. They compare
+reusing past outcomes with direct lookup, rules, cached operations and a local
+Mem0 configuration. The studies use public data and simulated handovers.
 
 ### Can the next shift avoid the same mistake?
 
@@ -64,15 +69,9 @@ When a team corrects an agent, later runs may still repeat the mistake or apply
 the correction to a valid exception. AGL keeps the evidence, the rule review and
 the later outcome together so a maintainer can measure that trade-off.
 
-Agent Growth Layer gives that improvement loop a small, inspectable API:
-
-- `guidance`: runtime instructions your agent can inject into its prompt.
-- `experience`: real mistakes, corrections, feedback, and outcomes.
-- `cognition`: extracted lessons from experience.
-- `candidate skill`: guidance that may be useful but is not fully trusted yet.
-- `exam`: validation cases that decide whether a skill is reliable.
-- `verified skill`: guidance that passed validation and can be trusted more.
-- `audit`: evidence showing where a skill came from.
+Use independently confirmed outcomes from ordinary work to measure whether a
+practice still helps. An extra test can fill a gap in that evidence. Publishing
+a rule through the preview still requires its configured checks and owner review.
 
 The model weights stay unchanged. The trace distinguishes guidance returned by AGL,
 injection confirmed by the host and the final task outcome.
