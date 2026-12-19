@@ -12,7 +12,7 @@ from scripts.value.team import elapsed
 
 PROTOCOL = "positive-1"
 LABELS = (*SIDES, "neither")
-CODES = dict(zip("ABC", LABELS, strict=True))
+CODES: dict[str, str] = dict(zip("ABC", LABELS, strict=True))
 SHORTCUTS = "TLNGJA"
 SYSTEM = (
     "Choose between A and B to answer a comparison question. The supplied comparisons "
