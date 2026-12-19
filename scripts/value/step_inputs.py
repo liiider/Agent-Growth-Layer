@@ -42,7 +42,7 @@ def observation(row: Row, worker: str) -> Row:
     return record
 
 
-def history(root: Path) -> list[Row]:
+def history_records(root: Path) -> list[Row]:
     original = json.loads(BASELINE.read_bytes())["datasets"][WIKI]
     check(verify(root, WIKI) == original["sha256"], "Public source changed")
     raw = json.loads((root / FILES[WIKI][0]).read_bytes())
@@ -50,7 +50,11 @@ def history(root: Path) -> list[Row]:
     chosen = keys[:200] + keys[800:]
     wanted = set(chosen)
     index = {row["_id"]: row for row in raw if row["_id"] in wanted}
-    return [observation(index[k], WORKERS[i // 100]) for i, k in enumerate(chosen)]
+    return [index[k] for k in chosen]
+
+
+def history(root: Path) -> list[Row]:
+    return [observation(row, WORKERS[i // 100]) for i, row in enumerate(history_records(root))]
 
 
 def prepare(item: Row, arm: str) -> tuple[Row, Row]:
