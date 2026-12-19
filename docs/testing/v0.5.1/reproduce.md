@@ -55,6 +55,7 @@ python -B -m scripts.value.verify
 | `votes` | [按多数表决](votes-plan.md)，逐笔核对 246 和 353 个判断以及放回全体后的成本与正确率 |
 | `bridge` | [关联取材](bridge-plan.md)用其余 647 题重建阅读决策，再合入 353 题检查全体 |
 | `windows` | [跨窗口交接](windows-plan.md)，逐折检查五个已退出的写入者、35 个新读者和 1,722 个实际请求的摘要 |
+| `ceiling` | [提升上限](ceiling-plan.md)在已测输入中逐题选取最有利的结果，单独求保持正确数的最低费用 |
 | `routes` | [从未见过的问法](routes-plan.md)，重新切分、学习每棵树、核对实际打开的正文和每笔决定、分摊训练费 |
 | `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
@@ -318,7 +319,7 @@ Invoke-AglStudy window_run @("--inputs",$transfer,"--verify-run",(Get-AglRun "$b
 Invoke-AglStudy context_answers ($reader + @("hotpotqa","musique","locomo","longmemeval"))
 Invoke-AglStudy votes_run @("--sample","memory","--out","$base/votes-memory")
 Invoke-AglStudy votes_run @("--sample","articles","--out","$base/votes-articles")
-Invoke-AglStudy verify @("--group","positive","context","projection","routes","cacheplans","votes","bridge","windows")
+Invoke-AglStudy verify @("--group","positive","context","projection","routes","cacheplans","votes","bridge","windows","ceiling")
 ```
 
 - [同量记忆](positive-plan.md)先按折写入 Mem0 并查询，生成 246 组配对输入。第二条相关命令在同一份输入上调用 492 次，计分绑定这一次查询。重跑检索时的计时、实例标识会变。

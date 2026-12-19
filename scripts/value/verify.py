@@ -17,6 +17,7 @@ from scripts.value import (
     bridge_scores,
     budgets,
     calendar_context,
+    ceiling,
     challenge_study,
     context_answers,
     contrast_study,
@@ -512,6 +513,12 @@ class Checks:
         self.positive()
         return window_scores.replay(self.read)
 
+    def ceiling(self) -> Row:
+        self.windows()
+        self.bridge()
+        self.context()
+        return ceiling.replay(self.read)
+
     def routes(self) -> Row:
         self.projection()
         return route_scores.replay(
@@ -571,7 +578,7 @@ GROUPS = (
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
     "execution", "visibility", "qualification", "withdrawal", "work", "daily",
     "positive", "context", "projection", "routes", "cacheplans", "datecontext", "votes", "bridge",
-    "windows",
+    "windows", "ceiling",
 )
 
 
