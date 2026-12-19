@@ -61,6 +61,7 @@ from scripts.value import (
     robust_study,
     role_study,
     roles,
+    route_scores,
     schedule_replay,
     semantic,
     service_scoring,
@@ -476,6 +477,13 @@ class Checks:
             self.read("ranking"), self.read("2wikimultihopqa-reading"),
         )
 
+    def routes(self) -> Row:
+        self.projection()
+        return route_scores.replay(
+            self.read("routes"), self.read("projection-inputs"), self.read("projection"),
+            self.read("2wikimultihopqa-context"),
+        )
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -522,7 +530,7 @@ GROUPS = (
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
     "execution", "visibility", "qualification", "withdrawal", "work", "daily",
-    "positive", "context", "projection",
+    "positive", "context", "projection", "routes",
 )
 
 
