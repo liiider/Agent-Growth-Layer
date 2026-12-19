@@ -8,6 +8,7 @@
 - Added a read-only review queue for overlooked sources. Hosts provide scores from other contributors and the original worker’s current permissions.
 - Added an offline comparison proposal for recurring two-option tasks. It uses reviewed choices and relative values, and defers on missing or conflicting comparisons.
 - Added offline scheduling of comparison reviews under a shared budget. The host can reserve independent tests for each role, disclose conflicts and identify suggestions that would change after a withdrawal.
+- Added opt-in per-role exams, a lookup for the required fact and an expected revision check for a single decision or batch. A later correction must retain the role checks of its source.
 - Added three [offline examples](examples/) and [public development studies](docs/testing/v0.5.1/README.md). No change to the default guidance strategy or existing approval requirements. Training dependencies stay outside the base installation.
 
 ## 0.5.0 developer preview

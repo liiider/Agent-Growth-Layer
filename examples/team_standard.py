@@ -17,11 +17,15 @@ def _simulated_review(
 ) -> str:
     # Synthetic contract examples. A production host supplies independent evidence and
     # records the owner's explicit decision through a separate authenticated workflow.
-    exam = book.examine(draft, event_id=round_id + "-exam", cases=[
-        {"value": "redeemed", "expected": expected, "evidence": round_id + "-mixed"},
-        {"value": "purchase_only", "expected": "check_payment", "evidence": round_id + "-card"},
-        {"value": None, "expected": None, "evidence": round_id + "-absent"},
-    ])
+    tests = [
+        {"value": value, "expected": action, "role": role,
+         "evidence": f"{round_id}-{role}-{label}"}
+        for role in draft.roles
+        for value, action, label in (("redeemed", expected, "mixed"),
+                                     ("purchase_only", "check_payment", "card"),
+                                     (None, None, "absent"))
+    ]
+    exam = book.examine(draft, event_id=round_id + "-exam", cases=tests)
     if not exam["passed"] or exam["new_status"] != "needs_review":
         raise RuntimeError("The example did not pass the contract.")
     return book.approve(
@@ -44,16 +48,22 @@ def example(database: Path) -> dict[str, Any]:
             observed="check_ledger", correction="check_payment", evidence="sim-receipt-b",
         ),
     ]
-    draft = owner.propose(event_id="initial", cognition_ids=ids, roles=["intake", "quality"])
+    draft = owner.propose(event_id="initial", cognition_ids=ids, roles=["intake", "quality"],
+                          require_role_exams=True)
     review = _simulated_review(owner, draft, "v1", "check_ledger")
     original = owner.activate(draft, review_id=review)
 
     incoming = GrowthEngine(database).standards(**SCOPE)
-    job: dict[str, Any] = {
+    request: dict[str, Any] = {
         "run_id": "refund-1", "actor": "demo_c", "role": "intake",
-        "facts": {"payment": "redeemed"}, "allowed_actions": ACTIONS,
+        "allowed_actions": ACTIONS,
     }
-    first = incoming.decide(**job)
+    need = incoming.required_fact(**request)
+    # Check the caller's source permissions independently, before fetching this field.
+    if not need or need.field != "payment":
+        raise RuntimeError("No permitted field.")
+    job: dict[str, Any] = {**request, "facts": {need.field: "redeemed"}}
+    first = incoming.decide(**job, expected_revision=need.revision)
     # The organization now wants a specialist to check a redeemed balance.
     incoming.correct(
         event_id="handover", request=job, evidence="sim-new-case",
@@ -64,16 +74,28 @@ def example(database: Path) -> dict[str, Any]:
         raise RuntimeError("A clear change was expected.")
     revised = owner.propose_changes(event_id="revised", report=report)
     before = incoming.decide(**{**job, "run_id": "waiting"})
+    late = {**request, "run_id": "waiting-for-evidence"}
+    earlier = incoming.required_fact(**late)
+    if not earlier or earlier.field != "payment":
+        raise RuntimeError("No permitted field.")
     second = _simulated_review(owner, revised, "v2", "route_to_specialist")
     current = owner.activate(revised, review_id=second, previous=original)
+    try:
+        incoming.decide(**late, facts={"payment": "redeemed"}, expected_revision=earlier.revision)
+    except ConflictError:
+        stale_blocked = True  # Stop here. A new attempt needs a fresh authorization check.
+    else:
+        raise RuntimeError("An out-of-date request was accepted.")
 
-    next_job = {**job, "actor": "demo_d", "role": "quality", "run_id": "refund-2"}
+    next_job: dict[str, Any] = {
+        **job, "actor": "demo_d", "role": "quality", "run_id": "refund-2",
+    }
     other = GrowthEngine(database).standards(**SCOPE)
     after, exception, unknown = other.decide_many([
         next_job,
         {**next_job, "run_id": "only", "facts": {"payment": "purchase_only"}},
         {**next_job, "run_id": "missing", "facts": {}},
-    ])
+    ], expected_revision=current)
     owner.engine.review(
         event_id="stop", reviewer="demo_owner", object_type="skill", decision="quarantine",
         object_id=revised.skill_id, skill_version=revised.version, notes="End of simulation.",
@@ -82,6 +104,7 @@ def example(database: Path) -> dict[str, Any]:
     affected = owner.receipts(current)
     return {
         "simulation": True, "original_revision": original, "next_revision": current,
+        "requested_field": need.field, "stale_blocked": stale_blocked,
         "first": first.action, "before_review": before.action, "after_review": after.action,
         "exception": exception.action, "unknown": unknown.action, "withdrawn": withdrawn.action,
         "corrected_runs": owner.trace("refund-2")["corrected_runs"],

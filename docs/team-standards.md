@@ -18,6 +18,7 @@ python -m examples.comparison_reviews
 | 输出字段 | 应看到的结果 | 说明 |
 | --- | --- | --- |
 | `first`、`before_review` | `check_ledger` | 提交纠正和创建草稿不会立即改写其他同事的标准 |
+| `requested_field`、`stale_blocked` | `payment`、`true` | 先询问需要的字段。取数期间发生换版时，旧请求不能产生新决定 |
 | `after_review` | `route_to_specialist` | 新会话的质检岗位取得已审批的新版本 |
 | `exception` | `check_payment` | 保留只购卡这一分支 |
 | `unknown`、`withdrawn` | `null` | 缺失事实或当前版本被隔离后，交回宿主处理 |
@@ -40,6 +41,34 @@ audit = book.trace(job["run_id"])
 ```
 
 `path` 为宿主绑定的项目库。这个片段只读已发布标准并写入决定回执。空库与示例结束后的隔离库都不会给出动作。用新 run ID 表示新请求。重试必须带回相同请求，当前版本与资格也必须一致。返回的 `action` 是建议，交易服务需在实际操作前重新鉴权。缺证、冲突、权限不足和高风险请求均不执行。历史回执不能授权操作。
+
+### 先查询当前岗位需要提供的字段
+
+退款示例为每个岗位分别组卷。首次调用 `propose` 传入 `require_role_exams=True`，`examine` 的每条考题同时声明 `role`。每岗各测所有取值和缺证，不能把同一个执行编号用作多道考题。一次考试最多 100 项。岗位和考题必须来自宿主认证的真实流程。仅设置不同编号不能证明执行相互独立。
+
+下列片段在标准生效期间使用。只有当前通过逐岗考试、已审批并启用的版本，才可能返回 `field` 与 `revision`。高风险、岗位不符或无可用动作时不申请字段。宿主仍需独立检查本次对数据源的读取权限。示例里的 `state` 代表核验后取得的业务状态。
+
+```python
+from agent_growth import ConflictError
+
+context = dict(run_id="case-21", actor="demo_d", role="quality",
+               allowed_actions=["check_payment", "check_ledger", "route_to_specialist"])
+need = book.required_fact(**context)
+suggestion = None
+if need and need.field == "payment" and permitted_to_read:
+    state = read_authorized_payment_state()
+    facts = {} if state is None else {"payment": state}
+    try:
+        result = book.decide(**context, facts=facts, expected_revision=need.revision)
+        suggestion = result.action
+    except ConflictError:
+        # 暂停本次操作，交由宿主重新确认请求与当前版本。
+        suggestion = None
+```
+
+`permitted_to_read` 和 `read_authorized_payment_state` 由宿主实现。取数和调用 `decide` 前都要复查当前权限。接口不会持有跨取数过程的数据库锁。`expected_revision` 也适用于 `decide_many` 的整批请求，版本失效或变化时不写入任何新回执。它不是权限凭据。每项建议仍独立核对风险、岗位与可执行动作。
+
+未指定逐岗考试时沿用通用考试，兼容原版本和 `decide`。这个模式不提供 `required_fact` 提示。历史回执 `trace` 的 `role_exams` 表示对应标准采用的考核方式。反馈修订沿用原版本的逐岗要求。已有通用版本要在新提案中明确指定逐岗考试，重新考试、审批和激活。[实验记录](testing/v0.5.1/execution.md)包括取数范围、直接建议和停用后的复查。
 
 ### 从纠正到下一个版本
 
