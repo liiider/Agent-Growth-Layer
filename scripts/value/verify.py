@@ -34,6 +34,7 @@ from scripts.value import (
     learning_curve,
     memory,
     models,
+    onboard_report,
     operation_audit,
     panel_report,
     peer_trial,
@@ -376,6 +377,9 @@ class Checks:
     def panels(self) -> Row:
         return panel_report.replay(self.read)
 
+    def onboarding(self) -> Row:
+        return onboard_report.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -439,6 +443,7 @@ GROUPS = (
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
+    "onboarding",
 )
 
 
