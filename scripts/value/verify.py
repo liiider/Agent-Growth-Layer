@@ -49,6 +49,7 @@ from scripts.value import (
     probe_report,
     procedure_inputs,
     procedure_scores,
+    projection_scores,
     qualification,
     queue_answers,
     queue_study,
@@ -465,6 +466,16 @@ class Checks:
             self.read("2wikimultihopqa-reading"),
         ))
 
+    def projection(self) -> Row:
+        self.positive()
+        short = self.read("2wikimultihopqa-context")
+        require_result(short, context_answers.replay(short, self.read("context-read")))
+        return projection_scores.replay(
+            self.read("projection-inputs"), self.read("projection"), short,
+            self.read("positive-inputs"), self.read("positive"),
+            self.read("ranking"), self.read("2wikimultihopqa-reading"),
+        )
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -511,7 +522,7 @@ GROUPS = (
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
     "execution", "visibility", "qualification", "withdrawal", "work", "daily",
-    "positive", "context",
+    "positive", "context", "projection",
 )
 
 
