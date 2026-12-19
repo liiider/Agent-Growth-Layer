@@ -3,6 +3,7 @@
 ## V0.5.1 value study
 
 - [Results and decision](testing/v0.5.1/README.md) compares task accuracy, input tokens and elapsed time on public data.
+- [What to pass on](context-value.md) connects the handoff rule to research on decision making, compression and the value of information.
 - [Why AGL](why-agl.md) and [enterprise context](context-platform.md) cover the proposed role of verified outcomes alongside existing tools.
 - [Local examples](team-standards.md) use simulated workers and approvals.
 - [Reproduction](testing/v0.5.1/reproduce.md) separates offline checks from full local reruns.

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg)](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml)
 
-**V0.5.1 developer preview** · [实测与限制](docs/testing/v0.5.1/README.md) · [上下文与记忆](docs/context-platform.md) · [为什么做 AGL](docs/why-agl.md) · [交接演练](docs/team-standards.md)
+**V0.5.1 developer preview** · [实测与限制](docs/testing/v0.5.1/README.md) · [核心判断与论文依据](docs/context-value.md) · [上下文与记忆](docs/context-platform.md) · [为什么做 AGL](docs/why-agl.md) · [交接演练](docs/team-standards.md)
 
 Agent Growth Layer helps a team reuse a verified way of working on a new case.
 The next worker checks today's facts under their own permissions. The host decides
@@ -12,6 +12,12 @@ Our [development studies](docs/testing/v0.5.1/README.md) ask whether the next wo
 can get more tasks right or spend less time and context per task. They compare
 reusing past outcomes with direct lookup, rules, cached operations and a local
 Mem0 configuration. The studies use public data and simulated handovers.
+
+[Which evidence changes the next decision?](docs/context-value.md) separates information
+already in a fresh window from material obtained through memory. A simple source rule
+found every marked message for 312 of 470 questions, compared with 313 for a trained
+ranker. These [evidence checks](docs/testing/v0.5.1/source-choice.md) measure retrieval.
+We report the accuracy and cost of actual answers separately.
 
 ### Can the next shift avoid the same mistake?
 
