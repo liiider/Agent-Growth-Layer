@@ -88,3 +88,40 @@ def test_wide_path_reuses_original_measured_read_and_charges_additional_vote():
     result = votes.apply("V", case, chosen, {"right": {"exact": True}},
                          {"id": "q", "elapsed_us": 100})
     assert result["direct"] and result["elapsed_us"] == 226
+
+
+def test_every_vote_can_be_reproduced_using_only_the_counts_read_back_from_mem0():
+    from benchmark.protocol import canonical
+    from scripts.value import positive
+    from scripts.value.evidence import FOLDS, crossfit
+    from scripts.value.verify import Checks
+
+    archive = Checks().read
+    plan = archive("positive-inputs")
+    outcomes = archive("positive")["grades"]
+    choices = archive("votes-memory")["choices"]
+    checked, each, compact, indexed = 0, 0, 0, 0
+    for held in range(FOLDS):
+        _, allowed, _, _ = crossfit(held)
+        old = [r for r in plan["rows"] if r["fold"] in allowed]
+        labels = {q["id"]: outcomes[q["id"]]["winner"] for q in old}
+        snapshot = positive.history(held, plan["rows"], labels)
+        assert hash_value(snapshot) == plan["folds"][str(held)]["digest"]
+        individual = {k: [] for k in snapshot}
+        for q in old:
+            individual[q["workflow"]].append([q["signs"], labels[q["id"]]])
+        grouped = {k: [[r["signs"], r["counts"]] for r in v.values()] for k, v in snapshot.items()}
+        each += len(canonical(individual).encode())
+        compact += len(canonical(grouped).encode())
+        indexed += len(canonical(snapshot).encode())
+        for q in (item for item in plan["rows"] if item["fold"] == held):
+            prior = [{"signs": signs, "winner": side}
+                     for signs, counts in grouped.get(q["workflow"], [])
+                     for side, n in counts.items() for _ in range(n)]
+            current = q["signs"]
+            test = {mode: votes.vote(prior, current, mode) for mode in "ER"}
+            test["B"] = votes.returned(prior, current, q["hits"])
+            test["P"] = votes.policy(prior, current)
+            assert test == choices[q["id"]]["side"]
+            checked += 1
+    assert (checked, each, compact, indexed) == (246, 30209, 23550, 47490)
