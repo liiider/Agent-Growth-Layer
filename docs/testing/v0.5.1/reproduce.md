@@ -45,6 +45,7 @@ python -B -m scripts.value.verify
 | `signals`、`schedules` | [异议可见性](signals-plan.md)及漏报、排程 SDK 与历史对照的选择、岗位、实际询问与建议的一致性 |
 | `execution`、`visibility` | [同样三条案例](execution.md)上的查表、程序和模型对照，1,000 条短答与八种可见范围重放 |
 | `qualification` | [逐岗考试](qualification-plan.md)的岗位凭据、考卷与缺证分支、实际建议、撤回和过期请求 |
+| `withdrawal` | [业务凭据失效](withdrawal-plan.md)后按教学与考题定位发布，检查受影响和不受影响的工作流 |
 | `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
 **能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
@@ -242,12 +243,13 @@ Invoke-AglStudy reading_study @("--out","$base/reading")
 Invoke-AglStudy reading_diagnostics @("--local",(Get-AglRun "$base/reading"),
                                     "--out","$base/reading-audit")
 foreach ($module in @("probe_study","panel_study","onboard_run","allocation_study",
-                       "partition","spending_study","signals","visibility","qualification")) {
+                       "partition","spending_study","signals","visibility","qualification",
+                       "withdrawal")) {
     Invoke-AglStudy $module @("--out","$base/$module")
 }
 Invoke-AglStudy verify @("--group","reading","probes","panels","onboarding","allocation",
                          "partitions","spending","prices","schedules","signals","visibility",
-                         "qualification")
+                         "qualification","withdrawal")
 ```
 
 `prices` 和 `schedules` 直接重算冻结的分组与排程，无需准备新数据。新增 400 题五段短答，以及 237 个请求、两种方法、两种顺序的 948 次单字母选择使用以下命令。第一个命令逐折核对获准操作和撤回后的状态，第二个命令在同一组输入上调用模型。用原模型首 600 道五段答复补齐分母。

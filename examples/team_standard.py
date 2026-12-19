@@ -96,6 +96,17 @@ def example(database: Path) -> dict[str, Any]:
         {**next_job, "run_id": "only", "facts": {"payment": "purchase_only"}},
         {**next_job, "run_id": "missing", "facts": {}},
     ], expected_revision=current)
+    # The owner has confirmed that a reference used only by the quality exam was lost.
+    reference = "v2-quality-mixed"
+    owner.withdraw_evidence(
+        reference, event_id="confirmed-loss", reviewer="demo_owner", reason="source_unavailable",
+    )
+    impact = owner.evidence_impact(reference)
+    use, = impact.uses
+    stopped = incoming.decide(**{**job, "run_id": "after-loss"})
+    if (use.revision != current or use.kind != "exam" or not impact.withdrawal
+            or stopped.reason != "unavailable"):
+        raise RuntimeError("Withdrawn exam did not block the dependent version.")
     owner.engine.review(
         event_id="stop", reviewer="demo_owner", object_type="skill", decision="quarantine",
         object_id=revised.skill_id, skill_version=revised.version, notes="End of simulation.",
@@ -105,6 +116,7 @@ def example(database: Path) -> dict[str, Any]:
     return {
         "simulation": True, "original_revision": original, "next_revision": current,
         "requested_field": need.field, "stale_blocked": stale_blocked,
+        "lost_exam_role": use.role, "evidence_stopped": stopped.action is None,
         "first": first.action, "before_review": before.action, "after_review": after.action,
         "exception": exception.action, "unknown": unknown.action, "withdrawn": withdrawn.action,
         "corrected_runs": owner.trace("refund-2")["corrected_runs"],

@@ -2,6 +2,7 @@
 
 ## 0.5.1 developer preview
 
+- Added owner lookup and withdrawal of an execution reference used in teaching or assessment. The embedded standard checks both kinds before use. Hosts must retire older clients and handle other workflows and external copies separately.
 - Added [reviewed handovers](docs/team-standards.md) to the embedded Python SDK. Owners can examine a small decision table, approve and replace a version, group later corrections and withdraw a standard while keeping past receipts.
 - Added batched decisions, strict role and action checks, and conflict detection for late or repeated reports. A host can collect missing references, recheck source permissions and preview an evidence budget on separate calibration data.
 - Added lookup of affected requests and offline models after a withdrawal. The host can recheck a model’s registered feedback dependencies against current permissions and approvals before reuse.

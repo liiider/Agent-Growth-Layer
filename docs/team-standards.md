@@ -19,6 +19,7 @@ python -m examples.comparison_reviews
 | --- | --- | --- |
 | `first`、`before_review` | `check_ledger` | 提交纠正和创建草稿不会立即改写其他同事的标准 |
 | `requested_field`、`stale_blocked` | `payment`、`true` | 先询问需要的字段。取数期间发生换版时，旧请求不能产生新决定 |
+| `lost_exam_role`、`evidence_stopped` | `quality`、`true` | 质检的一份考题凭据失效，接单人随即也不能再用依赖该凭据的版本 |
 | `after_review` | `route_to_specialist` | 新会话的质检岗位取得已审批的新版本 |
 | `exception` | `check_payment` | 保留只购卡这一分支 |
 | `unknown`、`withdrawn` | `null` | 缺失事实或当前版本被隔离后，交回宿主处理 |
@@ -80,6 +81,26 @@ if need and need.field == "payment" and permitted_to_read:
 6. 停用时隔离确切的技能版本。下一次决定重新查验证据、审核与版本，不回落到更旧的表。`trace` 仍返回历史版本、来源、考试、审核与关联纠正。要恢复规则需要另行复核并发布新的有效版本。
 
 有多项同流程输入时可用 `book.decide_many([job1, job2])`。每批 1 至 64 项，各有独立角色、事实和权限。整批在单次写事务内固定一个版本。运行 ID 冲突会回滚本批新增回执，不为凑批推迟单件请求。
+
+### 如果失效的是一份业务凭据
+
+有时负责人只知道哪份凭据已不再可信。先在当前工作流查询 `book.evidence_impact(evidence)`。它会回查包括旧版在内的每次发布，列出直接引用该执行编号的版本、技能、考卷，以及凭据用于教学还是考试。逐岗考试还会列出岗位。`latest` 只表示最新一次发布，实际可用性由每次决定重新检查。查不到已发布的引用不等于草稿或外部系统没有用过。
+
+**只有完成鉴权并核实撤回的宿主管理员才应调用下列写入。** 示例中的编号仅用于独立试用库。上报异议请用 `correct`，由负责人另行查证。写入会永久禁止这个工作流的标准使用该执行编号，即使它尚未发布。请分配永久唯一、稳定且避免含有个人信息的编号。
+
+```python
+record = book.withdraw_evidence(
+    "v2-quality-mixed", event_id="confirmed-loss",
+    reviewer="demo_owner", reason="source_unavailable",
+)
+report = book.evidence_impact(record.evidence)
+for use in report.uses:
+    print(use.revision, use.kind, use.role)
+```
+
+写入保留事件、审核人、时间和原因代码。重试必须保持同一事件和全部参数。此后任何一条必要凭据失效，依赖它的整份标准就停止提供新建议。历史回执仍在。该编号下的待处理纠正也不再计入提案。要恢复服务需使用仍获授权的独立依据，重做考试和审批，明确替换最新版本。
+
+这项限制只覆盖当前项目库中的 `agent_id`、`domain`、`intent` 组合和已登记的直接依赖。它不会更改一般技能状态，也不负责撤回已经发出的动作。宿主要立即停用受影响的其它流程、旧客户端、缓存和外部系统，并按要求隔离对应技能。不要在同一库继续运行不识别该记录的旧客户端。若历史考试损坏，影响查询会报错。此时先阻断相关请求，另行核查，不能解释成没有影响。
 
 ### 版本出错后怎样复查
 

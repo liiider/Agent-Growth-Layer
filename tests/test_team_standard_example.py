@@ -16,6 +16,7 @@ def test_demo_denies_missing_facts_and_leaves_the_isolated_skill_withdrawn(tmp_p
     assert data["after_review"] == "route_to_specialist"
     assert data["exception"] == "check_payment"
     assert data["unknown"] is None and data["withdrawn"] is None
+    assert data["lost_exam_role"] == "quality" and data["evidence_stopped"] is True
     assert data["corrected_runs"] == ["refund-1"]
     assert data["suggestions_to_review"] == ["refund-2", "only"]
     assert data["without_suggestion"] == ["missing"]
@@ -27,6 +28,10 @@ def test_demo_denies_missing_facts_and_leaves_the_isolated_skill_withdrawn(tmp_p
     assert book.trace("refund-1")["action"] == data["first"]
     assert book.trace("refund-1")["role_exams"] is True
     assert book.trace("refund-2")["role_exams"] is True
+    report = book.evidence_impact("v2-quality-mixed")
+    assert report.withdrawal.reason == "source_unavailable"
+    assert report.uses[0].revision == data["next_revision"]
+    assert book.trace("after-loss")["reason"] == "unavailable"
 
 
 def test_example_is_available_from_the_source_distribution():
