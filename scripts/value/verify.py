@@ -19,6 +19,7 @@ from scripts.value import (
     contrast_study,
     contributors,
     cost_trial,
+    daily,
     donors,
     effect,
     effect_study,
@@ -425,6 +426,9 @@ class Checks:
     def work(self) -> Row:
         return work_study.replay(self.read)
 
+    def daily(self) -> Row:
+        return daily.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -489,7 +493,7 @@ GROUPS = (
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
-    "execution", "visibility", "qualification", "withdrawal", "work",
+    "execution", "visibility", "qualification", "withdrawal", "work", "daily",
 )
 
 
