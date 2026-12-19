@@ -46,6 +46,10 @@ python -B -m scripts.value.verify
 | `execution`、`visibility` | [同样三条案例](execution.md)上的查表、程序和模型对照，1,000 条短答与八种可见范围重放 |
 | `qualification` | [逐岗考试](qualification-plan.md)的岗位凭据、考卷与缺证分支、实际建议、撤回和过期请求 |
 | `withdrawal` | [业务凭据失效](withdrawal-plan.md)后按教学与考题定位发布，检查受影响和不受影响的工作流 |
+| `work`、`daily` | [日常结案](work.md)在不同可用率下，额外询问数、首次接管、错误和实际短答回退 |
+| `positive` | [Mem0 检索与重用](positive-plan.md)的分折、关系和投票、配对选择、调用成本和强查询对照 |
+| `context` | [五套同题阅读](context-read-plan.md)的原文选取、输入摘要、交错次序、短答和调用成本 |
+| `projection` | [先决定查什么](projection-plan.md)，复算 353 道双对象任务及全体 1,000 题的直接判断和模型回退 |
 | `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
 **能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
@@ -262,6 +266,47 @@ Invoke-AglStudy verify @("--group","execution")
 ```
 
 要复核生成归档的同一轮本地记录，运行 `python -B -m scripts.value.execution --inputs $approved --verify-run (Get-AglRun "$base/execution")`。它从当轮回执、实际单字母选择、短答和判卷文件重新建立输出，再和归档逐一比较。重新运行的版本号、审核 ID 和时长与旧记录不同。所有 `verify` 命令只核对仓库中已发布的版本。
+
+### 从日常结案记录学习
+
+两项模拟都只使用已经公开的历史、条件与计分。第一项改变安排额外询问的方式。第二项不向接手人提问，先做判断才揭示日常结果。复算第二项的模型回退时还要用上一节的 `execution` 归档。
+
+```powershell
+Invoke-AglStudy work_study @("--out","$base/work")
+Invoke-AglStudy daily @("--out","$base/daily")
+Invoke-AglStudy verify @("--group","work","daily")
+```
+
+### 在成熟检索与记忆上验证增量
+
+沿用前文定义的环境与模型变量。第一次准备需要联网读取 [SAG2 的指定留存结果](context-read-plan.md)。`context_study` 用固定修订号与 SHA-256 核对三份文件，目录已包含原文件时可省去 `--download`。另外两套用同一批本地公开数据和原来的排序。后续复算只访问本地文件。
+
+```powershell
+$sag = "$base/sag"
+Invoke-AglStudy context_study @("--sag",$sag,"--download","--out","$base/context-data")
+$reading = Get-AglRun "$base/context-data"
+Invoke-AglStudy projection_inputs @("--sag",$sag,"--out","$base/paths")
+$paths = Get-AglRun "$base/paths"
+try {
+    $env:PYTHONPATH = "$runtime/mem0lib;$originalPath"
+    Invoke-AglStudy positive_inputs @("--runtime",$runtime,"--bge",$bge,"--sag",$sag,
+                                       "--out","$base/memory-data")
+} finally {
+    $env:PYTHONPATH = $originalPath
+}
+$memories = Get-AglRun "$base/memory-data"
+Invoke-AglStudy positive_study @("--weights",$model,"--inputs",$memories,"--out","$base/positive")
+$reader = @("--weights",$model,"--inputs",$reading,"--out","$base/context","--source")
+Invoke-AglStudy context_answers ($reader + @("2wikimultihopqa"))
+Invoke-AglStudy projection_run @("--weights",$model,"--inputs",$paths,"--out","$base/projection")
+Invoke-AglStudy context_answers ($reader + @("hotpotqa","musique","locomo","longmemeval"))
+Invoke-AglStudy verify @("--group","positive","context","projection")
+```
+
+- [同量记忆](positive-plan.md)先按折写入 Mem0 并查询，生成 246 组配对输入。第二条相关命令在同一份输入上调用 492 次，计分绑定这一次查询。重跑检索时的计时、实例标识会变。
+- [同题阅读](context-read-plan.md)核对本次输入与封存的 `context-read.json`。共 3,300 次生成，分两段执行。用 `context_answers.inspect` 对同一轮输入、原始调用记录和已存成绩逐项比对。训练和准备时长与新运行不同。新调用与旧归档不可混合。
+- [判断阅读路径](projection-plan.md)的 1,000 次原流程作答中，100 次与上一项的 2Wiki B 组共用，另 900 次新增。`projection_run` 在生成前检查输入与已归档的 `projection-inputs.json` 一致。同一轮原件可用 `python -B -m scripts.value.projection_run --inputs $paths --verify-run (Get-AglRun "$base/projection")` 核对。全量复算还会校验共用的 100 次以及与 Mem0 组合的每一项。
+- 以上命令把新结果保留在本机。最后的 `verify` 重算仓库的封存对照。若要给一整套新归档计分，应在独立副本中同时绑定对应输入、模型记录及上游摘要。不能把已发布的时间、历史和新测量混用。
 
 ## 实测环境与限制
 
