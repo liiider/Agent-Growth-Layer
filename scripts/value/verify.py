@@ -37,6 +37,7 @@ from scripts.value import (
     operation_audit,
     peer_trial,
     preference,
+    probe_report,
     procedure_inputs,
     procedure_scores,
     queue_answers,
@@ -368,6 +369,9 @@ class Checks:
             self.read("strong-draft"),
         ))
 
+    def probes(self) -> Row:
+        return probe_report.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -430,7 +434,7 @@ GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
-    "revisions", "updates", "growth", "disputes", "contrast", "reading",
+    "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes",
 )
 
 
