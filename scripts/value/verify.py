@@ -68,6 +68,7 @@ from scripts.value import (
     time_answers,
     time_study,
     transfer_evidence,
+    visibility,
 )
 from scripts.value.decisions import ARCHIVES, BANK, Row, archived, public
 from scripts.value.robust_study import RESULTS, save
@@ -409,6 +410,9 @@ class Checks:
         data = self.read("execution")
         return require_result(data, execution_score.replay(data, self.read))
 
+    def visibility(self) -> Row:
+        return visibility.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -473,7 +477,7 @@ GROUPS = (
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
-    "execution",
+    "execution", "visibility",
 )
 
 
