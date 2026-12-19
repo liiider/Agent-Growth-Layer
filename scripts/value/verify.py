@@ -22,6 +22,7 @@ from scripts.value import (
     effect_study,
     efficiency,
     fact_baseline,
+    fact_study,
     field_replay,
     folds,
     gaps,
@@ -351,6 +352,12 @@ class Checks:
             self.read("2wikimultihopqa-queue"),
         )
 
+    def disputes(self) -> Row:
+        return fact_study.replay(
+            self.read("fact-review"), self.read("procedures"), self.read("procedure-scores"),
+            self.read("2wikimultihopqa-queue"),
+        )
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -394,7 +401,7 @@ GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
-    "revisions", "updates", "growth",
+    "revisions", "updates", "growth", "disputes",
 )
 
 
