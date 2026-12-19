@@ -28,6 +28,8 @@ from scripts.value import (
     handover,
     hosts,
     impact,
+    incremental,
+    learning_curve,
     memory,
     models,
     operation_audit,
@@ -338,6 +340,17 @@ class Checks:
             self.read("revision"), self.read("procedures"), self.read("procedure-scores"),
         )
 
+    def updates(self) -> Row:
+        return incremental.replay(
+            self.read("incremental"), self.read("procedures"), self.read("procedure-scores"),
+        )
+
+    def growth(self) -> Row:
+        return learning_curve.replay(
+            self.read("procedures"), self.read("procedure-scores"), self.read("incremental"),
+            self.read("2wikimultihopqa-queue"),
+        )
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -381,7 +394,7 @@ GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
-    "revisions",
+    "revisions", "updates", "growth",
 )
 
 
