@@ -32,6 +32,7 @@ python -B -m scripts.value.verify
 | `short`、`costs`、`effects` | 短答逐题配对，精确匹配、词项 F1、时长、token、资料集齐和新增错误 |
 | `followup` | [有限复核后续验证](queue-answers-plan.md)中五个本地模型的依赖复查和 200 题配对短答 |
 | `calendar` | [LoCoMo 时间交接](time-plan.md)的样本排除、240 题七组配对、严格与日期等价计分、逐对话增减 |
+| `datecontext` | [官方日期组件与事件选择](calendar-context-plan.md)的 392 次调用、直接取值、选择、回退成本和逐对话增减 |
 | `procedures` | 从 400 条历史重建[比较步骤](procedure-plan.md)和每个对照的选择，复算同一问题的正确性和可避免的模型调用 |
 | `service` | 按[实际接手演练](service-plan.md)的每个请求核对岗位、字段、审批回执、耗时、直接选择、回退和来源撤回 |
 | `operations` | [四轮修改](operations.md)重建历史步骤、逐次选择和回退、漏证与反证、不同停用范围、支持记录和每个步骤的错误 |
@@ -315,6 +316,29 @@ Invoke-AglStudy verify @("--group","positive","context","projection","routes","c
 - [判断阅读路径](projection-plan.md)的 1,000 次原流程作答中，100 次与上一项的 2Wiki B 组共用，另 900 次新增。`projection_run` 在生成前检查输入与已归档的 `projection-inputs.json` 一致。同一轮原件可用 `python -B -m scripts.value.projection_run --inputs $paths --verify-run (Get-AglRun "$base/projection")` 核对。全量复算还会校验共用的 100 次以及与 Mem0 组合的每一项。
 - [组合工作步骤](routes-plan.md)使用同一份输入，锁定三种划分下的决定。`routes` 用原工作记录和词项摘要重建每个流程。词项是否来自对应问题的原文还需要用本机输入重做 `route_trial` 确认。
 - 以上命令把新结果保留在本机。最后的 `verify` 重算仓库的封存对照。若要给一整套新归档计分，应在独立副本中同时绑定对应输入、模型记录及上游摘要。不能把已发布的时间、历史和新测量混用。
+
+### 直接接入 SAG-Mem 的日期组件
+
+本轮单独使用[固定版本](https://github.com/Zleap-AI/SAG-Mem-Benchmark/tree/d72551e648e90575b3ec21d7e77d24891145f9ff)的解析器。先在新建的本地目录取原脚本和许可证。首次需要联网。运行器在加载脚本前核对源码的 SHA-256，在生成前再核对 392 份提示的联合摘要。时间试验的输入目录沿用 `$dates`。每个新运行使用独立的输出目录。
+
+```powershell
+$revision = "d72551e648e90575b3ec21d7e77d24891145f9ff"
+$url = "https://raw.githubusercontent.com/Zleap-AI/SAG-Mem-Benchmark/$revision"
+$datesCode = "$base/sagmem"
+$null = New-Item -ItemType Directory -Path $datesCode
+Invoke-WebRequest -UseBasicParsing -Uri "$url/LICENSE" -OutFile "$datesCode/LICENSE"
+$file = "$datesCode/relative_time.py"
+Invoke-WebRequest -UseBasicParsing -Uri "$url/src/harness/relative_time.py" -OutFile $file
+$expected = "278da5b2ac21a0de613c45bbfe1414df1685c6880be79322ce1b99790dcdda05"
+if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
+    throw "Unexpected SAG-Mem resolver"
+}
+$dated = @("--inputs",$dates,"--resolver",$file)
+Invoke-AglStudy calendar_study ($dated + @("--weights",$model,"--out","$base/calendar"))
+Invoke-AglStudy verify @("--group","datecontext")
+```
+
+原件核对命令为 `Invoke-AglStudy calendar_study ($dated + @("--verify-run",(Get-AglRun "$base/calendar")))`，只适用于生成已发布分数的同一次调用。它读取原输入与日期脚本、核对每个消息选项和模型回复、用第二种分词方式验算得分。无模型的复算只重放已归档的得分和判定。
 
 ## 实测环境与限制
 

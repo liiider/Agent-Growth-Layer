@@ -43,11 +43,25 @@ def evaluate(answer: str, references: list[str]) -> Row:
     return max((compare(ref) for ref in references), key=lambda row: (_f1(row), row["exact"]))
 
 
-def verify(row: Row, *, with_clips: bool = True) -> None:
+def verify_grade(row: Row) -> None:
     check(all(type(row[k]) is int and row[k] >= 0 for k in (
-        *COUNTERS, "overlap", "prediction", "reference",
+        "overlap", "prediction", "reference",
     )), "Invalid count")
-    check(all(re.fullmatch(r"[a-f0-9]{64}", row[key]) for key in DIGESTS), "Invalid hash")
+    check(all(re.fullmatch(r"[a-f0-9]{64}", row[key]) for key in DIGESTS
+              if key != "prompt_sha256"), "Invalid hash")
+    same = row["prediction_sha256"] == row["reference_sha256"]
+    check(row["overlap"] <= min(row["prediction"], row["reference"])
+          and row["abstained"] is (row["prediction"] == 0)
+          and row["abstained"] is (row["prediction_sha256"] == hash_value(()))
+          and row["exact"] is (not row["abstained"] and same)
+          and (not same or row["overlap"] == row["prediction"] == row["reference"]),
+          "Inconsistent grading counts")
+
+
+def verify(row: Row, *, with_clips: bool = True) -> None:
+    verify_grade(row)
+    check(all(type(row[k]) is int and row[k] >= 0 for k in COUNTERS), "Invalid count")
+    check(bool(re.fullmatch(r"[a-f0-9]{64}", row["prompt_sha256"])), "Invalid hash")
     if with_clips:
         check(type(row["clipped"]) is int and 0 <= row["clipped"] <= row["passages"],
               "Invalid clipping count")
@@ -56,13 +70,6 @@ def verify(row: Row, *, with_clips: bool = True) -> None:
           and (row["finish"] != "length" or row["output_tokens"] == 32)
           and row["passages"] <= (0 if row["arm"] == "A" else 5),
           "Invalid measurement")
-    same = row["prediction_sha256"] == row["reference_sha256"]
-    check(row["overlap"] <= min(row["prediction"], row["reference"])
-          and row["abstained"] is (row["prediction"] == 0)
-          and row["abstained"] is (row["prediction_sha256"] == hash_value(()))
-          and row["exact"] is (not row["abstained"] and same)
-          and (not same or row["overlap"] == row["prediction"] == row["reference"]),
-          "Inconsistent grading counts")
 
 
 def qualify(arms: Row) -> bool:

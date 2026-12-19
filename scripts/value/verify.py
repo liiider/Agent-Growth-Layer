@@ -15,6 +15,7 @@ from scripts.value import (
     authors,
     batches,
     budgets,
+    calendar_context,
     challenge_study,
     context_answers,
     contrast_study,
@@ -513,6 +514,11 @@ class Checks:
         check(stats["calls"] == summary["calls"], "Different time study size")
         return {k: stats[k] for k in ("calls", "procedure", "team", "ordinary")}
 
+    def datecontext(self) -> Row:
+        self.calendar()
+        data = self.read("calendar-context")
+        return require_result(data, calendar_context.replay(data, self.read("time")))
+
     def costs(self) -> Row:
         self.gaps()
         fixed, variable, explained = {}, {}, {}
@@ -549,7 +555,7 @@ GROUPS = (
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
     "execution", "visibility", "qualification", "withdrawal", "work", "daily",
-    "positive", "context", "projection", "routes", "cacheplans",
+    "positive", "context", "projection", "routes", "cacheplans", "datecontext",
 )
 
 
