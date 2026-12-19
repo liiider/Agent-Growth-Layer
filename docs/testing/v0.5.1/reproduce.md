@@ -38,6 +38,12 @@ python -B -m scripts.value.verify
 | `revisions`、`updates` | [维护成本](maintenance.md)对照逐次撤回、贡献者退出与新结果到达后的全部建议变化。检查四种实现的拟合与历史指纹 |
 | `growth`、`disputes` | 把同一批新结果用于后续 200 题，逐项检查原提案、原始字段与另行核实的历史证据、按影响决定的复核顺序 |
 | `contrast` | [两条相反案例](contrast.md)与最邻近案例、完整动作菜单和转人工选择的正反向配对、生成成本与新错误 |
+| `reading` | [固定材料取值](reading.md)中每道题的候选、校准、直接答题、缺少依据和相同输入的 1,500 个模型对照 |
+| `probes`、`panels` | [教学清单](review-cost.md)的分歧覆盖、询问次数、逐次反转和两个来源的实际短答配对 |
+| `onboarding`、`allocation` | 还原教学和考试分割、建议、回执、失效、全体题目和实测短答子集的变化 |
+| `partitions`、`spending`、`prices` | 两轮各 20 次分组的实际花费，单岗与双岗的资格、强制用完预算和可留余额的差异 |
+| `signals`、`schedules` | [异议可见性](signals-plan.md)及漏报、排程 SDK 与历史对照的选择、岗位、实际询问与建议的一致性 |
+| `execution`、`visibility` | [同样三条案例](execution.md)上的查表、程序和模型对照，1,000 条短答与八种可见范围重放 |
 | `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
 **能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
@@ -225,6 +231,33 @@ Invoke-AglStudy verify @("--group","revisions","updates","growth","disputes")
 Invoke-AglStudy contrast_study @("--weights",$model,"--out","$base/contrast")
 Invoke-AglStudy verify @("--group","contrast")
 ```
+
+### 询问什么、谁来考试、如何应用
+
+以下步骤与上方检索用同样的五套公开文件。先重建固定材料和候选。接下来的模拟使用已归档的候选、分折与历史输入。每次组卷独立分配教学、考试和接手任务。选单后才根据所选编号取得结果。三个隔离演练分别使用本次新创建的数据库。禁止把模拟身份当作业务审批。
+
+```powershell
+Invoke-AglStudy reading_study @("--out","$base/reading")
+Invoke-AglStudy reading_diagnostics @("--local",(Get-AglRun "$base/reading"),
+                                    "--out","$base/reading-audit")
+foreach ($module in @("probe_study","panel_study","onboard_run","allocation_study",
+                       "partition","spending_study","signals","visibility")) {
+    Invoke-AglStudy $module @("--out","$base/$module")
+}
+Invoke-AglStudy verify @("--group","reading","probes","panels","onboarding","allocation",
+                         "partitions","spending","prices","schedules","signals","visibility")
+```
+
+`prices` 和 `schedules` 直接重算冻结的分组与排程，无需准备新数据。新增 400 题五段短答，以及 237 个请求、两种方法、两种顺序的 948 次单字母选择使用以下命令。第一个命令逐折核对获准操作和撤回后的状态，第二个命令在同一组输入上调用模型。用原模型首 600 道五段答复补齐分母。
+
+```powershell
+Invoke-AglStudy execution @("--prepare","--out","$base/execution-inputs")
+$approved = Get-AglRun "$base/execution-inputs"
+Invoke-AglStudy execution @("--inputs",$approved,"--weights",$model,"--out","$base/execution")
+Invoke-AglStudy verify @("--group","execution")
+```
+
+要复核生成归档的同一轮本地记录，运行 `python -B -m scripts.value.execution --inputs $approved --verify-run (Get-AglRun "$base/execution")`。它从当轮回执、实际单字母选择、短答和判卷文件重新建立输出，再和归档逐一比较。重新运行的版本号、审核 ID 和时长与旧记录不同。所有 `verify` 命令只核对仓库中已发布的版本。
 
 ## 实测环境与限制
 
