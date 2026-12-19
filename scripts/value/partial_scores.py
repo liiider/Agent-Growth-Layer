@@ -61,7 +61,7 @@ def recount(
     step_scores.validate(tasks, calls, scores)
     predictions = decisions(orders, tasks)
     history = ordered(orders)
-    trace = outcomes.trajectory(history, tasks, calls, scores, partial=True)
+    trace = outcomes.trajectory(history, tasks, calls, scores, book=partial_review.Support())
     reports = {}
     for seed, group in predictions.items():
         reports[seed] = {}

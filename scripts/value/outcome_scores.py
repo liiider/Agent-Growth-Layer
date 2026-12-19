@@ -1,7 +1,14 @@
 """Recompute acquisition, transfer errors and the marginal effect of every reviewed task."""
 
 from benchmark.protocol import check, hash_value
-from scripts.value import outcome_review, outcome_study, partial_review, step_inputs, step_scores
+from scripts.value import (
+    outcome_review,
+    outcome_study,
+    partial_review,
+    step_inputs,
+    step_scores,
+    support_sets,
+)
 from scripts.value.decisions import Row
 from scripts.value.procedure_inputs import TRIALS
 
@@ -19,24 +26,25 @@ def wins(n: int, candidate: Row, control: Row) -> bool:
 
 
 def trajectory(
-    selected: list[Row], tasks: list[Row], calls: list[Row], grades: Row, *, partial: bool = False,
+    selected: list[Row], tasks: list[Row], calls: list[Row], grades: Row, *,
+    book: partial_review.Support | support_sets.Witnesses | None = None,
 ) -> Row:
-    book = partial_review.Support() if partial else outcome_review.Book()
+    policy = book if book is not None else outcome_review.Book()
     changes = []
     better = worse = 0
     current = {r["id"]: (False, r["exact"]) for r in calls}
     for n, row in enumerate(selected, 1):
-        if isinstance(book, partial_review.Support):
-            book.add(row)
+        if isinstance(policy, outcome_review.Book):
+            policy.add(row, row["verified"])
         else:
-            book.add(row, row["verified"])
+            policy.add(row)
         gains = losses = 0
         changed = False
         for task, call in zip(tasks, calls, strict=True):
             if not task.get("options") or outcome_review.goal(task) != outcome_review.goal(row):
                 continue
             key = task["id"]
-            choice = book.propose(task)
+            choice = policy.propose(task)
             updated = choice is not None, grades[key][choice]["exact"] if choice else call["exact"]
             gains += updated[1] and not current[key][1]
             losses += current[key][1] and not updated[1]
