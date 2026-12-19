@@ -430,7 +430,7 @@ class Checks:
         return work_study.replay(self.read)
 
     def daily(self) -> Row:
-        return daily.replay(self.read)
+        return {"direct": daily.replay(self.read), "paired": daily.paired(self.read)}
 
     def reading(self) -> Row:
         trials = {}

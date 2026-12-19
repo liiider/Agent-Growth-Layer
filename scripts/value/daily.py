@@ -4,9 +4,17 @@ import argparse
 import json
 from collections import defaultdict
 from pathlib import Path
+from statistics import fmean
 
 from benchmark.protocol import check, hash_value
-from scripts.value import probe_scores, probe_study, probes, work_study
+from scripts.value import (
+    answer_scoring,
+    probe_report,
+    probe_scores,
+    probe_study,
+    probes,
+    work_study,
+)
 from scripts.value import procedures as ops
 from scripts.value.decisions import Row
 from scripts.value.procedure_inputs import HOT, WIKI
@@ -134,6 +142,49 @@ def replay(read: probe_scores.Read) -> Row:
     data = read("daily")
     check(data == run(read), "Different streaming decisions")
     return data["primary"]
+
+
+def quality(before: Row, records: list[Row]) -> Row:
+    check(len(records) == DRAWS, "Include every scheduled order")
+    wins = sum(
+        20 * (r["gain"] - r["loss"]) >= before["n"]
+        and r["gain"] >= 2 * r["loss"] and r["f1"] >= before["f1"]
+        for r in records
+    )
+    return {"wins": wins, "passed": wins >= 16}
+
+
+def paired(read: probe_scores.Read) -> Row:
+    raw, _, grades, truth = probe_scores.validate(read)
+    cases = raw[WIKI]
+    current = read("daily")["series"][WIKI]["50"]
+    old = probe_report.calls(read, WIKI, cases)
+    tail = read("execution")["answers"]
+    for row in tail:
+        check(row["arm"] == "S" and row["passages"] == 5, "Unexpected fixed baseline")
+        answer_scoring.verify(row, with_clips=False)
+    original = old + tail
+    check([r["id"] for r in original] == sorted(q["id"] for q in cases),
+          "Different routine workload")
+    before = {"n": len(original), **answer_scoring.summarize(original, with_clips=False)}
+    runs = []
+    for i in range(DRAWS):
+        _, decisions, _ = events(cases, i, 50, truth)
+        decisions["expert"] = {q["id"]: q.get("expert") for q in cases}
+        check(all(hash_value(outputs) == current[i]["stats"][k]["trace"]
+                  for k, outputs in decisions.items()), "Different decisions after grading")
+        grade = probe_report.fallback(cases, original, grades[WIKI], decisions)
+        check(grade["before"] == before, "Changed model baseline")
+        runs.append(grade["after"])
+    stats = {}
+    for k in (*METHODS, "expert"):
+        values = [r[k] for r in runs]
+        stats[k] = {
+            **quality(before, values),
+            **{field: fmean(v[field] for v in values)
+               for field in values[0] if field != "role_net"},
+        }
+    return {"before": before, "methods": stats, "digest": hash_value(runs)}
 
 
 def main() -> None:

@@ -1,9 +1,10 @@
 import pytest
 
 from scripts.value.daily import choices, stream
+from scripts.value.decisions import Row
 
 
-def job(i, *, role="direct", workflow="day", flip=False):
+def job(i, *, role="direct", workflow="day", flip=False) -> Row:
     return {"role": role, "workflow": workflow, "id": str(i),
             "signs": {"start": "gt" if (i % 2) ^ flip else "lt"}}
 
@@ -43,3 +44,17 @@ def test_no_accidental_training_between_flows_or_on_future_answers():
         stream([{**tasks[0], "winner": "left"}], set(), {})
     with pytest.raises(ValueError):
         stream(tasks + tasks, set(), {})
+
+
+def test_no_question_bonus_or_false_improvement_from_duplicated_orders():
+    from scripts.value.daily import quality
+
+    prior = {"n": 1000, "f1": 0.45}
+    good = {"gain": 60, "loss": 10, "f1": 0.45}
+    weak = {**good, "gain": 59}
+    assert quality(prior, [good] * 16 + [weak] * 4)["passed"]
+    assert not quality(prior, [good] * 15 + [weak] * 5)["passed"]
+    assert not quality(prior, [{**good, "f1": 0.4499}] * 20)["passed"]
+    assert not quality(prior, [{"gain": 150, "loss": 100, "f1": 0.5}] * 20)["passed"]
+    with pytest.raises(ValueError):
+        quality(prior, [good])
