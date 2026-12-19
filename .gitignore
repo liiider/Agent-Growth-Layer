@@ -11,3 +11,4 @@ node_modules/
 *.egg-info/
 build/
 .agl/
+/.codex/skills/ui-ux-pro-max/
