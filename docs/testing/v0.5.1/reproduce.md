@@ -34,6 +34,7 @@ python -B -m scripts.value.verify
 | `calendar` | [LoCoMo 时间交接](time-plan.md)的样本排除、240 题七组配对、严格与日期等价计分、逐对话增减 |
 | `procedures` | 从 400 条历史重建[比较步骤](procedure-plan.md)和每个对照的选择，复算同一问题的正确性和可避免的模型调用 |
 | `service` | 按[实际接手演练](service-plan.md)的每个请求核对岗位、字段、审批回执、耗时、直接选择、回退和来源撤回 |
+| `operations` | [四轮修改](operations.md)重建历史步骤、逐次选择和回退、漏证与反证、不同停用范围、支持记录和每个步骤的错误 |
 | `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
 **能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
@@ -181,6 +182,26 @@ Invoke-AglStudy service @("--weights",$model,"--inputs",$fourth,"--out","$base/s
 ```
 
 要核对同一次运行的原件，可用 `python -B -m scripts.value.service --inputs $fourth --verify-run (Get-AglRun "$base/service")`。它会读取本次的逐条输出，单独复核标题选择、模型答案、时间和规范化匹配。只有产生公开记录的那次运行才能与它完整一致。
+
+### 从整条路径到反例复核
+
+复用上面的 `$materials`。按[路径拆分](operation-plan.md)、[只确认结果](selection-plan.md)、[区分缺证](partial-plan.md)以及[比较支持集合](support-plan.md)的顺序修改。第一组为诊断，第二组和跨来源组的选择在四版冻结后才合并计分。这里的复算不训练模型，也不产生新的推理。
+
+```powershell
+foreach ($split in @("first","check","other")) {
+    Invoke-AglStudy step_inputs ($materials + @("--split",$split,"--out","$base/steps-$split"))
+}
+Invoke-AglStudy outcome_study @("--out","$base/outcome-orders")
+Invoke-AglStudy operation_audit @("--out","$base/operation-lock")
+foreach ($split in @("first","check","other")) {
+    $work = Get-AglRun "$base/steps-$split"
+    Invoke-AglStudy step_scores ($materials + @("--split",$split,"--local",$work,
+                                            "--out","$base/step-scores-$split"))
+}
+Invoke-AglStudy verify @("--group","operations")
+```
+
+`step_scores` 在计分前比较本次输入与已归档记录，忽略准备时长。它再用本机原文核实候选摘要，输出可与同分组的公开记录比较。复算时 `operation_audit` 和 `verify` 都使用仓库原始记录，不能用这两个命令给新模型生成的回答打分。[选择锁](operation-lock.json)覆盖接手题、候选、复核顺序和各个版本的选择。`outcome_study` 重跑时保留新的准备时间。原始特征、选择和审批序列均需一致。
 
 ## 实测环境与限制
 

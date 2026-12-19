@@ -30,6 +30,7 @@ from scripts.value import (
     impact,
     memory,
     models,
+    operation_audit,
     peer_trial,
     preference,
     procedure_inputs,
@@ -328,6 +329,9 @@ class Checks:
         ))
         return {k: v for k, v in result.items() if k not in ("all", "eligible", "outside")}
 
+    def operations(self) -> Row:
+        return operation_audit.recount(self.read)
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -370,7 +374,7 @@ class Checks:
 GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
-    "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service",
+    "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
 )
 
 
@@ -394,7 +398,7 @@ def main() -> None:
     elif not args.group:
         check_manifest(result, json.loads((RESULTS / "manifest.json").read_bytes()))
     print(len(result["files"]), "public files checked")
-    detail = {"impact", "folds", "exposure", "selection"}
+    detail = {"impact", "folds", "exposure", "selection", "trials"}
     print(canonical({k: {p: q for p, q in v.items() if p not in detail}
                      for k, v in result["results"].items()}))
 
