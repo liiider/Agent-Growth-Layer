@@ -16,6 +16,7 @@ from scripts.value import (
     batches,
     budgets,
     challenge_study,
+    context_answers,
     contrast_study,
     contributors,
     cost_trial,
@@ -42,6 +43,7 @@ from scripts.value import (
     panel_report,
     partition,
     peer_trial,
+    positive_study,
     preference,
     price_check,
     probe_report,
@@ -448,6 +450,21 @@ class Checks:
         return {"trials": trials, "passed": [n for n, r in trials.items() if r["signal"]["team"]],
                 "tasks": sum(t["arms"]["model"]["n"] for t in trials.values())}
 
+    def context(self) -> Row:
+        plan = self.read("context-read")
+        self.read("time")
+        for name in FILES:
+            self.read(name + "-reading")
+        runs = {n: self.read(n + "-context") for n in FILES}
+        return context_answers.aggregate(plan, runs, self.read("ranking"))
+
+    def positive(self) -> Row:
+        data = self.read("positive")
+        return require_result(data, positive_study.replay(
+            data, self.read("positive-inputs"), self.read("ranking"),
+            self.read("2wikimultihopqa-reading"),
+        ))
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -494,6 +511,7 @@ GROUPS = (
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
     "execution", "visibility", "qualification", "withdrawal", "work", "daily",
+    "positive", "context",
 )
 
 
