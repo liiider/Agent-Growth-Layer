@@ -452,7 +452,7 @@ class Checks:
         return ready.replay(self.read)
 
     def daily(self) -> Row:
-        return {"direct": daily.replay(self.read), "paired": daily.paired(self.read)}
+        return {"direct": daily.replay(self.read)}
 
     def reading(self) -> Row:
         trials = {}
@@ -607,7 +607,15 @@ GROUPS = (
 )
 
 
-def audit(groups: tuple[str, ...] = GROUPS) -> Row:
+# Frozen scope, independent of what files happen to exist on this machine.
+DEFERRED = (
+    "followup", "sensitivity", "calendar", "procedures", "service", "operations", "growth",
+    "disputes", "contrast", "execution", "context", "datecontext", "bridge", "windows", "ceiling",
+)
+ARCHIVED = tuple(group for group in GROUPS if group not in DEFERRED)
+
+
+def audit(groups: tuple[str, ...] = ARCHIVED) -> Row:
     check(bool(groups) and set(groups) <= set(GROUPS), "Unknown study")
     recorder = Checks()
     summary = {k: recorder.run(k) for k in groups}
@@ -618,10 +626,10 @@ def audit(groups: tuple[str, ...] = GROUPS) -> Row:
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     mode = cli.add_mutually_exclusive_group()
-    mode.add_argument("--group", choices=GROUPS, nargs="+")
+    mode.add_argument("--group", choices=ARCHIVED, nargs="+")
     mode.add_argument("--save", type=Path)
     args = cli.parse_args()
-    result = audit(tuple(args.group) if args.group else GROUPS)
+    result = audit(tuple(args.group) if args.group else ARCHIVED)
     if args.save:
         save(args.save, result)
     elif not args.group:

@@ -115,3 +115,18 @@ def test_default_check_only_reports_totals_but_groups_retain_details(monkeypatch
     monkeypatch.setattr(sys, "argv", ["verify", "--group", "votes"])
     verify.main()
     assert json.loads(capsys.readouterr().out.splitlines()[-1]) == example["results"]
+
+
+def test_archive_has_a_fixed_scope_instead_of_skipping_missing_files():
+    from scripts.value.verify import ARCHIVED, DEFERRED, GROUPS, RESULTS
+
+    assert not (set(ARCHIVED) & set(DEFERRED))
+    assert len(ARCHIVED) == 43 and len(DEFERRED) == 15
+    assert set(ARCHIVED) | set(DEFERRED) == set(GROUPS)
+    result = json.loads((RESULTS / "manifest.json").read_bytes())
+    assert audit.__defaults__ == (ARCHIVED,)
+    assert set(result["files"]) >= {"work-results", "daily", "source-turns"}
+    assert set(result["results"]) == set(ARCHIVED)
+    assert result["results"]["ready"]["passed"] is False
+    assert result["results"]["votes"]["memory"]["arms"]["R"]["exact"] == 238
+    assert result["results"]["daily"]["direct"]["2wikimultihopqa"]["strict"] == 20

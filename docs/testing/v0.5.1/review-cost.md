@@ -1,6 +1,6 @@
 # 企业花一笔核实费用，下一班人能多做对几单
 
-[结论](README.md) · [同一份经验怎样使用](execution.md) · [异议与撤回](maintenance.md) · [离线复核](reproduce.md)
+[结论](README.md) · [同一份经验怎样使用的预案](execution-plan.md) · [异议与撤回](maintenance.md) · [离线复核](reproduce.md)
 
 **值得共享的首先是稀缺、来源可核实的处理记录。** 当某个岗位缺少教学案例，另一个岗位可以贡献。接手岗位要留下自己的独立考题。共用流程名称不足以证明两岗适用同一政策。
 
@@ -141,7 +141,7 @@ D 的 47 份标准在新建隔离库完成模拟签收、激活和撤回。157 �
 
 ## 把直接建议放回原来的 4B 任务中
 
-[复算程序](../../../scripts/value/probe_report.py) · [逐个核对原分组](../../../scripts/value/schedule_replay.py) · [实际部署对照](execution.md)
+[复算程序](../../../scripts/value/probe_report.py) · [逐个核对原分组](../../../scripts/value/schedule_replay.py) · [部署对照预案](execution-plan.md)
 
 2Wiki 依题目编号摘要排序，取前 600 道已经有固定五段回答的题。包括[首轮](answers-plan.md)的 S、[按任务分配条数](adaptive-plan.md)的 B、[等量替换](effect-plan.md)的 S，各 100、100、400 题。每种方案只在可以给出直接建议时用对应对象名称替换原短答，其余逐题保留。检查了原来输入的指纹。下表汇总的是**配对回放**。不同列的处理开销和额外取证代价没有混入原模型的推理计时。
 

@@ -30,41 +30,30 @@ python -B -m scripts.value.verify
 | `recipient`、`drafts` | 4B 选择、岗位建议交付、纠正草稿和无解输入 |
 | `single` | [一次历史观察](single-plan.md)的 36 种排列组合、接手模型和例外比例。使用与 `drafts` 相同的原始选择 |
 | `short`、`costs`、`effects` | 短答逐题配对，精确匹配、词项 F1、时长、token、资料集齐和新增错误 |
-| `followup` | [有限复核后续验证](queue-answers-plan.md)中五个本地模型的依赖复查和 200 题配对短答 |
-| `calendar` | [LoCoMo 时间交接](time-plan.md)的样本排除、240 题七组配对、严格与日期等价计分、逐对话增减 |
-| `datecontext` | [官方日期组件与事件选择](calendar-context-plan.md)的 392 次调用、直接取值、选择、回退成本和逐对话增减 |
-| `procedures` | 从 400 条历史重建[比较步骤](procedure-plan.md)和每个对照的选择，复算同一问题的正确性和可避免的模型调用 |
-| `service` | 按[实际接手演练](service-plan.md)的每个请求核对岗位、字段、审批回执、耗时、直接选择、回退和来源撤回 |
-| `operations` | [四轮修改](operations.md)重建历史步骤、逐次选择和回退、漏证与反证、不同停用范围、支持记录和每个步骤的错误 |
 | `revisions`、`updates` | [维护成本](maintenance.md)对照逐次撤回、贡献者退出与新结果到达后的全部建议变化。检查四种实现的拟合与历史指纹 |
-| `growth`、`disputes` | 把同一批新结果用于后续 200 题，逐项检查原提案、原始字段与另行核实的历史证据、按影响决定的复核顺序 |
-| `contrast` | [两条相反案例](contrast.md)与最邻近案例、完整动作菜单和转人工选择的正反向配对、生成成本与新错误 |
 | `reading` | [固定材料取值](reading.md)中每道题的候选、校准、直接答题、缺少依据和相同输入的 1,500 个模型对照 |
 | `probes`、`panels` | [教学清单](review-cost.md)的分歧覆盖、询问次数、逐次反转和两个来源的实际短答配对 |
 | `onboarding`、`allocation` | 还原教学和考试分割、建议、回执、失效、全体题目和实测短答子集的变化 |
 | `partitions`、`spending`、`prices` | 两轮各 20 次分组的实际花费，单岗与双岗的资格、强制用完预算和可留余额的差异 |
 | `signals`、`schedules` | [异议可见性](signals-plan.md)及漏报、排程 SDK 与历史对照的选择、岗位、实际询问与建议的一致性 |
-| `execution`、`visibility` | [同样三条案例](execution.md)上的查表、程序和模型对照，1,000 条短答与八种可见范围重放 |
+| `visibility` | [可见性](visibility-plan.md)限定读取范围，对照普通字段判断与 SDK |
 | `qualification` | [逐岗考试](qualification-plan.md)的岗位凭据、考卷与缺证分支、实际建议、撤回和过期请求 |
 | `withdrawal` | [业务凭据失效](withdrawal-plan.md)后按教学与考题定位发布，检查受影响和不受影响的工作流 |
-| `work`、`daily` | [日常结案](work.md)在不同可用率下，额外询问数、首次接管、错误和实际短答回退 |
+| `work`、`daily` | [日常结案](work.md)在不同可用率下的额外询问数、首次接管与错误。未做追加模型回退 |
 | `ready` | [现成优先](ready-plan.md)与其他三种复用安排，在原分折、换分折中能否以更少核实保留逐单判断 |
 | `positive` | [Mem0 检索与重用](positive-plan.md)的分折、关系和投票、配对选择、调用成本和强查询对照 |
 | `cacheplans` | [首次理解意图](cache-plan.md)的 112 次生成，核对五折内每次查询、首次生成、缓存命中、回退和写入成本 |
-| `context` | [五套同题阅读](context-read-plan.md)的原文选取、输入摘要、交错次序、短答和调用成本 |
 | `projection` | [先决定查什么](projection-plan.md)，复算 353 道双对象任务及全体 1,000 题的直接判断和模型回退 |
 | `votes` | [按多数表决](votes-plan.md)，逐笔核对 246 和 353 个判断以及放回全体后的成本与正确率 |
-| `bridge` | [关联取材](bridge-plan.md)用其余 647 题重建阅读决策，再合入 353 题检查全体 |
-| `windows` | [跨窗口交接](windows-plan.md)，逐折检查五个已退出的写入者、35 个新读者和 1,722 个实际请求的摘要 |
-| `ceiling` | [提升上限](ceiling-plan.md)在已测输入中逐题选取最有利的结果，单独求保持正确数的最低费用 |
 | `sources` | [原话定位](source-plan.md)，从原始发言的位置和字节数重算取材、训练折次与配对开销 |
 | `speaker` | [选择该向谁取证](source-choice-plan.md)，检查历史标签是否确实产生了差异，按原件重算查询结果 |
 | `routes` | [从未见过的问法](routes-plan.md)，重新切分、学习每棵树、核对实际打开的正文和每笔决定、分摊训练费 |
-| `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
 **能独立核对的范围**　中文选择题公开了逐次字母，可以重建消息和动作。英文短答只保留输入和输出摘要、规范化词序摘要、词项计数与交集。可以检查配对、长度、精确匹配的一致性及重新计算指标，无法由摘要恢复原话或证明某个哈希对应正确的上游内容。检索只公布相关文档的名次，未入前十的候选需要原始语料才能重新判定。标注正确性、来源权限和人工工时不在公开记录的证明范围内。
 
 ## 从头重做离线模拟
+
+以下保留的是原始运行说明。表中 43 组可在当前归档独立核对。[未完成的 15 组](README.md)只有预案或部分资料，相关命令供查阅，需要自行生成对应输入。默认离线复算不会运行这些步骤。
 
 先在新项目副本中准备开发环境。以下示例为 Windows PowerShell。每次新建一个实验根目录，脚本会在子目录下再生成唯一运行编号。不要将任务、日志、数据库、模型和原始短答提交到 Git。审核人、业务员工和授权均为模拟身份。不要对线上数据库使用这些命令。
 
@@ -229,7 +218,6 @@ foreach ($split in @("first","check","other")) {
     Invoke-AglStudy step_scores ($materials + @("--split",$split,"--local",$work,
                                             "--out","$base/step-scores-$split"))
 }
-Invoke-AglStudy verify @("--group","operations")
 ```
 
 `step_scores` 在计分前比较本次输入与已归档记录，忽略准备时长。它再用本机原文核实候选摘要，输出可与同分组的公开记录比较。复算时 `operation_audit` 和 `verify` 都使用仓库原始记录，不能用这两个命令给新模型生成的回答打分。[选择锁](operation-lock.json)覆盖接手题、候选、复核顺序和各个版本的选择。`outcome_study` 重跑时保留新的准备时间。原始特征、选择和审批序列均需一致。
@@ -242,7 +230,7 @@ Invoke-AglStudy verify @("--group","operations")
 Invoke-AglStudy revision_study @("--out","$base/revision")
 Invoke-AglStudy incremental @("--out","$base/incremental")
 Invoke-AglStudy fact_study @("--effect",$third,"--queue",$fourth,"--out","$base/fact-review")
-Invoke-AglStudy verify @("--group","revisions","updates","growth","disputes")
+Invoke-AglStudy verify @("--group","revisions","updates")
 ```
 
 ### 让新同事看到经过核实的两种相反情形
@@ -251,7 +239,6 @@ Invoke-AglStudy verify @("--group","revisions","updates","growth","disputes")
 
 ```powershell
 Invoke-AglStudy contrast_study @("--weights",$model,"--out","$base/contrast")
-Invoke-AglStudy verify @("--group","contrast")
 ```
 
 ### 询问什么、谁来考试、如何应用
@@ -278,7 +265,6 @@ Invoke-AglStudy verify @("--group","reading","probes","panels","onboarding","all
 Invoke-AglStudy execution @("--prepare","--out","$base/execution-inputs")
 $approved = Get-AglRun "$base/execution-inputs"
 Invoke-AglStudy execution @("--inputs",$approved,"--weights",$model,"--out","$base/execution")
-Invoke-AglStudy verify @("--group","execution")
 ```
 
 要复核生成归档的同一轮本地记录，运行 `python -B -m scripts.value.execution --inputs $approved --verify-run (Get-AglRun "$base/execution")`。它从当轮回执、实际单字母选择、短答和判卷文件重新建立输出，再和归档逐一比较。重新运行的版本号、审核 ID 和时长与旧记录不同。所有 `verify` 命令只核对仓库中已发布的版本。
@@ -328,7 +314,7 @@ Invoke-AglStudy window_run @("--inputs",$transfer,"--verify-run",(Get-AglRun "$b
 Invoke-AglStudy context_answers ($reader + @("hotpotqa","musique","locomo","longmemeval"))
 Invoke-AglStudy votes_run @("--sample","memory","--out","$base/votes-memory")
 Invoke-AglStudy votes_run @("--sample","articles","--out","$base/votes-articles")
-Invoke-AglStudy verify @("--group","positive","context","projection","routes","cacheplans","votes","bridge","windows","ceiling")
+Invoke-AglStudy verify @("--group","positive","projection","routes","cacheplans","votes")
 ```
 
 - [同量记忆](positive-plan.md)先按折写入 Mem0 并查询，生成 246 组配对输入。第二条相关命令在同一份输入上调用 492 次，计分绑定这一次查询。重跑检索时的计时、实例标识会变。
@@ -359,7 +345,6 @@ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
 }
 $dated = @("--inputs",$dates,"--resolver",$file)
 Invoke-AglStudy calendar_study ($dated + @("--weights",$model,"--out","$base/calendar"))
-Invoke-AglStudy verify @("--group","datecontext")
 ```
 
 原件核对命令为 `Invoke-AglStudy calendar_study ($dated + @("--verify-run",(Get-AglRun "$base/calendar")))`，只适用于生成已发布分数的同一次调用。它读取原输入与日期脚本、核对每个消息选项和模型回复、用第二种分词方式验算得分。无模型的复算只重放已归档的得分和判定。

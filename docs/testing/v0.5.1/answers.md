@@ -25,7 +25,7 @@
 | LongMemEval-S | S → T | 100 | 22 → 20 | 29.44 → 28.19 | 0 / 2 | -0.62 | -0.79 | -4 |
 | LongMemEval-S | P → T | 100 | 21 → 20 | 28.33 → 28.19 | 1 / 2 | 0.04 | 0.18 | -3 |
 
-T 对 S 修复 20、新错 17。T 对 P 各 17。达到过往排序的[强信号](evidence-plan.md)仍可能对答案帮助有限。例如 LoCoMo 的 T 比 S 多对 2 题。LongMemEval-S 对 S 少 2 题，HotpotQA 少 3 题。五套均没有同时达到 T 超过固定、BM25 和个人的门槛。需单独看时间和事件依据的[追加验证](time-results.md)。
+T 对 S 修复 20、新错 17。T 对 P 各 17。达到过往排序的[强信号](evidence-plan.md)仍可能对答案帮助有限。例如 LoCoMo 的 T 比 S 多对 2 题。LongMemEval-S 对 S 少 2 题，HotpotQA 少 3 题。五套均没有同时达到 T 超过固定、BM25 和个人的门槛。原定[追加验证时间和事件依据](time-plan.md)，已停止。
 
 ## 2. 同一流程统一少看几份
 
