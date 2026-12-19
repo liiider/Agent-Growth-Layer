@@ -58,6 +58,7 @@ from scripts.value import (
     service_scoring,
     single,
     sparse,
+    spending_study,
     split_study,
     strong,
     time_answers,
@@ -388,6 +389,9 @@ class Checks:
     def partitions(self) -> Row:
         return partition.replay(self.read)
 
+    def spending(self) -> Row:
+        return spending_study.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -451,7 +455,7 @@ GROUPS = (
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
-    "onboarding", "allocation", "partitions",
+    "onboarding", "allocation", "partitions", "spending",
 )
 
 
