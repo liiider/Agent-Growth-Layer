@@ -1,7 +1,7 @@
 """Recompute acquisition, transfer errors and the marginal effect of every reviewed task."""
 
 from benchmark.protocol import check, hash_value
-from scripts.value import outcome_review, outcome_study, step_inputs, step_scores
+from scripts.value import outcome_review, outcome_study, partial_review, step_inputs, step_scores
 from scripts.value.decisions import Row
 from scripts.value.procedure_inputs import TRIALS
 
@@ -18,13 +18,18 @@ def wins(n: int, candidate: Row, control: Row) -> bool:
             and candidate["replaced_wrong"] <= control["replaced_wrong"])
 
 
-def trajectory(selected: list[Row], tasks: list[Row], calls: list[Row], grades: Row) -> Row:
-    book = outcome_review.Book()
+def trajectory(
+    selected: list[Row], tasks: list[Row], calls: list[Row], grades: Row, *, partial: bool = False,
+) -> Row:
+    book = partial_review.Support() if partial else outcome_review.Book()
     changes = []
     better = worse = 0
     current = {r["id"]: (False, r["exact"]) for r in calls}
     for n, row in enumerate(selected, 1):
-        book.add(row, row["verified"])
+        if isinstance(book, partial_review.Support):
+            book.add(row)
+        else:
+            book.add(row, row["verified"])
         gains = losses = 0
         changed = False
         for task, call in zip(tasks, calls, strict=True):
