@@ -41,6 +41,8 @@ from scripts.value import (
     procedure_scores,
     queue_answers,
     queue_study,
+    reading_diagnostics,
+    reading_scores,
     review_audit,
     review_study,
     revision_study,
@@ -366,6 +368,25 @@ class Checks:
             self.read("strong-draft"),
         ))
 
+    def reading(self) -> Row:
+        trials = {}
+        for name in FILES:
+            record = self.read(name + "-reading")
+            check(record["name"] == name, "Different source")
+            grades = self.read(name + "-marks")
+            methods = ["answers", "adaptive"]
+            if name in effect_study.SIZES:
+                methods.append("effect")
+            models = {k: self.read(name + "-" + k) for k in methods}
+            trials[name] = reading_scores.replay(
+                record, grades, self.read("ranking")["studies"][name], models,
+            )
+            trials[name]["availability"] = reading_diagnostics.summary(
+                self.read(name + "-availability"), record, grades,
+            )
+        return {"trials": trials, "passed": [n for n, r in trials.items() if r["signal"]["team"]],
+                "tasks": sum(t["arms"]["model"]["n"] for t in trials.values())}
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -409,7 +430,7 @@ GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
-    "revisions", "updates", "growth", "disputes", "contrast",
+    "revisions", "updates", "growth", "disputes", "contrast", "reading",
 )
 
 
