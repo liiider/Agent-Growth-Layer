@@ -118,9 +118,24 @@ def validate(meta: Row, calls: list[Row], lock: Row, arm: str) -> None:
           "Inconsistent recipient time")
 
 
+def match_inputs(frozen: Row, plan: Row) -> None:
+    """Allow new writer instances while fixing every input and prompt fingerprint."""
+    normalized = {}
+    for fold, data in plan["folds"].items():
+        check(fold in frozen["folds"], "Unrecognized held-out fold")
+        old = frozen["folds"][fold]["writer"]
+        writer = data["writer"]
+        check(type(writer["elapsed_us"]) is int and writer["elapsed_us"] > 0
+              and bool(writer["process"]), "Missing writer record")
+        stable = {**writer, "elapsed_us": old["elapsed_us"], "process": old["process"]}
+        normalized[fold] = {**data, "writer": stable}
+    check(hash_value({**plan, "folds": normalized}) == hash_value(frozen),
+          "Different staged transfer")
+
+
 def run(inputs: Path, path: Path, runtime: Path, weights: Path | None) -> Row:
-    plan = pack.load(RESULTS / "windows-inputs.json")
-    check(pack.load(inputs / "windows-inputs.json") == plan, "Different staged transfer")
+    plan = pack.load(inputs / "windows-inputs.json")
+    match_inputs(pack.load(RESULTS / "windows-inputs.json"), plan)
     trials = {}
     for fold, arm in groups():
         label = fold + arm
@@ -150,7 +165,7 @@ def main() -> None:
     args = cli.parse_args()
     if args.verify_run:
         recorded = run(args.inputs, args.verify_run, args.runtime, None)
-        check(recorded == pack.load(RESULTS / "windows.json"), "Different run")
+        check(recorded == pack.load(args.verify_run / "windows.json"), "Different run")
     elif not args.out:
         cli.error("Output directory required")
     elif args.arm:

@@ -79,6 +79,7 @@ from scripts.value import (
     transfer_evidence,
     visibility,
     votes,
+    window_scores,
     withdrawal,
     work_study,
 )
@@ -507,6 +508,10 @@ class Checks:
         self.votes()
         return bridge_scores.replay(self.read)
 
+    def windows(self) -> Row:
+        self.positive()
+        return window_scores.replay(self.read)
+
     def routes(self) -> Row:
         self.projection()
         return route_scores.replay(
@@ -566,6 +571,7 @@ GROUPS = (
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
     "execution", "visibility", "qualification", "withdrawal", "work", "daily",
     "positive", "context", "projection", "routes", "cacheplans", "datecontext", "votes", "bridge",
+    "windows",
 )
 
 

@@ -61,3 +61,19 @@ def test_actual_recording_checks_two_distinct_clients_without_reusing_chat():
             assert record["prompt"] == prompt_hash(BODY)
             assert record["body"] == hash_value({**pack.WIRE, "messages": BODY})
             assert record["letter"] == "A" and record["output_tokens"] == 1
+
+
+def test_fresh_runs_may_change_process_and_elapsed_time_but_not_what_was_transferred():
+    from copy import deepcopy
+
+    snapshot = {"wire": pack.WIRE, "folds": {
+        "0": {"writer": {"process": "old", "elapsed_us": 101, "counts": "stable"},
+              "current": "frozen"},
+    }}
+    new = deepcopy(snapshot)
+    new["folds"]["0"]["writer"].update(process="new", elapsed_us=92)
+    run.match_inputs(snapshot, new)
+    new["folds"]["0"]["writer"]["counts"] = "different"
+    with pytest.raises(ValueError):
+        run.match_inputs(snapshot, new)
+    assert snapshot["folds"]["0"]["writer"]["counts"] == "stable"
