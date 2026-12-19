@@ -77,6 +77,7 @@ from scripts.value import (
     time_study,
     transfer_evidence,
     visibility,
+    votes,
     withdrawal,
     work_study,
 )
@@ -497,6 +498,10 @@ class Checks:
         )
         return report
 
+    def votes(self) -> Row:
+        self.projection()
+        return votes.replay(self.read)
+
     def routes(self) -> Row:
         self.projection()
         return route_scores.replay(
@@ -555,7 +560,7 @@ GROUPS = (
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
     "execution", "visibility", "qualification", "withdrawal", "work", "daily",
-    "positive", "context", "projection", "routes", "cacheplans", "datecontext",
+    "positive", "context", "projection", "routes", "cacheplans", "datecontext", "votes",
 )
 
 
