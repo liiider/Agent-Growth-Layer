@@ -39,6 +39,7 @@ from scripts.value import (
     queue_study,
     review_audit,
     review_study,
+    revision_study,
     robust_study,
     role_study,
     roles,
@@ -332,6 +333,11 @@ class Checks:
     def operations(self) -> Row:
         return operation_audit.recount(self.read)
 
+    def revisions(self) -> Row:
+        return revision_study.replay(
+            self.read("revision"), self.read("procedures"), self.read("procedure-scores"),
+        )
+
     def calendar(self) -> Row:
         plan = self.read("time")
         summary = time_study.replay(plan, self.read("ranking"), self.read("budgets"),
@@ -375,6 +381,7 @@ GROUPS = (
     "small", "workflow", "retrieval", "matched", "queues", "inbox", "recipient", "drafts",
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
+    "revisions",
 )
 
 
