@@ -9,6 +9,7 @@ from benchmark.protocol import canonical, check, hash_value
 from scripts.value import (
     adaptive_answers,
     adaptive_study,
+    allocation_report,
     amend_study,
     answers,
     authors,
@@ -380,6 +381,9 @@ class Checks:
     def onboarding(self) -> Row:
         return onboard_report.replay(self.read)
 
+    def allocation(self) -> Row:
+        return allocation_report.replay(self.read)
+
     def reading(self) -> Row:
         trials = {}
         for name in FILES:
@@ -443,7 +447,7 @@ GROUPS = (
     "challenge", "single", "lookup", "roles", "short", "costs", "effects", "followup",
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
-    "onboarding",
+    "onboarding", "allocation",
 )
 
 
