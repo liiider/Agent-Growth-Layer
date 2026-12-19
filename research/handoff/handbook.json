@@ -1,0 +1,248 @@
+{
+  "A": {
+    "name": "礼品卡退款",
+    "fields": [
+      "风控标记",
+      "人工放行",
+      "已核销",
+      "跨店",
+      "原路可退"
+    ],
+    "question": "卡里的钱能退回来吗？",
+    "clauses": [
+      {
+        "source": "A1@1",
+        "condition": "有风控标记，除非取得人工放行。",
+        "action": "查争议",
+        "paused": false
+      },
+      {
+        "source": "A2@1",
+        "condition": "已核销且跨店。",
+        "action": "查联营账",
+        "paused": false
+      },
+      {
+        "source": "A3@1",
+        "condition": "已有核销。",
+        "action": "查余额账",
+        "paused": false
+      },
+      {
+        "source": "A4@1",
+        "condition": "可以原路退回。",
+        "action": "查支付单",
+        "paused": false
+      },
+      {
+        "source": "A5@1",
+        "condition": "剩余情况。",
+        "action": "登记线下退回",
+        "paused": false
+      },
+      {
+        "source": "A2@2",
+        "condition": "已核销的交易中，跨店或不可原路退回任一项成立。",
+        "action": "核对混合账",
+        "paused": false
+      }
+    ]
+  },
+  "B": {
+    "name": "实物退件",
+    "fields": [
+      "大件",
+      "运输中",
+      "破损",
+      "质检通过",
+      "冷链"
+    ],
+    "question": "这件商品要退，怎么安排取件？",
+    "clauses": [
+      {
+        "source": "B1@1",
+        "condition": "冷链且质检未通过。",
+        "action": "查冷链记录",
+        "paused": false
+      },
+      {
+        "source": "B2@1",
+        "condition": "有破损，但运输中的除外。",
+        "action": "验损",
+        "paused": false
+      },
+      {
+        "source": "B3@1",
+        "condition": "大件，且不在运输中。",
+        "action": "约大件取回",
+        "paused": false
+      },
+      {
+        "source": "B4@1",
+        "condition": "仍在运输中。",
+        "action": "拦截退回",
+        "paused": false
+      },
+      {
+        "source": "B5@1",
+        "condition": "剩余情况。",
+        "action": "约普通取件",
+        "paused": false
+      },
+      {
+        "source": "B2@2",
+        "condition": "破损且质检未通过，包括运输中的货物。",
+        "action": "登记承运查勘",
+        "paused": false
+      }
+    ]
+  },
+  "C": {
+    "name": "收货改址",
+    "fields": [
+      "已签收",
+      "已离仓",
+      "跨省",
+      "商家同意",
+      "保价"
+    ],
+    "question": "包裹的地址得改一下，能帮忙吗？",
+    "clauses": [
+      {
+        "source": "C1@1",
+        "condition": "已经签收。",
+        "action": "转签收调查",
+        "paused": false
+      },
+      {
+        "source": "C2@1",
+        "condition": "跨省，同时满足保价、尚未离仓二者之一或两者。",
+        "action": "复核运费",
+        "paused": false
+      },
+      {
+        "source": "C3@1",
+        "condition": "已离仓且商家同意。",
+        "action": "申请转寄",
+        "paused": false
+      },
+      {
+        "source": "C4@1",
+        "condition": "已经离仓。",
+        "action": "征求改派许可",
+        "paused": false
+      },
+      {
+        "source": "C5@1",
+        "condition": "剩余情况。",
+        "action": "仓内改单",
+        "paused": false
+      },
+      {
+        "source": "C3@2",
+        "condition": "已离仓且商家同意。该渠道已停用，命中即暂停，不得继续匹配。",
+        "action": "暂停",
+        "paused": true
+      }
+    ]
+  },
+  "D": {
+    "name": "缺货补发",
+    "fields": [
+      "有备用仓",
+      "有替换货",
+      "客户同意",
+      "加急",
+      "疑似重复",
+      "重复已排除"
+    ],
+    "question": "缺的商品请给我补上。",
+    "clauses": [
+      {
+        "source": "D1@1",
+        "condition": "疑似重复，除非已经排除重复。",
+        "action": "查重单",
+        "paused": false
+      },
+      {
+        "source": "D2@1",
+        "condition": "加急且有备用仓。",
+        "action": "紧急调货",
+        "paused": false
+      },
+      {
+        "source": "D3@1",
+        "condition": "有替换货且客户同意。",
+        "action": "登记替换",
+        "paused": false
+      },
+      {
+        "source": "D4@1",
+        "condition": "有备用仓。",
+        "action": "调拨",
+        "paused": false
+      },
+      {
+        "source": "D5@1",
+        "condition": "剩余情况。",
+        "action": "登记到货通知",
+        "paused": false
+      },
+      {
+        "source": "D2@2",
+        "condition": "限有备用仓。加急，或有替换货且客户同意，二者满足其一即可。",
+        "action": "合单调货",
+        "paused": false
+      }
+    ]
+  },
+  "E": {
+    "name": "积分追补",
+    "fields": [
+      "已冲销",
+      "联名账户",
+      "有小票",
+      "已过期",
+      "特殊批准"
+    ],
+    "question": "这次购物的积分没有到账，请补登。",
+    "clauses": [
+      {
+        "source": "E1@1",
+        "condition": "交易已冲销。",
+        "action": "核对冲销",
+        "paused": false
+      },
+      {
+        "source": "E2@1",
+        "condition": "已过期，特殊批准的除外。",
+        "action": "复查时效",
+        "paused": false
+      },
+      {
+        "source": "E3@1",
+        "condition": "联名账户且有小票。",
+        "action": "查联名回执",
+        "paused": false
+      },
+      {
+        "source": "E4@1",
+        "condition": "有小票。",
+        "action": "按小票补录",
+        "paused": false
+      },
+      {
+        "source": "E5@1",
+        "condition": "剩余情况。",
+        "action": "查电子流水",
+        "paused": false
+      },
+      {
+        "source": "E2@2",
+        "condition": "已过期且属于联名账户，或已过期但没有特殊批准。",
+        "action": "送期限专审",
+        "paused": false
+      }
+    ]
+  }
+}
