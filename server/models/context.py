@@ -148,3 +148,53 @@ class Packet(Record):
     tools: tuple[Code, ...]
     trace: tuple[Line, ...]
     issues: tuple[str, ...]
+
+
+class ChangeInfo(Record):
+    key: Code
+    revision: Revision
+    previous: Revision | None
+    at: AwareDatetime
+    author: Code
+    reason: str | None
+
+
+class RunInfo(Record):
+    run_id: Identifier
+    actor: Code
+    role: Code
+    at: AwareDatetime
+    workflow: Code
+    subject: Identifier
+    risk: Risk
+    transfer_id: Identifier | None
+    status: Literal["ready", "blocked"]
+    budget: int
+    full: int
+    used: int
+
+
+class Saved(Record):
+    """Keep the decision and dependency stamps. Never archive a copy of the packet."""
+
+    info: RunInfo
+    request: ContextRequest
+    references: dict[Code, Revision]
+    usage: dict[Revision, int]
+    stamp: Revision
+
+
+class Delivery(Record):
+    transfer_id: Identifier
+    run_id: Identifier
+    recipient: Code
+    role: Code
+    purpose: Literal["continue", "review", "approve"]
+
+
+class Ticket(Delivery):
+    sender: Code
+    workflow: Code
+    subject: Identifier
+    risk: Risk
+    at: AwareDatetime

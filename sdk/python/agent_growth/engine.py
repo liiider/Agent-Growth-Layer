@@ -5,11 +5,13 @@ from pathlib import Path
 from typing import Any, Literal, TypeVar
 
 from agent_growth.confirmations import EvidenceInbox
+from agent_growth.context import ContextWorkspace
 from agent_growth.standards import StandardBook
 
 from server.config import OfflineSettings
 from server.core.engine import GrowthCore
 from server.core.prompt import Guidance
+from server.models.context import Member
 from server.models.evaluation import EvaluationRequest
 from server.models.exam import ExamRequest
 from server.models.experience import ExperienceCreate
@@ -59,6 +61,10 @@ class GrowthEngine:
         )
         with busy_timeout(timeout):
             self._core = GrowthCore(config)
+
+    def context(self, **grant: Any) -> ContextWorkspace:
+        """Create a context session using permissions issued by the trusted embedding host."""
+        return ContextWorkspace(self.database, self.timeout, Member.model_validate(grant))
 
     def standards(self, *, agent_id: str, domain: str, intent: str) -> StandardBook:
         """Opt into a local, role-scoped decision table in this project."""
