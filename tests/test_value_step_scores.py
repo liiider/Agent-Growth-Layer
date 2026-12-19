@@ -29,6 +29,10 @@ def test_unavailable_steps_retain_full_fallback_cost_and_harm_is_paired():
     assert parts["input_saved"] == 300 and parts["time_saved_us"] == 3 * 345
     assert parts["unreadable"] == 1 and parts["unlearned"] == 0
     assert report["vs"]["whole"]["loss"] == 1
+    nested = {"terminal": choices["parts"], "path": choices["whole"]}
+    second = step_scores.compare([], data, calls, refs, nested, focus="terminal")
+    assert second["arms"]["terminal"] == parts
+    assert second["vs"]["path"] == report["vs"]["whole"]
     refs["0"]["self.min_start"]["reference_sha256"] = "2" * 64
     with pytest.raises(ValueError):
         step_scores.validate(data, calls, refs)

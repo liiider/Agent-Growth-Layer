@@ -28,6 +28,7 @@ def _differences(before: list[Row], after: list[Row]) -> Row:
 
 def compare(
     history: list[Row], tasks: list[Row], calls: list[Row], grades: Row, choices: Row,
+    *, focus: str = "parts",
 ) -> Row:
     answers_by_arm = {}
     results = {}
@@ -66,13 +67,13 @@ def compare(
             "signal": good and 10 * (delta["gain"] - delta["loss"]) >= n
             and 100 * saved >= 15 * total,
         }
-    target = results["parts"]
+    target = results[focus]
     vs = {}
     for key, outcomes in answers_by_arm.items():
         control = results[key]
         meets = (100 * (target["correct"] - control["correct"]) >= 2 * n
                  and target["f1"] >= control["f1"])
-        vs[key] = {**_differences(outcomes, answers_by_arm["parts"]), "better": meets}
+        vs[key] = {**_differences(outcomes, answers_by_arm[focus]), "better": meets}
     return {"arms": results, "vs": vs}
 
 

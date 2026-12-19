@@ -10,6 +10,7 @@ from scripts.value import (
     outcome_scores,
     outcome_study,
     partial_scores,
+    scope_study,
     step_inputs,
     step_scores,
     support_scores,
@@ -80,16 +81,18 @@ def recount(read: Callable[[str], Row]) -> Row:
             reports[name] = {
                 "first": {**one[name], "tests": first_gates(one[name]["results"]["400"])},
                 "outcomes": second, "partial": third, "support": last,
+                "scope": scope_study.replay(orders, data, grades, models, name),
             }
         keys[split] = hash_value([hash_value(data), hash_value(orders), two["predictions"],
                                   three, four])
     pin(read("operation-lock"), keys)
     selected = reports["main"], reports["next"]
+    revisions = ("first", "outcomes", "partial", "support")
     return {"trials": reports, "reviewable": len(orders["sequences"]["0"]["active"]),
             "both_over_model": {k: all(p[k]["tests"]["model"] for p in selected)
-                                for k in selected[0]},
+                                for k in revisions},
             "both_over_manual": {k: all(p[k]["tests"]["expert"] for p in selected)
-                                 for k in selected[0]}}
+                                 for k in revisions}}
 
 
 def main() -> None:
