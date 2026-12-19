@@ -14,6 +14,7 @@ from scripts.value import (
     answers,
     authors,
     batches,
+    bridge_scores,
     budgets,
     calendar_context,
     challenge_study,
@@ -502,6 +503,10 @@ class Checks:
         self.projection()
         return votes.replay(self.read)
 
+    def bridge(self) -> Row:
+        self.votes()
+        return bridge_scores.replay(self.read)
+
     def routes(self) -> Row:
         self.projection()
         return route_scores.replay(
@@ -560,7 +565,7 @@ GROUPS = (
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
     "execution", "visibility", "qualification", "withdrawal", "work", "daily",
-    "positive", "context", "projection", "routes", "cacheplans", "datecontext", "votes",
+    "positive", "context", "projection", "routes", "cacheplans", "datecontext", "votes", "bridge",
 )
 
 

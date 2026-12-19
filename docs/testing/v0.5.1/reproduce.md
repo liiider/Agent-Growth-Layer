@@ -53,6 +53,7 @@ python -B -m scripts.value.verify
 | `context` | [五套同题阅读](context-read-plan.md)的原文选取、输入摘要、交错次序、短答和调用成本 |
 | `projection` | [先决定查什么](projection-plan.md)，复算 353 道双对象任务及全体 1,000 题的直接判断和模型回退 |
 | `votes` | [按多数表决](votes-plan.md)，逐笔核对 246 和 353 个判断以及放回全体后的成本与正确率 |
+| `bridge` | [关联取材](bridge-plan.md)用其余 647 题重建阅读决策，再合入 353 题检查全体 |
 | `routes` | [从未见过的问法](routes-plan.md)，重新切分、学习每棵树、核对实际打开的正文和每笔决定、分摊训练费 |
 | `sensitivity` | 逐批接手的改善、退化、[去掉一折后的变化](fold-plan.md)与[按岗位统计](role-trace-plan.md)。明细在清单的 `results.sensitivity.folds` |
 
@@ -307,10 +308,12 @@ Invoke-AglStudy operator_study ($operator + @("--weights",$model,"--out","$base/
 $reader = @("--weights",$model,"--inputs",$reading,"--out","$base/context","--source")
 Invoke-AglStudy context_answers ($reader + @("2wikimultihopqa"))
 Invoke-AglStudy projection_run @("--weights",$model,"--inputs",$paths,"--out","$base/projection")
+Invoke-AglStudy bridge_run @("--inputs",$paths,"--prepare","--out","$base/bridge-data")
+Invoke-AglStudy bridge_run @("--weights",$model,"--inputs",$paths,"--out","$base/bridge")
 Invoke-AglStudy context_answers ($reader + @("hotpotqa","musique","locomo","longmemeval"))
 Invoke-AglStudy votes_run @("--sample","memory","--out","$base/votes-memory")
 Invoke-AglStudy votes_run @("--sample","articles","--out","$base/votes-articles")
-Invoke-AglStudy verify @("--group","positive","context","projection","routes","cacheplans","votes")
+Invoke-AglStudy verify @("--group","positive","context","projection","routes","cacheplans","votes","bridge")
 ```
 
 - [同量记忆](positive-plan.md)先按折写入 Mem0 并查询，生成 246 组配对输入。第二条相关命令在同一份输入上调用 492 次，计分绑定这一次查询。重跑检索时的计时、实例标识会变。
@@ -319,6 +322,7 @@ Invoke-AglStudy verify @("--group","positive","context","projection","routes","c
 - [判断阅读路径](projection-plan.md)的 1,000 次原流程作答中，100 次与上一项的 2Wiki B 组共用，另 900 次新增。`projection_run` 在生成前检查输入与已归档的 `projection-inputs.json` 一致。同一轮原件可用 `python -B -m scripts.value.projection_run --inputs $paths --verify-run (Get-AglRun "$base/projection")` 核对。全量复算还会校验共用的 100 次以及与 Mem0 组合的每一项。
 - [组合工作步骤](routes-plan.md)使用同一份输入，锁定三种划分下的决定。`routes` 用原工作记录和词项摘要重建每个流程。词项是否来自对应问题的原文还需要用本机输入重做 `route_trial` 确认。
 - [表决对照](votes-plan.md)复用仓库已封存的读取、查询与答案，两次计算只重新计时。`votes` 在重算时采用封存耗时，先核对每一票与最后决定，再计入原本的读取成本。
+- [关联取材](bridge-plan.md)在封存的 `bridge-inputs.json` 上核对所有 647 题的计划与生成次序。`--prepare` 另存一套新时间，在同一份内容上重跑使用归档时间。新增 1,670 次短答，63 次 P 与原同题阅读共用，208 次 L 与 P 同提示共用。复核原件执行 `Invoke-AglStudy bridge_run @("--inputs",$paths,"--verify-run",(Get-AglRun "$base/bridge"))`。本机用原始资料重建词序定位，公开版只重放位置、摘要、耗时和选择。
 - 以上命令把新结果保留在本机。最后的 `verify` 重算仓库的封存对照。若要给一整套新归档计分，应在独立副本中同时绑定对应输入、模型记录及上游摘要。不能把已发布的时间、历史和新测量混用。
 
 ### 直接接入 SAG-Mem 的日期组件
