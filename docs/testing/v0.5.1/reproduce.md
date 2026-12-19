@@ -48,6 +48,7 @@ python -B -m scripts.value.verify
 | `qualification` | [逐岗考试](qualification-plan.md)的岗位凭据、考卷与缺证分支、实际建议、撤回和过期请求 |
 | `withdrawal` | [业务凭据失效](withdrawal-plan.md)后按教学与考题定位发布，检查受影响和不受影响的工作流 |
 | `work`、`daily` | [日常结案](work.md)在不同可用率下，额外询问数、首次接管、错误和实际短答回退 |
+| `ready` | [现成优先](ready-plan.md)与其他三种复用安排，在原分折、换分折中能否以更少核实保留逐单判断 |
 | `positive` | [Mem0 检索与重用](positive-plan.md)的分折、关系和投票、配对选择、调用成本和强查询对照 |
 | `cacheplans` | [首次理解意图](cache-plan.md)的 112 次生成，核对五折内每次查询、首次生成、缓存命中、回退和写入成本 |
 | `context` | [五套同题阅读](context-read-plan.md)的原文选取、输入摘要、交错次序、短答和调用成本 |
@@ -289,7 +290,7 @@ Invoke-AglStudy verify @("--group","execution")
 ```powershell
 Invoke-AglStudy work_study @("--out","$base/work")
 Invoke-AglStudy daily @("--out","$base/daily")
-Invoke-AglStudy verify @("--group","work","daily")
+Invoke-AglStudy verify @("--group","work","ready","daily")
 ```
 
 ### 在成熟检索与记忆上验证增量

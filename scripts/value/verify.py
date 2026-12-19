@@ -59,6 +59,7 @@ from scripts.value import (
     queue_study,
     reading_diagnostics,
     reading_scores,
+    ready,
     review_audit,
     review_study,
     revision_study,
@@ -446,6 +447,10 @@ class Checks:
     def work(self) -> Row:
         return work_study.replay(self.read)
 
+    def ready(self) -> Row:
+        self.run("work")
+        return ready.replay(self.read)
+
     def daily(self) -> Row:
         return {"direct": daily.replay(self.read), "paired": daily.paired(self.read)}
 
@@ -596,7 +601,7 @@ GROUPS = (
     "sensitivity", "donors", "splits", "gaps", "calendar", "procedures", "service", "operations",
     "revisions", "updates", "growth", "disputes", "contrast", "reading", "probes", "panels",
     "onboarding", "allocation", "partitions", "spending", "signals", "schedules", "prices",
-    "execution", "visibility", "qualification", "withdrawal", "work", "daily",
+    "execution", "visibility", "qualification", "withdrawal", "work", "ready", "daily",
     "positive", "context", "projection", "routes", "cacheplans", "datecontext", "votes", "bridge",
     "windows", "ceiling", "sources", "speaker",
 )
