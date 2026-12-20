@@ -1,5 +1,7 @@
 # Reference Project Lessons
 
+> Historical guidance design notes. Use the [current architecture](README.md) and [PRD](../../PRD.md) to plan new work. The constraints below describe the original guidance path.
+
 Date: 2026-05-03
 
 This note records design constraints learned from adjacent projects and systems we should keep in mind while building Agent Growth Layer.

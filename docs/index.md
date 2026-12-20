@@ -1,6 +1,20 @@
 # Documentation
 
-## V0.5.1 value study
+## V0.6.0 企业上下文管理 · 跨岗位交接
+
+- [产品需求](../PRD.md) 定义首个工作流、交付范围和衡量收益的方式。
+- [整体架构](architecture/README.md) 说明直接复用哪些系统、AGL 负责什么、哪些能力退出新流程。
+- [交接样例](../examples/context_handoff.py) 展示宿主如何重读工单、按版本提交和核实接单。
+- [逐项验收](prd-coverage.md) 对照五项要求和企业接入责任。
+- [模拟验收报告](testing/v0.6/README.md) 给出跨进程复跑命令、逐单结果和适用范围。
+- [本地交接回放与取舍依据](prd-coverage.md#取舍依据) 展示同一份检索结果如何随本单状态改变用途，以及停止两项学习方案的原因。
+
+## Earlier design studies
+
+- [Policy handoff proposal](policy-kernel.md) records the earlier options for policy changes and verification.
+- [Paired workflow](../research/handoff/README.md) compares fresh readers and rule tables before and after policy changes. It is an isolated prototype.
+
+## V0.5.1 study archive
 
 - [Results and decision](testing/v0.5.1/README.md) compares task accuracy, input tokens and elapsed time on public data.
 - [What to pass on](context-value.md) connects the handoff rule to research on decision making, compression and the value of information.
@@ -21,7 +35,7 @@
 - `api.md`: REST API request and response examples.
 - `seed-skill-schema.md`: Seed skill YAML schema.
 - `llm-config.md`: OpenAI-compatible, Ollama, and Qwen configuration examples.
-- `prd-coverage.md`: Current PRD implementation coverage.
+- [Earlier guidance PRD](archive/prd-guidance.md) preserves the original acceptance sections for the developer preview.
 - [V0.3.1 verification and three-arm baseline](testing/v0.3.1/README.md) includes a real failed command, its successful rerun and 45 simulated tasks.
 - [Local model results](testing/v0.3.1/models/README.md) record 270 constrained decisions, missed exceptions, token use and per-task evidence.
 - [V0.3.1 engineering handoff](handoffs/2026-12-17-v0.3.1-trace-and-evidence.md) covers reproduction, migration checks and remaining release criteria.
@@ -31,6 +45,6 @@
 - [Public retrieval benchmarks](../benchmark/README.md) cover five datasets, offline scoring and the local BM25 baseline.
 - [One-correction benchmark](../benchmark/PROTOCOL.md) includes [blind reviews](../benchmark/review/README.md) and [replayable Qwen and Gemma results](../benchmark/results/v2.1.1/README.md). The separate holdout remains sealed.
 - `testing/supervised-mvp-test-plan.md`: Supervisor-friendly local engineering acceptance plan.
-- `architecture/reference-project-lessons.md`: Lessons from Mem0, LangMem, MemAlign, skill registries, and eval loops.
+- [Earlier reference notes](architecture/reference-project-lessons.md) cover Mem0, LangMem, MemAlign, skill registries and evaluation.
 
 Implementation handoff files live in `handoffs/` and record what was built, what was verified, and what problems were encountered at each stage.

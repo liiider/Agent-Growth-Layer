@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 · Embedded cross-role handoffs
+
+- Added a host-supplied reader to the Python context workspace. Each recipient reads the current task, applicable rules and evidence under their own grant. A missing requirement stops the step.
+- Added pre-submit rechecks, an explicit adoption record and independent receipts with deduplication, reversals and an owner review queue. The [gift-card host](examples/context_handoff.py) checks all three versions in the business write.
+- Added a [cross-process replay](docs/testing/v0.6/README.md) on existing fictional retail orders and a local search fixture. The new path has no additional runtime dependencies. The JavaScript SDK, CLI, HTTP and MCP interfaces retain the earlier guidance behavior.
+
 ## 0.5.1 developer preview
 
 - Added a local [context handover prototype](docs/context-platform.md). A trusted host supplies identity and grants. A recipient rebuilds the applicable context from versioned sources.

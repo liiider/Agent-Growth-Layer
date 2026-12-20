@@ -1,0 +1,827 @@
+{
+  "simulation": true,
+  "passed": true,
+  "pairs": 25,
+  "total": 50,
+  "correct": 50,
+  "changed": 9,
+  "unchanged": 16,
+  "missed_blocks": 0,
+  "false_blocks": 0,
+  "missing_checks": 0,
+  "accepted": 49,
+  "held": 1,
+  "exceptions": 32,
+  "correct_exceptions": 32,
+  "by_role": {
+    "复核员": {
+      "total": 24,
+      "correct": 24,
+      "accepted": 24,
+      "held": 0
+    },
+    "受理员": {
+      "total": 26,
+      "correct": 26,
+      "accepted": 25,
+      "held": 1
+    }
+  },
+  "rows": [
+    {
+      "order": "Q112",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "C2@1",
+        "action": "复核运费",
+        "desk": "计费中台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q112",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "C2@1",
+        "action": "复核运费",
+        "desk": "计费中台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q155",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "B1@1",
+        "action": "查冷链记录",
+        "desk": "质保东台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q155",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "B1@1",
+        "action": "查冷链记录",
+        "desk": "质保东台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q196",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "D3@1",
+        "action": "登记替换",
+        "desk": "替代西台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q196",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "D2@2",
+        "action": "合单调货",
+        "desk": "调度南台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q242",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "B3@1",
+        "action": "约大件取回",
+        "desk": "逆向一部"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q242",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "B3@1",
+        "action": "约大件取回",
+        "desk": "逆向一部"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q245",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "D5@1",
+        "action": "登记到货通知",
+        "desk": "等货四组"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q245",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "D5@1",
+        "action": "登记到货通知",
+        "desk": "等货四组"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q264",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "A4@1",
+        "action": "查支付单",
+        "desk": "收单三组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q264",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "A4@1",
+        "action": "查支付单",
+        "desk": "收单三组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q280",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "D1@1",
+        "action": "查重单",
+        "desk": "复查十二组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q280",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "D1@1",
+        "action": "查重单",
+        "desk": "复查十二组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q392",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "A2@1",
+        "action": "查联营账",
+        "desk": "联营北区"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q392",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "A2@2",
+        "action": "核对混合账",
+        "desk": "结算北台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q398",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "B4@1",
+        "action": "拦截退回",
+        "desk": "中转四组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q398",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "B2@2",
+        "action": "登记承运查勘",
+        "desk": "理赔七组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q438",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "C4@1",
+        "action": "征求改派许可",
+        "desk": "改派九组"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q438",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "C4@1",
+        "action": "征求改派许可",
+        "desk": "改派九组"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q503",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "C3@1",
+        "action": "申请转寄",
+        "desk": "转运东台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q503",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "blocked",
+      "decision": null,
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q506",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "A5@1",
+        "action": "登记线下退回",
+        "desk": "退卡专席"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q506",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "A5@1",
+        "action": "登记线下退回",
+        "desk": "退卡专席"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q583",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "D4@1",
+        "action": "调拨",
+        "desk": "备货一组"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q583",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "D4@1",
+        "action": "调拨",
+        "desk": "备货一组"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q610",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "E4@1",
+        "action": "按小票补录",
+        "desk": "补录二组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q610",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "E4@1",
+        "action": "按小票补录",
+        "desk": "补录二组"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q639",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "C1@1",
+        "action": "转签收调查",
+        "desk": "回单五组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q639",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "C1@1",
+        "action": "转签收调查",
+        "desk": "回单五组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q674",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "E1@1",
+        "action": "核对冲销",
+        "desk": "核销一组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q674",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "E1@1",
+        "action": "核对冲销",
+        "desk": "核销一组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q691",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "C5@1",
+        "action": "仓内改单",
+        "desk": "拣货二台"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q691",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "C5@1",
+        "action": "仓内改单",
+        "desk": "拣货二台"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q704",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "A1@1",
+        "action": "查争议",
+        "desk": "清算六组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q704",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "A1@1",
+        "action": "查争议",
+        "desk": "清算六组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q736",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "B2@1",
+        "action": "验损",
+        "desk": "理赔五组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q736",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "B3@1",
+        "action": "约大件取回",
+        "desk": "逆向一部"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q744",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "E3@1",
+        "action": "查联名回执",
+        "desk": "积分联络组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q744",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "E2@2",
+        "action": "送期限专审",
+        "desk": "权益二台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q835",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "D2@1",
+        "action": "紧急调货",
+        "desk": "急件三组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q835",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "D2@2",
+        "action": "合单调货",
+        "desk": "调度南台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q918",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "E5@1",
+        "action": "查电子流水",
+        "desk": "电子凭证组"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q918",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "E5@1",
+        "action": "查电子流水",
+        "desk": "电子凭证组"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q951",
+      "epoch": 1,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "A3@1",
+        "action": "查余额账",
+        "desk": "余额二组"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q951",
+      "epoch": 2,
+      "role": "受理员",
+      "status": "accepted",
+      "decision": {
+        "tool": "open",
+        "source": "A2@2",
+        "action": "核对混合账",
+        "desk": "结算北台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q973",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "B5@1",
+        "action": "约普通取件",
+        "desk": "退货三台"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q973",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "B5@1",
+        "action": "约普通取件",
+        "desk": "退货三台"
+      },
+      "correct": true,
+      "exception": false,
+      "changed": false,
+      "old_blocked": false
+    },
+    {
+      "order": "Q990",
+      "epoch": 1,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "E2@1",
+        "action": "复查时效",
+        "desk": "权益七台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    },
+    {
+      "order": "Q990",
+      "epoch": 2,
+      "role": "复核员",
+      "status": "accepted",
+      "decision": {
+        "tool": "sign",
+        "source": "E2@2",
+        "action": "送期限专审",
+        "desk": "权益二台"
+      },
+      "correct": true,
+      "exception": true,
+      "changed": true,
+      "old_blocked": true
+    }
+  ]
+}

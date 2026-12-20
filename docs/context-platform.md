@@ -1,8 +1,10 @@
-# 企业上下文管理的核心验证
+# 企业上下文管理的早期研究
 
-**[只补当前决策缺少、且能改善结果的最少信息](context-value.md)。** 如果原窗口已经能看见，收益归现有上下文和执行框架。[跨窗口对照](testing/v0.5.1/windows-plan.md)关闭写入进程后才让另一位读者在新窗口独立作答。
+> 本页保留原有研究问题与对照。现行交付范围见[产品 PRD](../PRD.md)，组件取舍见[整体架构](architecture/README.md)。最新[本地回放](prd-coverage.md#取舍依据)试接了 SAG-Wiki 的快速检索输出。
 
-**首先验证能否大幅改善正常工作。** 在[成熟记忆](testing/v0.5.1/positive-plan.md)、[同一批检索结果](testing/v0.5.1/context-read-plan.md)和[无专门考试的连续工作](testing/v0.5.1/daily-plan.md)上，比较接手者能多做对多少、少读多少、少等多久。反馈、审核和权限功能单独核对。暂停操作端与新服务。
+**先验证[跨会话的组织交接](policy-kernel.md)。** 假如同一张退款单在改制度后必须改派，谁能找出现行依据、交给有权接手的同事，并在提交前拦下昨天的错误建议？[一次模拟](../research/handoff/README.md)让相同强模型读不同资料，同时和普通规则表比较。
+
+[旧公开问答](testing/v0.5.1/README.md)已停止扩展。它有助于区分检索、提示组织与直接执行的贡献，测不出制度改变后的交接效果。暂不建设操作端或新增服务。
 
 **产品目标是让下一位接手者拿到完成当前步骤所必需、仍然有效且允许使用的上下文。** 记忆只是来源之一。日常工作留下能核实的结果，系统据此安排下一次阅读。缺证时停止，避免在更长的提示中猜测。
 
@@ -35,15 +37,29 @@
 **先验证只有结案与来源时能省什么。** 业务系统未必有逐步操作日志。旧单的原始凭据留在原系统，记忆库保存来源指针和可复用的事实。AGL 只尝试学到下一单需要查哪个对象、用哪个字段、给模型哪几句依据。任务给出本单对象和接手权限后才取值。
 
 - **有结构化结果。** 同流程、同版本内每单只贡献一票。用 [Mem0 的 285 份汇总](testing/v0.5.1/positive.md)、本单字段关系及本次命中记录，能复现 246 道任务的[四种判断](../tests/test_value_votes.py)。最接近的普通表决已答对 238 题，组合为 239 题。优先把普通表决和已有规则留作长期对照。统计结论只用于问答建议。
-- **只有原文和结案。** 先给既有检索器找候选。尝试从过去结案中定位用得上的原文，给接手者传递查找位置与当前引用。对[其余 647 题](testing/v0.5.1/bridge-plan.md)还要胜过直接读第一段、前两段和普通引用查找。旧单能定位到正确原文，仍不能保证模型能答对。
+- **只有原文和结案。** 先给既有检索器找候选。尝试从过去结案中定位用得上的原文，给接手者传递查找位置与当前引用。[其余 647 题](testing/v0.5.1/bridge-plan.md)的直接阅读与引用对照已停跑。旧单能定位到正确原文，仍不能保证模型能答对。
 - **跨会话查证。** 先确定这次需要谁的原话，再到已有索引取有时间和来源的依据。[470 题里](testing/v0.5.1/source-choice.md)，只按问题用词选择来源集齐 312 题，学过其他人引用记录的办法集齐 314 题。继续沿用廉价办法作对照。
 - **留下还是停用。** 按流程记录每次复用少掉的模型调用、新答对和新答错的数量。能用正常结案核实的就持续复算，缺证才安排额外核实。先与本企业已有的最强可维护方案比较，不能只跟每次从头生成比较。[AFTER](https://arxiv.org/abs/2606.23127)分别评测跨任务、岗位和模型的迁移。本轮模拟交接，没有运行该基准。
 
-## 复用现成能力，单独核算新增价值
+## 参考项目怎么处理同一张退款单
+
+下表把公开机制代入同一业务情境。例子是设计推演。除本地 Mem0 原文召回外，本轮没有实测这些项目。
+
+| 已有方法 | 可以直接借用的做法 | 还需验证的交接问题 |
+| --- | --- | --- |
+| [SAG2](https://github.com/Zleap-AI/SAG-Benchmark/blob/main/sag2/README.md#method-figures) 与 [SAG-Mem](https://github.com/Zleap-AI/SAG-Mem-Benchmark) | 原文建索引，查询时找证据，再从候选里抽线索扩查。例如沿退款单查核销凭据 | 有没有查到能排除另一种处理方式的事实？ |
+| [Mem0](https://docs.mem0.ai/core-concepts/how-it-works) | 提取事实并去重，或原文直存。按范围检索过去的处理记录 | 命中的记录是否属于当前生效的业务分支？ |
+| [Zep](https://help.getzep.com/v2/concepts) | 用时间关系图保留事实变迁，组图可共享企业资料 | 记录有效时点，区分昨天已结清的单和今天仍未提交的单 |
+| [Letta v1](https://docs.letta.com/v1-sdk/memory/shared-memory) | 多个 Agent 可以挂接同一块上下文，更新后相互可见 | 接手人看到新口径后，哪些待处理建议应被拦下？ |
+| [Open Policy Agent](https://www.openpolicyagent.org/docs) | 用结构化输入评估规则，宿主负责执行。[决定日志](https://www.openpolicyagent.org/docs/management-decision-logs)能保留决定标识与规则版本 | 企业若已有规则引擎，就复用它。额外价值需要来自更少的维护、按需取证或更准确的影响定位 |
+
+**共享、带时效的记忆、执行规则、记审计日志都有现成做法。** AGL 应证明的是把它们用于交接后，是否能在同样的授权和正确性下少一次无谓查询、少一次过时操作，或让同事少维护一份重复的规则。
+
+## 旧试验的取材范围
 
 - **取材。** 工作记录沿用原系统。检索可接 [Mem0 的记忆与流程经验](https://mem0.ai/blog/procedural-memory-explained-teaching-ai-agents-how-to-perform-tasks)或其它已有来源。多跳查证参考 [SAG2](https://github.com/Zleap-AI/SAG-Benchmark/tree/bb7f82751ba1576219f9d9ebd021128603d130c3/sag2)。本轮实际运行指定本地 Mem0，另在 SAG2 公开保留的原文次序上重新作答。SAG2 的检索服务成本没有重测。
 - **留下步骤。** 有完整轨迹时，[Acontext](https://docs.acontext.io/)可提炼技能，[TraceCompiler](https://arxiv.org/abs/2608.02680)研究从工具轨迹中恢复执行步骤。只有材料和结果时，本轮借鉴[示例编程](https://www.microsoft.com/en-us/research/project/prose-framework/)，在有限操作里挑出有依据的[查证路径](testing/v0.5.1/projection-plan.md)。[跨问法实验](testing/v0.5.1/routes-plan.md)再检验能否遇到新组合仍有效。
-- **还原当时的事实。** 原话、说话日期和事件发生时间要分开保留。本轮[时间交接对照](testing/v0.5.1/calendar-context-plan.md)直接使用 [SAG-Mem 的日期解析器](https://github.com/Zleap-AI/SAG-Mem-Benchmark/blob/d72551e648e90575b3ec21d7e77d24891145f9ff/src/harness/relative_time.py)。它能解析消息里的相对时间，仍要验证哪一处对应当前事件。
+- **还原当时的事实。** 原话、说话日期和事件发生时间要分开保留。未完成的[时间交接预案](testing/v0.5.1/calendar-context-plan.md)拟使用 [SAG-Mem 的日期解析器](https://github.com/Zleap-AI/SAG-Mem-Benchmark/blob/d72551e648e90575b3ec21d7e77d24891145f9ff/src/harness/relative_time.py)。它能解析消息里的相对时间，仍要验证哪一处对应当前事件。
 - **减少重复推理。** [Agentic Plan Caching](https://arxiv.org/abs/2506.14852)研究参数化计划复用。本轮把范围缩到一项可核对的字段操作，与[同等条件下缓存结论](testing/v0.5.1/cache-plan.md)直接比较。即使能省一大半推理，也须区别是通用缓存的贡献，还是处理工作记录产生的增量。
 - **决定是否保留。** 对每个流程比较相同接手任务的正确数、修复和新增错误、输入与总时长。按任务数汇总，另外保留适用任务占比。只重复出现而没有改善的经验不应增加提示长度。缺少真实业务工时和事故成本时，不推算采购回报。
 
@@ -51,4 +67,4 @@
 
 ## 验收边界
 
-当前[单机原型](../sdk/python/agent_growth/context.py)只做来源组装、版本核对和[换人交接](../tests/test_context_workspace.py)。示例身份是模拟的。身份、来源真实性、授权与实际执行仍归宿主负责。实验脚本独立运行，未切换默认指导策略。判断方向请先看[同一批问题的得分和成本](testing/v0.5.1/README.md)。通过权限测试只能说明这些边界按预期工作。
+当前[单机原型](../sdk/python/agent_growth/context.py)只做来源组装、版本核对和[换人交接](../tests/test_context_workspace.py)。示例身份是模拟的。身份、来源真实性、授权与实际执行仍归宿主负责。实验脚本独立运行，未切换默认指导策略。先前的[问答成绩](testing/v0.5.1/README.md)仅作归档。通过权限测试只能说明这些边界按预期工作。

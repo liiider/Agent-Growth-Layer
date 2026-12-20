@@ -2,22 +2,34 @@
 
 [![CI](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg)](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml)
 
-**V0.5.1 developer preview** · [实测与限制](docs/testing/v0.5.1/README.md) · [核心判断与论文依据](docs/context-value.md) · [上下文与记忆](docs/context-platform.md) · [为什么做 AGL](docs/why-agl.md) · [交接演练](docs/team-standards.md)
+**V0.6.0 · Python 跨岗位交接** · [产品 PRD](PRD.md) · [架构与复用清单](docs/architecture/README.md) · [逐项验收](docs/prd-coverage.md) · [文档索引](docs/index.md)
 
-Agent Growth Layer helps a team reuse a verified way of working on a new case.
-The next worker checks today's facts under their own permissions. The host decides
-what to inject and records the outcome. The developer preview runs locally with SQLite.
+**企业保留统一做法，工单保留进度，接手人按自己的权限取最新依据。** 客服交接后，礼品卡若已核销，复核员就查余额账本和冲正记录。仍未核销就查购卡支付记录。有争议则转人工。交接只传工作标识和目的，接手人无需旧会话。
 
-Our [development studies](docs/testing/v0.5.1/README.md) ask whether the next worker
-can get more tasks right or spend less time and context per task. They compare
-reusing past outcomes with direct lookup, rules, cached operations and a local
-Mem0 configuration. The studies use public data and simulated handovers.
+Agent Growth Layer assembles the context for one step of a job. The host owns
+identity, current facts, policy and execution. The embedded Python workspace
+tracks the handoff, the evidence the operator used and the downstream receipt.
 
-[Which evidence changes the next decision?](docs/context-value.md) separates information
-already in a fresh window from material obtained through memory. A simple source rule
-found every marked message for 312 of 470 questions, compared with 313 for a trained
-ranker. These [evidence checks](docs/testing/v0.5.1/source-choice.md) measure retrieval.
-We report the accuracy and cost of actual answers separately.
+## 用新会话接手一张工单
+
+在仓库根目录用 Python 3.11 或更高版本运行。每条命令启动独立进程。每次演练选一个新目录，不需要模型、搜索服务或 API 密钥。
+
+```powershell
+python -m pip install -e .
+python -m examples.context_handoff data/gift-01 intake
+python -m examples.context_handoff data/gift-01 redeem
+python -m examples.context_handoff data/gift-01 review
+python -m examples.context_handoff data/gift-01 confirm
+```
+
+复核时应得到 `pending` 和 `balance`。换目录跳过 `redeem`，应得到 `pending` 和 `paid`。队列确认后变为 `accepted`，重发同一回执只记一次。这里的接单只表示进入复核队列，示例没有退款权限。
+
+把[示例宿主](examples/context_handoff.py)的 `read` 换成企业的授权读取，在实际提交处同时核对工单、规则和授权版本。仅把 `Packet.text` 与允许的工具给执行者。详见[接入约定](docs/architecture/README.md)。
+
+执行 `python -m scripts.verify_context data/replay-01` 可用[既有虚构工单](research/handoff/README.md)复跑两版制度下的 50 次交接。[验收报告](docs/testing/v0.6/README.md)列出例外、暂停和旧建议复查结果。没有企业工时或生产收益数据。
+
+<details>
+<summary>V0.5.1 preview · local examples, guidance, SDKs and HTTP quickstart</summary>
 
 ### Can the next shift avoid the same mistake?
 
@@ -97,6 +109,7 @@ correct exceptions. Check results by task type and model before enabling a rule.
 
 ## What the preview includes
 
+- Embedded Python `GrowthEngine.context()` for scoped context assembly, handoffs and rechecks
 - Embedded Python `GrowthEngine` with `guide`, `learn` and grouped `evaluate`
 - Opt-in local `standards` and `confirmations` for scoped handovers and source review
 - Offline evidence budget proposals with an explicit fallback and no automatic deployment
@@ -314,9 +327,15 @@ npm.cmd test
 cd ..\..
 ```
 
-## Validate Developer And Enterprise Value
+</details>
 
-There are two different kinds of validation in this repository.
+<details>
+<summary>V0.5.1 preview · verification, API reference and configuration</summary>
+
+## Evaluate the guidance preview
+
+These checks cover the existing guidance workflow. The [enterprise handoff criteria](PRD.md)
+also require independent business receipts, quality checks and recorded labor costs.
 
 Start with the deterministic value demo:
 
@@ -441,6 +460,8 @@ Schema: [docs/seed-skill-schema.md](docs/seed-skill-schema.md)
 ## Configuration
 
 Copy `.env.example` to `.env` when you need local overrides.
+Compose passes the listed AGL settings to the API. Process environment values take
+precedence. Set paths as seen by the container and keep real credentials out of Git.
 
 ```env
 AGL_DATABASE_URL=sqlite:///./data/agent_growth_layer.db
@@ -463,6 +484,8 @@ Keep the service on loopback. See [API access](docs/api.md#access-and-scope).
 `POST /v1/guidance` does not call an LLM. Optional BYOK LLM calls are limited to experience extraction, prompt import, and `llm_judge` exams.
 
 See [docs/llm-config.md](docs/llm-config.md).
+
+</details>
 
 ## Project Layout
 

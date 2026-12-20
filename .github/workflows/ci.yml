@@ -30,7 +30,10 @@ jobs:
         run: python -m ruff check .
 
       - name: Test
-        run: python -m pytest tests research/context_assembly
+        run: python -m pytest
+
+      - name: Test the scoped search fixture
+        run: python -m pytest research/context_assembly
 
       - name: Replay cross-role handoffs in fresh processes
         run: python -m scripts.verify_context data/ci-context

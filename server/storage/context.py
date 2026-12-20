@@ -155,8 +155,8 @@ class Store:
         db.execute(
             "INSERT INTO ctx_runs VALUES (?,?,?,?,?,?,?,?,?,?)",
             (self.space, info.run_id, info.actor, info.role, info.workflow, info.subject,
-             info.transfer_id, info.status == "ready", info.model_dump_json(),
-             data.model_dump_json()),
+             info.transfer_id, info.status == "ready", info.model_dump_json(exclude_defaults=True),
+             data.model_dump_json(exclude_defaults=True)),
         )
         db.executemany(
             "INSERT INTO ctx_live_refs VALUES (?,?,?)" if info.live
@@ -210,7 +210,7 @@ class Store:
         db.execute(
             "INSERT INTO ctx_transfers VALUES (?,?,?,?,?)",
             (self.space, ticket.transfer_id, ticket.recipient, ticket.role,
-             ticket.model_dump_json()),
+             ticket.model_dump_json(exclude_defaults=True)),
         )
 
     def outcome(self, db: sqlite3.Connection, run: Saved) -> Outcome:

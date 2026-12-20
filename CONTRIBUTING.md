@@ -6,13 +6,16 @@ Agent Growth Layer is local-first and framework agnostic. Keep changes narrow, t
 
 ```powershell
 python -m pip install -e ".[dev]"
-python -m pytest
+python -m pytest tests research/context_assembly
+python -m scripts.verify_context data/ci-context
 python -m ruff check .
 python -m compileall server sdk examples
 python -m build
 ```
 
-For the JavaScript SDK:
+Use a fresh directory for each handoff replay. See the [acceptance guide](docs/testing/v0.6/README.md).
+
+For the JavaScript SDK
 
 ```powershell
 cd sdk/javascript
@@ -23,6 +26,10 @@ npm.cmd run build
 Use `npm.cmd` on Windows if PowerShell blocks `npm.ps1`.
 
 ## Design Constraints
+
+For new context work, follow the [PRD](PRD.md) and [architecture](docs/architecture/README.md).
+Keep the existing guidance and project interfaces compatible. The checks below
+still apply to those interfaces.
 
 - Do not add model calls to `POST /v1/guidance`.
 - Do not add Redis, vector storage, or registry live lookup to the guidance hot path.

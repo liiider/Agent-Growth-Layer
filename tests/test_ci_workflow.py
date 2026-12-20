@@ -19,6 +19,8 @@ def test_ci_workflow_contains_required_jobs_and_commands() -> None:
     assert 'python -m pip install -e ".[dev]"' in python_commands
     assert "python -m ruff check ." in python_commands
     assert "python -m pytest" in python_commands
+    assert "python -m pytest research/context_assembly" in python_commands
+    assert "python -m scripts.verify_context data/ci-context" in python_commands
     assert "python -m compileall server sdk examples" in python_commands
 
     node_steps = jobs["javascript"]["steps"]

@@ -1,6 +1,32 @@
-# PRD Coverage
+# V0.6.0 交付与验收
 
-Updated 2026-12-19. V0.5 is a local developer preview. The [evidence report](testing/v0.5/README.md) lists outstanding acceptance criteria.
+2026-12-20 · [现行 PRD](../PRD.md) · [架构与组件去留](architecture/README.md)
+
+**五项机制完成本地模拟验收。** [验收报告](testing/v0.6/README.md)记录跨进程交接、旧建议复查和例外结果。验证使用虚构工单与既有规则表。企业身份、工单、审批和真实工时仍待接入试点。
+
+| 需求 | 可复跑的证据 | 企业接入责任 |
+| --- | --- | --- |
+| R1 续办 | [示例宿主](../examples/context_handoff.py)按单号从独立订单库读取进度与状态。新进程可接手。撤权后即使持有交接号也不可见 | 由受信任的宿主绑定身份、核权、读原单，给出有效期和稳定版本 |
+| R2 取材 | [取材测试](../tests/test_context_handoff_example.py)覆盖关闭检索、过时段落、排名颠倒。[必需项检查](../tests/test_live_handoff.py)覆盖权限、冲突、过期、必读原文和预算 | 在过滤前明确必查项。搜索仅查授权目录，命中回原件核对 |
+| R3 交接 | [工作区](../sdk/python/agent_growth/context.py)绑定接手人和岗位。新会话按当前状态分别取支付或账本指引。排除私有记忆、发起人目标和工具权限 | 重读接手者对该工单的权限和有效工具，不接收模型自报的身份 |
+| R4 复查 | [50 次交接](testing/v0.6/replay.json)中复查 25 份旧建议，9 份失效被拦、16 份仍有效。另测新增例外及复查后、实际写入前的三类变化 | 重新计算完整适用规则，业务提交时原子核对工单、规则和授权版本。无保障时转原流程 |
+| R5 回流 | [结果测试](../tests/test_live_handoff.py)区分已展示、已采用、待确认、接单、退回、冲正与争议。重复事件只记一次。授权负责人可查待审提案 | 独立见证方核实回执，修订提案回到原审批系统。核实接单不代表退款成功 |
+
+**试点条件。** 先在一个流程只读回放，再按 [PRD 的安全、质量和净人时判据](../PRD.md)决定是否扩大范围。模拟数据无法证明比原流程更省时。
+
+## 取舍依据
+
+| 本地研究记录 | 实际观察 | 影响 |
+| --- | --- | --- |
+| [检索与交接](../research/context_assembly/README.md) | SAG-Wiki 快速检索先返回未核销指引。两次受理时卡都未核销。仅改变交接期间的核销状态，复核员便分别取得支付记录或余额账本指引。撤回本地制度后旧建议被拦下 | 保留按条件组装和重新取值。条件由业务方提供，不能据此宣称自动发现规则 |
+| `research/linked/results.md` | 50 次模拟中，4B 读本单再查表首次正确 24 次，附加精简制度与经验后为 18 次。制度呈现与示例同时改变 | 暂停默认注入旧案例和按模型选例，不把差异单独归因给记忆 |
+| `research/benchrec/results.md` | 在 68,975 笔流水的特定补查模拟里，只查并列已获得按预定条件分组后理想增益的 96.3%。即使预知每笔答案，每千笔也最多比它多命中 4.23 笔 | 先用已有条件和直达链接，取消本轮自动学习补查时机的投入 |
+
+这些目录属于研究工作区，不随 Python 包安装。以上结果只支持范围取舍。企业收益仍需同流程、同权限的真实回执与工时对照。
+
+## 历史覆盖记录
+
+下文的条款号对应[旧版指导层 PRD](archive/prd-guidance.md)。[V0.5 交付证据](testing/v0.5/README.md)列出原预览尚未通过的验收。变更后续路线不会自动补齐这些项目。
 
 ## V0.5.1 research scope
 
@@ -10,7 +36,7 @@ exercise a host-supplied role, a reviewed standard and withdrawal. The [context 
 uses the same trusted-host assumption. Production identity, enterprise access control,
 independent business trials and acceptance by a maintainer remain open.
 
-## Current delivery
+## Earlier preview delivery
 
 | PRD area | What is available | Evidence |
 | --- | --- | --- |
@@ -18,7 +44,7 @@ independent business trials and acceptance by a maintainer remain open.
 | §26.3 embedding | Offline wheel and source build, shared engine, grouped reports, template packaging, side-by-side migration | [Core handoff](handoffs/2026-12-18-v0.4.1-embedded.md), [HTTP parity tests](../tests/test_embedded_engine.py) |
 | §26.4 project tools | Project-bound CLI, six stdio tools, installable Codex Skill, separate maintenance decisions | [Usage](developer-preview.md), [stdio test](../tests/test_project_mcp.py), [CLI regression](../tests/test_project_cli.py) |
 
-The preview retains recency by default. Selection tests cannot establish real reductions in repeated mistakes or editing. V0.6 historical expansion and V0.9 team authorization remain outside this delivery.
+The preview retains recency by default. Selection tests cannot establish real reductions in repeated mistakes or editing. Historical expansion and team authorization were outside that delivery.
 
 ## Implemented
 

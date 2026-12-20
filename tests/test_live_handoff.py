@@ -319,3 +319,31 @@ def test_host_material_stays_out_of_the_local_catalog_and_run_record(work, tmp_p
         ledger = "\n".join(db.iterdump())
     for private in ("已受理", "查支付记录", "支付渠道", "payments.v1", "私人提醒"):
         assert private not in ledger
+
+
+def test_forwarding_a_case_cannot_hide_a_late_return_from_the_owner(work):
+    reviewed(work)
+    work.review.adopt(**CLAIM)
+    work.bank.attest(**ACCEPT)
+    work.review.send(run_id="review", transfer_id="again", recipient="ana",
+                     role="service", purpose="continue")
+    work.service.accept("again", run_id="later", goal="follow up")
+    work.bank.attest(**dict(ACCEPT, event_id="cancel", status="reversed", reverses="e1"))
+    work.bank.attest(**dict(ACCEPT, event_id="reject", status="returned", proposal="fix.2"))
+    issue, = work.owner.review_queue("refund")
+    assert issue.info.run_id == "review" and issue.status == "returned"
+    assert issue.events[-1].proposal == "fix.2"
+    work.denied.add("kai")
+    assert work.owner.review_queue("refund") == ()
+
+
+def test_local_records_keep_the_previous_wire_format_and_reopen(work, tmp_path):
+    local = work.bind("kai", "owner", reader=None, manage=True)
+    local.publish(item("local_policy", "policy"))
+    packet = local.pack(**REQUEST)
+    local.send(**ADDRESS)
+    with closing(connect(tmp_path / "work.db")) as db:
+        rows = db.execute("SELECT info, record FROM ctx_runs").fetchone()
+        ticket, = db.execute("SELECT record FROM ctx_transfers").fetchone()
+    assert all('"live":' not in row and '"revisions":' not in row for row in (*rows, ticket))
+    assert work.bind("kai", "owner", reader=None).resolve("open") == packet

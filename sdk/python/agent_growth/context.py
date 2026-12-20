@@ -332,11 +332,15 @@ class ContextWorkspace:
             superseded = self._store.superseded(db, workflow)
             result: list[Outcome] = []
             for info in self._store.runs(db, workflow=workflow):
-                if not info.live or info.run_id in superseded:
+                if not info.live:
                     continue
                 saved = self._store.run(db, info.run_id)
                 if saved:
                     state = self._store.outcome(db, saved)
+                    # Handoff closes an unclaimed attempt. An adopted decision can be reversed
+                    # or returned after other people have already taken over this case.
+                    if info.run_id in superseded and not state.adoption:
+                        continue
                     if state.status != "accepted" and self._visible(info):
                         result.append(state)
             return result
