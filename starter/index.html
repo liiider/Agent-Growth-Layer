@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="交接工单时，用接手人的权限重新读取当前事实与企业制度，提交前再核对。查看三张模拟工单、复查对照与接入条件。">
+<title>工作交接演示 · Agent Growth Layer</title>
+<style>
+:root{--ink:#142636;--muted:#506575;--line:#d6e0e4;--paper:#f5f8f8;--navy:#122939;--green:#006b5d;--mint:#91ebc8;--gold:#ffc67d;--coral:#ffb8a9;--face:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.72 var(--face);-webkit-font-smoothing:antialiased}
+html{scroll-padding-top:1.6rem;scroll-behavior:smooth}
+a{color:var(--green);text-underline-offset:4px}
+button{appearance:none;background:none;border:0;text-align:left;color:inherit;cursor:pointer;font:inherit;padding:0}
+button,a{transition:background .16s,color .16s,outline-color .16s}
+:focus-visible{outline:3px solid #1689d7;outline-offset:4px}
+.wrap{width:min(1152px,90%);margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:80px;border-bottom:1px solid var(--line)}
+.brand{color:var(--ink);text-decoration:none;display:inline-flex;gap:11px;font-weight:750;align-items:center;letter-spacing:-.4px;font-size:19px}
+.brand svg{width:33px;height:36px}
+.top nav{display:flex;gap:30px;align-items:center}
+.top nav a{font-weight:550;text-decoration:none;color:var(--muted);font-size:14px;padding:10px 0}
+.top nav a:hover{color:var(--green);text-decoration:underline}
+.top nav .primary{color:white;background:var(--green);border-radius:7px;padding:9px 18px}
+.top nav .primary:hover{color:#fff;background:#004d44;text-decoration:none}
+main{padding:52px 0 20px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.3;text-wrap:balance;font-weight:720}
+h1{font-size:clamp(34px,4vw,54px);letter-spacing:-.045em;margin:12px 0 13px}
+h2{font-size:clamp(26px,2.5vw,35px);letter-spacing:-.025em}
+h3{font-size:19px}
+.mono,code,pre{font-family:Consolas,"SFMono-Regular",monospace}
+.overline{font-size:13px;letter-spacing:.08em;font-weight:670;color:var(--green);display:flex;gap:9px;align-items:center}
+.overline:before{content:"";display:block;width:20px;height:3px;border-radius:3px;background:currentColor}
+.lead{font-size:18px;color:var(--muted);max-width:56em;text-wrap:pretty}
+.demo{display:grid;grid-template-columns:30% 1fr;gap:0;margin-top:32px;background:#fff;border-radius:17px;border:1px solid var(--line);overflow:hidden;box-shadow:0 5px 20px #1a344407}
+.choices{display:flex;flex-direction:column;gap:9px;padding:24px}
+.label{color:var(--muted);font-size:14px;font-weight:600}
+.choices>.label{margin:0 4px 4px}
+.case{width:100%;display:flex;align-items:center;gap:12px;padding:16px;border:1px solid transparent;border-radius:10px;min-height:84px}
+.case svg{width:24px;height:24px;flex:none;color:var(--muted);stroke-width:1.6}
+.case:hover{background:#f1f5f5}
+.case[aria-pressed=true]{background:#e6f6f0;color:var(--green);border-color:#99cdbf}
+.case[aria-pressed=true] svg{color:var(--green)}
+.case span{display:flex;flex-direction:column;line-height:1.5}
+.case b{font-size:17px}
+.case small{font:13px/1.8 Consolas,monospace;color:var(--muted)}
+.case i{margin-left:auto;font-style:normal;font-size:14px;white-space:nowrap;font-weight:600}
+.board{padding:30px 36px;background:var(--navy);color:#f4f9fb;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.board .label{color:#abc4d1;font-size:13px;font-weight:500}
+.board-head,.foot,.switch{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.board-head{padding-bottom:15px;border-bottom:1px solid #35505f}
+.board-head strong{font-size:16px;font-weight:600}
+.board-head .mono{color:var(--mint)}
+.board .fact{font-size:15px;color:#e1ecf1}
+.route{display:grid;align-items:center;grid-template-columns:1fr 58px 1fr;gap:20px}
+.arrow{color:#829ead;width:100%;height:24px}
+.route b{font-size:clamp(24px,2.3vw,32px);display:block;font-weight:640;line-height:1.5;margin:4px 0 5px}
+.route small{font-size:14px;color:#bdd1da}
+.route .after{padding-left:4%}
+.route .after b,.board .insight b{color:var(--accent,var(--mint))}
+.insight{background:#203c4c;padding:14px 18px;border-radius:9px;font-size:15px;line-height:1.7;min-height:80px;color:#edf6f9}
+.insight b{margin-right:8px}
+.caption{font-size:14px;color:var(--muted);margin:14px 0;line-height:1.8}
+.part{margin-top:64px;padding-top:30px;border-top:1px solid var(--line)}
+.section-title{display:flex;gap:18px;align-items:baseline;margin-bottom:15px}
+.num{font:600 15px/1 Consolas,monospace;color:var(--green)}
+.body{color:var(--muted);max-width:54em}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:17px 12px;vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td:first-child{font-weight:600}
+td a{font-size:15px}
+table{width:100%;border-collapse:collapse;margin:18px 0}
+figure{margin:0}
+.bars{background:white;border:1px solid var(--line);border-radius:14px;padding:15px 28px;margin-top:24px}
+.metric{display:grid;grid-template-columns:230px minmax(100px,1fr) 150px;align-items:center;gap:24px;padding:20px 0;border-bottom:1px solid #e5ebee}
+.metric:last-child{border-bottom:none}
+.metric strong{font-size:17px}
+.metric span:last-child{text-align:right;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.metric b{font-weight:700;color:var(--green)}
+.metric:first-child b{color:#a54227}
+.bar{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.bar i{background:#147968;height:18px;border-radius:3px}
+.metric:first-child .bar i:nth-child(n+6){background:repeating-linear-gradient(125deg,#efbaa7 0 4px,#fbe6dc 4px 8px)}
+.note{margin:18px 0 0;background:#e5f0ee;border-left:3px solid #077969;padding:17px 21px;font-size:16px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;padding:0;margin:30px 0}
+.steps li{border-top:2px solid #88afa9;padding-top:16px}
+.steps h3{margin-bottom:8px}
+.steps p,.fit p{font-size:15px;color:var(--muted)}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:24px 0}
+.fit article{background:white;border:1px solid var(--line);padding:24px;border-radius:12px}
+.fit h3{margin-bottom:10px}
+.fit button{width:100%;display:flex;align-items:center;gap:11px;font-size:15px;padding:10px 0;min-height:42px}
+.fit button:hover{color:var(--green)}
+.flag{position:relative;display:inline-block;width:20px;height:20px;border:1px solid #96aab4;border-radius:5px;flex:none}
+[aria-pressed=true] .flag{background:var(--green);border-color:var(--green)}
+[aria-pressed=true] .flag:after{content:"";position:absolute;inset:2px 6px 4px 5px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.fit article:last-child{background:#e1f0ea;border-color:#c8e1da;display:flex;flex-direction:column;justify-content:center}
+.fit article:last-child strong{color:var(--green);font-size:23px;line-height:1.45;margin:9px 0}
+.connect{background:var(--navy);color:white;border-radius:14px;padding:26px 30px;margin:22px 0}
+.switch{justify-content:flex-start;flex-wrap:wrap}
+.switch button{font-size:14px;font-weight:550;border-radius:6px;padding:8px 14px;color:#d6e9ef}
+.switch button:hover{background:#2e4759}
+.switch button[aria-pressed=true]{background:#d4faeb;color:#164b43}
+.switch button:last-child{margin-left:auto;border:1px solid #517383}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);margin:16px 0;font-size:15px}
+.connect p{font-size:14px;color:#bed3dc}
+.foot{margin-top:56px;border-top:1px solid var(--line);padding-top:24px;font-size:14px;color:var(--muted)}
+@media(max-width:950px){
+  .top nav{gap:20px}.demo{grid-template-columns:1fr}.choices{flex-direction:row;gap:10px;padding:18px}.choices>.label{display:none}.case{padding:11px;min-height:72px;gap:8px}.case svg{display:none}.case b{font-size:16px}
+  .route .after{padding-left:0}.route{gap:14px}.board{padding:28px 32px}.insight{min-height:0}.metric{grid-template-columns:180px 1fr 118px;gap:16px}.steps{gap:20px}
+}
+@media(max-width:690px){
+  .top{min-height:65px;gap:6px}.brand{gap:8px;font-size:16px}.brand svg{width:26px}.top nav a:not(.primary){display:none}.top nav .primary{padding:8px 12px;font-size:13px}
+  main{padding-top:32px}.lead{font-size:16px}h1{font-size:32px}.demo{margin-top:22px}.choices{padding:10px;gap:5px}.case{justify-content:center;flex-direction:column;text-align:center;padding:9px 1px;gap:3px}.case b{font-size:14px}.case i{display:none}.case small{font-size:12px}
+  .board{padding:20px;gap:16px}.board-head{flex-wrap:wrap;gap:6px;padding-bottom:12px}.board-head strong{font-size:14px}.board .label{font-size:12px}.board .fact,.insight{font-size:14px}.route{grid-template-columns:1fr 24px 1fr;gap:10px}.route b{font-size:22px}.route small{font-size:12px}.insight{padding:13px 14px}
+  .part{margin-top:40px;padding-top:22px}.section-title{gap:13px}h2{font-size:24px}.body{font-size:15px}.bars{padding:6px 16px}.metric{grid-template-columns:1fr auto;gap:10px}.metric strong,.metric span:last-child{font-size:14px}.bar{grid-row:2;grid-column:span 2}.bar i{height:14px}
+  .steps,.fit{grid-template-columns:1fr;gap:15px}.fit article{padding:18px}.steps h3{font-size:17px}.steps li{padding-top:12px}.note{font-size:15px}
+  table,tbody,tr,td{display:block;width:100%}thead{display:none}td{padding:4px 0;border:none;font-size:15px}td:first-child{font-size:16px}td:nth-child(2){color:var(--muted)}td:last-child:before{content:"AGL 负责 ";color:var(--green);font-weight:650}tr{padding:14px 0;border-top:1px solid var(--line)}
+  .connect{padding:18px}.switch{gap:4px}.switch button{font-size:13px;padding:8px}.foot{align-items:flex-start;flex-direction:column;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+@media print{body{background:white}.top nav,.switch button:last-child{display:none}.part,.board,.choices,.fit{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="wrap top" id="home">
+  <a class="brand" href="#home" aria-label="Agent Growth Layer 首页">
+    <svg viewBox="0 0 36 36" aria-hidden="true" fill="none"><path d="m3 10 15-8 15 8-15 8z" fill="#007568"/><path d="m3 17 15 8 15-8M3 24l15 8 15-8" stroke="#007568" stroke-width="3.5" stroke-linejoin="round"/></svg>
+    Agent Growth Layer
+  </a>
+  <nav aria-label="页面导航"><a href="#evidence">模拟对照</a><a href="#fit">是否适用</a><a href="#compare">同类项目</a><a class="primary" href="#start">开始接入</a></nav>
+</header>
+<main class="wrap">
+  <div class="overline">企业上下文管理 · 跨岗位交接</div>
+  <h1>换人接手，昨天的建议还能用吗？</h1>
+  <p class="lead">AGL 让不同岗位和 Agent 共用一套交接流程。按接手人的权限重读工单和制度，给出当前做法和依据。</p>
+  <section aria-label="三张工单回放" class="demo">
+    <div class="choices" role="group" aria-label="选择工单">
+      <div class="label">选择一张模拟工单</div>
+      <button type="button" class="case" data-case="Q196" aria-pressed="true">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="m3 7 9-5 9 5v10l-9 5-9-5V7Zm0 0 9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>
+        <span><b>换货调度</b><small>Q196</small></span><i>改派</i>
+      </button>
+      <button type="button" class="case" data-case="Q503" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M4 17H2V5h12v12H9M14 8h5l3 5v4h-1m-5 0h-2"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/></svg>
+        <span><b>快递转寄</b><small>Q503</small></span><i>暂停</i>
+      </button>
+      <button type="button" class="case" data-case="Q112" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h5"/></svg>
+        <span><b>运费复核</b><small>Q112</small></span><i>继续</i>
+      </button>
+    </div>
+    <div class="board" id="board" aria-live="polite" aria-atomic="true">
+      <div class="board-head"><strong><span class="mono" id="order">Q196</span>　<span id="people">受理员 → 复核员</span></strong><span class="label">工单事实相同 · 制度已更新</span></div>
+      <p class="fact" id="fact">有备用仓，也有替换货，客户同意换货。该单不加急。</p>
+      <div class="route">
+        <div><p class="label">交接前 · 昨天的建议</p><b id="before">登记替换</b><small id="old">D3@1 · 替代西台</small></div>
+        <svg class="arrow" aria-hidden="true" viewBox="0 0 56 22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" fill="none"><path d="M2 11h50m-10-9 10 9-10 9"/></svg>
+        <div class="after"><p class="label">接手后 · 今天的处理</p><b id="after">合单调货</b><small id="current">D2@2 · 调度南台</small></div>
+      </div>
+      <p class="insight"><b id="reason">旧条款仍有效。</b><span id="why">新制度放宽了备用仓调货条件，本单优先适用 D2。只核对昨天引用的 D3，会把工单交给错误的接单台。</span></p>
+    </div>
+  </section>
+  <p class="caption">以上为离线模拟回放。交接只传工作标识和目的，接手人看不到上一位的聊天或私人备注。<a href="#evidence">查看全部 25 张单的对照</a></p>
+  <section id="evidence" class="part">
+    <div class="section-title"><span class="num">01</span><h2>换一版制度，9 份旧建议需要拦下</h2></div>
+    <p class="body">把 25 份旧建议放到新制度下复查。有 9 份需要改变，16 份应当保留。每格代表一份应改变的建议，斜线表示漏拦。</p>
+    <figure class="bars" aria-label="复查方式对照，越少漏拦越好">
+      <div class="metric"><strong>只查旧依据和动作</strong><span class="bar" aria-hidden="true"></span><span>拦下 5 份 · <b>漏 4 份</b></span></div>
+      <div class="metric"><strong>原规则表完整重算</strong><span class="bar" aria-hidden="true"></span><span>拦下 9 份 · <b>漏 0 份</b></span></div>
+      <div class="metric"><strong>AGL 接入原规则表</strong><span class="bar" aria-hidden="true"></span><span>拦下 9 份 · <b>漏 0 份</b></span></div>
+    </figure>
+    <p class="caption">三组都保留了 16 份有效建议。另在两版制度下共办理 50 次，AGL 关联了 49 份模拟接单回执，另有 1 次按规定暂停。接单只表示下游收到任务。</p>
+    <div class="note"><strong>规则表已经算对，为什么还要接 AGL？</strong> 把工单和规则表接一次，多个 Agent 就能共用读取、复查两个工具。需要追踪实际办理结果时，业务系统可用 SDK 关联依据和回执。若原流程已覆盖这些环节，继续用原系统就好。</div>
+  </section>
+  <section class="part" id="fit">
+    <div class="section-title"><span class="num">02</span><h2>你的工作流适合接入吗？</h2></div>
+    <p class="body">先选一条经常交接的流程，例如客服转复核、维修转备件、采购转财务。按实际情况选择下列条件。</p>
+    <div class="fit">
+      <article id="criteria" role="group" aria-label="适用条件">
+        <button aria-pressed="true"><span class="flag"></span>同一件工作经常跨人、跨岗位或跨会话</button>
+        <button aria-pressed="true"><span class="flag"></span>事实、制度或权限变化会改变正确做法</button>
+        <button aria-pressed="true"><span class="flag"></span>现有系统能按身份提供最新状态和版本</button>
+        <button aria-pressed="false"><span class="flag"></span>原流程已经统一复查并追溯实际结果</button>
+      </article>
+      <article aria-live="polite" aria-atomic="true"><span class="label">接入建议</span><strong id="recommend">选一个流程做只读试点</strong><p id="explain">先接一张工单、两个岗位和一套现行规则。用真实回执比较退回率与每百次交接的净工时，确认收益后再扩大范围。</p></article>
+    </div>
+    <ol class="steps">
+      <li><h3>换岗时，重新取材</h3><p>原系统保留工作进度。接手人用自己的权限重读当前事实，只展开本步骤需要的依据。</p></li>
+      <li><h3>提交前，重新判断</h3><p>由企业现有规则决定适用条款。缺证、过期或权限改变时暂停。最终写入仍由业务系统核对版本。</p></li>
+      <li><h3>办理后，核实结果</h3><p>企业宿主通过 SDK 记录实际采用的依据。独立回执确认接单，退回和冲正交负责人复查。</p></li>
+    </ol>
+  </section>
+  <section id="compare" class="part">
+    <div class="section-title"><span class="num">03</span><h2>已有记忆库、搜索或流程引擎，怎么分工？</h2></div>
+    <p class="body">下表对照各项目的典型职责。项目名称链接到官方资料。套件沿用企业已有系统，无需把这些产品全部装一遍。</p>
+    <table>
+      <thead><tr><th>已有能力</th><th>适合直接复用</th><th>AGL 接手的工作</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://docs.mem0.ai/core-concepts/how-it-works">Mem0</a> · 长期记忆</td><td>保存和召回过往信息</td><td>换岗后重新取单，排除私人备注和旧授权</td></tr>
+        <tr><td><a href="https://github.com/Zleap-AI/SAG-Wiki">SAG-Wiki</a> · 知识检索</td><td>从本地资料找候选段落</td><td>核对授权原件，仅按需要展开适用段落</td></tr>
+        <tr><td><a href="https://github.com/volcengine/OpenViking">OpenViking</a> · 上下文数据库</td><td>统一管理资源、记忆和技能</td><td>按当前岗位和步骤选择必需材料，缺项暂停</td></tr>
+        <tr><td><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">LangGraph</a> · 任务编排</td><td>保存任务状态，中断再恢复</td><td>检查恢复时原判断是否仍适用</td></tr>
+        <tr><td><a href="https://docs.camunda.io/docs/components/modeler/bpmn/business-rule-tasks/">Camunda</a> · 业务流程</td><td>人员任务、业务规则与流程执行</td><td>将当前判断和依据交给不同 Agent，关联采用记录</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">当前套件直接支持本地 JSON、固定 HTTPS 接口和 MCP。SAG-Wiki 支持核对单段检索结果。其余产品为分工示例，未内置专用连接器。</p>
+  </section>
+  <section class="part" id="start">
+    <div class="section-title"><span class="num">04</span><h2>给技术团队的第一个入口</h2></div>
+    <p class="body">Windows 解压版可双击 <code>demo.cmd</code> 复跑公开样例。要接入业务数据，在项目根目录打开终端，先检查数据源，再读取工单，最后生成 MCP 客户端配置。</p>
+    <div class="connect">
+      <div class="switch"><button aria-pressed="true" id="win">Windows 解压版</button><button aria-pressed="false" id="src">源码版</button><button id="copy">复制命令</button></div>
+      <pre id="commands"></pre>
+      <p id="tip" aria-live="polite">解压后可离线运行，不需要额外安装 Python、模型或数据库。</p>
+    </div>
+    <p class="caption">在 <code>starter/config.json</code> 映射字段。原接口须能按授权返回本单进度、事实、当前规则判断和版本。若数据分散，需先在企业服务端聚合。<a href="README.md">阅读接入指南</a></p>
+    <p class="caption">换人或换岗，用新身份调用 <code>get_context</code>。同一人准备沿用旧建议，调用 <code>recheck_context</code>。工具只能读取和复查，不能修改工单或审批。</p>
+    <p class="caption">上述回放只验证交接机制。企业接入、节约工时、模型效果和生产可靠性需要在本企业独立验证。</p>
+  </section>
+  <footer class="foot"><span>Agent Growth Layer · V0.6 内核 · 企业接入套件</span><a href="#home">返回工单回放 ↑</a></footer>
+</main>
+<script id="scenarios" type="application/json">
+{
+  "Q196":{"people":"受理员 → 复核员","fact":"有备用仓，也有替换货，客户同意换货。该单不加急。","before":"登记替换","old":"D3@1 · 替代西台","after":"合单调货","current":"D2@2 · 调度南台","reason":"旧条款仍有效。","why":"新制度放宽了备用仓调货条件，本单优先适用 D2。只核对昨天引用的 D3，会把工单交给错误的接单台。","color":"var(--mint)"},
+  "Q503":{"people":"复核员 → 受理员","fact":"快件已离仓，商家同意转寄，客户尚未签收。","before":"申请转寄","old":"C3@1 · 转运东台","after":"暂停办理","current":"C3@2 · 无接单台","reason":"转寄渠道已停用。","why":"本单仍符合转寄条件，但新制度要求暂停。不能沿用旧渠道，也不能退回下一条规则继续办理。","color":"var(--gold)"},
+  "Q112":{"people":"受理员 → 复核员","fact":"快件已离仓，跨省运输且已保价，商家同意办理。","before":"复核运费","old":"C2@1 · 计费中台","after":"复核运费","current":"C2@1 · 计费中台","reason":"适用条款没有改变。","why":"新制度调整了转寄渠道，本单仍优先适用运费复核条款 C2。保留原建议，避免无效退回。","color":"var(--mint)"}
+}
+</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const scenarios = JSON.parse(el("scenarios").textContent);
+const choose = (button, on) => button.setAttribute("aria-pressed",String(on));
+const set = (id, s) => { el(id).textContent = s; };
+const choices = document.querySelectorAll("button.case");
+for (const choice of choices) choice.addEventListener("click", () => {
+  for (const item of choices) choose(item,item === choice);
+  const id=choice.dataset.case;
+  set("order",id);
+  for(const [key,value] of Object.entries(scenarios[id])) {
+    if (key === "color") el("board").style.setProperty("--accent",value);
+    else set(key,value);
+  }
+});
+for (const group of document.querySelectorAll(".bar")){
+  for(let i=0;i<9;i++) group.append(document.createElement("i"));
+}
+const criteria = [...document.querySelectorAll("#criteria button")];
+const on = button => button.getAttribute("aria-pressed") === "true";
+for(const button of criteria) button.addEventListener("click",()=>{
+  choose(button,!on(button));
+  const [transfer,changes,source,complete] = criteria.map(on);
+  let result;
+  if(complete) result=["沿用原流程","现有系统已能复查并追溯。先找出具体的漏查、重复接入或维护成本，再决定是否需要增加组件。"];
+  else if(!transfer) result=["优先用原工单或检索","单人能直接查到所需事实，先保留现有查询入口。只有反复跨岗位交接时，统一重读流程才更有意义。"];
+  else if(!changes) result=["先用标准交接清单","做法稳定时，用工单模板和手册直达链接通常更简单。出现条件变化引发的返工，再考虑引入复查。"];
+  else if(!source) result=["先补齐授权与数据来源","需要能按工单号读取当前事实、权限与版本。只有聊天记录时，暂时只适合用虚构数据演练。"];
+  else result=["选一个流程做只读试点","先接一张工单、两个岗位和一套现行规则。用真实回执比较退回率与每百次交接的净工时，确认收益后再扩大范围。"];
+  set("recommend",result[0]);set("explain",result[1]);
+});
+function commands(win){
+  choose(el("win"),win);choose(el("src"),!win);
+  const python=win?".\\runtime\\python.exe":"python";
+  const lines=win?[]:['python -m pip install -e ".[mcp]"'];
+  for(const suffix of ["doctor","get Q196 --expand","mcp-config"]) lines.push(python+" -m starter "+suffix);
+  set("commands",lines.join("\n"));
+  set("tip",win?"解压后可离线运行，不需要额外安装 Python、模型或数据库。":"使用 Python 3.11 或更高版本。在仓库根目录运行，首次安装需要依赖包。");
+  set("copy","复制命令");
+}
+el("win").onclick=()=>commands(true);
+el("src").onclick=()=>commands(false);
+el("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(el("commands").textContent);set("copy","已复制");}
+  catch{
+    const range=document.createRange(); range.selectNodeContents(el("commands"));
+    const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+    set("tip","已选中命令，请按 Ctrl+C 或 Command+C 复制。");
+  }
+};
+commands(true);
+</script>
+</body>
+</html>

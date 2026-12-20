@@ -1,0 +1,56 @@
+{
+  "Q196": {
+    "workspace": "north",
+    "workflow": "retail",
+    "order": {
+      "number": "Q196",
+      "version": "o.18",
+      "progress": "已受理，客户已同意换货，待复核调度方式。",
+      "fact": "有备用仓，有替换货，客户同意。",
+      "valid_until": "2035-01-01T00:00:00Z"
+    },
+    "access": {"actor": "bo", "role": "review", "allowed": true, "version": "g.2"},
+    "decision": {
+      "version": "rules.2",
+      "rule": "D2@2",
+      "hold": false,
+      "action": "合单调货",
+      "basis": "先核对备用仓可用量，再交调度南台。",
+      "guide": {
+        "origin": "dispatch.md",
+        "title": "备用仓调货",
+        "detail": "交接时核对仓库编号、可用库存和客户确认记录。",
+        "hits": {
+          "protocol_version": 2,
+          "results": [
+            {
+              "path": "./dispatch.md",
+              "heading": "备用仓调货",
+              "content": "交接时核对仓库编号、可用库存和客户确认记录。"
+            }
+          ]
+        }
+      }
+    },
+    "private": "模拟上一岗位的个人备注，不得交给接手者。"
+  },
+  "Q112": {
+    "workspace": "north",
+    "workflow": "retail",
+    "order": {
+      "number": "Q112",
+      "version": "o.42",
+      "progress": "已离仓，未签收，待复核运费。",
+      "fact": "跨省，商家同意，已保价。",
+      "valid_until": "2035-01-01T00:00:00Z"
+    },
+    "access": {"actor": "bo", "role": "review", "allowed": true, "version": "g.2"},
+    "decision": {
+      "version": "rules.2",
+      "rule": "C2@1",
+      "hold": false,
+      "action": "复核运费",
+      "basis": "核对跨省运费和保价凭据，交计费中台。"
+    }
+  }
+}

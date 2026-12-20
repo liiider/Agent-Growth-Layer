@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "json",
+  "workspace": "north",
+  "workflow": "retail",
+  "actor": "bo",
+  "role": "review",
+  "subjects": ["Q196", "Q112"],
+  "budget": 1200,
+  "fields": {
+    "workspace": "workspace",
+    "workflow": "workflow",
+    "subject": "order.number",
+    "version": "order.version",
+    "progress": "order.progress",
+    "fact": "order.fact",
+    "valid_until": "order.valid_until",
+    "actor": "access.actor",
+    "role": "access.role",
+    "allowed": "access.allowed",
+    "grant": "access.version",
+    "rules": "decision.version",
+    "rule": "decision.rule",
+    "hold": "decision.hold",
+    "action": "decision.action",
+    "basis": "decision.basis",
+    "guide": "decision.guide"
+  }
+}

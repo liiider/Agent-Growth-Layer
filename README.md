@@ -1,16 +1,70 @@
-# Agent Growth Layer
+# Agent Growth Layer · 企业工作交接
 
 [![CI](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg)](https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml)
 
-**V0.6.0 · Python 跨岗位交接** · [产品 PRD](PRD.md) · [架构与复用清单](docs/architecture/README.md) · [逐项验收](docs/prd-coverage.md) · [文档索引](docs/index.md)
+**换人接手，昨天的建议还能用吗？**
 
-**企业保留统一做法，工单保留进度，接手人按自己的权限取最新依据。** 客服交接后，礼品卡若已核销，复核员就查余额账本和冲正记录。仍未核销就查购卡支付记录。有争议则转人工。交接只传工作标识和目的，接手人无需旧会话。
+AGL 让不同岗位和 Agent 共用一套交接流程。输入工单号，按接手人的权限重新读取进度、事实与现行制度，给出**这一步该做什么、依据是什么、何时必须停下**。接手人无需上一段对话。
 
-Agent Growth Layer assembles the context for one step of a job. The host owns
-identity, current facts, policy and execution. The embedded Python workspace
-tracks the handoff, the evidence the operator used and the downstream receipt.
+[看三张模拟工单](starter/index.html) · [技术接入指南](starter/README.md) · [逐单验收](docs/testing/v0.6/README.md) · [V0.6 产品范围](PRD.md) · [架构与复用清单](docs/architecture/README.md) · [文档索引](docs/index.md)
 
-## 用新会话接手一张工单
+![换货单 Q196 原先需要登记替换。制度更新后备用仓调货优先，接手人应改为合单调货。](docs/architecture/handoff-demo.png)
+
+这张换货单的事实没变，旧条款也没有撤销。变化的是**另一条优先级更高的规则开始适用**。只查昨天的引用，工单仍会派错。AGL 让接手人用自己的权限重新取得企业规则表的当前判断，使用旧建议前再复查一次。
+
+## 什么时候值得接入
+
+| 你的工作 | 交接期间可能发生什么 | 接手人需要什么 |
+| --- | --- | --- |
+| 客服 → 调度复核 | 备用仓条件放宽，原有转寄渠道停用 | 区分改派、暂停和继续，避免照搬上一班的建议 |
+| 受理 → 礼品卡售后 | 顾客刚刚核销了卡 | 改查余额账本和冲正记录，未核销时仍查购卡支付记录 |
+| 维修 → 备件审核 | 保修状态或审批权限变化 | 在新会话按设备单号重读凭证，缺证时交回原流程核实 |
+
+前两项有可复跑的模拟，第三项展示同一接口如何换业务字段。**适合试点**的团队经常跨岗位交接，条件变化会改变处理方式，原系统还能按身份返回当前事实和版本。只有聊天记录时，先补齐可信来源。已有系统能统一取材、复查、追溯结果时，沿用现有流程即可。
+
+## 和已有工具怎样分工
+
+| 团队现在要解决的问题 | 可以直接复用 | AGL 在交接时补上的一步 |
+| --- | --- | --- |
+| 过去说过什么，资料放在哪里 | [Mem0](https://docs.mem0.ai/core-concepts/how-it-works) 的记忆、[OpenViking](https://github.com/volcengine/OpenViking) 的上下文管理 | 从本单和接手人出发，按当前权限与步骤选择必需材料 |
+| 哪一段原文相关 | [SAG-Wiki](https://github.com/Zleap-AI/SAG-Wiki) 或企业搜索 | 对照授权原件，需要时才展开原文 |
+| 流程停在哪，按制度如何办理 | [LangGraph](https://docs.langchain.com/oss/python/langgraph/interrupts) 的任务恢复、[Camunda](https://docs.camunda.io/docs/components/modeler/bpmn/business-rule-tasks/) 或现有规则表 | 恢复时复查旧判断，将采用的依据与下游回执关联 |
+
+**交付的是一套可复用的接入约定。** 技术团队把授权取数和规则结果接一次，各个 Agent 共用读取、复查两个工具。企业系统继续负责身份、规则计算、业务写入和审批。要记录实际采用及独立回执，由宿主接入 Python SDK。
+
+上表说明分工。套件直接支持本地 JSON、固定 HTTPS 接口和 MCP，可核对 SAG-Wiki 单段检索结果。其他项目均为可复用的例子，未内置专用连接器。
+
+## 有什么证据
+
+在[同一批 25 张模拟工单](research/handoff/README.md)上换一版制度，9 份旧建议应当失效，另 16 份仍然有效。
+
+| 复查方式 | 拦下失效建议 | 漏掉失效建议 | 保留有效建议 |
+| --- | ---: | ---: | ---: |
+| 只查上次引用和动作 | 5 / 9 | 4 | 16 / 16 |
+| 原规则表完整重算 | 9 / 9 | 0 | 16 / 16 |
+| AGL 接入原规则表 | 9 / 9 | 0 | 16 / 16 |
+
+**完整重算和 AGL 判断相同。** 这组对照验证了为什么交接时要重读当前规则。两版制度下的 50 次模拟办理另有 49 次接单、1 次暂停。接单只说明下游收到任务。是否值得部署，要用本企业的退回率和扣除接入维护成本后的净工时判断。[查看验收边界](docs/prd-coverage.md)
+
+## 怎样开始
+
+- **看产品**。下载仓库后用浏览器打开 `starter/index.html`，选择改派、暂停和继续三种情形，再按自己的工作流判断是否适用。页面无需联网。
+- **拿到 Windows x64 解压包**。完整解压后打开 `index.html`，双击 `demo.cmd` 复跑对照，无需另装 Python 或模型。
+- **从源码运行**。在仓库根目录使用 Python 3.11 或更高版本。
+
+```powershell
+python -m pip install -e ".[mcp]"
+python -m starter demo --summary
+python -m starter get Q196 --expand
+python -m starter mcp-config
+```
+
+已有授权接口能返回一份包含进度、事实、规则判断和版本的记录时，按[接入指南](starter/README.md)修改字段映射即可。若数据分散在多个系统，需要企业先在服务端聚合。Agent 每次换岗调用 `get_context`，同一身份沿用旧建议前调用 `recheck_context`。工具只读，最终提交时仍由业务系统校验版本。
+
+<details>
+<summary>用 Python SDK 跨进程接手礼品卡工单，验证业务写入和回执</summary>
+
+### 用新会话接手一张工单
 
 在仓库根目录用 Python 3.11 或更高版本运行。每条命令启动独立进程。每次演练选一个新目录，不需要模型、搜索服务或 API 密钥。
 
@@ -27,6 +81,8 @@ python -m examples.context_handoff data/gift-01 confirm
 把[示例宿主](examples/context_handoff.py)的 `read` 换成企业的授权读取，在实际提交处同时核对工单、规则和授权版本。仅把 `Packet.text` 与允许的工具给执行者。详见[接入约定](docs/architecture/README.md)。
 
 执行 `python -m scripts.verify_context data/replay-01` 可用[既有虚构工单](research/handoff/README.md)复跑两版制度下的 50 次交接。[验收报告](docs/testing/v0.6/README.md)列出例外、暂停和旧建议复查结果。没有企业工时或生产收益数据。
+
+</details>
 
 <details>
 <summary>V0.5.1 preview · local examples, guidance, SDKs and HTTP quickstart</summary>
