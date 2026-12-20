@@ -1,6 +1,7 @@
 """Read one authorized order. Only the configured fields cross the integration boundary."""
 
 import os
+import ssl
 from pathlib import Path
 from typing import Any, Literal, Self
 
@@ -99,6 +100,7 @@ class Source:
         self.profile = Profile.model_validate(local_json(root / "config.json"))
         self.member = self.profile.member()
         self.endpoint = ""
+        self.verify: ssl.SSLContext | bool = True
         if self.profile.source == "https":
             try:
                 url = httpx.URL(os.environ.get("AGL_CONTEXT_URL", ""))
@@ -108,13 +110,21 @@ class Source:
                 raise ProjectError("Configure a fixed HTTPS endpoint in AGL_CONTEXT_URL.")
             _credential()
             self.endpoint = str(url)
+            ca_file = os.environ.get("AGL_CONTEXT_CA_FILE")
+            if ca_file is not None:
+                try:
+                    if not Path(ca_file).is_absolute():
+                        raise ValueError
+                    self.verify = ssl.create_default_context(cafile=ca_file)
+                except (ValueError, OSError):
+                    raise ProjectError("Check the host's AGL_CONTEXT_CA_FILE bundle.") from None
 
     def _remote(self, subject: str) -> dict[str, Any]:
         headers = {"Authorization": "Bearer " + _credential(), "Accept": "application/json",
                    "Accept-Encoding": "identity"}
         try:
-            with httpx.Client(timeout=5, follow_redirects=False, trust_env=False,
-                              transport=self.transport) as client, client.stream(
+            with httpx.Client(verify=self.verify, timeout=5, follow_redirects=False,
+                              trust_env=False, transport=self.transport) as client, client.stream(
                 "GET", self.endpoint, headers=headers, params={"subject": subject},
             ) as response:
                 if response.status_code in (401, 403, 404):

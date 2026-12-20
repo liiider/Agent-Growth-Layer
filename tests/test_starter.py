@@ -118,6 +118,27 @@ def test_bad_endpoint_or_credential_is_rejected_at_startup(folder, monkeypatch, 
     assert not token or token not in str(caught.value)
 
 
+def test_https_private_ca_is_host_only_and_never_disables_verification(folder, monkeypatch):
+    import ssl
+
+    import certifi
+    from agent_growth.project import ProjectError
+
+    config = read(folder / "config.json")
+    config["source"] = "https"
+    write(folder / "config.json", config)
+    monkeypatch.setenv("AGL_CONTEXT_URL", "https://orders.invalid")
+    monkeypatch.setenv("AGL_CONTEXT_TOKEN", "fake")
+    for bad in ("", "relative.pem", str(folder / "orders.json"), str(folder / "missing.pem")):
+        monkeypatch.setenv("AGL_CONTEXT_CA_FILE", bad)
+        with pytest.raises(ProjectError):
+            Gateway(folder)
+    monkeypatch.setenv("AGL_CONTEXT_CA_FILE", certifi.where())
+    source = Gateway(folder).source
+    assert isinstance(source.verify, ssl.SSLContext)
+    assert source.verify.check_hostname and source.verify.verify_mode == ssl.CERT_REQUIRED
+
+
 @pytest.mark.parametrize("field,value", [
     ("actor", "other"), ("role", "owner"), ("allowed", False),
 ])
