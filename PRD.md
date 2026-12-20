@@ -2,7 +2,7 @@
 
 **换人或换 AI 接手时，用当前有权看到的证据，说明前面做过的工作哪些仍然有效、哪些需要补查。**
 
-2026-12-20 · **产品需求已确定，尚未实现。** 当前可用版为 [V0.6 工单交接](docs/archive/prd-v0.6.md)。[整体架构](docs/architecture/README.md) · [验收清单](docs/prd-coverage.md#v07-验收口径)
+2026-12-20 · **V0.7.0 已实现，限只读试用。** [公开 PR 实测](docs/testing/v0.7/README.md) · [整体架构](docs/architecture/README.md) · [验收清单](docs/prd-coverage.md#v07-验收口径) · [V0.6 工单交接](docs/archive/prd-v0.6.md)
 
 ## 1. 第一条真实流程
 

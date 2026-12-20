@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 · Read-only GitHub PR handoffs
+
+- Added `agl-pr` to the Python wheel. Discover fixed checkout jobs, approve the checklist and scope, then use two read-only tools from the CLI or MCP. The previous order adapter and SDK remain available.
+- Linked evidence to the PR, workflow definition, target and actual execution attempt. Partial reruns can retain earlier jobs. Verify the original receipt before reusing it.
+- Added a [20-PR comparison](docs/testing/v0.7/README.md), an optional local Memory lookup and a checked SAG-Wiki result adapter. No GitHub writes, model credentials or new mandatory dependencies.
+
 ## 0.6.0 · Embedded cross-role handoffs
 
 - Added a host-supplied reader to the Python context workspace. Each recipient reads the current task, applicable rules and evidence under their own grant. A missing requirement stops the step.

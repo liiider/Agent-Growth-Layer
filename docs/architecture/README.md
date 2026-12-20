@@ -2,7 +2,7 @@
 
 [交付目标](../../PRD.md) · [验收口径](../prd-coverage.md#v07-验收口径) · [已发布的 V0.6 架构](v0.6.md)
 
-**目标设计，尚未实现。** 保留嵌入式 Python、SQLite 和本地 MCP。V0.6 工单入口由客户先返回已聚合的判断。V0.7 在 GitHub PR 复核这条流程中，由 AGL 自己读取各处记录、对齐版本、核对证据并按接手人的职责分发。
+**V0.7.0 已交付只读试用。** 保留嵌入式 Python、SQLite 和本地 MCP。V0.6 工单入口由客户先返回已聚合的判断。V0.7 在 GitHub PR 复核这条流程中，由 AGL 自己读取各处记录、对齐版本、核对证据并按接手人的职责分发。
 
 ```mermaid
 flowchart TD
@@ -30,7 +30,7 @@ V0.7 先交付 GitHub 这一套配置。只读凭据按需开放 Pull requests�
 | 工作流 | 工作编号对应的进度、版本与待办 | 从 [GitHub PR](https://docs.github.com/en/rest/pulls/pulls) 读状态、草稿标记、源提交和目标分支版本 | 关闭或合并后只展示历史状态，不再派发待办 |
 | 业务事实与结果 | 指定对象上的事实、执行结果、时间和回执引用 | 读取 [Actions 运行](https://docs.github.com/en/rest/actions/workflow-runs)及[对应轮次的作业](https://docs.github.com/en/rest/actions/workflow-jobs) | 只认实际覆盖的检查。缺记录、跳过、取消、超时或已合并均不能代替成功 |
 | 记忆 | 按工作编号和可见范围读取的历史线索 | 默认用本地上次复核的依据引用。可选从隔离的 [MCP Memory](https://github.com/modelcontextprotocol/servers/tree/main/src/memory) 仅用 `open_nodes` 读同一 PR 的团队记录 | 只提示要核实什么。不能扩大权限、改变清单或替代结果。私人记忆不跨人，无法隔离则关闭 |
-| 检索 | 授权集合中的原件位置与版本 | 按受信路径和固定版本[读取仓库指引](https://docs.github.com/en/rest/repos/contents)。可选复用 [SAG-Wiki](https://github.com/Zleap-AI/SAG-Wiki/blob/main/README-CN.md) 协议 2 的[片段核验](../../research/context_assembly/bridge.py) | 命中只给候选。核对路径、标题、原文再展开。可选搜索失败时省略，必读原件缺失则暂停 |
+| 检索 | 授权集合中的原件位置与版本 | 按受信路径和固定版本[读取仓库指引](https://docs.github.com/en/rest/repos/contents)。可选复用 [SAG-Wiki](https://github.com/Zleap-AI/SAG-Wiki/blob/main/README-CN.md) 协议 2 的[片段核验](../../sdk/python/agent_growth/sag.py) | 命中只给候选。核对路径、标题、原文再展开。可选搜索失败时省略，必读原件缺失则暂停 |
 
 **复用边界。** 记忆样例要实连一个本地进程，检索样例消费已有搜索输出，不捆绑服务或自建索引。借鉴 [OpenViking](https://github.com/volcengine/OpenViking) 的分层阅读，先交付摘要，按需展开。Mem0、Letta、Graphiti、SAG2、OPA、飞书和 Jira 均未列为本版连接器。企业已有身份、规则、检索和审批系统可继续使用，替换实现须遵守同一份输入约定。
 
@@ -74,13 +74,33 @@ PR 脚本、评论和工作流改动不能自行降低要求。凭据由宿主�
 
 后续复查按仓库、运行、轮次和作业标识关联独立结果。相同事件只计一次。保留来源引用、当时版本、分项判断和时间，不存聊天、凭据或整段日志。按组织与身份隔离工作记录，跨人只共享可重新授权的团队引用。作业通过、展示、实际采用和业务完成分别认定，缺少凭证则保持未知。首版不向 GitHub 写入、不自动修改制度。
 
+## 已实现的边界
+
+- [发现与确认](../../sdk/python/agent_growth/pr/policy.py)分开。发现只分析目标提交上存在、近期有匹配运行的静态作业。核对下载的 YAML 中的检出方式和实际作业名。核准文件版本由受信任的宿主管理。最多 32 项，超出范围时不能宣称整个项目检查齐备。矩阵、动态表达式、多次检出和无仓库 YAML 的生成工作流不自动选入。维护者仍须确认后续步骤没有另行切换代码，GitHub 作业成功也不能保证测试有意义。
+- [GitHub 读取器](../../sdk/python/agent_growth/pr/github.py)只向固定 API 主机发 GET。匿名请求只处理公开仓库。认证模式使用特定用户的专用凭据并核对数字 ID。单页最多 100 条，出现下一页、计数不符、响应超过 4 MiB 或读取超时会停止。固定提交下的文件在一轮内复用。若源站提供 ETag，复核同一资源时发[条件请求](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#use-conditional-requests)，只接受本轮源站确认的 304。不跨请求缓存正文。
+- [作业核验](../../sdk/python/agent_growth/pr/evidence.py)优先使用运行内的 PR 编号与提交关联。关联缺失时，只在同库同源分支、同提交、运行创建时唯一匹配的 PR 上给出 `unique_branch`。这是间接关联。跨仓库缺失关联或多项匹配不猜。没有本地历史时，当前 PR 缺项或尚在跑，可以按相同分支回看一个有明确 PR 关联的旧提交，不把旧通过计入当前覆盖。
+- 仅在工作流明确检出 `github.event.pull_request.head.sha` 时按源提交判定。默认合并检出还要求经审核的固定 `run-name`，见[格式常量 MERGE_NAME](../../sdk/python/agent_growth/pr/policy.py)。其运行标题必须逐一匹配本次 PR 编号、head、base、临时合并 SHA。缺证明返回 `unverified_merge`。这些判断只覆盖核准的执行约定，没有独立的构建环境证明。
+- [部分重跑](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs)可能沿用未执行项目。若作业完成时间早于这条记录的创建时间，逐轮比对同一次运行里同名作业的开始、结束、状态和结论，最多回看五轮。核实后 `attempt`、作业号和链接指向实际执行，`workflow_attempt` 标明较新的工作流轮次。缺原件或矛盾无法解开时暂停。
+- [分发和复查](../../sdk/python/agent_growth/pr/review.py)把必查项逐条映射到必选资料。开发者先看到待补项，复核人多看到定义路径与版本。按紧凑 UTF-8 JSON 计算 `context` 正文字节，不计 MCP 信封和客户端重复显示。输出不授予写权限。[本地记录](../../sdk/python/agent_growth/pr/ledger.py)按授权范围隔离，终态回执以运行、实际轮次和作业号去重。
+
+### 可选的记忆和检索
+
+[配置步骤](../../skills/agl-handoff/references/github.md)中的 `--guide README.md` 会绑定目标提交下的根目录文件。绑定后原件必读。可选展开正文最多 4096 字符，受总预算约束。只有成功展开时才查询以下线索，默认关闭。所有路径均由可信宿主配置为绝对路径，MCP 请求不接受路径。
+
+| 接入 | 受信任的宿主配置 | 匹配条件 |
+| --- | --- | --- |
+| 本地 MCP Memory | `AGL_PR_NODE` 指向 Node 可执行文件，`AGL_PR_MEMORY_SERVER` 指向审核过的 server-memory 入口，`AGL_PR_MEMORY_FILE` 指向独立团队图文件 | 只调 `open_nodes`，节点为 `agl.<workspace>.<仓库数字ID>.pr.<编号>`，类型 `agl.review`，观察必须有精确的 `guide:<文件名>@<blob>`。不用关系、其他观察或自由文本 |
+| SAG-Wiki 协议 2 | `AGL_PR_SAG` 指向已授权的本地 JSON 搜索输出 | `protocol_version=2`，`results` 中路径为 `./文件名`，本适配器的标题为文件名，内容与核对过的原文完全一致。不会按命中路径读文件 |
+
+`located_by` 只标记匹配来源。原件由 GitHub 按当前权限返回。没有匹配时仍可按已知路径展开，不能从记忆或片段补齐缺失原件。取消注入并重启即可停用。实测记录见[验收报告](../testing/v0.7/README.md)。
+
 ## 如何沿用 V0.6
 
 | 现有组件 | 直接保留 | 本版新增 |
 | --- | --- | --- |
-| [数据源](../../starter/source.py)与[只读入口](../../starter/gateway.py) | 原 JSON、HTTPS 工单和两个工具 | 按配置选择 GitHub 读取器，聚合五类信息，禁止静默改读演示数据 |
+| [工单读取](../../starter/source.py)与[共用工具](../../sdk/python/agent_growth/handoff.py) | 原 JSON、HTTPS 工单和两个工具 | 独立的 [agl-pr 入口](../../sdk/python/agent_growth/pr/cli.py)选择 GitHub 读取器，不降级到工单或演示数据 |
 | [上下文组装](../../server/core/live_context.py)与[模型](../../server/models/context.py) | 权限、必需资料、原文和预算检查 | 将 PR 状态、适用清单和作业结论映射到 `WorkSnapshot`。历史只引导查证，保持实时路径排除私人记忆的约束 |
 | [SDK](../../sdk/python/agent_growth/context.py)与[SQLite](../../server/storage/context.py) | `pack`、`resolve` 和来源版本记录 | 以 PR 目标及当前检查状态、清单、授权范围分别对应 `order / rules / grant`。增加分项对照所需的最少引用。旧运行失效后，在新运行内逐项判断 |
-| [项目技能](../../skills/agl-handoff/SKILL.md)和 [MCP](../../starter/mcp.py) | 安装、重载、只读和拒绝行为 | 增加真实 PR 试用步骤和两个岗位的输出验收。停用连接器后原工作流照常运行 |
+| [项目技能](../../skills/agl-handoff/SKILL.md)和 [MCP](../../sdk/python/agent_growth/handoff_mcp.py) | 安装、重载、只读和拒绝行为 | 增加真实 PR 试用步骤和两个岗位的输出验收。停用连接器后原工作流照常运行 |
 
 `affected` 只能反查曾包含某个版本的运行，`pending` 只能提供待办候选。先做好单个 PR 重新核对，将来才考虑按变化事件通知接手人。历史文本无法从已经读过它的会话中撤回。

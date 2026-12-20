@@ -13,7 +13,10 @@ python -m compileall server sdk examples
 python -m build
 ```
 
-Use a fresh directory for each handoff replay. See the [acceptance guide](docs/testing/v0.6/README.md).
+Use a fresh directory for each handoff replay. Run `python -m scripts.verify_pr data/ci-pr`
+for the frozen public records. The [PR guide](docs/testing/v0.7/README.md) separates offline
+checks from optional network measurements. The [order guide](docs/testing/v0.6/README.md)
+covers the earlier flow.
 
 For the JavaScript SDK
 

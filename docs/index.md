@@ -1,14 +1,17 @@
 # Documentation
 
-## V0.7 规划 · 跨会话复核 GitHub PR
+## V0.7.0 · 跨会话复核 GitHub PR
 
+- [把安装提示发给 Agent](../README.md#把这段话发给你的智能体) 或按[操作步骤](../skills/agl-handoff/references/github.md)接入单仓库。
+- [20 张公开 PR 的对照](testing/v0.7/README.md)列出逐单依据、实际成本和部分重跑问题。[工程交接](handoffs/2026-12-20-v0.7-delivery.md)记录回归范围。
+- [与现成工具比较](competitive-assessment.md)说明什么时候沿用 GitHub，什么时候值得试用 AGL。
 - [产品需求](../PRD.md) 定义首条真实流程、交付件、验收条件和暂缓项。
 - [整体架构](architecture/README.md) 说明五类来源如何接入，哪些组件直接复用，AGL 如何处理、分析和分发上下文。
-- [验收口径](prd-coverage.md#v07-验收口径) 列出只读接入、两种身份、真实时间线和对照方法。[规划交接](handoffs/2026-12-20-v0.7-scope.md)记录本次核对范围。尚无 V0.7 验收结果。
+- [验收口径](prd-coverage.md#v07-验收口径) 列出五项要求。[规划交接](handoffs/2026-12-20-v0.7-scope.md)记录开发前确定的边界。
 
 ## V0.6.0 企业上下文管理 · 跨岗位交接
 
-- [把安装提示发给你的 AI](../README.md#把这段话发给你的智能体) 后，在新会话里用工单号接手。支持项目技能的客户端可使用 [AGL 工单交接技能](../skills/agl-handoff/SKILL.md)。
+- [按工单步骤安装](../skills/agl-handoff/references/install.md)后，在新会话里用工单号接手。支持项目技能的客户端可使用 [AGL 工单交接技能](../skills/agl-handoff/SKILL.md)。
 - [竞品、效果与性能](competitive-assessment.md) 对照记忆库、知识检索、工作流和自建接口，列出实测值、缺口和适用条件。
 - [企业接入指南](../starter/README.md) 说明如何复跑模拟对照、映射原系统字段并给 Agent 配置只读工具。
 - [分发与验收记录](handoffs/2026-12-20-enterprise-starter.md) 说明如何从源码构建 Windows x64 离线包，以及哪些环节仍需在企业内验证。
