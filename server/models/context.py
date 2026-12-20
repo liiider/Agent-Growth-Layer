@@ -116,6 +116,31 @@ class Version(Record):
         return cls.model_validate({**data, "revision": digest(["context-v1", data])})
 
 
+class WorkRevisions(Record):
+    """Opaque versions the host compares atomically when it executes an action."""
+
+    order: Identifier
+    rules: Identifier
+    grant: Identifier
+
+
+class WorkSnapshot(Record):
+    """One authorized step. The required keys come from the workflow, before filtering."""
+
+    member: Member
+    workflow: Code
+    subject: Identifier
+    revisions: WorkRevisions
+    required: tuple[Code, ...] = Field(min_length=1, max_length=64)
+    originals: tuple[Code, ...] = Field(default=(), max_length=16)
+    assets: tuple[Asset, ...] = Field(max_length=256)
+
+    @model_validator(mode="after")
+    def unique_keys(self) -> Self:
+        _unique(self.required, self.originals, tuple(item.key for item in self.assets))
+        return self
+
+
 class ContextRequest(Record):
     run_id: Identifier
     workflow: Code
@@ -168,6 +193,7 @@ class RunInfo(Record):
     subject: Identifier
     risk: Risk
     transfer_id: Identifier | None
+    live: bool = False
     status: Literal["ready", "blocked"]
     budget: int
     full: int
@@ -182,6 +208,7 @@ class Saved(Record):
     references: dict[Code, Revision]
     usage: dict[Revision, int]
     stamp: Revision
+    revisions: WorkRevisions | None = None
 
 
 class Delivery(Record):
@@ -198,3 +225,51 @@ class Ticket(Delivery):
     subject: Identifier
     risk: Risk
     at: AwareDatetime
+    live: bool = False
+
+
+class Adoption(Record):
+    """An operator's choice and its preconditions. This is not proof of execution."""
+
+    run_id: Identifier
+    workspace: Code
+    workflow: Code
+    subject: Identifier
+    actor: Code
+    role: Code
+    decision: Code
+    references: dict[Code, Revision] = Field(min_length=1)
+    revisions: WorkRevisions
+    expires_at: AwareDatetime | None
+
+
+class WorkEvent(Record):
+    witness: Code
+    run_id: Identifier
+    workflow: Code
+    subject: Identifier
+    system: Code
+    event_id: Identifier
+    status: Literal["accepted", "returned", "reversed"]
+    reverses: Identifier | None = None
+    proposal: Identifier | None = None
+
+    @model_validator(mode="after")
+    def check_event(self) -> Self:
+        if (self.status == "reversed") != bool(self.reverses):
+            raise ValueError("Only a reversal must identify a preceding receipt.")
+        if self.proposal and self.status == "accepted":
+            raise ValueError("A correction requires an exception.")
+        return self
+
+
+OutcomeStatus = Literal["blocked", "issued", "pending", "accepted", "returned", "reversed",
+                        "disputed"]
+
+
+class Outcome(Record):
+    info: RunInfo
+    issued: dict[Code, Revision]
+    adoption: Adoption | None
+    events: tuple[WorkEvent, ...]
+    status: OutcomeStatus

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-growth-layer"
-version = "0.5.1"
-description = "Runtime guidance layer for AI agents that improves from real experience."
+version = "0.6.0"
+description = "Scoped, versioned work context for handoffs between people and agents."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

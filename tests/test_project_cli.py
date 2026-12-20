@@ -13,6 +13,8 @@ import pytest
 from agent_growth.cli import execute
 from agent_growth.project import Project, ProjectError
 
+from server import __version__
+
 ROOT = Path(__file__).resolve().parents[1]
 RULE = "Report the test command, exit code and failures."
 GUIDE = ["guide", "--task-id", "patch", "--run-id", "a"]
@@ -264,7 +266,7 @@ def test_python_module_json_exit_status_and_no_import_side_effect(tmp_path):
         )
 
     info = launch("--version")
-    assert info.returncode == 0 and json.loads(info.stdout)["version"] == "0.5.1"
+    assert info.returncode == 0 and json.loads(info.stdout)["version"] == __version__
     failure = launch("doctor")
     assert failure.returncode and json.loads(failure.stdout)["error"] == "project"
     assert not failure.stderr and not (tmp_path / ".agl").exists()

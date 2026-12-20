@@ -10,6 +10,7 @@ from agent_growth.standards import StandardBook
 
 from server.config import OfflineSettings
 from server.core.engine import GrowthCore
+from server.core.live_context import Reader
 from server.core.prompt import Guidance
 from server.models.context import Member
 from server.models.evaluation import EvaluationRequest
@@ -62,9 +63,9 @@ class GrowthEngine:
         with busy_timeout(timeout):
             self._core = GrowthCore(config)
 
-    def context(self, **grant: Any) -> ContextWorkspace:
+    def context(self, *, reader: Reader | None = None, **grant: Any) -> ContextWorkspace:
         """Create a context session using permissions issued by the trusted embedding host."""
-        return ContextWorkspace(self.database, self.timeout, Member.model_validate(grant))
+        return ContextWorkspace(self.database, self.timeout, Member.model_validate(grant), reader)
 
     def standards(self, *, agent_id: str, domain: str, intent: str) -> StandardBook:
         """Opt into a local, role-scoped decision table in this project."""
