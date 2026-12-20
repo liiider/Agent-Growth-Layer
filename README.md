@@ -6,6 +6,8 @@ AGL 把企业已有的工单、授权和规则判断接到统一的只读接口�
 
 [竞品、效果与性能](docs/competitive-assessment.md) · [给智能体的说明](skills/agl-handoff/SKILL.md) · [接入真实数据](starter/README.md) · [Python SDK 示例](examples/context_handoff.py)
 
+> **当前可用的是 V0.6 工单交接。** V0.7 计划支持 GitHub PR 交接，按当前版本说明哪些检查可复用、哪些待补查。见[交付目标](PRD.md)、[五类系统接入设计](docs/architecture/README.md)和[验收口径](docs/prd-coverage.md#v07-验收口径)。下方安装提示仍用于 V0.6。
+
 ## 把这段话发给你的智能体
 
 适用于能访问 GitHub、运行终端并修改当前项目的编程智能体。首次试用需要 Git、Python 3.11+ 和可用的 Python 依赖源，无需模型 API 密钥。
@@ -73,7 +75,7 @@ python -m starter get Q196 --expand
 python -m starter mcp-config
 ```
 
-复制实际返回的运行号，执行 `python -m starter recheck 运行号`。运行 `python -m starter demo --summary` 复现上表。更多细节见[安装步骤](skills/agl-handoff/references/install.md)和[接入架构](docs/architecture/README.md)。
+复制实际返回的运行号，执行 `python -m starter recheck 运行号`。运行 `python -m starter demo --summary` 复现上表。更多细节见[安装步骤](skills/agl-handoff/references/install.md)和[接入架构](docs/architecture/v0.6.md)。
 
 <details>
 <summary>用 Python SDK 跨进程接手礼品卡工单，验证业务写入和回执</summary>
@@ -92,12 +94,12 @@ python -m examples.context_handoff data/gift-01 confirm
 
 复核时应得到 `pending` 和 `balance`。换目录跳过 `redeem`，应得到 `pending` 和 `paid`。队列确认后变为 `accepted`，重发同一回执只记一次。这里的接单只表示进入复核队列，示例没有退款权限。
 
-把[示例宿主](examples/context_handoff.py)的 `read` 换成企业的授权读取，在实际提交处同时核对工单、规则和授权版本。仅把 `Packet.text` 与允许的工具给执行者。详见[接入约定](docs/architecture/README.md)。
+把[示例宿主](examples/context_handoff.py)的 `read` 换成企业的授权读取，在实际提交处同时核对工单、规则和授权版本。仅把 `Packet.text` 与允许的工具给执行者。详见[接入约定](docs/architecture/v0.6.md)。
 
 执行 `python -m scripts.verify_context data/replay-01` 可用[既有虚构工单](research/handoff/README.md)复跑两版制度下的 50 次交接。[验收报告](docs/testing/v0.6/README.md)列出例外、暂停和旧建议复查结果。没有企业工时或生产收益数据。
 
 </details>
 
-[V0.6 产品范围](PRD.md) · [验收与构建](docs/handoffs/2026-12-20-enterprise-starter.md) · [文档目录](docs/index.md) · [可选离线包](https://github.com/liiider/Agent-Growth-Layer/releases/tag/starter-v0.6.0-preview.1)
+[V0.6 产品范围](docs/archive/prd-v0.6.md) · [验收与构建](docs/handoffs/2026-12-20-enterprise-starter.md) · [文档目录](docs/index.md) · [可选离线包](https://github.com/liiider/Agent-Growth-Layer/releases/tag/starter-v0.6.0-preview.1)
 
 [旧版开发者预览](docs/archive/developer-preview-v0.5.1.md) · [历史研究](docs/testing/v0.5.1/README.md) · [参与贡献](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
