@@ -107,19 +107,19 @@
 
 ## 干净安装和可选来源
 
-在新虚拟环境中使用已构建的 0.7.0 wheel 和本机依赖缓存，直接访问 GitHub，匿名公开读取无需申请权限。下列是单次累计用时，不含下载源码、制作 wheel、企业审批及管理员评审耗时。
+**从 [GitHub 交付提交 22a54ea](https://github.com/liiider/Agent-Growth-Layer/commit/22a54eacbb9d45aa02722258b73a5ec4e4a1e92d) 全新克隆后，按安装说明从创建环境到复查完成用时 74.50 秒。** 浅克隆另用 8.93 秒。独立目录内安装，使用本机依赖缓存，无需模型或 GitHub 令牌。两次试用均直连公开接口，匿名读取无需审批。以下各列为一次实际运行的累计秒数，未计等待匿名额度、下载依赖、企业审批与人工评审时间。两次负载不同，不能用来比较安装方式的快慢。
 
-| 到达的步骤 | 累计秒数 |
-| --- | ---: |
-| 创建环境 | 18.51 |
-| 安装完成 | 43.55 |
-| 版本与依赖检查 | 47.33 |
-| 发现 #2921 的候选和指引 | 63.58 |
-| 按试验清单确认三项，限定复核人只读 #2921 | 81.99 |
-| 首次读取 | 86.98 |
-| 另开进程复查 | **90.70** |
+| 到达的步骤 | GitHub 源码安装 | 预构建 wheel 安装 |
+| --- | ---: | ---: |
+| 创建环境 | 11.59 | 18.51 |
+| 安装完成 | 45.42 | 43.55 |
+| 版本与依赖检查 | 51.19 | 47.33 |
+| 发现 #2921 的候选和指引 | 66.15 | 63.58 |
+| 按试验清单确认三项，限定复核人只读 #2921 | 66.81 | 81.99 |
+| 首次读取 | 71.32 | 86.98 |
+| 另开进程复查 | **74.50** | **90.70** |
 
-核实 [Performance](https://github.com/mainmatter/mainmatter.com/actions/runs/40536508556/job/122303115796) 与 [Gravity](https://github.com/mainmatter/mainmatter.com/actions/runs/40536508556/job/122303115822) 成功、[Crawl Links](https://github.com/mainmatter/mainmatter.com/actions/runs/40536508556/job/122303115396) 失败。请求 #2922 退出 4，无正文。测得的首次读取与复查分别用 4.99 秒、3.71 秒，不能把单张直连结果外推到 20 张。
+核实 [Performance](https://github.com/mainmatter/mainmatter.com/actions/runs/40536508556/job/122303115796) 与 [Gravity](https://github.com/mainmatter/mainmatter.com/actions/runs/40536508556/job/122303115822) 成功、[Crawl Links](https://github.com/mainmatter/mainmatter.com/actions/runs/40536508556/job/122303115396) 失败。请求 #2922 退出 4，无正文。源码版直接读取和复查分别用 4.51 秒、3.18 秒，预构建版本分别为 4.99 秒、3.71 秒。不能把单张直连结果外推到 20 张。
 
 另用已安装的 MCP 入口接入本地 `@modelcontextprotocol/server-memory` 2.2.4 和 SAG-Wiki 协议 2 的搜索结果文件。用公开指引构造团队线索、过期与无关记录。展开时两种有效来源均定位到授权原件，正文 1946 字节。停用后重启，在新会话复查同一运行，正文 1916 字节，作业判断不变。只验证本地记忆进程和检索输出适配，没有接入完整的 SAG 服务或企业私有权限系统。[安装、接自己的仓库与停用](../../../skills/agl-handoff/references/github.md)
 
