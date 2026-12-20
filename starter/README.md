@@ -4,6 +4,8 @@
 
 ## 先看一张单
 
+[Windows x64 试用版与校验文件](https://github.com/liiider/Agent-Growth-Layer/releases/tag/starter-v0.6.0-preview.1) · [源码与测试](https://github.com/liiider/Agent-Growth-Layer/tree/starter-v0.6.0-preview.1)
+
 打开 [index.html](index.html)，选择 Q196。昨天可以登记替换。今天原条款仍有效，但一条优先级更高的新规则要求合单调货。切换 Q503 和 Q112，看看哪些工作应暂停、哪些应该继续。页面是离线回放，切换工单不会调用企业系统。
 
 点击“打印一页说明”，可以把当前选择的工单、三组对照和接入条件一起保存成 PDF。建议使用 A4 纵向，关闭浏览器页眉和页脚。

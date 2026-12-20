@@ -2,11 +2,13 @@
 
 import json
 import re
+from base64 import urlsafe_b64encode
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
 
-from scripts.package_starter import public_sample
+from scripts.package_starter import dependencies, public_sample
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,6 +22,29 @@ def test_only_the_unmodified_demo_inputs_can_ship(tmp_path):
         changed.write_text('{"customer":"never ship this"}', encoding="utf-8")
         with pytest.raises(ValueError):
             public_sample(changed)
+
+
+def test_kit_keeps_licenses_and_runtime_but_skips_vendor_examples_and_utilities(tmp_path):
+    required = [f"{name}/__init__.py" for name in (
+        "agent_growth", "server", "mcp", "httpx", "pydantic",
+    )]
+    required += ["pywin32.dist-info/licenses/LICENSE.txt", "win32/win32api.pyd"]
+    optional = ["jsonschema/tests/sample.py", "win32/Demos/demo.py", "PyWin32.chm",
+                "pythonwin/Pythonwin.exe", "win32/pythonservice.exe", "win32com/test/test.py"]
+    records = []
+    for name in required + optional:
+        local = tmp_path / name
+        local.parent.mkdir(parents=True, exist_ok=True)
+        data = name.encode()
+        local.write_bytes(data)
+        digest = urlsafe_b64encode(sha256(data).digest()).decode().rstrip("=")
+        records.append(f"{name},sha256={digest},{len(data)}")
+    (tmp_path / "pywin32.dist-info/RECORD").write_text("\n".join(records), encoding="utf-8")
+    files = dependencies(tmp_path.resolve())
+    assert set(files) == {"runtime/packages/" + name for name in required}
+    (tmp_path / "mcp/__init__.py").write_bytes(b"unexpected content")
+    with pytest.raises(ValueError, match="Verify"):
+        dependencies(tmp_path.resolve())
 
 
 def test_offline_page_examples_match_the_frozen_report():

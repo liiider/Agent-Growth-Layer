@@ -26,6 +26,9 @@ PATHS = (
     "python312.zip", ".", "packages", "packages/win32", "packages/win32/lib",
     "packages/pywin32_system32", "..",
 )
+DEVELOPMENT_DIRS = {
+    "bin", "scripts", "test", "tests", "demos", "benchmarks", "examples", "pythonwin",
+}
 
 
 def public_sample(path: Path) -> bytes:
@@ -43,7 +46,9 @@ def dependencies(vendor: Path) -> dict[str, bytes]:
             path = PureWindowsPath(name)
             if path.anchor or ".." in path.parts or path.name in {"direct_url.json", "RECORD"}:
                 continue
-            if path.suffix in {".pyc", ".pth"} or path.parts[0] in {"bin", "Scripts"}:
+            if path.suffix.lower() in {".pyc", ".pth", ".chm", ".exe"}:
+                continue
+            if any(part.lower() in DEVELOPMENT_DIRS for part in path.parts[:-1]):
                 continue
             local = vendor.joinpath(*path.parts).resolve()
             if not local.is_relative_to(vendor):
