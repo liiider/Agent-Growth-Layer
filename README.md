@@ -6,7 +6,7 @@
 
 AGL 让不同岗位和 Agent 共用一套交接流程。输入工单号，按接手人的权限重新读取进度、事实与现行制度，给出**这一步该做什么、依据是什么、何时必须停下**。接手人无需上一段对话。
 
-[看三张模拟工单](starter/index.html) · [技术接入指南](starter/README.md) · [逐单验收](docs/testing/v0.6/README.md) · [V0.6 产品范围](PRD.md) · [架构与复用清单](docs/architecture/README.md) · [文档索引](docs/index.md)
+[一页产品说明 PDF](output/pdf/AGL-企业工作交接.pdf) · [三张工单演示](starter/index.html) · [技术接入指南](starter/README.md) · [逐单验收](docs/testing/v0.6/README.md) · [产品范围](PRD.md) · [架构与复用清单](docs/architecture/README.md) · [文档索引](docs/index.md)
 
 ![换货单 Q196 原先需要登记替换。制度更新后备用仓调货优先，接手人应改为合单调货。](docs/architecture/handoff-demo.png)
 

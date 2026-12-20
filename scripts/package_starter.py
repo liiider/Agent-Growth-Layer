@@ -65,6 +65,7 @@ def bundle(embed: Path, vendor: Path, output: Path) -> None:
     files = {name: (ROOT / name).read_bytes() for name in FILES}
     for name in ("README.md", "index.html", "demo.cmd"):
         files[name] = (ROOT / "starter" / name).read_bytes()
+    files["AGL-overview.pdf"] = (ROOT / "output/pdf/AGL-企业工作交接.pdf").read_bytes()
     files["demo.cmd"] = files["demo.cmd"].replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
     for name in PUBLIC:
         files["starter/" + name] = public_sample(ROOT / "starter" / name)

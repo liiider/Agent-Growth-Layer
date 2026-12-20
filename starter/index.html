@@ -63,6 +63,8 @@ h3{font-size:19px}
 .insight{background:#203c4c;padding:14px 18px;border-radius:9px;font-size:15px;line-height:1.7;min-height:80px;color:#edf6f9}
 .insight b{margin-right:8px}
 .caption{font-size:14px;color:var(--muted);margin:14px 0;line-height:1.8}
+.print-only{display:none}
+#print{color:var(--green);text-decoration:underline;text-underline-offset:4px;margin-left:1em}
 .part{margin-top:64px;padding-top:30px;border-top:1px solid var(--line)}
 .section-title{display:flex;gap:18px;align-items:baseline;margin-bottom:15px}
 .num{font:600 15px/1 Consolas,monospace;color:var(--green)}
@@ -107,11 +109,11 @@ figure{margin:0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);margin:16px 0;font-size:15px}
 .connect p{font-size:14px;color:#bed3dc}
 .foot{margin-top:56px;border-top:1px solid var(--line);padding-top:24px;font-size:14px;color:var(--muted)}
-@media(max-width:950px){
+@media screen and (max-width:950px){
   .top nav{gap:20px}.demo{grid-template-columns:1fr}.choices{flex-direction:row;gap:10px;padding:18px}.choices>.label{display:none}.case{padding:11px;min-height:72px;gap:8px}.case svg{display:none}.case b{font-size:16px}
   .route .after{padding-left:0}.route{gap:14px}.board{padding:28px 32px}.insight{min-height:0}.metric{grid-template-columns:180px 1fr 118px;gap:16px}.steps{gap:20px}
 }
-@media(max-width:690px){
+@media screen and (max-width:690px){
   .top{min-height:65px;gap:6px}.brand{gap:8px;font-size:16px}.brand svg{width:26px}.top nav a:not(.primary){display:none}.top nav .primary{padding:8px 12px;font-size:13px}
   main{padding-top:32px}.lead{font-size:16px}h1{font-size:32px}.demo{margin-top:22px}.choices{padding:10px;gap:5px}.case{justify-content:center;flex-direction:column;text-align:center;padding:9px 1px;gap:3px}.case b{font-size:14px}.case i{display:none}.case small{font-size:12px}
   .board{padding:20px;gap:16px}.board-head{flex-wrap:wrap;gap:6px;padding-bottom:12px}.board-head strong{font-size:14px}.board .label{font-size:12px}.board .fact,.insight{font-size:14px}.route{grid-template-columns:1fr 24px 1fr;gap:10px}.route b{font-size:22px}.route small{font-size:12px}.insight{padding:13px 14px}
@@ -121,7 +123,30 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);margin:16px 0;
   .connect{padding:18px}.switch{gap:4px}.switch button{font-size:13px;padding:8px}.foot{align-items:flex-start;flex-direction:column;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
-@media print{body{background:white}.top nav,.switch button:last-child{display:none}.part,.board,.choices,.fit{break-inside:avoid}*{print-color-adjust:exact}}
+@page{size:A4 portrait;margin:11mm 13mm}
+@media print{
+  *{print-color-adjust:exact}
+  body{background:#fff;font-size:10pt;line-height:1.5}
+  .wrap{width:100%}.top{min-height:32px;padding-bottom:7px}.brand{font-size:17px;gap:7px}.brand svg{width:23px;height:24px}
+  .top nav,.overline,.choices,.demo+.caption,#evidence .body,#fit .body,.fit,#compare .body,#start,.foot{display:none}
+  .print-only{display:block}.top .print-only{font-size:12px;color:var(--green);font-weight:650}
+  main{padding:0}h1{font-size:31px;margin:14px 0 5px}.lead{font-size:14px}
+  .demo{display:block;margin-top:12px;box-shadow:none;border:0;border-radius:8px}
+  .board{padding:12px 20px;gap:7px}.board-head{padding-bottom:6px}.board-head strong{font-size:14px}
+  .board .fact,.insight{font-size:13px}.board .label,.route small{font-size:12px}
+  .route{grid-template-columns:1fr 48px 1fr;gap:36px}.route b{font-size:21px;display:inline;margin:0 10px 0 0}
+  .insight{padding:7px 11px;border-radius:5px;min-height:0;line-height:1.5}
+  .part{margin-top:15px;border:0;padding:0}.section-title{gap:10px;margin-bottom:5px}
+  h2{font-size:18px}.num{font-size:14px}.bars{border-radius:7px;padding:3px 14px;margin-top:9px}
+  .metric{padding:5px 0;grid-template-columns:158px 1fr 130px;gap:19px}
+  .metric strong,.metric span:last-child{font-size:13px}.bar i{height:11px}
+  .note{font-size:13px;margin-top:8px;padding:8px 12px}.caption{font-size:12px;line-height:1.55;margin:6px 0}
+  .steps{gap:18px;margin:11px 0 0}.steps li{padding-top:7px}.steps h3{font-size:14px;margin-bottom:3px}.steps p{font-size:12.5px}
+  th,td{padding:4px 5px}table{margin:6px 0}td,td a,th{font-size:12.5px}
+  #compare .caption{display:none}
+  .closing{border-top:2px solid var(--green);margin-top:12px;padding-top:7px;font-size:13px}
+  .closing b{color:var(--green)}.closing span{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -131,6 +156,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);margin:16px 0;
     Agent Growth Layer
   </a>
   <nav aria-label="页面导航"><a href="#evidence">模拟对照</a><a href="#fit">是否适用</a><a href="#compare">同类项目</a><a class="primary" href="#start">开始接入</a></nav>
+  <span class="print-only">企业上下文管理　/　跨岗位交接　·　V0.6</span>
 </header>
 <main class="wrap">
   <div class="overline">企业上下文管理 · 跨岗位交接</div>
@@ -160,23 +186,25 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);margin:16px 0;
         <svg class="arrow" aria-hidden="true" viewBox="0 0 56 22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" fill="none"><path d="M2 11h50m-10-9 10 9-10 9"/></svg>
         <div class="after"><p class="label">接手后 · 今天的处理</p><b id="after">合单调货</b><small id="current">D2@2 · 调度南台</small></div>
       </div>
-      <p class="insight"><b id="reason">旧条款仍有效。</b><span id="why">新制度放宽了备用仓调货条件，本单优先适用 D2。只核对昨天引用的 D3，会把工单交给错误的接单台。</span></p>
+      <p class="insight"><b id="reason">旧条款仍有效。</b><span id="why">备用仓调货条件放宽，本单优先适用 D2。只查原来的 D3，会把单派错。</span></p>
     </div>
   </section>
-  <p class="caption">以上为离线模拟回放。交接只传工作标识和目的，接手人看不到上一位的聊天或私人备注。<a href="#evidence">查看全部 25 张单的对照</a></p>
+  <p class="caption">以上为离线模拟回放。交接只传工作标识和目的，接手人看不到上一位的聊天或私人备注。<a href="#evidence">查看全部 25 张单的对照</a><button id="print">打印一页说明</button></p>
   <section id="evidence" class="part">
     <div class="section-title"><span class="num">01</span><h2>换一版制度，9 份旧建议需要拦下</h2></div>
+    <p class="print-only">25 张模拟工单中，9 份旧建议应改变，16 份应保留。下图每格代表一份应改变的建议，斜线表示漏拦。</p>
     <p class="body">把 25 份旧建议放到新制度下复查。有 9 份需要改变，16 份应当保留。每格代表一份应改变的建议，斜线表示漏拦。</p>
     <figure class="bars" aria-label="复查方式对照，越少漏拦越好">
       <div class="metric"><strong>只查旧依据和动作</strong><span class="bar" aria-hidden="true"></span><span>拦下 5 份 · <b>漏 4 份</b></span></div>
       <div class="metric"><strong>原规则表完整重算</strong><span class="bar" aria-hidden="true"></span><span>拦下 9 份 · <b>漏 0 份</b></span></div>
       <div class="metric"><strong>AGL 接入原规则表</strong><span class="bar" aria-hidden="true"></span><span>拦下 9 份 · <b>漏 0 份</b></span></div>
     </figure>
-    <p class="caption">三组都保留了 16 份有效建议。另在两版制度下共办理 50 次，AGL 关联了 49 份模拟接单回执，另有 1 次按规定暂停。接单只表示下游收到任务。</p>
+    <p class="caption">三组都保留了 16 份有效建议。两版制度下共模拟办理 50 次，49 次接单，1 次暂停。接单只代表下游收到任务。</p>
     <div class="note"><strong>规则表已经算对，为什么还要接 AGL？</strong> 把工单和规则表接一次，多个 Agent 就能共用读取、复查两个工具。需要追踪实际办理结果时，业务系统可用 SDK 关联依据和回执。若原流程已覆盖这些环节，继续用原系统就好。</div>
   </section>
   <section class="part" id="fit">
     <div class="section-title"><span class="num">02</span><h2>你的工作流适合接入吗？</h2></div>
+    <p class="print-only">适合客服转复核、维修转备件等流程。交接频繁，制度或事实变化会改变做法，原系统能按身份提供当前数据与版本。只需查文档或记个人偏好时，直接用搜索或记忆库即可。</p>
     <p class="body">先选一条经常交接的流程，例如客服转复核、维修转备件、采购转财务。按实际情况选择下列条件。</p>
     <div class="fit">
       <article id="criteria" role="group" aria-label="适用条件">
@@ -188,9 +216,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);margin:16px 0;
       <article aria-live="polite" aria-atomic="true"><span class="label">接入建议</span><strong id="recommend">选一个流程做只读试点</strong><p id="explain">先接一张工单、两个岗位和一套现行规则。用真实回执比较退回率与每百次交接的净工时，确认收益后再扩大范围。</p></article>
     </div>
     <ol class="steps">
-      <li><h3>换岗时，重新取材</h3><p>原系统保留工作进度。接手人用自己的权限重读当前事实，只展开本步骤需要的依据。</p></li>
-      <li><h3>提交前，重新判断</h3><p>由企业现有规则决定适用条款。缺证、过期或权限改变时暂停。最终写入仍由业务系统核对版本。</p></li>
-      <li><h3>办理后，核实结果</h3><p>企业宿主通过 SDK 记录实际采用的依据。独立回执确认接单，退回和冲正交负责人复查。</p></li>
+      <li><h3>换岗时，重新取材</h3><p>按接手人权限重读当前进度和事实，只展开本步需要的依据。</p></li>
+      <li><h3>提交前，重新判断</h3><p>原系统重算规则，缺证或过期时暂停。写入时再次核对版本。</p></li>
+      <li><h3>办理后，核实结果</h3><p>关联实际采用的依据和独立回执，退回或冲正交负责人复查。</p></li>
     </ol>
   </section>
   <section id="compare" class="part">
@@ -207,6 +235,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);margin:16px 0;
       </tbody>
     </table>
     <p class="caption">当前套件直接支持本地 JSON、固定 HTTPS 接口和 MCP。SAG-Wiki 支持核对单段检索结果。其余产品为分工示例，未内置专用连接器。</p>
+    <p class="print-only">上表为职责对照。套件支持 JSON、HTTPS 和 MCP，可核对 SAG-Wiki 单段结果。</p>
   </section>
   <section class="part" id="start">
     <div class="section-title"><span class="num">04</span><h2>给技术团队的第一个入口</h2></div>
@@ -221,12 +250,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mint);margin:16px 0;
     <p class="caption">上述回放只验证交接机制。企业接入、节约工时、模型效果和生产可靠性需要在本企业独立验证。</p>
   </section>
   <footer class="foot"><span>Agent Growth Layer · V0.6 内核 · 企业接入套件</span><a href="#home">返回工单回放 ↑</a></footer>
+  <div class="print-only closing"><b>如何试点</b>　选一条流程、两个岗位，对比退回率和每百次交接净工时，计入接入及维护成本。<span>以上为模拟结果，尚无企业收益数据。Windows 解压版运行 demo.cmd，源码版运行 python -m starter demo。</span></div>
 </main>
 <script id="scenarios" type="application/json">
 {
-  "Q196":{"people":"受理员 → 复核员","fact":"有备用仓，也有替换货，客户同意换货。该单不加急。","before":"登记替换","old":"D3@1 · 替代西台","after":"合单调货","current":"D2@2 · 调度南台","reason":"旧条款仍有效。","why":"新制度放宽了备用仓调货条件，本单优先适用 D2。只核对昨天引用的 D3，会把工单交给错误的接单台。","color":"var(--mint)"},
-  "Q503":{"people":"复核员 → 受理员","fact":"快件已离仓，商家同意转寄，客户尚未签收。","before":"申请转寄","old":"C3@1 · 转运东台","after":"暂停办理","current":"C3@2 · 无接单台","reason":"转寄渠道已停用。","why":"本单仍符合转寄条件，但新制度要求暂停。不能沿用旧渠道，也不能退回下一条规则继续办理。","color":"var(--gold)"},
-  "Q112":{"people":"受理员 → 复核员","fact":"快件已离仓，跨省运输且已保价，商家同意办理。","before":"复核运费","old":"C2@1 · 计费中台","after":"复核运费","current":"C2@1 · 计费中台","reason":"适用条款没有改变。","why":"新制度调整了转寄渠道，本单仍优先适用运费复核条款 C2。保留原建议，避免无效退回。","color":"var(--mint)"}
+  "Q196":{"people":"受理员 → 复核员","fact":"有备用仓，也有替换货，客户同意换货。该单不加急。","before":"登记替换","old":"D3@1 · 替代西台","after":"合单调货","current":"D2@2 · 调度南台","reason":"旧条款仍有效。","why":"备用仓调货条件放宽，本单优先适用 D2。只查原来的 D3，会把单派错。","color":"var(--mint)"},
+  "Q503":{"people":"复核员 → 受理员","fact":"快件已离仓，商家同意转寄，客户尚未签收。","before":"申请转寄","old":"C3@1 · 转运东台","after":"暂停办理","current":"C3@2 · 无接单台","reason":"转寄渠道已停用。","why":"新制度要求暂停。不能沿用旧渠道，也不能跳过这条规定继续办理。","color":"var(--gold)"},
+  "Q112":{"people":"受理员 → 复核员","fact":"快件已离仓，跨省运输且已保价，商家同意办理。","before":"复核运费","old":"C2@1 · 计费中台","after":"复核运费","current":"C2@1 · 计费中台","reason":"适用条款没有改变。","why":"转寄渠道调整不影响本单。运费复核条款 C2 仍优先，原建议可继续用。","color":"var(--mint)"}
 }
 </script>
 <script>
@@ -272,6 +302,7 @@ function commands(win){
 }
 el("win").onclick=()=>commands(true);
 el("src").onclick=()=>commands(false);
+el("print").onclick=()=>window.print();
 el("copy").onclick=async()=>{
   try{await navigator.clipboard.writeText(el("commands").textContent);set("copy","已复制");}
   catch{
