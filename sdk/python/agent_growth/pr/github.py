@@ -74,12 +74,19 @@ class GitHub:
         self.user = user
         self.deadline = time.monotonic() + 60
         self.blobs: dict[tuple[str, str], Row] = {}
+        self.validators: dict[str, tuple[str, Any]] = {}
 
     def get(self, route: str, **params: str | int) -> Any:
         if time.monotonic() > self.deadline:
             raise ValueError("Read deadline exceeded.")
         path = "/user" if route == "/user" else f"/repos/{self.repository}/{route}"
-        with self.client.stream("GET", path, params=params) as response:
+        # One client, one credential and one read. Never serve a local answer on an error.
+        key = path + "?" + str(httpx.QueryParams(params))
+        prior = self.validators.get(key)
+        headers = {"If-None-Match": prior[0]} if prior else {}
+        with self.client.stream("GET", path, params=params, headers=headers) as response:
+            if response.status_code == 304 and prior is not None:
+                return prior[1]
             if response.status_code in (401, 403, 404) and not (
                 response.status_code == 403 and response.headers.get("x-ratelimit-remaining") == "0"
             ):
@@ -91,7 +98,13 @@ class GitHub:
                 if len(data) + len(chunk) > MAX_BYTES or time.monotonic() > self.deadline:
                     raise ValueError("Response limit.")
                 data.extend(chunk)
-            return json.loads(data.decode("utf-8"))
+            value = json.loads(data.decode("utf-8"))
+            tag = response.headers.get("etag", "")
+            if tag and tag.isascii() and tag.isprintable() and len(tag) <= 256:
+                self.validators[key] = tag, value
+            else:
+                self.validators.pop(key, None)
+            return value
 
     def page(self, route: str, key: str, **params: str) -> list[Row]:
         data = self.get(route, per_page=100, **params)

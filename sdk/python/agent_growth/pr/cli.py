@@ -31,8 +31,9 @@ def describe(result: Row) -> str:
         if item.get("workflow_attempt"):
             past += (f" · 工作流第 {item['workflow_attempt']} 轮，"
                      f"作业实际执行于第 {item['attempt']} 轮")
-        lines.append(f"{item['job']} · {statuses[item['status']]} · {item['reason']}"
-                     f" · {actions[item['next']]}{past} {item.get('url', '')}".rstrip())
+        lines.append(f"{item['workflow']}/{item['job']} · {statuses[item['status']]} · "
+                     f"{item['reason']} · {actions[item['next']]}{past} "
+                     f"{item.get('url', '')}".rstrip())
     lines.append(f"run_id {result['run_id']}")
     return "\n".join(lines)
 

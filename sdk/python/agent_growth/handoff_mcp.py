@@ -33,7 +33,9 @@ async def serve(gateway: Reader) -> None:
     async def call(name: str, arguments: dict[str, Any]) -> types.CallToolResult:
         code, payload = await asyncio.to_thread(invoke, gateway, name, arguments)
         return types.CallToolResult(
-            content=[types.TextContent(type="text", text=json.dumps(payload, ensure_ascii=False))],
+            content=[types.TextContent(
+                type="text", text=json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+            )],
             structuredContent=payload, isError=code != 0,
         )
 

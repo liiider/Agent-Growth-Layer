@@ -500,3 +500,28 @@ def test_invalid_candidate_does_not_become_a_policy():
     assert "Unit" not in inspect_workflow(duplicate)
     altered = YAML.replace("actions/checkout@v4", "actions/checkout@v4\n        if: false")
     assert "Unit" not in inspect_workflow(altered)
+
+
+def test_conditional_get_rechecks_server_and_never_persists_source_payloads(tmp_path, hub):
+    service = setup(tmp_path, hub)
+    seen = []
+    deny = False
+
+    def tagged(req):
+        if not req.url.path.endswith("/pulls/42"):
+            return None
+        tag = req.headers.get("if-none-match")
+        seen.append(tag)
+        if tag:
+            return httpx.Response(403 if deny else 304)
+        return httpx.Response(200, json=hub.pull, headers={"ETag": 'W/"cap-1"'})
+
+    hub.modify = tagged
+    first = get(service)
+    assert seen == [None, 'W/"cap-1"']
+    deny = True
+    assert guarded(lambda: check(service, first))[0] == 4
+    assert seen == [None, 'W/"cap-1"', None, 'W/"cap-1"']
+    assert b"cap-1" not in service.database.read_bytes()
+    hub.modify = lambda r: httpx.Response(304)
+    assert guarded(lambda: get(service))[0] == 3
