@@ -45,7 +45,7 @@ system_prompt = guidance.to_prompt()
 In another shell, run `python scripts/verify_local_mvp.py` to populate an example
 scope and check the learning loop. When the optional audit token is enabled, make
 it available as `AGL_AUDIT_TOKEN` in the verification shell. The script only sends it
-to a loopback audit endpoint. Follow the [linked SDK example](../README.md#use-guidance-in-your-agent)
+to a loopback audit endpoint. Follow the [linked SDK example](archive/developer-preview-v0.5.1.md#use-guidance-in-your-agent)
 for execution records and review.
 
 ## Upgrading an existing database

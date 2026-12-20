@@ -1,0 +1,97 @@
+{
+  "date_utc": "2026-12-20",
+  "commit": "af4547870b4c89844b805d6a55a8cc3d2952ec34",
+  "system": "Windows",
+  "machine": "AMD64",
+  "python": "3.12.10",
+  "node": "v24.13.0",
+  "mcp": "1.30.0",
+  "memory": "2.2.4",
+  "simulation": true,
+  "comparison": {
+    "memory_tools": [
+      "add_observations",
+      "create_entities",
+      "create_relations",
+      "delete_entities",
+      "delete_observations",
+      "delete_relations",
+      "open_nodes",
+      "read_graph",
+      "search_nodes"
+    ],
+    "orders": 25,
+    "persisted": 25,
+    "before_sync": 16,
+    "after_sync": 25,
+    "updated": [
+      "Q196",
+      "Q392",
+      "Q398",
+      "Q503",
+      "Q736",
+      "Q744",
+      "Q835",
+      "Q951",
+      "Q990"
+    ]
+  },
+  "timing": {
+    "tools": [
+      "get_context",
+      "recheck_context"
+    ],
+    "startup_ms": 1449.43,
+    "warmups": 3,
+    "rounds": 50,
+    "subject": "Q196",
+    "bytes": [
+      402,
+      470
+    ],
+    "refused": "not_found",
+    "ms": {
+      "source_load": {
+        "median": 1.0315,
+        "p95": 1.277,
+        "samples": [1.05, 1.048, 0.991, 0.953, 0.971, 1.273, 0.947, 0.938, 1.068, 0.942, 1.17, 1.078, 0.95, 0.971, 1.032, 1.002, 1.167, 1.065, 1.053, 1.281, 1.381, 0.934, 0.938, 1.034, 0.984, 0.907, 1.087, 0.958, 1.047, 0.982, 0.935, 0.95, 1.014, 0.936, 1.007, 1.019, 1.056, 1.034, 1.06, 1.127, 1.223, 1.022, 1.277, 1.031, 1.084, 0.948, 1.043, 0.968, 1.183, 1.186]
+      },
+      "memory_open": {
+        "median": 5.7865,
+        "p95": 6.279,
+        "samples": [5.874, 5.752, 6.281, 5.698, 5.646, 6.049, 6.275, 5.964, 5.519, 5.442, 5.798, 5.737, 5.825, 5.696, 5.582, 5.732, 5.487, 6.68, 5.829, 5.817, 5.799, 6.275, 5.776, 5.343, 5.921, 5.47, 6.219, 5.62, 5.783, 5.455, 5.463, 5.202, 5.606, 5.64, 6.092, 5.79, 5.512, 5.912, 5.297, 5.794, 5.889, 6.232, 6.191, 5.477, 5.844, 6.142, 5.857, 5.745, 5.598, 6.279]
+      },
+      "agl_get": {
+        "median": 101.7775,
+        "p95": 220.976,
+        "samples": [97.331, 185.073, 190.224, 80.463, 80.73, 181.127, 160.092, 99.557, 221.224, 80.643, 181.707, 78.881, 220.976, 81.027, 100.774, 230.117, 111.901, 176.393, 183.857, 80.046, 80.224, 160.286, 100.985, 92.269, 220.581, 103.095, 89.622, 191.197, 101.877, 215.659, 87.971, 201.218, 93.98, 118.544, 180.36, 90.69, 90.994, 101.666, 210.156, 79.733, 180.668, 176.381, 194.747, 101.678, 94.186, 89.205, 89.464, 111.088, 99.937, 80.719]
+      },
+      "agl_recheck": {
+        "median": 5.135,
+        "p95": 5.95,
+        "samples": [4.709, 4.915, 4.896, 5.293, 4.93, 5.42, 5.71, 5.004, 5.09, 4.747, 5.95, 4.995, 4.776, 4.792, 5.924, 5.275, 8.528, 4.718, 5.138, 5.143, 4.967, 5.056, 4.776, 5.163, 4.605, 4.744, 5.098, 5.191, 4.951, 4.801, 4.99, 5.015, 5.369, 5.736, 4.651, 4.98, 5.498, 7.352, 5.494, 5.318, 5.538, 5.132, 4.791, 5.609, 5.238, 5.933, 5.43, 5.247, 5.858, 5.785]
+      },
+      "agl_pair": {
+        "median": 107.563,
+        "p95": 225.753,
+        "samples": [102.041, 189.988, 195.12, 85.756, 85.66, 186.548, 165.801, 104.561, 226.314, 85.39, 187.657, 83.875, 225.753, 85.819, 106.698, 235.393, 120.429, 181.111, 188.995, 85.188, 85.191, 165.342, 105.761, 97.433, 225.186, 107.839, 94.72, 196.388, 106.828, 220.46, 92.961, 206.232, 99.349, 124.28, 185.011, 95.67, 96.492, 109.018, 215.65, 85.051, 186.206, 181.513, 199.538, 107.287, 99.423, 95.138, 94.894, 116.336, 105.795, 86.504]
+      }
+    }
+  },
+  "method": {
+    "transport": "MCP stdio, one persistent process per server, sequential local calls",
+    "order": "Source.load then open_nodes then get_context then recheck_context in each iteration",
+    "timing": "perf_counter, milliseconds, median and nearest-rank p95, 3 warmup pairs excluded",
+    "bytes": "AGL context only, UTF-8, compact and expanded",
+    "logic": "research.handoff.desk.Case.suggest for each stage. Latest numbered observation after external refresh. shop.expected used only for scoring.",
+    "limitations": "Fictional examples. No model, production service, concurrency, network requests or producer sync inside timed regions. Different tools perform different work."
+  },
+  "profile": {
+    "target": "Gateway.call get_context Q196, without MCP transport, separate cProfile run",
+    "warmups": 1,
+    "rounds": 10,
+    "total_seconds": 1.045498,
+    "sqlite_commit_calls": 10,
+    "sqlite_commit_seconds_rounded": 0.993
+  }
+}

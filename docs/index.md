@@ -2,14 +2,17 @@
 
 ## V0.6.0 企业上下文管理 · 跨岗位交接
 
-- [三张工单演示](../starter/index.html) 下载后用浏览器打开，比较改派、暂停和继续办理，判断你的流程是否适用。
+- [把安装提示发给你的 AI](../README.md#把这段话发给你的智能体) 后，在新会话里用工单号接手。支持项目技能的客户端可使用 [AGL 工单交接技能](../skills/agl-handoff/SKILL.md)。
+- [竞品、效果与性能](competitive-assessment.md) 对照记忆库、知识检索、工作流和自建接口，列出实测值、缺口和适用条件。
 - [企业接入指南](../starter/README.md) 说明如何复跑模拟对照、映射原系统字段并给 Agent 配置只读工具。
+- [分发与验收记录](handoffs/2026-12-20-enterprise-starter.md) 说明如何从源码构建 Windows x64 离线包，以及哪些环节仍需在企业内验证。
 - [产品需求](../PRD.md) 定义首个工作流、交付范围和衡量收益的方式。
 - [整体架构](architecture/README.md) 说明直接复用哪些系统、AGL 负责什么、哪些能力退出新流程。
 - [交接样例](../examples/context_handoff.py) 展示宿主如何重读工单、按版本提交和核实接单。
 - [逐项验收](prd-coverage.md) 对照五项要求和企业接入责任。
 - [模拟验收报告](testing/v0.6/README.md) 给出跨进程复跑命令、逐单结果和适用范围。
 - [本地交接回放与取舍依据](prd-coverage.md#取舍依据) 展示同一份检索结果如何随本单状态改变用途，以及停止两项学习方案的原因。
+- [三张工单演示](../starter/index.html) 可下载后用浏览器打开，比较改派、暂停和继续办理。也可直接看[截图](architecture/handoff-demo.png)。
 
 ## Earlier design studies
 

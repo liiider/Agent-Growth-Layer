@@ -449,5 +449,5 @@ Use `version` only with a skill. Omit it to include history, even unbound legacy
 * Migrations list the old status, reason and current status for each legacy skill
   held back for a new exam and review.
 
-For a complete SDK walkthrough, run the [README example](../README.md#use-guidance-in-your-agent).
+For a complete SDK walkthrough, run the [archived example](archive/developer-preview-v0.5.1.md#use-guidance-in-your-agent).
 The [recorded failure and replay](testing/v0.3.1/README.md) demonstrate how to inspect an older version.
