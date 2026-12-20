@@ -57,10 +57,10 @@ def response(view, request):
     elif path == "contents/" + WORKFLOW and request.url.params["ref"] == view["head"]:
         value = dict(path=WORKFLOW, type="file", sha=view["definition"])
     else:
-        (run,) = [r for r in view["runs"] if path == (
-            f"actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs"
+        (key,) = [k for k in view["jobs"] if "/" in k and path == (
+            "actions/runs/" + k.replace("/", "/attempts/") + "/jobs"
         )]
-        rows = view["jobs"][str(run["id"])]
+        rows = view["jobs"][key]
         value = dict(total_count=len(rows), jobs=rows)
     return httpx.Response(200, json=value)
 
@@ -166,7 +166,8 @@ def measure(case, view, packet, root, elapsed, seconds) -> Row:
         durations.append((perf_counter() - start) * 1000)
     actual = states(packet)
     for item in packet["context"]["checks"]:
-        matches = [j for j in rows if j["name"] == item["job"]]
+        source = view["jobs"].get(f"{item.get('run')}/{item.get('attempt')}", [])
+        matches = [j for j in source if j["name"] == item["job"]]
         if item.get("job_id") and not any(
             j["id"] == item["job_id"] and j["run_attempt"] == item["attempt"] for j in matches
         ):
@@ -176,7 +177,8 @@ def measure(case, view, packet, root, elapsed, seconds) -> Row:
     return dict(
         at=view["at"], states=actual, truth=expected, checks=native,
         script=[a["result"] for a in control], complete=packet["context"]["complete"],
-        attempt=packet["context"]["checks"][0].get("attempt"),
+        attempt=view["runs"][0]["run_attempt"] if view["runs"] else None,
+        execution={i["job"]: i.get("attempt") for i in packet["context"]["checks"]},
         binding=packet["context"]["checks"][0].get("binding"),
         bytes=packet["bytes"], script_bytes=size, rows_bytes=len(compact(rows).encode()),
         script_ms=round(median(durations), 5), process_ms=round(elapsed * 1000, 2),
@@ -184,15 +186,15 @@ def measure(case, view, packet, root, elapsed, seconds) -> Row:
     )
 
 
-async def pair(case, out) -> Row:
+async def pair(case, out, seconds=90) -> Row:
     n = str(case["number"])
     dev, review = out / n / "dev", out / n / "review"
     prepare(dev, "developer", n)
-    first = frame(case, 90)
+    first = frame(case, seconds)
     write(dev / "first.json", first)
     start = perf_counter()
     earlier = shell("dev", dev, n)
-    a = measure(case, first, earlier, dev, perf_counter() - start, 90)
+    a = measure(case, first, earlier, dev, perf_counter() - start, seconds)
     prepare(review, "reviewer", n)
     second = frame(case, 900)
     write(review / "second.json", second)
@@ -212,12 +214,12 @@ async def pair(case, out) -> Row:
     return dict(pr=int(n), developer=a, reviewer=b, changed=changed, **back)
 
 
-async def run(out):
+async def run(out, seconds=90):
     out.mkdir(parents=True)
     mismatches = 0
     with (out / "results.jsonl").open("x", encoding="utf-8", newline="\n") as stream:
         for case in cases():
-            row = await pair(case, out)
+            row = await pair(case, out, seconds)
             for role in ("developer", "reviewer"):
                 group = row[role]
                 mismatches += sum(x != y for x, y in zip(group["states"], group["truth"],
@@ -235,4 +237,6 @@ if __name__ == "__main__":
         if data:
             print(compact(data))
     else:
-        asyncio.run(run(Path(sys.argv[1]).absolute()))
+        if sys.argv[2:] not in ([], ["--six-minute"]):
+            raise SystemExit("Usage: python -m scripts.verify_pr FRESH_PATH [--six-minute]")
+        asyncio.run(run(Path(sys.argv[1]).absolute(), 360 if sys.argv[2:] else 90))

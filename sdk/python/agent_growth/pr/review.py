@@ -42,7 +42,9 @@ def compare(profile: Profile, old: Row, current: Row, items: list[Row]) -> list[
         before = {k: v for k, v in prior.items() if k != "previous"}
         if before != value:
             changes.append(f"{rule.workflow}:{rule.job}")
-        last = before if before.get("reason") == "success" else prior.get("previous")
+        last = prior.get("previous")
+        if before.get("reason") == "success" and before != value:
+            last = before
         if not last or last == value:
             continue
         value["previous"] = last
@@ -61,7 +63,12 @@ def snapshot(
     subject = str(pr.number)
     scope: Row = dict(workflow="pr", roles=(member.role,), subject=subject)
     task: Row = dict(repository=profile.repository, pr=pr.number, state=pr.state,
-                head=pr.head, base=pr.base, merge=pr.merge, role=member.role)
+                     head=pr.head, base=pr.base, merge=pr.merge, role=member.role)
+    if member.role == "reviewer":
+        task["definitions"] = list({
+            c.workflow: dict(workflow=c.workflow, path=c.path, blob=c.blob)
+            for c in profile.checks
+        }.values())
     if profile.guide:
         task["guide"] = profile.guide.model_dump()
     assets = [Asset(**scope, kind="task", key="pull", title="PR", summary=compact(task))]
@@ -87,8 +94,11 @@ def present(packet: Packet, run_id: str, observed: datetime, budget: int) -> Row
     items = [json.loads(v) for v in raw["policies"].values()]
     if report["role"] == "developer":
         items.sort(key=lambda c: c["status"] == "reusable")
-    complete = bool(items) and all(c["status"] == "reusable" for c in items)
-    report.update(observed_at=observed.isoformat(), checks=items, complete=complete)
+    passed = sum(c["status"] == "reusable" for c in items)
+    report.update(
+        observed_at=observed.isoformat(), coverage=dict(passed=passed, required=len(items)),
+        checks=items, complete=bool(items) and passed == len(items),
+    )
     if "guide" in raw.get("evidence", {}):
         report["excerpt"] = raw["evidence"]["guide"].partition("\n")[2]
     if len(compact(report).encode()) > budget:

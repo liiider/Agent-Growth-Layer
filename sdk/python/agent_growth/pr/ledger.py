@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from server.core.errors import NotFoundError
+from server.core.errors import ConflictError, NotFoundError
 from server.storage.sqlite import connect
 
 from .github import Pull, Row
@@ -57,9 +57,16 @@ class Ledger:
         with connect(self.url, write=True) as db:
             db.execute("INSERT INTO pr_reads VALUES (?,?,?,?,?)",
                        (self.scope, run_id, subject, observed.isoformat(), json.dumps(refs)))
-            db.executemany(
-                """INSERT INTO pr_receipts VALUES (?,?,?,?,?,?,?)
-                   ON CONFLICT(scope,subject,run,attempt,job) DO NOTHING""",
-                [(self.scope, subject, c["run"], c["attempt"], c["job_id"],
-                  c["completed_at"], c["reason"]) for c in items if c.get("completed_at")],
-            )
+            for item in items:
+                if not item.get("completed_at"):
+                    continue
+                key = (self.scope, subject, item["run"], item["attempt"], item["job_id"])
+                value = (item["completed_at"], item["reason"])
+                prior = db.execute(
+                    """SELECT completed,result FROM pr_receipts
+                       WHERE scope=? AND subject=? AND run=? AND attempt=? AND job=?""", key,
+                ).fetchone()
+                if not prior:
+                    db.execute("INSERT INTO pr_receipts VALUES (?,?,?,?,?,?,?)", key + value)
+                elif tuple(prior) != value:
+                    raise ConflictError("Conflicting terminal receipts. Verify the original job.")

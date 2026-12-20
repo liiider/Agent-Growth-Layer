@@ -23,10 +23,14 @@ def describe(result: Row) -> str:
     actions = {"fix": "开发者修复", "review": "复核人查阅", "wait": "等待本轮完成",
                "history": "仅作历史记录", "verify": "开发者补证"}
     state = "材料齐备" if p["complete"] else "材料未齐"
+    state += f" {p['coverage']['passed']}/{p['coverage']['required']}"
     lines = [f"{p['repository']} #{p['pr']} · {p['state']} · {state} · 仅供复核",
              f"{p['observed_at']} · {p['role']} · head {p['head']}"]
     for item in p["checks"]:
         past = " · 上轮通过已失效" if item.get("previous") else ""
+        if item.get("workflow_attempt"):
+            past += (f" · 工作流第 {item['workflow_attempt']} 轮，"
+                     f"作业实际执行于第 {item['attempt']} 轮")
         lines.append(f"{item['job']} · {statuses[item['status']]} · {item['reason']}"
                      f" · {actions[item['next']]}{past} {item.get('url', '')}".rstrip())
     lines.append(f"run_id {result['run_id']}")

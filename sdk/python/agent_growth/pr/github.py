@@ -60,10 +60,11 @@ class Pull(Record):
             state = "merged"
         elif state == "open" and row["draft"]:
             state = "draft"
-        return cls(number=row["number"], repo=base["repo"]["id"], source=(head["repo"] or {})
-                   .get("id"), head=head["sha"], branch=head["ref"], base=base["sha"],
-                   merge=row["merge_commit_sha"], state=state, created=row["created_at"],
-                   closed=row["closed_at"])
+        return cls(
+            number=row["number"], repo=base["repo"]["id"], source=(head["repo"] or {}).get("id"),
+            head=head["sha"], branch=head["ref"], base=base["sha"], merge=row["merge_commit_sha"],
+            state=state, created=row["created_at"], closed=row["closed_at"],
+        )
 
 
 class GitHub:
@@ -126,7 +127,8 @@ class GitHub:
             if (row["event"] != "pull_request" or row["head_sha"] != pr.head
                     or row["repository"]["id"] != pr.repo):
                 raise ValueError("Inconsistent runs.")
-        return rows
+        return [r for r in rows if not r["pull_requests"]
+                or any(p["number"] == pr.number for p in r["pull_requests"])]
 
     def jobs(self, run: Row) -> list[Row]:
         rid, attempt = (adapter(ID).validate_python(run[k]) for k in ("id", "run_attempt"))

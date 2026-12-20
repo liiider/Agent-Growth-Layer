@@ -80,6 +80,8 @@ class Hub:
             data = self.peers
         elif path == "actions/workflows":
             data = dict(total_count=1, workflows=[dict(id=7, path=PATH, state="active")])
+        elif path == "actions/runs" and "branch" in req.url.params:
+            data = dict(total_count=0, workflow_runs=[])
         elif path == "actions/runs":
             assert req.url.params["head_sha"] == self.pull["head"]["sha"]
             data = dict(total_count=len(self.runs), workflow_runs=self.runs)
@@ -392,3 +394,109 @@ def test_generated_github_workflows_are_not_repository_files(hub):
     proposal = discover(REPO, "42", transport=hub.transport)
     assert proposal.workflows == (PATH,) and proposal.unavailable == 1
     assert not any("/dynamic/" in str(r.url) for r in hub.requests)
+
+
+def test_partial_rerun_follows_original_evidence_not_the_new_job_id(tmp_path, hub):
+    import sqlite3
+    from contextlib import closing
+
+    service = setup(tmp_path, hub)
+    first = get(service)
+    original = job(81, "Unit")
+    hub.run["run_attempt"] = 2
+    hub.jobs = [dict(original, run_attempt=2, id=92, created_at="2026-03-01T08:10:00Z")]
+
+    def history(req):
+        if req.url.path.endswith("/attempts/1/jobs"):
+            return httpx.Response(200, json=dict(total_count=1, jobs=[original]))
+
+    hub.modify = history
+    assert check(service, first)["status"] == "blocked"
+    fresh = get(service)
+    item = fresh["context"]["checks"][0]
+    assert (item["attempt"], item["workflow_attempt"], item["job_id"]) == (1, 2, 81)
+    assert item["status"] == "reusable" and "previous" not in item
+    assert check(service, fresh)["status"] == "ready"
+    with closing(sqlite3.connect(service.database)) as db:
+        assert db.execute("SELECT count(*) FROM pr_receipts").fetchone()[0] == 1
+    original["conclusion"] = "failure"
+    assert guarded(lambda: get(service))[0] == 3
+
+
+def test_new_success_remains_valid_on_immediate_recheck(tmp_path, hub):
+    service = setup(tmp_path, hub)
+    get(service)
+    hub.run["run_attempt"] = 2
+    hub.jobs = [dict(job(84, "Unit"), run_attempt=2)]
+    new = get(service)
+    assert new["context"]["complete"]
+    assert check(service, new)["status"] == "ready"
+    assert get(service)["context"]["checks"] == new["context"]["checks"]
+
+
+def test_same_terminal_receipt_cannot_change_its_conclusion(tmp_path, hub):
+    service = setup(tmp_path, hub)
+    get(service)
+    hub.jobs[0]["conclusion"] = "failure"
+    code, answer = guarded(lambda: get(service))
+    assert code == 3 and "context" not in answer
+
+
+def test_reviewer_without_developer_history_can_trace_an_obsolete_head(tmp_path, hub):
+    dev = setup(tmp_path / "one", hub)
+    get(dev)
+    reviewer = setup(tmp_path / "two", hub, role="reviewer", actor="lee")
+    earlier = hub.run
+    hub.pull["head"]["sha"] = "7" * 40
+    hub.runs = []
+
+    def history(req):
+        if req.url.path.endswith("/actions/runs") and "branch" in req.url.params:
+            assert req.url.params["branch"] == "topic"
+            return httpx.Response(200, json=dict(total_count=1, workflow_runs=[earlier]))
+
+    hub.modify = history
+    item = get(reviewer)["context"]["checks"][0]
+    assert item["status"] == "invalidated" and item["reason"] == "no_run"
+    assert item["previous"]["head"] == HEAD and item["previous"]["job_id"] == 81
+    earlier["pull_requests"][0]["number"] = 43
+    other = setup(tmp_path / "third", Hub(), role="reviewer", actor="morgan")
+    other.transport = hub.transport
+    assert "previous" not in get(other)["context"]["checks"][0]
+
+
+def test_newer_job_for_another_pr_cannot_hide_current_review(tmp_path, hub):
+    service = setup(tmp_path, hub)
+    other = dict(hub.run, run_number=900, id=900,
+                 pull_requests=[dict(number=50, head=dict(sha=HEAD), base=dict(sha=BASE))])
+    hub.runs.append(other)
+    report = get(service)["context"]
+    assert report["complete"] and report["checks"][0]["run"] == 31
+
+
+def test_success_without_a_valid_start_time_is_not_a_receipt(tmp_path, hub):
+    service = setup(tmp_path, hub)
+    hub.jobs[0]["started_at"] = None
+    assert guarded(lambda: get(service))[0] == 3
+
+
+def test_job_order_focus_and_developer_reviewer_coverage(tmp_path, hub):
+    dev = setup(tmp_path / "a", hub, "Unit", "lint")
+    rev = setup(tmp_path / "b", hub, "Unit", "lint", role="reviewer")
+    developer = get(dev)["context"]
+    reviewer = get(rev)["context"]
+    assert developer["checks"][0]["job"] == "lint"
+    assert reviewer["checks"][0]["job"] == "Unit"
+    assert reviewer["coverage"] == {"passed": 1, "required": 2}
+    assert reviewer["definitions"] == [dict(workflow=7, path=PATH, blob=BLOB)]
+
+
+def test_invalid_candidate_does_not_become_a_policy():
+    from agent_growth.pr.policy import inspect_workflow
+
+    assert not inspect_workflow(YAML.replace("pull_request", "pull_request_target"))
+    assert not inspect_workflow("jobs: &malformed {}\non: pull_request")
+    duplicate = YAML.replace("  lint:\n", "  lint:\n    name: Unit\n")
+    assert "Unit" not in inspect_workflow(duplicate)
+    altered = YAML.replace("actions/checkout@v4", "actions/checkout@v4\n        if: false")
+    assert "Unit" not in inspect_workflow(altered)

@@ -8,7 +8,7 @@ from pydantic import AwareDatetime
 from server.core.errors import ConflictError, NotFoundError
 
 from .github import GitHub, Pull, Row, adapter, connection, decode, latest
-from .policy import ID, Check, Profile
+from .policy import ID, Check, Profile, Sha
 
 
 def binding(pr: Pull, run: Row, peers: list[Row]) -> str:
@@ -43,6 +43,31 @@ def binding(pr: Pull, run: Row, peers: list[Row]) -> str:
     return "unknown"
 
 
+def original_jobs(gh: GitHub, run: Row, required: set[str]) -> list[Row]:
+    """A partial rerun may copy a previous job under a new ID but keep its old timestamps."""
+    attempts: dict[int, list[Row]] = {}
+    resolved = []
+    fields = ("name", "started_at", "completed_at", "status", "conclusion")
+    for job in gh.jobs(run):
+        if job["name"] not in required:
+            continue
+        while job["completed_at"] and (
+            adapter(AwareDatetime).validate_python(job["completed_at"])
+            < adapter(AwareDatetime).validate_python(job["created_at"])
+        ):
+            previous = job["run_attempt"] - 1
+            if previous < 1 or run["run_attempt"] - previous > 5:
+                raise ValueError("Cannot verify original execution.")
+            if previous not in attempts:
+                attempts[previous] = gh.jobs({**run, "run_attempt": previous})
+            matches = [row for row in attempts[previous] if row["name"] == job["name"]]
+            if len(matches) != 1 or any(matches[0][f] != job[f] for f in fields):
+                raise ValueError("Inherited job does not match its source.")
+            job = matches[0]
+        resolved.append(job)
+    return resolved
+
+
 def evaluate(
     check: Check, pr: Pull, run: Row | None, link: str, jobs: list[Row],
     version_ok: bool, now: datetime, repo: str,
@@ -67,6 +92,8 @@ def evaluate(
     if len(matches) != 1:
         raise ValueError("Conflicting job receipts.")
     job = matches[0]
+    if job["run_attempt"] != run["run_attempt"]:
+        item.update(workflow_attempt=run["run_attempt"], attempt=job["run_attempt"])
     jid = adapter(ID).validate_python(job["id"])
     started = adapter(AwareDatetime).validate_python(job["created_at"])
     if started > now:
@@ -82,6 +109,10 @@ def evaluate(
     end = adapter(AwareDatetime).validate_python(job["completed_at"])
     if not started <= end <= now:
         raise ValueError("Invalid job interval.")
+    if result == "success" and not started <= adapter(AwareDatetime).validate_python(
+        job["started_at"]
+    ) <= end:
+        raise ValueError("Invalid execution time.")
     item["completed_at"] = end.isoformat()
     if result == "success":
         return {**item, "reason": "success", "status": "reusable", "next": "review"}
@@ -114,13 +145,52 @@ def observe(gh: GitHub, profile: Profile, pr: Pull, now: datetime) -> list[Row]:
                         raise ValueError("Incomplete PR associations.")
                 link = binding(pr, run, peers or [])
                 if link != "unknown" and ok and run["path"] == check.path:
-                    jobs = gh.jobs(run)
+                    required = {c.job for c in profile.checks if c.workflow == check.workflow}
+                    jobs = original_jobs(gh, run, required)
             groups[check.workflow] = run, link, jobs, ok
         item = evaluate(check, pr, *groups[check.workflow], now, profile.repository)
         if pr.state in ("closed", "merged"):
             item["next"] = "history"
         result.append(item)
     return result
+
+
+def earlier_head(gh: GitHub, profile: Profile, pr: Pull, items: list[Row], now: datetime) -> None:
+    """For a new operator with no local history, look back one directly linked PR revision."""
+    missing = [
+        (c, i) for c, i in zip(profile.checks, items, strict=True)
+        if c.target == "head" and i["reason"] in ("no_run", "no_job", "queued", "in_progress")
+    ]
+    if not missing or pr.state not in ("open", "draft") or not pr.source:
+        return
+    past = gh.page("actions/runs", "workflow_runs", branch=pr.branch, event="pull_request")
+    linked = []
+    for run in past:
+        refs = run["pull_requests"]
+        if (run["event"] == "pull_request" and run["repository"]["id"] == pr.repo
+                and run["head_branch"] == pr.branch and run["head_sha"] != pr.head
+                and (run["head_repository"] or {}).get("id") == pr.source
+                and len(refs) == 1 and refs[0]["number"] == pr.number
+                and refs[0]["head"]["sha"] == run["head_sha"]
+                and pr.created <= adapter(AwareDatetime).validate_python(run["created_at"]) <= now):
+            linked.append(run)
+    for workflow in {c.workflow for c, _ in missing}:
+        run = latest(linked, workflow)
+        if not run:
+            continue
+        sha = adapter(Sha).validate_python(run["head_sha"])
+        affected = [(c, i) for c, i in missing if c.workflow == workflow]
+        rule = affected[0][0]
+        if run["path"] != rule.path or gh.file(rule.path, sha)["sha"] != rule.blob:
+            continue
+        jobs = original_jobs(gh, run, {c.job for c, _ in affected})
+        for check, item in affected:
+            proof = evaluate(check, pr, run, "direct", jobs, True, now, profile.repository)
+            if proof["status"] == "reusable":
+                item["previous"] = dict(head=sha, run=run["id"], attempt=proof["attempt"],
+                                        job_id=proof["job_id"], reason="success")
+                if item["reason"] in ("no_run", "no_job"):
+                    item["status"] = "invalidated"
 
 
 def guide_text(gh: GitHub, profile: Profile) -> str:
@@ -144,7 +214,9 @@ def read(
             pr = gh.pull(subject)
             before = observe(gh, profile, pr, datetime.now(UTC))
             guide = guide_text(gh, profile)
+            earlier_head(gh, profile, pr, before, datetime.now(UTC))
             after = observe(gh, profile, pr, datetime.now(UTC))
+            earlier_head(gh, profile, pr, after, datetime.now(UTC))
             if gh.pull(subject) == pr and before == after:
                 return pr, after, guide, datetime.now(UTC)
     raise ConflictError("PR or evidence changed during the read. Retry.")

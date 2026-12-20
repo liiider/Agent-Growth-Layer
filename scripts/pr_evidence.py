@@ -57,18 +57,20 @@ def frame(case, seconds):
             head_sha=case["head"], repository=dict(id=case["repo"]), pull_requests=refs,
             head_branch=run["branch"], head_repository=dict(id=run["source"]),
         ))
-        rows = []
-        for j in attempt["jobs"]:
-            if not known(j["created_at"]):
-                continue
-            started, ended = known(j["started_at"]), known(j["completed_at"])
-            rows.append(dict(
-                id=j["id"], name=j["name"], run_id=run["id"], run_attempt=attempt["number"],
-                head_sha=case["head"], created_at=j["created_at"], started_at=started,
-                completed_at=ended, conclusion=j["conclusion"] if ended else None,
-                status="completed" if ended else "in_progress" if started else "queued",
-            ))
-        jobs[str(run["id"])] = rows
+        for visible in attempts:
+            rows = []
+            for j in visible["jobs"]:
+                if not known(j["created_at"]):
+                    continue
+                started, ended = known(j["started_at"]), known(j["completed_at"])
+                rows.append(dict(
+                    id=j["id"], name=j["name"], run_id=run["id"], run_attempt=visible["number"],
+                    head_sha=case["head"], created_at=j["created_at"], started_at=started,
+                    completed_at=ended, conclusion=j["conclusion"] if ended else None,
+                    status="completed" if ended else "in_progress" if started else "queued",
+                ))
+            jobs[f"{run['id']}/{visible['number']}"] = rows
+        jobs[str(run["id"])] = jobs[f"{run['id']}/{attempt['number']}"]
     return dict(**header, at=at, closed=known(case["closed"]), definition=case["definition"],
                 runs=runs, jobs=jobs, peers=peers)
 
