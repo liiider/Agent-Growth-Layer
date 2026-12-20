@@ -40,11 +40,12 @@ jobs:
 
       - name: Check the read-only starter with the public example
         run: |
+          python -m compileall starter scripts/package_starter.py
           python -m starter doctor
           python -m starter get Q196 --expand
 
       - name: Compile
-        run: python -m compileall server sdk examples starter scripts/package_starter.py
+        run: python -m compileall server sdk examples
 
   javascript:
     name: JavaScript SDK
