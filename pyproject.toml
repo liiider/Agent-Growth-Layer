@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-growth-layer"
-version = "0.6.0"
+version = "0.7.0"
 description = "Scoped, versioned work context for handoffs between people and agents."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -17,6 +17,7 @@ dependencies = [
 
 [project.scripts]
 agl = "agent_growth.cli:main"
+agl-pr = "agent_growth.pr.cli:main"
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.30,<2"]
@@ -48,7 +49,7 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.setuptools]
 packages = [
   "server", "server.api", "server.core", "server.models", "server.storage",
-  "server._seeds", "agent_growth", "agent_growth._skill",
+  "server._seeds", "agent_growth", "agent_growth._skill", "agent_growth.pr",
 ]
 
 [tool.setuptools.package-dir]

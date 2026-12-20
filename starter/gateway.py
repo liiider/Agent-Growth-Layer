@@ -7,32 +7,14 @@ from uuid import uuid4
 
 import httpx
 from agent_growth import GrowthEngine, NotFoundError
-from agent_growth.boundary import guarded
 from agent_growth.context import Asset, Member, Packet, WorkSnapshot
-from agent_growth.project import MAX_REQUEST_SIZE, _plain
-from pydantic import Field
+from agent_growth.handoff import GetContext, database_path, parse_request
+from agent_growth.handoff import invoke as invoke
+from agent_growth.sag import SagHits
 
-from research.context_assembly.bridge import SagHits
-from server.models.standard import Record
-from server.models.tracking import Identifier
 from server.storage.events import digest
 
 from .source import Row, Source
-
-
-class GetContext(Record):
-    subject: Identifier
-    expand: bool = Field(default=False, strict=True)
-
-
-class RecheckContext(Record):
-    run_id: Identifier
-
-
-TOOLS = {
-    "get_context": (GetContext, "Read the authorized step. Use expand for a source passage."),
-    "recheck_context": (RecheckContext, "Re-read the same step. Stop on any error or block."),
-}
 
 
 def _basis(item: Row, scope: dict[str, Any]) -> Asset:
@@ -62,15 +44,7 @@ def _basis(item: Row, scope: dict[str, Any]) -> Asset:
 class Gateway:
     def __init__(self, root: Path, *, transport: httpx.BaseTransport | None = None):
         self.source = Source(root, transport)
-        state = root / ".agl"
-        state.mkdir(mode=0o700, exist_ok=True)
-        _plain(state, folder=True)
-        database = state / "context.db"
-        try:
-            with database.open("xb"):
-                pass
-        except FileExistsError:
-            _plain(database)
+        database = database_path(root / ".agl")
         self.session = GrowthEngine(database).context(
             reader=self.read, **self.source.member.model_dump(),
         )
@@ -100,9 +74,7 @@ class Gateway:
         ))
 
     def call(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
-        if name not in TOOLS or len(json.dumps(args, allow_nan=False).encode()) > MAX_REQUEST_SIZE:
-            raise ValueError("Unknown tool or invalid request.")
-        request = TOOLS[name][0].model_validate(args)
+        request = parse_request(name, args)
         packet: Packet
         if isinstance(request, GetContext):
             profile = self.source.profile
@@ -121,7 +93,3 @@ class Gateway:
             return dict(status="blocked", run_id=run_id, issues=list(packet.issues))
         return dict(status="ready", run_id=run_id, context=json.loads(packet.text),
                     bytes=packet.used, expanded=any(line.detailed for line in packet.trace))
-
-
-def invoke(gateway: Gateway, name: str, args: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-    return guarded(lambda: gateway.call(name, args))
