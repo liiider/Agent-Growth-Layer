@@ -365,10 +365,13 @@ def test_enrichment_matches_original_and_never_overrides_judgment(tmp_path, hub,
 def test_cli_discover_approve_read_and_stop(tmp_path, hub, monkeypatch):
     from agent_growth.pr.cli import command
 
+    monkeypatch.chdir(tmp_path)
+
     def run(*args):
-        return command(["--home", str(tmp_path), *args], transport=hub.transport)
+        return command(["--home", ".agl/review", *args], transport=hub.transport)
 
     result = run("discover", REPO, "42", "--guide", "README.md")
+    assert (tmp_path / ".agl/review/pr-candidate.json").is_file()
     assert result["candidates"][0]["job"] == "Unit"
     assert guarded(lambda: run("get", "42"))[0]
     args = ["--actor", "sam", "--role", "reviewer", "--select", "1"]
@@ -380,6 +383,21 @@ def test_cli_discover_approve_read_and_stop(tmp_path, hub, monkeypatch):
     assert run("recheck", value["run_id"])["status"] == "ready"
     assert "可复用" in run("get", "42", "--summary")["summary"]
     assert "mcpServers" in run("mcp-config")
+
+
+def test_summary_distinguishes_indirect_links_failures_and_changed_checks(tmp_path, hub):
+    from agent_growth.pr.cli import describe
+
+    service = setup(tmp_path, hub)
+    hub.run["pull_requests"] = []
+    first = get(service)
+    assert "间接关联" in describe(first)
+    hub.run["run_attempt"] = 2
+    hub.jobs = [dict(job(84, "Unit", "failure"), run_attempt=2)]
+    blocked = describe(check(service, first))
+    assert "7:Unit" in blocked and "success" not in blocked
+    report = describe(get(service))
+    assert "明确失败" in report and "开发者修复" in report
 
 
 def test_generated_github_workflows_are_not_repository_files(hub):

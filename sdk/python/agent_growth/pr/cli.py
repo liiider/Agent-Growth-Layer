@@ -17,6 +17,8 @@ from .review import Review
 
 def describe(result: Row) -> str:
     if result["status"] != "ready":
+        if result.get("changes"):
+            return "旧简报已暂停，请按 PR 号重取。已变更的检查有 " + "、".join(result["changes"])
         return "暂停核对。请检查授权、版本和证据后按 PR 号重取。"
     p = result["context"]
     statuses = {"reusable": "可复用", "needs_check": "需补查", "invalidated": "已失效"}
@@ -27,12 +29,14 @@ def describe(result: Row) -> str:
     lines = [f"{p['repository']} #{p['pr']} · {p['state']} · {state} · 仅供复核",
              f"{p['observed_at']} · {p['role']} · head {p['head']}"]
     for item in p["checks"]:
+        status = "明确失败" if item["reason"] == "failure" else statuses[item["status"]]
+        link = " · 间接关联" if item.get("binding") == "unique_branch" else ""
         past = " · 上轮通过已失效" if item.get("previous") else ""
         if item.get("workflow_attempt"):
             past += (f" · 工作流第 {item['workflow_attempt']} 轮，"
                      f"作业实际执行于第 {item['attempt']} 轮")
-        lines.append(f"{item['workflow']}/{item['job']} · {statuses[item['status']]} · "
-                     f"{item['reason']} · {actions[item['next']]}{past} "
+        lines.append(f"{item['workflow']}/{item['job']} · {status} · "
+                     f"{item['reason']} · {actions[item['next']]}{link}{past} "
                      f"{item.get('url', '')}".rstrip())
     lines.append(f"run_id {result['run_id']}")
     return "\n".join(lines)
@@ -74,6 +78,8 @@ def command(
     if args.command == "discover":
         proposal = discover(args.repository, args.subject, user=args.user_id, guide=args.guide,
                             transport=transport)
+        root.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        _plain(root.parent, folder=True)
         root.mkdir(mode=0o700, exist_ok=True)
         _plain(root, folder=True)
         try:
