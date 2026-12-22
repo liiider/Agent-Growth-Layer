@@ -150,4 +150,4 @@ python -m scripts.capture_pr data/pr-recapture.jsonl
 
 [最终程序 c1778a2](https://github.com/liiider/Agent-Growth-Layer/commit/c1778a2a2e44df63e8dae5208070463f0be46436) 已复跑主试验和补测。两份文件逐行比较，除 `ms`、`process_ms`、`script_ms` 外的全部字段相同。两轮共用第 15 分钟的观察，合计 180 个不同的作业时点，主试验分母仍是 120。
 
-[工程验收记录](../../handoffs/2026-12-20-v0.7-delivery.md) · [需求覆盖](../../prd-coverage.md#v07-验收口径) · [技术边界](../../architecture/README.md#已实现的边界)
+[工程验收记录](../../handoffs/2026-12-20-v0.7-delivery.md) · [需求覆盖](../../prd-coverage.md#v07-验收口径) · [技术边界](../../architecture/v0.7.md#已实现的边界)

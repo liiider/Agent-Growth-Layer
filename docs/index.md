@@ -1,12 +1,20 @@
 # Documentation
 
+先看[项目复盘与行动准则](project-lessons.md)，了解哪些投入有效、哪些已经停止，以及什么证据值得重开。
+
+## V0.8 · 企业上下文统一接入（规划中）
+
+- [产品需求](../PRD.md)界定首批四项新增实连、现有 GitHub 入口及五项按需接入的范围。
+- [整体架构](architecture/README.md)说明如何统一核权、关联和记录来源，以及哪些能力直接复用。[选型依据](../research/open-source-intake.md)解释各项目的主要用途。
+- [验收口径](prd-coverage.md#v08-验收口径)规定五个系统的独有材料、跨身份读取、变更、异常和成本的检查方法。[规划交接](handoffs/2026-12-22-v0.8-scope.md)说明回归范围和尚未验证的事项。
+
 ## V0.7.0 · 跨会话复核 GitHub PR
 
 - [把安装提示发给 Agent](../README.md#把这段话发给你的智能体) 或按[操作步骤](../skills/agl-handoff/references/github.md)接入单仓库。
 - [20 张公开 PR 的对照](testing/v0.7/README.md)列出逐单依据、实际成本和部分重跑问题。[工程交接](handoffs/2026-12-20-v0.7-delivery.md)记录回归范围。
 - [与现成工具比较](competitive-assessment.md)说明什么时候沿用 GitHub，什么时候值得试用 AGL。
-- [产品需求](../PRD.md) 定义首条真实流程、交付件、验收条件和暂缓项。
-- [整体架构](architecture/README.md) 说明五类来源如何接入，哪些组件直接复用，AGL 如何处理、分析和分发上下文。
+- [产品需求](archive/prd-v0.7.md) 定义首条真实流程、交付件、验收条件和暂缓项。
+- [整体架构](architecture/v0.7.md) 说明五类来源如何接入，哪些组件直接复用，AGL 如何处理、分析和分发上下文。
 - [验收口径](prd-coverage.md#v07-验收口径) 列出五项要求。[规划交接](handoffs/2026-12-20-v0.7-scope.md)记录开发前确定的边界。
 
 ## V0.6.0 企业上下文管理 · 跨岗位交接
