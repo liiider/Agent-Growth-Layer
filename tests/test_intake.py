@@ -9,6 +9,34 @@ from agl.config import Workspace
 from agl.intake import watch
 
 
+def test_ragflow_opens_only_the_requested_document_under_the_member_grant(lab):
+    lab.run("sync", "once", "ragflow")
+    assert all("id" not in params for _, _, params, _ in lab.calls)
+    lab.calls.clear()
+    doc = lab.run("show", "ragflow", "document:next")
+    assert doc["content"]["base64"] == "//4="
+    assert [(path, params.get("id"), token) for _, path, params, token in lab.calls] == [
+        (DATASET, "next", "test-ragflow-read"),
+        (DATASET + "/next", None, "test-ragflow-read"),
+    ]
+
+
+def test_ragflow_http_200_denial_and_authorized_empty_have_different_effects(lab):
+    first = lab.run("sync", "once", "ragflow")["sources"]["ragflow"]
+    lab.docs.clear()
+    lab.read_denied.add("test-ragflow-read")
+    assert lab.run("show", "ragflow", "document:same", code=1)["error"] == "not_visible"
+    lab.read_denied.add("test-ragflow-sync")
+    status = lab.run("sync", "once", "ragflow", code=1)["sources"]["ragflow"]
+    assert status["error"] == "source_forbidden"
+    assert status["last_success"] == first["last_success"]
+    assert status["stored"] == 2 and status["withdrawn"] == status["available"] == 0
+    lab.read_denied.clear()
+    empty = lab.run("sync", "once", "ragflow")["sources"]["ragflow"]
+    assert not empty["error"] and empty["stored"] == empty["withdrawn"] == 2
+    assert empty["available"] == 0
+
+
 def test_backfill_new_and_changed_without_duplicates(lab):
     done = lab.run("sync", "once")["sources"]
     assert done["ragflow"]["available"] == 2 and done["mem0"]["available"] == 1

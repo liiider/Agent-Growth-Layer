@@ -105,6 +105,8 @@ class Lab:
         assert token.startswith("test-") and token.split("-")[1] == url.host.split(".")[0]
         self.calls.append((url.host, url.path, dict(url.params), token))
         if token in self.read_denied:
+            if url.path == DATASET:
+                return ok({"code": 403, "message": "restricted", "data": None})
             return httpx.Response(403, text="restricted")
         if self.activity and url.host.startswith(("dify.", "langfuse.")):
             return self.activity(request)
@@ -119,11 +121,14 @@ class Lab:
             i = int(url.params["page"]) - 1
             if self.fail_page == i + 1:
                 return httpx.Response(429, text="restricted")
+            docs = self.docs
+            if "id" in url.params:
+                docs = [doc for doc in docs if doc[0] == url.params["id"]]
             rows = [
                 {"id": key, "dataset_id": "policies", "update_time": stamp, "name": "政策"}
-                for key, stamp, _ in self.docs[i : i + 1]
+                for key, stamp, _ in docs[i : i + 1]
             ]
-            return ok({"code": 0, "data": {"total": len(self.docs), "docs": rows}})
+            return ok({"code": 0, "data": {"total": len(docs), "docs": rows}})
         if url.path.startswith(DATASET + "/"):
             data = next(body for key, _, body in self.docs if url.path == DATASET + "/" + key)
             return httpx.Response(

@@ -2,7 +2,7 @@
 
 import base64
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 from ..config import Problem
 from ..records import digest
@@ -33,6 +33,20 @@ def mem0(reader: Reader, cursor: Cursor) -> Page:
     return Page(items, limited=len(memories) >= 1000)
 
 
+def check_ragflow(code: object) -> None:
+    """A denied dataset can still return HTTP 200. Never expose its error message."""
+    if type(code) is not int:
+        raise Problem("source_format")
+    if code in (109, 401):
+        raise Problem("source_credentials")
+    if code == 403:
+        raise Problem("source_forbidden")
+    if code == 404:
+        raise Problem("source_missing")
+    if code:
+        raise Problem("source_rejected")
+
+
 def download(reader: Reader, path: str, row: dict[str, Any]) -> dict[str, Any]:
     response = reader.get(path)
     # RAGFlow may report application errors as JSON with HTTP 200. A JSON
@@ -43,8 +57,8 @@ def download(reader: Reader, path: str, row: dict[str, Any]) -> dict[str, Any]:
             body = response.json()
         except ValueError:
             body = None
-        if isinstance(body, dict) and body.get("code", 0) != 0:
-            raise Problem("source_missing")
+        if isinstance(body, dict) and "code" in body:
+            check_ragflow(body["code"])
     try:
         return {"document": row, "text": response.content.decode("utf-8")}
     except UnicodeDecodeError:
@@ -55,9 +69,11 @@ def ragflow(reader: Reader, cursor: Cursor) -> Page:
     feed = reader.feed
     path = f"/api/v1/datasets/{feed.scope}/documents"
     page = int(cursor.get("page", "1"))
-    result = reader.json(path, page=str(page), page_size="20", orderby="create_time", desc="false")
-    if result["code"] != 0:
-        raise Problem("source_rejected")
+    params = {"page": str(page), "page_size": "20", "orderby": "create_time", "desc": "false"}
+    if reader.detail and reader.detail.startswith("document:"):
+        params["id"] = identifier(unquote(reader.detail.removeprefix("document:")))
+    result = reader.json(path, **params)
+    check_ragflow(result["code"])
     data = result["data"]
     docs = rows(data["docs"])
     total = data.get("total", data.get("total_datasets"))

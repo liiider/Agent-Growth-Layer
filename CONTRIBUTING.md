@@ -22,6 +22,24 @@ python tests/live_intake.py
 
 需要实连 Mem0 OSS 时，另在回环地址准备一次性服务。在 `customer` 下准备一条有效记忆，保留至少两条修订事件。设置 `AGL_TEST_MEM_PORT` 和两个不同的 `AGL_TEST_MEM_SYNC`、`AGL_TEST_MEM_READ` 密钥，然后运行第二个脚本。若已有独立测试发布者，可从 Python 调用 `live_intake.smoke(server, change_preference=...)`，让发布者在首轮完成后更新一次虚构偏好，脚本会核对第二版和来源历史。AGL 连接器本身只读。
 
+## 双源实连
+
+[live_sources.py](tests/live_sources.py) 直接调用 RAGFlow 和 Mem0 OSS。只在一次性的本机环境中执行，使用虚构资料和独立测试凭据。先安装本次构建的 wheel，沿用上面的 OpenViking 设置。脚本会创建新账号，用独立的成员进程打开接收结果，缺少服务或凭据时无法通过。
+
+| 由宿主设置的环境变量 | 一次性测试数据 |
+| --- | --- |
+| `AGL_TEST_PORT`、`AGL_TEST_ROOT` | 可创建账号、配置目录 ACL 的本机 OpenViking 0.6.0 |
+| `AGL_TEST_MEM_PORT`、`AGL_TEST_MEM_SYNC`、`AGL_TEST_MEM_READ` | 本机 Mem0 OSS 的端口和两把不同的密钥。`user_id=customer` 下只有一条有效记忆 `Send SMS` |
+| `AGL_TEST_RAGFLOW_PORT`、`AGL_TEST_RAGFLOW_DATASET` | 本机 RAGFlow API 的端口、团队数据集 ID。仅含一份可下载的 UTF-8 文档，正文包含 `Return within 7 days` |
+| `AGL_TEST_RAGFLOW_SYNC`、`AGL_TEST_RAGFLOW_READ`、`AGL_TEST_RAGFLOW_DENIED` | 三个不同测试身份的密钥。前两者能读取该数据集和文档，第三个身份能登录但无权读取该数据集 |
+| `AGL_TEST_INTERVAL` | 可选，默认 90 秒。留出发布两处修订和 RAGFlow 完成自身同步的时间，手动操作可预先调长 |
+
+从仓库根目录运行 `python tests/live_sources.py`。出现 `First pair received. Publish both revisions now.` 后，由独立发布者把同一条记忆改成 `Send voice message`，同一份文档改为 `Return within 14 days`。保留两个源对象的 ID。第二轮会核对新进程看到的版本、历史和原件链接，并检查未映射成员与无权访问数据集的身份。
+
+本次由 RAGFlow 自带的 PostgreSQL 连接器维护稳定文档 ID。在测试表 `policies` 中保留一行，主键 `id=returns`，正文列 `article`，时间戳列 `modified_at`。将三列分别映射为 `id_column`、`content_columns` 和 `timestamp_column`，输出为 txt，每分钟同步，关闭自动解析。发布者同时更新正文和时间戳。AGL 只连接 RAGFlow 的文档接口，无需数据库凭据。正式接入沿用[已有数据集](docs/intake.md#接入已有-ragflow-数据集)即可。
+
+## 维护与贡献
+
 旧版的源码、说明和验证入口都在 [archive/v0.7](archive/v0.7/README.md)。维护旧版时切到该目录并使用另一套虚拟环境。
 
 上游贡献遵守 [OpenViking 贡献指南](https://github.com/volcengine/OpenViking/blob/main/docs/repository/CONTRIBUTING_CN.md)。提交之前查重，保留最小复现、变更范围和实际验证结果。工作区策略留在这里。收到评审或采用新版 SDK 时更新[上游贡献记录](docs/upstream.md)，其中包含可独立运行的示例和移除兼容配置的条件。
