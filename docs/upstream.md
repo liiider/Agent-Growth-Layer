@@ -2,16 +2,16 @@
 
 截至 2026-12-26，OpenViking 5 项 PR、RAGFlow 1 项 PR 已提交，均未合并。AGL 继续使用正式版 [openviking-sdk 0.1.26](https://pypi.org/project/openviking-sdk/0.1.26/) 和独立的 OpenViking 0.6.0，无需安装贡献分支。
 
-## 第四阶段 · 数据接入和同步
+## E1 持续贡献上游
 
-在 OpenViking 已有的 [Accessor RFC #3354](https://github.com/volcengine/OpenViking/discussions/3354#discussioncomment-20767659) 里提交了[两种来源的案例和建议](context-connectors.md)。用同一个空数据集的两次真实请求说明空集合与未知范围的区别，同时提出按范围比较清单、将可续传进度和完整结果分开记录。按邮箱还是整轮比较仍待维护者反馈。讨论与 PR 分别跟踪。
+### 数据接入和同步
 
 | PR 与提交 | 已复现的问题与贡献 | 合并提交 | 首次可用版本 |
 | --- | --- | --- | --- |
 | [OpenViking #9938](https://github.com/volcengine/OpenViking/pull/9938) · [3155186](https://github.com/volcengine/OpenViking/pull/9938/commits/315518607a3adf077170e7979633101ede501344) | Watch 返回字段漏列初始的 `null` 和部分导入的 `partial`。中英文说明补充原生导入保留上次检查点、Connector 失败后仍可能回传已保存进度的区别 | 未合并 | 未发布 |
 | [RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) · [69b891f](https://github.com/infiniflow/ragflow/pull/24261/commits/69b891f023508cc121e71c985aa13a69ec6ee5ff) · [5bcbc95](https://github.com/infiniflow/ragflow/pull/24261/commits/5bcbc95c1775dd5c682d917919c260dd4869f669) | 文档列表示例有 4 个字段与 Go 服务不符，拒绝访问的业务码写成了 102。附上同一实例的复现脚本。按评审核对处理逻辑后，补充创建时间过滤发生在计数、分页之后，空页后仍可能有结果 | 未合并 | 未发布 |
 
-## 第三阶段 · OpenViking 文档和 Python SDK
+### OpenViking 文档和 Python SDK
 
 | PR 与提交 | 接入时遇到的问题 | 合并提交 | 首次可用的文档或 SDK 版本 |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@
 | [#9936](https://github.com/volcengine/OpenViking/pull/9936) · [4c21739](https://github.com/volcengine/OpenViking/pull/9936/commits/4c2173934c0752dedc86403165afbe83f897d1ed) | 安装官方包后 mypy 看不到批量写入的类型。将 [`py.typed`](https://typing.python.org/en/latest/spec/distributing.html#packaging-type-information) 放进发行包，标注同步构造函数并检查安装结果 | 未合并 | 未发布 |
 | [#9937](https://github.com/volcengine/OpenViking/pull/9937) · [ffd768d](https://github.com/volcengine/OpenViking/pull/9937/commits/ffd768d064cc58ad2113add4f23bc1dd03d79a3e) | 同一批 `list[Message]` 在客户端通过，换成会话接口就报参数类型错误。同步、异步入口统一复用客户端类型，同时修正读结果和请求参数的标注 | 未合并 | 未发布 |
 
-## 复现批量写入的类型问题
+### 复现批量写入的类型问题
 
 在安装了 SDK 和 mypy 的独立环境中，将以下两行保存为 `consumer.py`，无需服务或密钥。
 
@@ -37,11 +37,19 @@ opts: BatchWriteOptions = {"defer_processing": "false"}
 
 [#9937 的独立复现](https://github.com/volcengine/OpenViking/pull/9937)直接读取 SDK 源码，无需预先打包。原来两处会话调用报错，修改后都通过。已声明为宽泛 `list[dict]` 的调用方可能需要按客户端约定改为 `list[Message]`。
 
-## 合并和发布后如何更新
+### 合并和发布后如何更新
 
 - 以 PR 的 `mergedAt` 和 `mergeCommit` 登记合并时间与提交。仅关闭时记录原因。
 - 文档记录首次可读的正式页面或版本。SDK 记录实际包含修复的官方发行包。AGL 升级到包含类型标记和构造函数标注的包时，移除上面两项 mypy 兼容配置，用同一示例确认结果。
 
-## 已有上游讨论
+### 已有上游讨论
 
 [#6349](https://github.com/volcengine/OpenViking/issues/6349) 和候选修复 [#6350](https://github.com/volcengine/OpenViking/pull/6350)、[#6399](https://github.com/volcengine/OpenViking/pull/6399) 涵盖 HTTP 200 返回 HTML 被误读为空结果的问题。AGL 沿用[现有响应检查](../src/agl/connection.py)，未重复提案。
+
+## E2 共建上下文连接器规范
+
+在 OpenViking 已有的 [Accessor RFC #3354](https://github.com/volcengine/OpenViking/discussions/3354#discussioncomment-20767659) 里提交了[两种来源的案例和建议](context-connectors.md)。用同一个空数据集的两次真实请求说明空集合与未知范围的区别，同时提出按范围比较清单、将可续传进度和完整结果分开记录。按邮箱还是整轮比较仍待维护者反馈。讨论与 PR 分别跟踪。
+
+## E3 申请生态合作
+
+尚未提交 [Partner Project](https://github.com/volcengine/OpenViking#partner-projects) 申请。申请时记录公开 Issue、对应的可用版本、安装步骤和实连案例。获得官方确认后再登记合作状态。[产品建设](../PRD.md#产品建设主线)独立推进。

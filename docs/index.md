@@ -1,7 +1,7 @@
 # 项目文档
 
 - [管理员接入与成员使用](../README.md)
-- [产品目标与五阶段路线图](../PRD.md)
+- [产品目标与当前进度](../PRD.md) · [产品建设](../PRD.md#产品建设主线) · [开源生态](../PRD.md#开源生态主线)
 - [现行架构](architecture/README.md)
 - [交付与验收](prd-coverage.md)
 - [上下文连接器的同步约定提议](context-connectors.md)

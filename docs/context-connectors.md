@@ -1,6 +1,6 @@
 # 同步时，何时可以撤下一条记录
 
-[第四阶段 · 上游讨论原文](https://github.com/volcengine/OpenViking/discussions/3354#discussioncomment-20767659) · [实连步骤](../CONTRIBUTING.md#双源实连) · [接入指南](intake.md) · [上游贡献](upstream.md)
+[开源生态 E2](../PRD.md#开源生态主线) · [上游讨论原文](https://github.com/volcengine/OpenViking/discussions/3354#discussioncomment-20767659) · [实连步骤](../CONTRIBUTING.md#双源实连) · [接入指南](intake.md) · [上游贡献](upstream.md)
 
 **2026-12-26 · 讨论中。** 这份建议沿用 OpenViking [Accessor RFC §4–5、§10](https://github.com/volcengine/OpenViking/discussions/3354) 的 `AccessResult`。下表给出建议的字段含义和 AGL 已实现的对应行为。上游尚未采纳这份建议，AGL 调用已发行的 SDK，无需安装新的同步框架。
 

@@ -2,7 +2,9 @@
 
 管理员选择已有的记忆库、知识库、会话或执行平台，配置一次后由 AGL 持续接收授权范围内的资料。团队可以按来源或明确关联的 Agent 查原件、当前副本和修订记录。只需要浏览已有 OpenViking 实例时，可以直接使用下面的工作区命令。
 
-**0.8.0a3 命令行预览**　[接入指南](docs/intake.md) · [路线图](PRD.md) · [架构](docs/architecture/README.md) · [验收与限制](docs/prd-coverage.md) · [同步约定提议](docs/context-connectors.md) · [上游贡献](docs/upstream.md) · [旧版独立工程](archive/v0.7/README.md)
+**0.8.0a3 命令行预览**　[接入指南](docs/intake.md) · [产品建设](PRD.md#产品建设主线) · [开源生态](PRD.md#开源生态主线) · [架构](docs/architecture/README.md) · [验收与限制](docs/prd-coverage.md) · [上游贡献](docs/upstream.md) · [旧版独立工程](archive/v0.7/README.md)
+
+当前可以把多个来源关联到一个 Agent，每个来源范围最多关联一个 Agent。下一步优先交付 [P3 多 Agent 共享与统一管理](PRD.md#p3-多-agent-共享与统一管理)，让客服和售后共用同一份手册的同步进度与修订历史。
 
 ## 接入已有实例
 
