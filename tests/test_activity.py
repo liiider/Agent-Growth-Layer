@@ -38,19 +38,22 @@ def services(request):
         if "first_id" in params:
             assert params["first_id"] == "m2"
             return ok(
-                {"has_more": False, "data": [dict(id="m1", conversation_id="c1", created_at=1)]}
+                {
+                    "has_more": False,
+                    "data": [{"id": "m1", "conversation_id": "c1", "created_at": 1}],
+                }
             )
         return ok(
             {
                 "has_more": True,
                 "data": [
-                    dict(id="m2", conversation_id="c1", created_at=2, query="退货"),
-                    dict(id="m3", conversation_id="c1", created_at=3, answer="处理完成"),
+                    {"id": "m2", "conversation_id": "c1", "created_at": 2, "query": "退货"},
+                    {"id": "m3", "conversation_id": "c1", "created_at": 3, "answer": "处理完成"},
                 ],
             }
         )
     assert request.headers["langfuse-project-id"] == "project"
-    common = dict(projectId="project", updatedAt="2026-01-02T00:00:00Z")
+    common = {"projectId": "project", "updatedAt": "2026-01-02T00:00:00Z"}
     if path == "/api/public/v2/observations":
         assert "io" in params["fields"] and params["fromStartTime"] and params["toStartTime"]
         if "cursor" not in params:

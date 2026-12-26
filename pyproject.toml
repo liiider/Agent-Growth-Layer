@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-growth-layer"
-version = "0.8.0a3"
+version = "0.8.0a4"
 description = "Sync authorized memory, knowledge, conversations and traces into OpenViking."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -29,7 +29,14 @@ target-version = "py311"
 extend-exclude = ["archive", "data"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+# Match OpenViking's lint families and retain Python upgrade checks for AGL.
+select = ["E", "W", "F", "I", "C", "B", "UP"]
+ignore = ["C901"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
 
 [tool.mypy]
 files = ["src"]

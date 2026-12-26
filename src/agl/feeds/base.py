@@ -69,14 +69,14 @@ class Item:
         return item_key(self.kind, self.object_id, self.trace)
 
     def pointer(self) -> dict[str, str | None]:
-        return dict(
-            key=self.key,
-            kind=self.kind,
-            object_id=self.object_id,
-            original=self.original,
-            updated_at=self.updated_at,
-            trace=self.trace,
-        )
+        return {
+            "key": self.key,
+            "kind": self.kind,
+            "object_id": self.object_id,
+            "original": self.original,
+            "updated_at": self.updated_at,
+            "trace": self.trace,
+        }
 
     def encoded(self) -> str:
         return canonical({**self.pointer(), "content": self.content})

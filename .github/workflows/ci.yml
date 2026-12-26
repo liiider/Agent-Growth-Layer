@@ -20,6 +20,7 @@ jobs:
       - run: python -m build
       - run: python -m mypy
       - run: python -m ruff check src tests
+      - run: python -m ruff format --check src tests
       - run: python -m coverage run -m pytest && python -m coverage report
       - run: agl --help
 

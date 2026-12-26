@@ -43,15 +43,15 @@ class Lab:
         uri = url.params.get("uri", "")
         if url.path == "/health":
             return ok(
-                dict(
-                    status="ok",
-                    healthy=True,
-                    account_id="company",
-                    auth_mode="api_key",
-                    user_id=user,
-                    version="0.6.0",
-                    role="user",
-                )
+                {
+                    "status": "ok",
+                    "healthy": True,
+                    "account_id": "company",
+                    "auth_mode": "api_key",
+                    "user_id": user,
+                    "version": "0.6.0",
+                    "role": "user",
+                }
             )
         if url.path == "/api/v1/acl":
             result = {"uri": uri}
