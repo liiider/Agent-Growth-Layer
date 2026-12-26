@@ -6,7 +6,7 @@
 
 [20 张真实 PR 的结果与成本](docs/testing/v0.7/README.md) · [如何安装和停用](skills/agl-handoff/references/github.md) · [与现成工具的差异](docs/competitive-assessment.md) · [V0.7 架构与边界](docs/architecture/v0.7.md) · [V0.6 工单](starter/README.md)
 
-**V0.8 正在规划统一只读接入。** 首批计划把 OpenProject 工作项、BookStack 知识库原件、SAG-Wiki 找到的本地资料和 Mem0 OSS 记忆关联到同一张 PR。下方安装说明仍适用于 V0.7。[产品需求](PRD.md) · [整体架构](docs/architecture/README.md) · [验收口径](docs/prd-coverage.md#v08-验收口径)
+**V0.8 正在规划企业上下文统一管理。** 先集成 OpenViking 官方 Python SDK，再让企业为已有来源配置一次，自动回填历史并持续同步记忆、知识、会话和执行记录。下方安装说明仍适用于 V0.7。[五阶段路线图](PRD.md#五阶段路线图) · [整体架构](docs/architecture/README.md) · [验收口径](docs/prd-coverage.md#v08-验收口径)
 
 ## 把这段话发给你的智能体
 

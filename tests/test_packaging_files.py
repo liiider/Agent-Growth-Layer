@@ -77,3 +77,24 @@ def test_compose_exposes_only_documented_settings_and_keeps_example_defaults() -
     assert api["environment"] == {k: "${" + k + ":-" + v + "}" for k, v in settings.items()}
     excluded = set(Path(".dockerignore").read_text(encoding="utf-8").splitlines())
     assert {"benchmark", "docs", "research", "scripts", "tests", ".env", "data"} <= excluded
+
+
+def test_preview_entry_points_link_to_present_studies() -> None:
+    import re
+
+    pages = [
+        "README.md", "CHANGELOG.md", "docs/index.md", "docs/why-agl.md", "docs/policy-kernel.md",
+        "docs/prd-coverage.md", "docs/team-standards.md", "docs/context-value.md",
+        "docs/context-platform.md",
+    ]
+    links = set()
+    for page in map(Path, pages):
+        text = page.read_text(encoding="utf-8")
+        for target in re.findall(r"\]\(([^)#\s]+)", text):
+            if "://" not in target and (
+                "testing/v0.5.1/" in target or "research/handoff/" in target
+            ):
+                links.add((page.parent / target).resolve().relative_to(Path.cwd()))
+    assert Path("docs/testing/v0.5.1/README.md") in links
+    assert Path("research/handoff/README.md") in links
+    assert not [p for p in links if not p.is_file()]

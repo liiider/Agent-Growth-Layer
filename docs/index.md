@@ -2,11 +2,11 @@
 
 先看[项目复盘与行动准则](project-lessons.md)，了解哪些投入有效、哪些已经停止，以及什么证据值得重开。
 
-## V0.8 · 企业上下文统一接入（规划中）
+## V0.8 · 企业上下文统一管理（规划中）
 
-- [产品需求](../PRD.md)界定首批四项新增实连、现有 GitHub 入口及五项按需接入的范围。
-- [整体架构](architecture/README.md)说明如何统一核权、关联和记录来源，以及哪些能力直接复用。[选型依据](../research/open-source-intake.md)解释各项目的主要用途。
-- [验收口径](prd-coverage.md#v08-验收口径)规定五个系统的独有材料、跨身份读取、变更、异常和成本的检查方法。[规划交接](handoffs/2026-12-22-v0.8-scope.md)说明回归范围和尚未验证的事项。
+- [产品需求与五阶段路线图](../PRD.md)从集成 OpenViking 官方 SDK、持续接收企业上下文，逐步推进到上游贡献、Context Connectors 共建和生态合作申请。
+- [整体架构](architecture/README.md)说明引擎和 AGL 的职责分工。[验收口径](prd-coverage.md#v08-验收口径)分开列出 SDK 集成与逐源同步的交付条件。
+- [早期选型](../research/open-source-intake.md)和 [2026-12-22 规划交接](handoffs/2026-12-22-v0.8-scope.md)保留按 PR 编号联查的历史方案。当前顺序以 PRD 为准。
 
 ## V0.7.0 · 跨会话复核 GitHub PR
 
