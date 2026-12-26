@@ -38,3 +38,7 @@
 | 撤权、删除和停用 | 受影响的内容和关联入口停止对外提供，副本依保留策略处理。不能确认删除或权限变化时明确提示并限制访问。停用后该源无新请求，独立来源继续同步，原系统不被改写 |
 
 第三至五阶段单独记录上游贡献、Context Connectors 设计讨论和 Partner Project 申请进展。以公开记录区分提议、提交、合并和正式认可，均不阻塞上述产品交付。
+
+### 上游贡献记录
+
+2026-12-26 · [OpenViking #9933](https://github.com/volcengine/OpenViking/pull/9933) 已提交。Python SDK 的中英文示例在空目录直接读文件，实连返回 `NOT_FOUND`。修订后先创建私有文件，再列出并读回。重复创建返回 `CONFLICT`，原文保留。提交时仍待上游评审，尚无合并或发布版本。AGL 已使用现有 SDK 完成[本轮交付](https://github.com/liiider/Agent-Growth-Layer/actions/runs/51934652564)。
