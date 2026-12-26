@@ -1,0 +1,103 @@
+.login {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 49% 51%;
+  background: white;
+}
+.welcome {
+  padding: 42px 8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse at 60% 44%, #f9fbff 0%, transparent 56%),
+    linear-gradient(148deg, #f1f6ff, #dfeaff);
+}
+.welcome-content {
+  padding: 18px 0 6vh;
+  text-align: center;
+}
+.illustration {
+  width: min(95%, 460px);
+  margin-bottom: 30px;
+}
+.welcome-content h2 {
+  color: #122e67;
+  font-size: clamp(20px, 2vw, 30px);
+}
+.welcome-content p {
+  font-size: 15px;
+  margin-top: 12px;
+}
+.welcome > small {
+  letter-spacing: 0.3px;
+}
+.login-body {
+  display: grid;
+  place-items: center;
+  padding: 36px 8%;
+}
+.login-body .brand {
+  display: none;
+}
+.login-body form {
+  width: min(100%, 386px);
+}
+.login-body h1 {
+  font-size: 30px;
+}
+.login-body p {
+  font-size: 15px;
+  margin: 10px 0 34px;
+}
+.login-body .error {
+  margin: 14px 0;
+  font-size: 13px;
+}
+.login-body .key-field {
+  margin-top: 9px;
+  padding-right: 5px;
+}
+.login-body input {
+  min-height: 48px;
+}
+.login-body button.primary {
+  width: 100%;
+  min-height: 47px;
+  margin: 24px 0 18px;
+  font-size: 15px;
+}
+.login-body button.primary:disabled {
+  opacity: 0.75;
+}
+.login-body small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+@media (max-width: 760px) {
+  .login {
+    display: block;
+  }
+  .welcome {
+    display: none;
+  }
+  .login-body {
+    display: flex;
+    min-height: 95dvh;
+    flex-direction: column;
+    padding: 28px 7%;
+    align-items: stretch;
+  }
+  .login-body .brand {
+    display: flex;
+  }
+  .login-body form {
+    margin: auto;
+    padding-bottom: 32px;
+  }
+  .login-body h1 {
+    font-size: 26px;
+  }
+}

@@ -1,0 +1,100 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+async function login(page: Page, key: string) {
+  await page.getByLabel('个人密钥', { exact: true }).fill(key)
+  await page.getByRole('button', { name: '进入工作区' }).click()
+}
+
+async function checkWidth(page: Page) {
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy()
+}
+
+test('管理员接入手册和记忆，独立成员仅能查看授权资料', async ({
+  page,
+  browser,
+}, info) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '登录工作区' })).toBeVisible()
+  await page.screenshot({ path: info.outputPath('login.png') })
+  await login(page, 'test-alice-ov')
+  await page.getByRole('button', { name: '接入来源' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('已授权连接').selectOption('handbook')
+  await dialog.getByLabel('数据集 ID').fill('policies')
+  await dialog.getByLabel('保留方式').selectOption('sealed')
+  const agent = dialog.getByLabel('Agent 代号')
+  await agent.fill('support')
+  await agent.press('Enter')
+  await agent.fill('after-sales')
+  await agent.press('Enter')
+  await dialog
+    .getByLabel('bob 的读取凭据')
+    .selectOption('AGL_HANDBOOK_READ_BOB')
+  await dialog
+    .getByLabel('alice 的读取凭据')
+    .selectOption('AGL_HANDBOOK_READ_ALICE')
+  await page.screenshot({ path: info.outputPath('add-source.png') })
+  await dialog.getByRole('button', { name: '接入并同步' }).click()
+  const handbook = page.getByRole('button', { name: /handbook.*RAGFlow/ })
+  await expect(handbook).toContainText('运行中')
+  await page.getByRole('button', { name: '接入来源' }).click()
+  await dialog.getByLabel('记忆所属用户 ID').fill('customer')
+  await dialog.getByLabel('保留方式').selectOption('sealed')
+  await agent.fill('support')
+  await dialog
+    .getByLabel('alice 的读取凭据')
+    .selectOption('AGL_MEMORY_READ_ALICE')
+  await dialog.getByRole('button', { name: '接入并同步' }).click()
+  await expect(
+    page.getByRole('button', { name: /memory.*Mem0/ }),
+  ).toContainText('运行中')
+  await expect(
+    page.getByText('已接入来源，正在接收授权范围内的资料'),
+  ).toHaveCount(0)
+  for (const width of [1440, 1024, 768, 375]) {
+    await page.setViewportSize({ width, height: 940 })
+    await checkWidth(page)
+    await page.screenshot({
+      path: info.outputPath('sources-' + width + '.png'),
+      fullPage: true,
+    })
+  }
+  await page.setViewportSize({ width: 1440, height: 940 })
+  await page.getByRole('link', { name: 'Agent 关联' }).click()
+  await expect(page.getByText('after-sales', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: '成员权限' }).click()
+  await expect(page.getByText('OpenViking · bob-ov')).toBeVisible()
+  const reader = await browser.newPage({
+    viewport: { width: 375, height: 812 },
+  })
+  await reader.goto('/')
+  await login(reader, 'test-bob-ov')
+  await expect(
+    reader.getByRole('heading', { name: '上下文目录' }),
+  ).toBeVisible()
+  await reader.getByRole('button', { name: '展开导航' }).click()
+  await expect(reader.getByRole('link', { name: '来源管理' })).toHaveCount(0)
+  await reader.getByRole('button', { name: '展开导航' }).click()
+  await reader.getByLabel('Agent', { exact: true }).selectOption('after-sales')
+  await expect(reader.getByText('memory', { exact: true })).toHaveCount(0)
+  await reader.getByRole('button', { name: /handbook/ }).click()
+  await expect(
+    reader.getByText('收到商品后十四天内可以申请退货。'),
+  ).toBeVisible()
+  await checkWidth(reader)
+  await reader.screenshot({ path: info.outputPath('detail-mobile.png') })
+  await reader.getByRole('button', { name: '关闭' }).click()
+  await page.getByRole('link', { name: '来源管理' }).click()
+  await handbook.click()
+  await dialog.getByRole('button', { name: '停用' }).click()
+  await dialog.getByRole('button', { name: '确认停用' }).click()
+  await expect(dialog.getByText('已停用')).toBeVisible()
+  await reader.getByRole('button', { name: '刷新目录' }).click()
+  await expect(reader.getByText('暂无可读记录')).toBeVisible()
+  await reader.close()
+})
