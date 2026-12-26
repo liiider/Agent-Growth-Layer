@@ -17,7 +17,8 @@ from agl.config import Workspace
 from agl.intake import watch
 
 
-def run() -> None:
+def run(*, first_days: int = 7, revised_days: int = 14) -> None:
+    """Check one shared handbook and one support-only preference across two scans."""
     config, path, admin, alice, bob = prepare()
     del os.environ["AGL_TEST_ROOT"]
     sync = json.loads(Path("workspace.sync.example.json").read_bytes())["sync"]
@@ -39,7 +40,7 @@ def run() -> None:
     workspace = Workspace.model_validate(config)
     path.write_text(json.dumps(config), encoding="utf-8")
 
-    def cli(*args, member=alice, denied=False):
+    def cli(*args, member=alice, denied=False, hidden=False):
         # Only pass the member-side credentials to a new CLI invocation.
         env = {k: v for k, v in os.environ.items() if not k.startswith("AGL_")}
         env[config["credential_env"]] = member
@@ -56,7 +57,7 @@ def run() -> None:
             capture_output=True,
             timeout=60,
         )
-        if denied:
+        if denied or hidden:
             assert process.returncode == 1 and not process.stdout
             assert json.loads(process.stderr)["error"] == "not_visible"
             return
@@ -67,8 +68,12 @@ def run() -> None:
         inbox = cli("inbox", "--agent", "support")
         assert not inbox["partial"] and len(inbox["items"]) == 2
         keys = {item["source"]: item["key"] for item in inbox["items"]}
-        manual = cli("show", "handbook", keys["handbook"])
-        memory = cli("show", "preferences", keys["preferences"])
+        sales = cli("inbox", "--agent", "after-sales")
+        assert not sales["partial"]
+        assert sales["items"] == [item for item in inbox["items"] if item["source"] == "handbook"]
+        manual = cli("show", "handbook", keys["handbook"], "--agent", "support")
+        assert cli("show", "handbook", keys["handbook"], "--agent", "after-sales") == manual
+        memory = cli("show", "preferences", keys["preferences"], "--agent", "support")
         for row in (manual, memory):
             assert row["version"] == version and len(row["history"]) == version
         assert f"Return within {days} days" in manual["content"]["text"]
@@ -83,16 +88,25 @@ def run() -> None:
         assert not status["error"] and status["last_success"] and not status["limited"]
         deliveries[name] += 1
         if not originals and min(deliveries.values()) >= 1:
-            originals.update(read_pair(1, 7, "Send SMS"))
+            originals.update(read_pair(1, first_days, "Send SMS"))
             print("First pair received. Publish both revisions now.", flush=True)
         if min(deliveries.values()) >= 2:
             stop.set()
 
     watch(workspace, list(deliveries), shutdown=stop, publish=received)
-    assert read_pair(2, 14, "Send voice message") == originals
+    assert read_pair(2, revised_days, "Send voice message") == originals
     assert cli("inbox", member=bob)["items"] == []
-    cli("show", "handbook", originals["handbook"][0], denied=True)
-    print("Both revisions received with stable IDs and originals. Access checks passed.")
+    key = originals["handbook"][0]
+    cli("show", "preferences", originals["preferences"][0], "--agent", "after-sales", hidden=True)
+    cli("show", "handbook", key, "--agent", "support", denied=True)
+
+    # Remove just the view, without running another sync.
+    sources["handbook"]["agents"] = ["support"]
+    path.write_text(json.dumps(config), encoding="utf-8")
+    assert cli("inbox", "--agent", "after-sales")["items"] == []
+    cli("show", "handbook", key, "--agent", "after-sales", hidden=True)
+    assert cli("show", "handbook", key, "--agent", "support")["version"] == 2
+    print("Both views shared the same revisions. Unlink and access checks passed.")
 
 
 if __name__ == "__main__":

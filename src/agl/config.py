@@ -2,7 +2,7 @@
 
 import re
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -65,6 +65,8 @@ Origin = Annotated[str, AfterValidator(trusted_origin)]
 
 
 class Feed(StrictModel):
+    """One sync scope shared by zero or more agent views."""
+
     kind: Literal["mem0", "ragflow", "dify", "langfuse"]
     url: Origin
     scope: str = Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9_.@+-]{0,199}$")
@@ -73,10 +75,30 @@ class Feed(StrictModel):
     credential_env: Env
     readers: dict[Identity, Env]
     retention: Literal["sealed", "reference"]
-    agent: Slug | None = None
+    agents: list[Slug] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_agent(cls, data: Any) -> Any:
+        """Read legacy single-agent settings without mutating the caller's configuration."""
+        if not isinstance(data, dict) or "agent" not in data:
+            return data
+        if "agents" in data:
+            raise ValueError("Use either agent or agents")
+        data = dict(data)
+        agent = data.pop("agent")
+        data["agents"] = [] if agent is None else [agent]
+        return data
+
+    @property
+    def agent(self) -> str | None:
+        """Return the legacy agent name only when the binding is unambiguous."""
+        return self.agents[0] if len(self.agents) == 1 else None
 
     @model_validator(mode="after")
     def source_options(self) -> "Feed":
+        if len(set(self.agents)) != len(self.agents):
+            raise ValueError("Duplicate agent in source")
         if (self.kind == "dify") != (self.app is not None):
             raise ValueError("Dify needs an application binding")
         if (self.kind == "langfuse") != (self.since is not None):
@@ -86,6 +108,7 @@ class Feed(StrictModel):
         return self
 
     def binding(self) -> tuple[str, str, str, str | None]:
+        """Identify the upstream scope independently of its agent views."""
         return self.kind, self.url, self.scope, self.app
 
 

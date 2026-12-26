@@ -58,11 +58,12 @@ def parser() -> argparse.ArgumentParser:
     sync.add_argument("source", nargs="?", help="来源代号，暂停、恢复、停用和重新扫描时必填")
     inbox = commands.add_parser("inbox", help="列出当前有权访问的来源记录")
     inbox.add_argument("--source")
-    inbox.add_argument("--agent")
+    inbox.add_argument("--agent", help="只列出关联到该 Agent 的可见记录")
     inbox.add_argument("--trace")
     detail = commands.add_parser("show", help="打开来源原件的当前副本或已获准保存的引用")
     detail.add_argument("source")
     detail.add_argument("key", help="inbox 给出的 key")
+    detail.add_argument("--agent", help="只在指定的 Agent 视图中打开记录")
     return cli
 
 
@@ -79,7 +80,7 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         if args.command == "inbox":
             return browse(conn, source=args.source, agent=args.agent, trace=args.trace)
         if args.command == "show":
-            return browse(conn, source=args.source, key=args.key)
+            return browse(conn, source=args.source, key=args.key, agent=args.agent)
         if args.command == "doctor":
             return doctor(conn)
         if args.command == "list":

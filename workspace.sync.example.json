@@ -24,7 +24,7 @@
         "kind": "mem0",
         "url": "https://mem0.example.org",
         "scope": "customer-27",
-        "agent": "support",
+        "agents": ["support"],
         "credential_env": "AGL_MEM0_SYNC",
         "retention": "sealed",
         "readers": {
@@ -35,7 +35,7 @@
         "kind": "ragflow",
         "url": "https://ragflow.example.org",
         "scope": "returns-dataset",
-        "agent": "support",
+        "agents": ["support", "after-sales"],
         "credential_env": "AGL_RAGFLOW_SYNC",
         "retention": "sealed",
         "readers": {

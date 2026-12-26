@@ -43,6 +43,7 @@ def visible(
                 **item.pointer(),
                 "source": ledger.alias,
                 "agent": feed.agent,
+                "agents": feed.agents.copy(),
                 "version": len(entry.history),
                 "received_at": latest.received_at,
                 "retention": feed.retention,
@@ -59,8 +60,12 @@ def visible(
                     scope=feed.scope,
                     app=feed.app,
                     history=[
-                        dict(version=i, updated_at=v.updated_at, received_at=v.received_at)
-                        for i, v in enumerate(entry.history, 1)
+                        {
+                            "version": version,
+                            "updated_at": revision.updated_at,
+                            "received_at": revision.received_at,
+                        }
+                        for version, revision in enumerate(entry.history, 1)
                     ],
                 )
                 ledger.require_active()
@@ -78,6 +83,7 @@ def browse(
     key: str | None = None,
     trace: str | None = None,
 ) -> dict[str, Any]:
+    """List or open records within the requested view under the member's current grants."""
     config = member.config
     feeds = config.intake().sources
     member.shared()
@@ -85,9 +91,9 @@ def browse(
     partial = False
     with connect(config, collector=True) as collector:
         for alias, feed in feeds.items():
-            if (source is not None and alias != source) or (
-                agent is not None and agent != feed.agent
-            ):
+            if source is not None and alias != source:
+                continue
+            if agent is not None and agent not in feed.agents:
                 continue
             try:
                 rows, incomplete = visible(Ledger(collector, alias), member.name, key, trace)

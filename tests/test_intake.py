@@ -9,6 +9,49 @@ from agl.config import Workspace
 from agl.intake import watch
 
 
+def test_agent_views_share_one_handbook_and_revision_history(lab):
+    lab.docs = lab.docs[:1]
+    lab.run("sync", "once")
+    handbook = lab.sources["ragflow"]
+    handbook["agents"] = [handbook.pop("agent"), "after-sales"]
+
+    # A new view must see the existing record before another scan runs.
+    sales = lab.run("inbox", "--agent", "after-sales")["items"]
+    assert [item["source"] for item in sales] == ["ragflow"]
+    assert sales[0]["agents"] == ["support", "after-sales"] and sales[0]["agent"] is None
+    assert sales[0]["version"] == 1
+    assert {item["source"] for item in lab.run("inbox", "--agent", "support")["items"]} == {
+        "mem0",
+        "ragflow",
+    }
+    assert len(lab.run("inbox")["items"]) == 2
+
+    lab.docs[0] = ("same", 3000, "十四天".encode())
+    lab.run("sync", "once", "ragflow")
+    assert lab.doc_writes == 3
+    key = sales[0]["key"]
+    support = lab.run("show", "ragflow", key, "--agent", "support")
+    other = lab.run("show", "ragflow", key, "--agent", "after-sales")
+    assert support == other
+    assert other["original"] == sales[0]["original"] and len(other["history"]) == 2
+    assert other["content"]["text"] == "十四天"
+
+    handbook["agents"] = ["support"]
+    lab.calls.clear()
+    assert lab.run("inbox", "--agent", "after-sales")["items"] == []
+    hidden = lab.run("show", "ragflow", key, "--agent", "after-sales", code=1)
+    assert hidden["error"] == "not_visible" and not lab.calls
+    lab.docs[0] = ("same", 4000, "二十一天".encode())
+    lab.run("sync", "once", "ragflow")
+    latest = lab.run("show", "ragflow", key, "--agent", "support")
+    assert latest["version"] == 3 and latest["content"]["text"] == "二十一天"
+    assert latest["agent"] == "support" and latest["agents"] == ["support"]
+
+    handbook["agents"] = []
+    assert lab.run("inbox", "--source", "ragflow", "--agent", "support")["items"] == []
+    assert lab.run("show", "ragflow", key)["history"] == latest["history"]
+
+
 def test_ragflow_opens_only_the_requested_document_under_the_member_grant(lab):
     lab.run("sync", "once", "ragflow")
     assert all("id" not in params for _, _, params, _ in lab.calls)
@@ -46,6 +89,7 @@ def test_backfill_new_and_changed_without_duplicates(lab):
     items = lab.run("inbox", "--agent", "support")["items"]
     assert {item["key"] for item in items} == {"memory:same", "document:same", "document:next"}
     memory = lab.run("show", "mem0", "memory:same")
+    assert memory["agent"] == "support" and memory["agents"] == ["support"]
     assert memory["content"]["memory"]["memory"] == "邮件"
     assert memory["content"]["history"][0]["new_memory"] == "短信"
     assert lab.run("show", "ragflow", "document:next")["content"]["base64"] == "//4="
@@ -86,6 +130,8 @@ def test_resume_after_confirmed_page_and_after_failed_target(lab):
 
 
 def test_live_permission_delete_and_controls(lab, monkeypatch):
+    handbook = lab.sources["ragflow"]
+    handbook["agents"] = [handbook.pop("agent"), "after-sales"]
     lab.run("sync", "once")
     lab.read_denied.add("test-mem0-read")
     assert lab.run("show", "mem0", "memory:same", code=1)["error"] == "not_visible"
@@ -96,7 +142,17 @@ def test_live_permission_delete_and_controls(lab, monkeypatch):
     lab.authorized = True
     monkeypatch.setenv("AGL_OV_KEY", "test-bob-ov")
     assert not lab.run("inbox")["items"]
+    handbook["readers"]["bob"] = "RAGFLOW_BOB"
+    monkeypatch.setenv("RAGFLOW_BOB", "test-ragflow-bob")
+    assert lab.run("show", "ragflow", "document:same", "--agent", "after-sales")["version"] == 1
+    lab.read_denied.add("test-ragflow-bob")
+    for agent in ("support", "after-sales"):
+        assert lab.run("inbox", "--agent", agent)["items"] == []
+        denied = lab.run("show", "ragflow", "document:same", "--agent", agent, code=1)
+        assert denied["error"] == "not_visible"
+    assert lab.run("show", "ragflow", "document:same", code=1)["error"] == "not_visible"
     monkeypatch.setenv("AGL_OV_KEY", "test-alice-ov")
+    assert lab.run("show", "ragflow", "document:same", "--agent", "after-sales")["version"] == 1
     lab.memory = None
     assert lab.run("show", "mem0", "memory:same", code=1)["error"] == "not_visible"
     removed = lab.run("sync", "once", "mem0")["sources"]["mem0"]
@@ -138,7 +194,19 @@ def test_reference_only_and_no_implicit_associations(lab):
 
 def test_reject_ambiguous_credentials_and_scope(lab):
     source = lab.sources["mem0"]
-    lab.sources["duplicate"] = dict(source)
+    source["agents"] = ["after-sales"]
+    assert lab.run("sync", "once", code=1)["error"] == "invalid"
+    del source["agent"]
+    for invalid in (["support", "support"], ["not valid"], "support", [None]):
+        source["agents"] = invalid
+        assert lab.run("sync", "once", code=1)["error"] == "invalid"
+    source["agents"] = ["support"]
+    lab.sources["duplicate"] = {
+        **source,
+        "agents": ["after-sales"],
+        "credential_env": "SECOND_SYNC",
+        "readers": {"alice": "SECOND_READ"},
+    }
     assert lab.run("sync", "once", code=1)["error"] == "invalid"
     del lab.sources["duplicate"]
     source["readers"]["alice"] = source["credential_env"]
