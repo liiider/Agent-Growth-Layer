@@ -4,7 +4,7 @@
 
 [产品需求与五阶段路线图](../PRD.md) · [统一管理架构](architecture/README.md) · [V0.7 已验证范围](../archive/v0.7/docs/prd-coverage.md#v07-验收口径)
 
-**命令行预览已交付，第三阶段上游贡献待评审。** OpenViking 和 Mem0 OSS 通过本机接入验收。RAGFlow、Dify、Langfuse 的 HTTP 行为用模拟响应验收，尚未连接企业实例。
+**命令行预览 0.8.0a3 已完成本机双源实连。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。第四阶段的[连接器同步建议](context-connectors.md)已提交讨论，尚未成为上游规范。
 
 ### 第一阶段 · 连接并管理 OpenViking 上下文
 
@@ -44,7 +44,7 @@
 | 来源 | 取得的材料 | 证据边界 |
 | --- | --- | --- |
 | Mem0 OSS | 已有偏好、用户归属和修订历史。独立发布者将短信偏好改成语音，接收端保留了首次接入前的修订及最新纠正 | 运行[官方 REST 路由与 Memory 实现](https://github.com/mem0ai/mem0/tree/01e7109/server)，使用两个单独密钥。本机 Qdrant、SQLite 和固定测试向量替代生产存储与模型。未验证企业 SSO 或角色管理 |
-| RAGFlow | 手册从 7 天改为 14 天，保留文档原件、两个版本和时间。另测二进制、只存引用、缺页、限流和撤权 | 本机模拟文档 HTTP 服务，实际写入 OpenViking。未部署 RAGFlow |
+| RAGFlow | 手册从 7 天改为 14 天，保留文档原件、两个版本和时间。另测二进制、只存引用、缺页、限流和撤权 | 第二阶段使用本机模拟文档 HTTP 服务，实际写入 OpenViking。第四阶段补齐真实服务实连 |
 | Dify | 读取多页会话，合并按时间先后返回的消息，拒绝混入其他会话的消息 | 按聊天服务 API 模拟。未实连应用，未下载外部附件 |
 | Langfuse | 接收多个运行的调用、工具输出和评分。仅按 `traceId` 关联，不把同编号会话的评分归给运行 | 按 Observations v2 和 Scores v3 模拟，含空页仍有游标的情况。未实连项目 |
 
@@ -62,3 +62,22 @@
 - **SDK。** [#9936](https://github.com/volcengine/OpenViking/pull/9936) 让安装包携带类型信息。隔离安装后，批量写入布尔字段误传字符串会报错。[#9937](https://github.com/volcengine/OpenViking/pull/9937) 修正 SDK 内部类型不一致，两个会话调用的误报消失，SDK 源码的 mypy 报错从 17 个降到 0 个。Windows 上两个分支分别通过 133 和 138 个独立 SDK 测试，均有 1 个符号链接权限测试跳过。
 - **AGL。** 在正式版 SDK 0.1.26 上启用上述字段检查，手工保存和同步进度复用同一写入条件。[回归测试](../tests/test_workspace.py)区分空文件和未创建的文件。33 个测试通过，含分支覆盖率 88%。没有新增运行时依赖或网络请求。
 - **采纳情况。** 四项 PR 均已提交，上游工作流等待维护者批准，尚无合并或可用版本。前两阶段的 [工作区](https://github.com/liiider/Agent-Growth-Layer/actions/runs/51934652564) 和 [持续接收](https://github.com/liiider/Agent-Growth-Layer/actions/runs/51938982526) 独立交付。
+
+### 第四阶段 · 用真实接入案例参与连接器设计
+
+同一工作区接收记忆和知识，分别修订原件后，从新进程按明确关联的 Agent 读回新版。以实测的访问结果说明什么时候可以撤下未见项，以及部分失败后可以保留哪些进度。参与已有讨论，分别记录建议、提交和采纳。
+
+### 2026-12-26 第四阶段结果
+
+**双源实连。** 在 Windows 上安装 AGL 0.8.0a3 wheel。用 [RAGFlow v1.1.0](https://github.com/infiniflow/ragflow/releases/tag/v1.1.0) 官方镜像的 Go 服务、[Mem0 OSS](https://github.com/mem0ai/mem0/tree/01e7109/server)、OpenViking 0.6.0 和 SDK 0.1.26 跑通[双源脚本](../tests/live_sources.py)。同一常驻进程首轮收到两份资料后，独立的测试脚本分别更新来源。第二轮后每次查看都启动新的 CLI 进程。未改变工作区配置，也未手工指定工作编号。
+
+| 核对项 | 观察结果 |
+| --- | --- |
+| RAGFlow 手册 | 原生 PostgreSQL 连接器按同一行主键接收正文和时间戳变化。AGL 通过 RAGFlow 列表和下载接口收到 7 天版、14 天版。未直接查询数据库 |
+| Mem0 偏好 | 测试发布者把同一条记忆从短信改为语音。按 `support` 查到手册与偏好各一条，两个对象均为第 2 版，各有两条历史，编号与原件链接保持不变 |
+| 权限与空库 | 没有成员映射的用户查到零项。用无权读取数据集的来源账号打开已存手册，返回 `not_visible`，无正文输出。另对同一个空库实测，团队读者与团队外账号同为 HTTP 200，业务码分别为 0 和 403 |
+| 同步行为 | [自动化用例](../tests/test_intake.py)模拟先拒绝、再恢复授权读到空库。拒绝时保留成功时间与已存记录，完整空清单才撤下旧条目。单份文档按成员凭据和文档 ID 打开。总计 35 个测试通过，含分支覆盖率 88% |
+
+**共建。** 向 [OpenViking RFC #3354](https://github.com/volcengine/OpenViking/discussions/3354#discussioncomment-20767659) 提交空集合、缺页和续传建议。[OpenViking #9938](https://github.com/volcengine/OpenViking/pull/9938) 通过 API 引用检查、双语文档检查与站点构建。[RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) 的复现脚本在同一真实服务下与原示例对照失败、修订后通过。两项独立文档 PR 均待评审，未改动上游运行时代码。
+
+**边界。** 使用本机隔离环境和虚构资料。为让 RAGFlow 连接本机专用测试数据库，仅在无外网的测试后端启用开发选项 `ALLOW_ANY_HOST=1`，生产接入无需此设置。OpenViking 目录初始化与 Mem0 使用固定测试向量。没有检验企业 SSO、大规模负载、检索质量或业务收益。RAGFlow 接入依赖稳定文档编号和可观察的列表变化，轮询没有跨页快照保证。[配置及复现](../CONTRIBUTING.md#双源实连)。

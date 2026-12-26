@@ -1,6 +1,17 @@
-# OpenViking 上游贡献
+# OpenViking 与 RAGFlow 上游贡献
 
-截至 2026-12-26，4 项改动已提交，均待评审。AGL 继续使用正式版 [openviking-sdk 0.1.26](https://pypi.org/project/openviking-sdk/0.1.26/) 和独立的 OpenViking 0.6.0，无需安装贡献分支。
+截至 2026-12-26，OpenViking 5 项 PR、RAGFlow 1 项 PR 已提交，均未合并。AGL 继续使用正式版 [openviking-sdk 0.1.26](https://pypi.org/project/openviking-sdk/0.1.26/) 和独立的 OpenViking 0.6.0，无需安装贡献分支。
+
+## 第四阶段 · 数据接入和同步
+
+在 OpenViking 已有的 [Accessor RFC #3354](https://github.com/volcengine/OpenViking/discussions/3354#discussioncomment-20767659) 里提交了[两种来源的案例和建议](context-connectors.md)。用同一个空数据集的两次真实请求说明空集合与未知范围的区别，同时提出按范围比较清单、将可续传进度和完整结果分开记录。按邮箱还是整轮比较仍待维护者反馈。讨论与 PR 分别跟踪。
+
+| PR 与提交 | 已复现的问题与贡献 | 合并提交 | 首次可用版本 |
+| --- | --- | --- | --- |
+| [OpenViking #9938](https://github.com/volcengine/OpenViking/pull/9938) · [3155186](https://github.com/volcengine/OpenViking/pull/9938/commits/315518607a3adf077170e7979633101ede501344) | Watch 返回字段漏列初始的 `null` 和部分导入的 `partial`。中英文说明补充原生导入保留上次检查点、Connector 失败后仍可能回传已保存进度的区别 | 未合并 | 未发布 |
+| [RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) · [69b891f](https://github.com/infiniflow/ragflow/pull/24261/commits/69b891f023508cc121e71c985aa13a69ec6ee5ff) · [5bcbc95](https://github.com/infiniflow/ragflow/pull/24261/commits/5bcbc95c1775dd5c682d917919c260dd4869f669) | 文档列表示例有 4 个字段与 Go 服务不符，拒绝访问的业务码写成了 102。附上同一实例的复现脚本。按评审核对处理逻辑后，补充创建时间过滤发生在计数、分页之后，空页后仍可能有结果 | 未合并 | 未发布 |
+
+## 第三阶段 · OpenViking 文档和 Python SDK
 
 | PR 与提交 | 接入时遇到的问题 | 合并提交 | 首次可用的文档或 SDK 版本 |
 | --- | --- | --- | --- |

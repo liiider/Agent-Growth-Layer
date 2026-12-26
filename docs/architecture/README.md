@@ -42,3 +42,7 @@
 ## 第三阶段 · 复用官方 SDK
 
 共享资料、同步进度与启停状态都用 [`guarded_write`](../../src/agl/records.py) 构造官方 `BatchWriteOperation`。文件不存在时请求仅创建，文件存在时提交原文摘要，空文件也按已有内容处理。开发时直接检查 SDK 的字段约定。运行时使用已发布的 SDK，[上游贡献](../upstream.md)可独立合入。
+
+## 第四阶段 · 从两种来源提炼同步约定
+
+[RAGFlow 和 Mem0 连接器](../../src/agl/feeds/knowledge.py)共用现有进度与权限模型。同步按页确认，完整扫描后才撤下未见项。RAGFlow 打开单份文档时使用成员授权按 ID 查找，先检查业务码，再核对正文。实测的空清单和无权访问都返回 HTTP 200，处理方式见[同步约定提议](../context-connectors.md)。该提议沿用上游 Accessor 的术语，未引入另一套运行时接口。

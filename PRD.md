@@ -2,9 +2,9 @@
 
 **企业管理员为每个来源配置一次，AGL 自动接收授权范围内的历史记录和后续变化。团队在同一处管理已有记忆、知识、会话和执行记录，无需为每个 Agent 重接一遍。**
 
-2026-12-26 · **[第三阶段 · 上游贡献已提交，待评审](docs/upstream.md)** · [接入已有实例](README.md) · [来源接入](docs/intake.md) · [架构](docs/architecture/README.md) · [分阶段验收](docs/prd-coverage.md#v08-验收口径) · [V0.7 存档](archive/v0.7/docs/archive/prd-v0.7.md)
+2026-12-26 · **[第四阶段 · 连接器同步约定已提交讨论](docs/context-connectors.md)** · [接入已有实例](README.md) · [来源接入](docs/intake.md) · [架构](docs/architecture/README.md) · [分阶段验收](docs/prd-coverage.md#v08-验收口径) · [V0.7 存档](archive/v0.7/docs/archive/prd-v0.7.md)
 
-当前可按成员身份访问独立服务，通过常驻命令接收来源的历史和变化。已实连 OpenViking 与本机 Mem0 OSS。其余三种来源按公开接口模拟验收，具体边界见[验收记录](docs/prd-coverage.md)。
+当前可按成员身份访问独立服务，通过常驻命令接收来源的历史和变化。本机已实连 OpenViking、Mem0 OSS 和 RAGFlow，同一进程持续接收偏好与手册修订。Dify 与 Langfuse 仍按公开接口模拟验收，具体边界见[验收记录](docs/prd-coverage.md)。
 
 ## 企业怎样使用
 
@@ -55,7 +55,7 @@
 
 ## 与 OpenViking 的协作边界
 
-AGL 长期维护企业来源配置、跨系统身份与关联、同步调度和统一管理。SDK 缺陷、批量写入、失败恢复等通用能力优先反馈上游。**Context Connectors 是拟参与的共建方向**，可从来源标识、增量进度、重复投递、删除与撤权的处理约定开始。
+AGL 长期维护企业来源配置、跨系统身份与关联、同步调度和统一管理。SDK 缺陷、批量写入、失败恢复等通用能力优先反馈上游。**Context Connectors** 的共建从已有 [Accessor RFC](https://github.com/volcengine/OpenViking/discussions/3354#discussioncomment-20767659) 开始，已提出完整清单、续传进度和撤回范围的约定。[贡献与采纳情况](docs/upstream.md)单独记录。
 
 遵循 [OpenViking 贡献指南](https://github.com/volcengine/OpenViking/blob/main/docs/repository/CONTRIBUTING_CN.md)。先查已有讨论和实现，优先提交小而完整的改动。涉及公开接口、导入与监听、持久化、身份权限或会话生命周期的变更，先与维护者讨论目标行为和兼容性。对外材料使用脱敏示例。
 

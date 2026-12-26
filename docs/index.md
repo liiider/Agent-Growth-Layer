@@ -4,6 +4,7 @@
 - [产品目标与五阶段路线图](../PRD.md)
 - [现行架构](architecture/README.md)
 - [交付与验收](prd-coverage.md)
-- [OpenViking 上游贡献与可用版本](upstream.md)
+- [上下文连接器的同步约定提议](context-connectors.md)
+- [OpenViking 与 RAGFlow 上游贡献](upstream.md)
 - [项目复盘](project-lessons.md)
 - [历史文档、测试和研究](../archive/v0.7/docs/index.md)
