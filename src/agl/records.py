@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from openviking_sdk import BatchWriteOperation
 from openviking_sdk.errors import NotFoundError
 from pydantic import Field, field_validator
 
@@ -77,6 +78,16 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def guarded_write(uri: str, content: str, previous: str | None) -> BatchWriteOperation:
+    """Only create an absent file or replace exactly the bytes we read."""
+    operation: BatchWriteOperation = {"uri": uri, "content": content}
+    if previous is None:
+        operation["if_absent"] = True
+    else:
+        operation["expected_sha256"] = digest(previous)
+    return operation
+
+
 def save(conn: Connection, source: Source, file: Path | None) -> dict[str, object]:
     folder = conn.shared(writing=True)
     workspace = conn.config.workspace
@@ -84,12 +95,11 @@ def save(conn: Connection, source: Source, file: Path | None) -> dict[str, objec
     content = file.read_bytes().decode("utf-8") if file is not None else None
     history: list[Revision] = []
     receipt = {"uri": uri, "version": source.version}
-    operation: dict[str, object] = {"uri": uri}
+    raw: str | None
     try:
         raw = conn.sdk.read_raw(uri)
     except NotFoundError:
-        # A hidden or concurrently created file must never be replaced.
-        operation["if_absent"] = True
+        raw = None
     else:
         conn.check_audience(uri)
         old = parse(raw, uri, workspace)
@@ -100,7 +110,6 @@ def save(conn: Connection, source: Source, file: Path | None) -> dict[str, objec
                 return {**receipt, "status": "unchanged"}
             raise Problem("conflict")
         history = old.history
-        operation["expected_sha256"] = digest(raw)
 
     change = Revision(
         version=source.version,
@@ -113,7 +122,7 @@ def save(conn: Connection, source: Source, file: Path | None) -> dict[str, objec
     record = Record(
         **source.model_dump(), workspace=workspace, content=content, history=[*history, change]
     )
-    operation["content"] = record.model_dump_json()
+    operation = guarded_write(uri, record.model_dump_json(), raw)
     result = conn.sdk.batch_write(
         folder, [operation], wait=True, options={"defer_processing": True, "use_snapshot": True}
     )

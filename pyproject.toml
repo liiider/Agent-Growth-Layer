@@ -14,7 +14,7 @@ dependencies = ["openviking-sdk==0.1.26", "httpx>=0.27,<1", "pydantic>=2.6,<3"]
 agl = "agl.cli:main"
 
 [project.optional-dependencies]
-dev = ["build", "coverage", "mypy", "pytest>=8", "ruff"]
+dev = ["build", "coverage", "mypy>=1.14", "pytest>=8", "ruff"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -34,10 +34,13 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.mypy]
 files = ["src"]
 strict = true
+# Remove both SDK settings once the pinned wheel ships OpenViking #9936.
+# 0.1.26 forwards untyped constructor arguments to its typed async client.
+untyped_calls_exclude = ["openviking_sdk.client.SyncHTTPClient"]
 
 [[tool.mypy.overrides]]
 module = ["openviking_sdk.*"]
-ignore_missing_imports = true
+follow_untyped_imports = true
 
 [tool.coverage.run]
 source = ["agl"]

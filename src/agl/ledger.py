@@ -1,8 +1,9 @@
 """A private OpenViking catalog. Payloads are durable before their page receipt."""
 
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Literal
 
+from openviking_sdk import BatchWriteOperation
 from openviking_sdk.errors import NotFoundError
 from pydantic import Field
 
@@ -10,7 +11,7 @@ from .config import Problem, StrictModel
 from .connection import Connection
 from .feeds import Cursor, Item, Page
 from .feeds.base import canonical
-from .records import digest
+from .records import digest, guarded_write
 
 Mode = Literal["active", "paused", "disabled"]
 
@@ -143,7 +144,7 @@ class Ledger:
     def set_mode(self, mode: Mode) -> None:
         self.update(self.control_uri, mode, self.read(self.control_uri))
 
-    def commit(self, operations: list[dict[str, Any]]) -> None:
+    def commit(self, operations: list[BatchWriteOperation]) -> None:
         result = self.conn.sdk.batch_write(
             self.folder,
             operations,
@@ -160,8 +161,7 @@ class Ledger:
 
     def update(self, uri: str, value: str, raw: str | None) -> str:
         if value != raw:
-            guard = {"if_absent": True} if raw is None else {"expected_sha256": digest(raw)}
-            self.commit([{"uri": uri, "content": value, **guard}])
+            self.commit([guarded_write(uri, value, raw)])
         return value
 
     def checkpoint(self, progress: Progress, raw: str | None) -> str:
@@ -181,7 +181,7 @@ class Ledger:
             }
         )
         seen = set(staged.confirmed)
-        writes = []
+        writes: list[BatchWriteOperation] = []
         for item in page.items:
             if item.key in seen:
                 raise Problem("incomplete")

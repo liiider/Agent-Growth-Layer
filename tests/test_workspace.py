@@ -8,11 +8,25 @@ import httpx
 import pytest
 
 from agl.cli import main
+from agl.records import guarded_write
 
 ROOT = "viking://resources/support"
 TARGET = ROOT + "/support--kb--refund.agl.json"
 HOME = "viking://user/alice-ov"
 SOURCE = "https://kb.example.org/rules/27"
+
+
+def test_guarded_write_distinguishes_an_empty_file_from_a_missing_file():
+    assert guarded_write(TARGET, "new", None) == {
+        "uri": TARGET,
+        "content": "new",
+        "if_absent": True,
+    }
+    assert guarded_write(TARGET, "new", "") == {
+        "uri": TARGET,
+        "content": "new",
+        "expected_sha256": hashlib.sha256(b"").hexdigest(),
+    }
 
 
 class Service:
