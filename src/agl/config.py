@@ -62,12 +62,13 @@ def trusted_origin(url: str) -> str:
 
 
 Origin = Annotated[str, AfterValidator(trusted_origin)]
+SourceKind = Literal["mem0", "ragflow", "dify", "langfuse"]
 
 
 class Feed(StrictModel):
     """One sync scope shared by zero or more agent views."""
 
-    kind: Literal["mem0", "ragflow", "dify", "langfuse"]
+    kind: SourceKind
     url: Origin
     scope: str = Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9_.@+-]{0,199}$")
     app: Identity | None = None

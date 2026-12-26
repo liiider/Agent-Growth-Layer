@@ -90,16 +90,28 @@ def sdk_problem(exc: OpenVikingError) -> Problem:
     )
 
 
-def secret(name: str) -> str:
-    key = os.environ.get(name)
+def validate_key(key: str | None) -> str:
+    """Reject missing credentials and characters that are invalid in HTTP headers."""
     if not key or not key.isascii() or any(ord(c) <= 32 for c in key):
         raise Problem("credentials")
     return key
 
 
+def secret(name: str) -> str:
+    return validate_key(os.environ.get(name))
+
+
 @contextmanager
-def connect(config: Workspace, *, collector: bool = False) -> Iterator[Connection]:
-    key = secret(config.intake().credential_env if collector else config.credential_env)
+def connect(
+    config: Workspace, *, collector: bool = False, member_key: str | None = None
+) -> Iterator[Connection]:
+    """Authenticate a request-local member or a host-managed CLI/collector credential."""
+    if collector:
+        if member_key is not None:
+            raise Problem("invalid")
+        key = secret(config.intake().credential_env)
+    else:
+        key = validate_key(member_key) if member_key is not None else secret(config.credential_env)
     # SDK health() returns a boolean, omitting the resolved account, user and role.
     response = httpx.get(
         config.url + "/health", headers={"X-API-Key": key}, timeout=10, trust_env=False

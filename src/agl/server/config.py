@@ -1,0 +1,168 @@
+"""Host-owned endpoints and the editable, CLI-compatible workspace."""
+
+import os
+import re
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from typing import Any
+
+from pydantic import Field
+
+from ..config import (
+    Env,
+    Feed,
+    Identity,
+    Member,
+    Origin,
+    Problem,
+    Slug,
+    SourceKind,
+    StrictModel,
+    Workspace,
+)
+from ..records import digest
+
+
+class ServerConfig(StrictModel):
+    """Pin the public origin and administrative principal outside the browser."""
+
+    origin: Origin
+    admin_user: Identity
+    collector: Identity
+    interval_seconds: int = Field(ge=1, le=86400)
+
+    @classmethod
+    def from_env(cls, origin: str) -> "ServerConfig":
+        return cls(
+            origin=origin,
+            admin_user=os.environ.get("AGL_ADMIN_USER", ""),
+            collector=os.environ.get("AGL_COLLECTOR", "agl-collector"),
+            interval_seconds=int(os.environ.get("AGL_INTERVAL_SECONDS", "300")),
+        )
+
+
+class Link(StrictModel):
+    """One operator-approved credential bundle bound to a specific service origin."""
+
+    name: Slug
+    kind: SourceKind
+    url: Origin
+    credential_env: Env
+    readers: list[Env]
+
+
+def configured_links() -> dict[str, Link]:
+    """Expose references only. Never use an environment name supplied by an HTTP client."""
+    links = {}
+    for key, value in os.environ.items():
+        match = re.fullmatch(r"AGL_LINK_([A-Z0-9]+)", key)
+        if not match:
+            continue
+        slot = match[1]
+        kind, url = value.split()
+        prefix = f"AGL_{slot}_"
+        sync = prefix + "SYNC"
+        if not os.getenv(sync):
+            raise Problem("credentials")
+        refs = sorted(k for k, v in os.environ.items() if k.startswith(prefix + "READ_") and v)
+        link = Link.model_validate(
+            {
+                "name": slot.lower(),
+                "kind": kind,
+                "url": url,
+                "credential_env": sync,
+                "readers": refs,
+            }
+        )
+        links[link.name] = link
+    return links
+
+
+def reader_options(feed: Feed, links: dict[str, Link]) -> list[str]:
+    """Keep existing bindings available and allow additions from the same trusted link."""
+    refs = set(feed.readers.values())
+    for link in links.values():
+        if (link.kind, link.url, link.credential_env) == (
+            feed.kind,
+            feed.url,
+            feed.credential_env,
+        ):
+            refs.update(link.readers)
+    return sorted(refs)
+
+
+def check_link_bindings(workspace: Workspace, links: dict[str, Link]) -> None:
+    """Do not send a reassigned host credential to an endpoint saved in an older workspace."""
+    if not workspace.sync:
+        return
+    origins = {
+        ref: (link.kind, link.url)
+        for link in links.values()
+        for ref in (link.credential_env, *link.readers)
+    }
+    for feed in workspace.sync.sources.values():
+        for ref in (feed.credential_env, *feed.readers.values()):
+            if ref in origins and origins[ref] != (feed.kind, feed.url):
+                raise Problem("invalid")
+
+
+def bootstrap(settings: ServerConfig) -> Workspace:
+    """Create a minimal first workspace without requesting any OpenViking root credential."""
+    name = os.environ.get("AGL_WORKSPACE_NAME", "support")
+    return Workspace(
+        workspace=name,
+        url=os.environ.get("AGL_OV_URL", ""),
+        account=os.environ.get("AGL_ACCOUNT", ""),
+        credential_env="AGL_OV_KEY",
+        directory=os.environ.get("AGL_DIRECTORY", "viking://resources/" + name),
+        members={settings.admin_user: Member(user=settings.admin_user)},
+    )
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    workspace: Workspace
+    revision: str
+
+
+class WorkspaceStore:
+    """Single-writer configuration. Publish a complete, validated snapshot after persistence."""
+
+    def __init__(self, path: Path, settings: ServerConfig):
+        self.path = path
+        self.lock = threading.Lock()
+        if path.exists():
+            raw = path.read_text(encoding="utf-8")
+            config = Workspace.model_validate_json(raw)
+        else:
+            config = bootstrap(settings)
+            raw = config.model_dump_json(indent=2)
+            with path.open("x", encoding="utf-8", newline="") as target:
+                target.write(raw)
+        if settings.admin_user not in {member.user for member in config.members.values()}:
+            raise Problem("invalid")
+        self.current = Snapshot(config, digest(raw))
+
+    def change(self, revision: str, edit: Callable[[dict[str, Any]], None]) -> Snapshot:
+        """Reject stale form submissions instead of losing a concurrent administrator's edits."""
+        with self.lock:
+            if revision != self.current.revision or revision != digest(
+                self.path.read_text(encoding="utf-8")
+            ):
+                raise Problem("conflict")
+            data = self.current.workspace.model_dump()
+            edit(data)
+            config = Workspace.model_validate(data)
+            raw = config.model_dump_json(indent=2)
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", newline="", dir=self.path.parent, delete=False
+            ) as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            Path(stream.name).replace(self.path)
+            self.current = Snapshot(config, digest(raw))
+            return self.current

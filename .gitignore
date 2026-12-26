@@ -15,3 +15,7 @@ build/
 /.mypy_cache/
 /.coverage.*
 /.codex/skills/ui-ux-pro-max/
+/src/agl/server/static/
+/web-studio/test-results/
+/web-studio/playwright-report/
+/deploy/*.env

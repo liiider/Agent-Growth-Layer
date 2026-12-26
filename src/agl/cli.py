@@ -18,6 +18,7 @@ from .intake import synchronize
 from .records import Source, save
 
 MESSAGES = {
+    "studio_missing": "请安装带管理界面的安装包，或按部署文档先构建 web-studio。",
     "invalid": "请检查配置、相对路径、原件链接、版本和 UTF-8 文件。",
     "credentials": "个人密钥缺失或失效，请检查凭据引用。",
     "forbidden": "当前身份或共享授权范围不符合工作区设置。",
@@ -33,6 +34,9 @@ def parser() -> argparse.ArgumentParser:
         "--config", type=Path, help="管理员提供的配置，默认读取 AGL_WORKSPACE 指定的绝对路径"
     )
     commands = cli.add_subparsers(dest="command", required=True)
+    server = commands.add_parser("serve", help="启动工作区管理界面和按来源同步的服务")
+    server.add_argument("--host", default="127.0.0.1")
+    server.add_argument("--port", type=int, default=8765)
     commands.add_parser("doctor", help="检查身份、可读范围和写入授权，不写入")
     ls = commands.add_parser("list", help="列出当前目录或会话")
     ls.add_argument("scope", choices=SCOPES)
@@ -73,6 +77,19 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         path = Path(os.environ.get("AGL_WORKSPACE", ""))
         if not path.is_absolute():
             raise Problem("invalid")
+    if args.command == "serve":
+        import uvicorn
+
+        from .server.app import STATIC, create_app
+
+        if not (STATIC / "index.html").is_file():
+            raise Problem("studio_missing")
+        if not 1 <= args.port <= 65535:
+            raise Problem("invalid")
+        origin = os.environ.get("AGL_ORIGIN", f"http://127.0.0.1:{args.port}")
+        app = create_app(path, origin=origin)
+        uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False)
+        return {}
     config = Workspace.model_validate_json(path.read_bytes())
     if args.command == "sync":
         return synchronize(config, args.action, args.source)
@@ -112,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError):
         code = "invalid"
     else:
+        if args.command == "serve":
+            return 0
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if args.command == "sync":
             return int(
