@@ -2,7 +2,7 @@
 
 [安装与工作区配置](../README.md) · [四种来源样例](../workspace.sync.example.json) · [已验证范围](prd-coverage.md) · [实现](../src/agl/feeds/)
 
-客服团队可以先接一个知识库。把退换货手册修订一次，等下一轮同步，授权成员就能在同一条记录看到新版正文、原件位置和两个接收版本。接入记忆库后，只有明确指定同一个 `agent` 的资料会在 Agent 视图里一起出现。
+客服和售后可以共用同一个知识库。把退换货手册修订一次，等下一轮同步，两个视图里的授权成员就能看到同一份新版正文、原件位置和修订历史。客服专用的记忆库只关联客服视图。
 
 ## 管理员准备一次
 
@@ -26,7 +26,7 @@
       "credential_env": "AGL_RAGFLOW_SYNC",
       "readers": {"alice": "AGL_RAGFLOW_ALICE"},
       "retention": "sealed",
-      "agent": "support"
+      "agents": ["support", "after-sales"]
     }
   }
 }
@@ -74,6 +74,23 @@ agl sync watch
 
 暂停和停用都不会取消已在途的请求。重新启用前应重新核对成员和保存范围。退役时先停用，再从配置移除并撤销相关密钥。切换工作区、目录、来源代号、范围、保存策略或 Langfuse 起点会建立新的接收范围，旧目录仍按原有授权封存。
 
+## 多个 Agent 共享同一来源
+
+每个授权范围只登记一次。在[示例配置](../workspace.sync.example.json)中，`handbook` 的 `agents` 是 `["support", "after-sales"]`，`preferences` 的 `agents` 是 `["support"]`。假设当前成员能读取这两处来源，每处各有一条记录。
+
+| 操作 | 可见内容 |
+| --- | --- |
+| `agl inbox` | 一份手册、一条偏好。多处关联的手册只列一次 |
+| `agl inbox --agent support` | 手册和偏好 |
+| `agl inbox --agent after-sales` | 只有手册 |
+| `agl inbox --source handbook` | 同一份手册，返回原件位置、版本和关联列表 |
+
+**变更关联。** 从手册的 `agents` 移除 `after-sales`，保留 `support`。下一次 CLI 调用就会读取新配置，售后视图不再列出或打开这份手册。无需重启同步进程、重新回填或迁移已有记录。清空列表或省略该字段可取消全部关联，仍可按来源查阅。更改凭据、来源范围等同步设置仍需按上节重启。
+
+**权限。** 关联只筛选当前成员本来就有权读取的记录。要撤回某人的读取权限，请撤销来源或工作区授权，或移除对应的 `readers` 映射。受信宿主若要限定在某个视图内查阅，应在列表和详情两次调用中都固定 `--agent`。不能把成员传入的 Agent 名称当作身份凭据。
+
+**兼容性。** 旧的 `"agent": "support"` 仍可使用。改为多个 Agent 共享时，将这个字段替换为 `"agents": ["support", "after-sales"]`。两种写法不能同时出现。代号使用小写字母、数字和分隔用的单个连字符，不超过 48 个字符，同一列表内不能重复。
+
 ## 成员查看
 
 ```sh
@@ -82,9 +99,12 @@ agl inbox --source handbook
 agl inbox --agent support
 agl inbox --source runs --trace example-trace
 agl show handbook document:policy
+agl show handbook document:policy --agent after-sales
 ```
 
-`inbox` 返回当前可见的 `source`、`key`、原件、版本和时间。把实际的 `source` 和 `key` 原样传给 `show`。未配置 `agent` 的资料仍可按来源找到。运行详情按 Langfuse 的运行编号筛选，逐项打开工具调用及评分。跨系统的同名记录、相近时间或相同裸编号都不会自动合并。
+`inbox` 返回当前可见的 `source`、`key`、原件、版本和时间。把实际的 `source` 和 `key` 原样传给 `show`。指定的视图未关联该来源时，列表为空，详情返回 `not_visible`。两条命令都返回记录的完整 `agents` 列表。旧字段 `agent` 仅在恰好关联一个 Agent 时返回该名称，其余情况为 `null`。
+
+运行详情按 Langfuse 的运行编号筛选，逐项打开工具调用及评分。跨系统的同名记录、相近时间或相同裸编号都不会自动合并。
 
 `version` 是 AGL 接收的递增序号。`updated_at` 是源端时间，没有可靠时间时可为空。`received_at` 和 `history` 记录接收时间与修订顺序。原生版本、属性和修订材料随授权正文保留。原件位置可指向受保护的 API，需要原系统授权。只显示通过本次核权的当前版本，不提供旧正文下载入口。若 `partial` 为真，意味着有范围未能完整确认。旧内容、权限不明或未关联的对象统一返回 `not_visible`，错误中不带原件信息。
 

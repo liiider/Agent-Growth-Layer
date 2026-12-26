@@ -2,9 +2,9 @@
 
 管理员选择已有的记忆库、知识库、会话或执行平台，配置一次后由 AGL 持续接收授权范围内的资料。团队可以按来源或明确关联的 Agent 查原件、当前副本和修订记录。只需要浏览已有 OpenViking 实例时，可以直接使用下面的工作区命令。
 
-**0.8.0a3 命令行预览**　[接入指南](docs/intake.md) · [产品建设](PRD.md#产品建设主线) · [开源生态](PRD.md#开源生态主线) · [架构](docs/architecture/README.md) · [验收与限制](docs/prd-coverage.md) · [上游贡献](docs/upstream.md) · [旧版独立工程](archive/v0.7/README.md)
+**0.8.0a4 命令行预览**　[接入指南](docs/intake.md) · [产品建设](PRD.md#产品建设主线) · [开源生态](PRD.md#开源生态主线) · [架构](docs/architecture/README.md) · [验收与限制](docs/prd-coverage.md) · [上游贡献](docs/upstream.md) · [旧版独立工程](archive/v0.7/README.md)
 
-当前可以把多个来源关联到一个 Agent，每个来源范围最多关联一个 Agent。下一步优先交付 [P3 多 Agent 共享与统一管理](PRD.md#p3-多-agent-共享与统一管理)，让客服和售后共用同一份手册的同步进度与修订历史。
+现在支持[多个 Agent 共享同一来源](docs/intake.md#多个-agent-共享同一来源)。手册配置 `"agents": ["support", "after-sales"]`，客服和售后就能共用一份进度和修订历史。客户偏好可单独关联客服。增减关联无需重新同步，查阅仍按成员当前权限执行。
 
 ## 接入已有实例
 
@@ -36,7 +36,7 @@ agl doctor
 
 在可信主机上，按[来源接入指南](docs/intake.md)配置单独的普通同步账号。从[完整样例](workspace.sync.example.json)中只保留企业需要的来源。未配置 `sync` 的工作区保持原有行为。
 
-已在本机实连 [RAGFlow v1.1.0 数据集](docs/intake.md#接入已有-ragflow-数据集)和 Mem0 OSS。管理员只配置一次，手册从 7 天改为 14 天、客户偏好从短信改为语音后，新进程按 `support` 读到了两份原件的第 2 版。Dify 会话与 Langfuse 运行记录目前仅用模拟响应测试。
+已在本机实连 [RAGFlow v1.1.0 数据集](docs/intake.md#接入已有-ragflow-数据集)和 Mem0 OSS。[实连示例](docs/prd-coverage.md#p3-多-agent-共享)中，手册从 14 天改为 21 天后，两个视图都读到了新版。只有客服视图能打开从短信改为语音的客户偏好。Dify 会话与 Langfuse 运行记录目前仅用模拟响应测试。
 
 ```sh
 agl sync status
@@ -48,7 +48,8 @@ agl sync watch
 ```sh
 agl inbox --source handbook
 agl inbox --agent support
-agl show handbook document:policy
+agl inbox --agent after-sales
+agl show handbook document:policy --agent after-sales
 ```
 
 用列表里的 `source` 和 `key` 替换样例值。授权失效、原件已变或无法确认当前内容时，旧副本停止展示。同步使用隔离的私有目录，手工保存的共享资料仍按工作区目录 ACL 读取。

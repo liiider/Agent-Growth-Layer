@@ -7,9 +7,12 @@ python -m pip install ".[dev]"
 python -m build
 python -m mypy
 python -m ruff check src tests
+python -m ruff format --check src tests
 python -m coverage run -m pytest
 python -m coverage report -m
 ```
+
+Python 代码遵循 [OpenViking 代码风格](https://github.com/volcengine/OpenViking/blob/c5223ededa274ec73caa443c0628e4b1ba3411e4/docs/repository/CONTRIBUTING_CN.md#代码风格)。行宽 100 字符，使用 Ruff 和 mypy。公开接口写简短的文档字符串，优先在现有测试中覆盖使用者可观察的行为。AGL 另保留针对 Python 3.11+ 的语法升级检查。
 
 默认测试经官方 SDK 使用模拟 HTTP 响应。实连测试单独运行，不读取正式工作区。仅在一次性、仅监听回环地址的 OpenViking 0.6.0 测试实例中执行。服务使用 `api_key` 模式，需要能完成目录索引的嵌入服务。通过环境变量 `AGL_TEST_PORT` 和 `AGL_TEST_ROOT` 提供端口和测试实例的根密钥。测试创建随机账号和虚构用户，在该账号内撤销读者授权。测试数据留在隔离环境供人工核对，产品命令不接收根密钥。
 
@@ -35,6 +38,8 @@ python tests/live_intake.py
 | `AGL_TEST_INTERVAL` | 可选，默认 90 秒。留出发布两处修订和 RAGFlow 完成自身同步的时间，手动操作可预先调长 |
 
 从仓库根目录运行 `python tests/live_sources.py`。出现 `First pair received. Publish both revisions now.` 后，由独立发布者把同一条记忆改成 `Send voice message`，同一份文档改为 `Return within 14 days`。保留两个源对象的 ID。第二轮会核对新进程看到的版本、历史和原件链接，并检查未映射成员与无权访问数据集的身份。
+
+脚本还比较客服与售后两个视图的手册原件、版本和历史，确认售后视图不能打开客户偏好。最后只从测试工作区配置中解除售后关联，确认客服仍能打开第二版手册。若沿用已有的测试手册，可以从 Python 调用 `live_sources.run(first_days=14, revised_days=21)` 指定两次期望的天数。
 
 本次由 RAGFlow 自带的 PostgreSQL 连接器维护稳定文档 ID。在测试表 `policies` 中保留一行，主键 `id=returns`，正文列 `article`，时间戳列 `modified_at`。将三列分别映射为 `id_column`、`content_columns` 和 `timestamp_column`，输出为 txt，每分钟同步，关闭自动解析。发布者同时更新正文和时间戳。AGL 只连接 RAGFlow 的文档接口，无需数据库凭据。正式接入沿用[已有数据集](docs/intake.md#接入已有-ragflow-数据集)即可。
 
