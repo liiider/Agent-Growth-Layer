@@ -1,14 +1,30 @@
 # Agent Growth Layer · 企业上下文统一管理
 
-管理员选择已有的记忆库、知识库、会话或执行平台，配置一次后由 AGL 持续接收授权范围内的资料。团队可以按来源或明确关联的 Agent 查原件、当前副本和修订记录。只需要浏览已有 OpenViking 实例时，可以直接使用下面的工作区命令。
+企业把一份退换货手册接入 AGL，客服和售后就能按各自的权限查到同一份原件、当前版本和修订记录。客户偏好可以只交给客服。新增 Agent 时，关联已有来源即可，手册只同步一次。
 
-**0.8.0a4 命令行预览**　[接入指南](docs/intake.md) · [产品建设](PRD.md#产品建设主线) · [开源生态](PRD.md#开源生态主线) · [架构](docs/architecture/README.md) · [验收与限制](docs/prd-coverage.md) · [上游贡献](docs/upstream.md) · [旧版独立工程](archive/v0.7/README.md)
+**0.8.0a5 管理界面预览**　[部署 AGL Studio](docs/deployment.md) · [接入指南](docs/intake.md) · [产品建设](PRD.md#产品建设主线) · [开源生态](PRD.md#开源生态主线) · [架构](docs/architecture/README.md) · [验收与限制](docs/prd-coverage.md) · [上游贡献](docs/upstream.md) · [旧版独立工程](archive/v0.7/README.md)
 
-现在支持[多个 Agent 共享同一来源](docs/intake.md#多个-agent-共享同一来源)。手册配置 `"agents": ["support", "after-sales"]`，客服和售后就能共用一份进度和修订历史。客户偏好可单独关联客服。增减关联无需重新同步，查阅仍按成员当前权限执行。
+![AGL Studio 来源管理页，示例手册供两个 Agent 共用，记忆仅关联客服](docs/studio.png)
 
-## 接入已有实例
+上图使用模拟来源。管理员可接入来源、查看同步进度、暂停或停用接收，分别管理 [Agent 关联](docs/intake.md#多个-agent-共享同一来源)和成员读取权限。成员用自己的 OpenViking 个人密钥登录，在上下文目录里按来源或 Agent 查阅资料。
 
-使用 Python 3.11+ 和独立虚拟环境，在本分支仓库根目录安装。客户端使用官方 `openviking-sdk==0.1.26`，独立服务基线为 OpenViking 0.6.0。已有实例无需重装，客户端无需模型密钥。
+## 部署 AGL Studio
+
+准备启用目录 ACL 的 OpenViking 和来源只读凭据。在本分支根目录执行以下命令。首次部署时，复制样例并按[部署说明](docs/deployment.md)填写服务地址、账号和密钥。已有环境文件请保留。
+
+```powershell
+Copy-Item deploy/studio.env.example deploy/studio.env
+# 填好 deploy/studio.env 后启动
+docker compose -f deploy/compose.yaml up -d --build
+```
+
+打开 [本地工作区](http://127.0.0.1:8765)，依次进入“成员权限”和“来源管理”。也可以安装[内置界面的 wheel](docs/deployment.md#从-wheel-启动或沿用旧工作区)。当前每个工作区运行一个进程，服务已包含定时同步，无需另开 `agl sync watch`。
+
+[双身份实连](docs/prd-coverage.md#p4-管理界面与部署)使用独立的 OpenViking、RAGFlow 和 Mem0 OSS 服务。服务离线期间，测试发布者把手册从 21 天改为 28 天。重启后，客服和售后都读到了第 2 版，只有客服能看到改为语音的客户偏好。Dify 会话和 Langfuse 运行记录目前只测过模拟响应。
+
+## 单独使用命令行
+
+使用 Python 3.11+ 和独立虚拟环境，在本分支仓库根目录安装。仅安装源码时不会自动构建浏览器界面。客户端使用官方 `openviking-sdk==0.1.26`，独立服务基线为 OpenViking 0.6.0。已有实例无需重装，客户端无需模型密钥。
 
 ```powershell
 python -m venv .venv
@@ -36,7 +52,7 @@ agl doctor
 
 在可信主机上，按[来源接入指南](docs/intake.md)配置单独的普通同步账号。从[完整样例](workspace.sync.example.json)中只保留企业需要的来源。未配置 `sync` 的工作区保持原有行为。
 
-已在本机实连 [RAGFlow v1.1.0 数据集](docs/intake.md#接入已有-ragflow-数据集)和 Mem0 OSS。[实连示例](docs/prd-coverage.md#p3-多-agent-共享)中，手册从 14 天改为 21 天后，两个视图都读到了新版。只有客服视图能打开从短信改为语音的客户偏好。Dify 会话与 Langfuse 运行记录目前仅用模拟响应测试。
+接入 [RAGFlow 数据集](docs/intake.md#接入已有-ragflow-数据集)和 Mem0 OSS 后，可以用下面的命令单独运行同步进程。
 
 ```sh
 agl sync status

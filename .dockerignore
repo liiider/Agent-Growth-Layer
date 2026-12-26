@@ -1,0 +1,11 @@
+**
+!pyproject.toml
+!README.md
+!LICENSE
+!src/agl/**/*.py
+!web-studio/index.html
+!web-studio/package.json
+!web-studio/package-lock.json
+!web-studio/tsconfig.json
+!web-studio/vite.config.ts
+!web-studio/src/**

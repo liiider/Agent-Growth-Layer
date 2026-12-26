@@ -6,6 +6,27 @@ include tests/live_sources.py
 include tests/conftest.py
 include workspace.sync.example.json
 include docs/intake.md
+include docs/deployment.md
+include docs/studio.png
+include PRD.md
+include docs/architecture/README.md
+include docs/prd-coverage.md
+include docs/project-lessons.md
+include docs/index.md
+include deploy/compose.yaml
+include deploy/studio.env.example
+include Dockerfile
+include .dockerignore
+include web-studio/package.json
+include web-studio/package-lock.json
+include web-studio/index.html
+include web-studio/tsconfig.json
+include web-studio/*.ts
+include web-studio/*.js
+recursive-include web-studio/src *.ts *.tsx *.css
+recursive-include web-studio/e2e *.ts
+recursive-include src/agl/server/static *.html *.js *.css
+include tests/studio_fixture.py
 include docs/context-connectors.md
 include docs/upstream.md
 # A VCS file finder may also pick up the standalone historical project.

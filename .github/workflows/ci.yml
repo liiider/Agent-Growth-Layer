@@ -16,6 +16,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web-studio/package-lock.json
+      - run: npm ci --ignore-scripts && npm run lint && npm run build
+        working-directory: web-studio
       - run: python -m pip install ".[dev]"
       - run: python -m build
       - run: python -m mypy
@@ -23,6 +30,17 @@ jobs:
       - run: python -m ruff format --check src tests
       - run: python -m coverage run -m pytest && python -m coverage report
       - run: agl --help
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: web-studio
+      - uses: actions/upload-artifact@v7
+        with:
+          name: agl-studio
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            docs/deployment.md
+            deploy/studio.env.example
+          if-no-files-found: error
 
   archive:
     runs-on: ubuntu-latest

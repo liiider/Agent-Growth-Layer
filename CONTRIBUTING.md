@@ -1,8 +1,11 @@
 # 开发与验证
 
-新入口位于 `src/agl/`。在独立 Python 3.11+ 环境中从仓库根目录运行。
+后端位于 `src/agl/`，管理界面位于 `web-studio/`。使用独立的 Python 3.11+ 环境和 Node.js 24，从仓库根目录先构建界面，再打包 Python 服务。
 
 ```sh
+npm --prefix web-studio ci --ignore-scripts
+npm --prefix web-studio run lint
+npm --prefix web-studio run build
 python -m pip install ".[dev]"
 python -m build
 python -m mypy
@@ -13,6 +16,17 @@ python -m coverage report -m
 ```
 
 Python 代码遵循 [OpenViking 代码风格](https://github.com/volcengine/OpenViking/blob/c5223ededa274ec73caa443c0628e4b1ba3411e4/docs/repository/CONTRIBUTING_CN.md#代码风格)。行宽 100 字符，使用 Ruff 和 mypy。公开接口写简短的文档字符串，优先在现有测试中覆盖使用者可观察的行为。AGL 另保留针对 Python 3.11+ 的语法升级检查。
+
+管理界面沿用 OpenViking Studio 的 React、TypeScript 和 Vite 组织方式。`src/app` 负责应用框架，`src/features` 组织业务功能，`src/shared` 放共享接口与组件。构建时先执行类型检查，再将页面写入 `src/agl/server/static/`。该目录随安装包发布，不纳入 Git。
+
+```sh
+cd web-studio
+npx playwright install chromium
+npm test
+cd ..
+```
+
+Windows 上有 Edge 时也可使用 `$env:AGL_BROWSER = "msedge"` 运行 `npm test`，无需另装 Chromium。[浏览器用例](web-studio/e2e/workspace.spec.ts)启动[本机测试工作区](tests/studio_fixture.py)，使用模拟来源和虚构身份。截图在 `data/studio-browser-*`。
 
 默认测试经官方 SDK 使用模拟 HTTP 响应。实连测试单独运行，不读取正式工作区。仅在一次性、仅监听回环地址的 OpenViking 0.6.0 测试实例中执行。服务使用 `api_key` 模式，需要能完成目录索引的嵌入服务。通过环境变量 `AGL_TEST_PORT` 和 `AGL_TEST_ROOT` 提供端口和测试实例的根密钥。测试创建随机账号和虚构用户，在该账号内撤销读者授权。测试数据留在隔离环境供人工核对，产品命令不接收根密钥。
 
@@ -42,6 +56,14 @@ python tests/live_intake.py
 脚本还比较客服与售后两个视图的手册原件、版本和历史，确认售后视图不能打开客户偏好。最后只从测试工作区配置中解除售后关联，确认客服仍能打开第二版手册。若沿用已有的测试手册，可以从 Python 调用 `live_sources.run(first_days=14, revised_days=21)` 指定两次期望的天数。
 
 本次由 RAGFlow 自带的 PostgreSQL 连接器维护稳定文档 ID。在测试表 `policies` 中保留一行，主键 `id=returns`，正文列 `article`，时间戳列 `modified_at`。将三列分别映射为 `id_column`、`content_columns` 和 `timestamp_column`，输出为 txt，每分钟同步，关闭自动解析。发布者同时更新正文和时间戳。AGL 只连接 RAGFlow 的文档接口，无需数据库凭据。正式接入沿用[已有数据集](docs/intake.md#接入已有-ragflow-数据集)即可。
+
+## 工作区界面实连
+
+使用上面的隔离服务和虚构资料。按[部署指南](docs/deployment.md)安装本次构建的 wheel，为客服、售后分别准备 OpenViking 普通用户和对应的 RAGFlow 读取身份。两人都应能读共享目录。只给客服准备 Mem0 读取凭据。同步账号单独设置。
+
+1. 从空工作区启动 `agl serve`。客服作为管理员登录，在界面添加售后成员，接入手册与客户偏好。手册关联 `support` 和 `after-sales`，偏好只关联 `support`。使用两个独立浏览器会话登录，记下两人所见手册的原件链接和版本。
+2. 停止 AGL，让独立发布者修改两个源对象，等 RAGFlow 完成自身同步。重启同一工作区，分别重新登录。两人都应看到同一手册的第 2 版和原件，只有客服能打开修订后的偏好。
+3. 仅解除售后关联，售后成员仍能按来源打开手册。再撤回该成员的读取凭据，刷新后仅客服可以打开手册。对应[本机实连结果](docs/prd-coverage.md#p4-管理界面与部署)。
 
 ## 维护与贡献
 

@@ -1,5 +1,6 @@
 # 项目文档
 
+- [部署 AGL Studio 与首次接入](deployment.md)
 - [管理员接入与成员使用](../README.md)
 - [产品目标与当前进度](../PRD.md) · [产品建设](../PRD.md#产品建设主线) · [开源生态](../PRD.md#开源生态主线)
 - [现行架构](architecture/README.md)
