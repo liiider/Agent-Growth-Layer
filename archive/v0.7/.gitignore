@@ -1,0 +1,14 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+data/
+dist/
+node_modules/
+*.pyc
+.env
+.coverage
+*.egg-info/
+build/
+.agl/
+/.codex/skills/ui-ux-pro-max/
