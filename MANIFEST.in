@@ -4,3 +4,6 @@ include tests/live_intake.py
 include tests/conftest.py
 include workspace.sync.example.json
 include docs/intake.md
+include docs/upstream.md
+# A VCS file finder may also pick up the standalone historical project.
+prune archive

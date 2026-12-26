@@ -1,0 +1,36 @@
+# OpenViking 上游贡献
+
+截至 2026-12-26，4 项改动已提交，均待评审。AGL 继续使用正式版 [openviking-sdk 0.1.26](https://pypi.org/project/openviking-sdk/0.1.26/) 和独立的 OpenViking 0.6.0，无需安装贡献分支。
+
+| PR 与提交 | 接入时遇到的问题 | 合并提交 | 首次可用的文档或 SDK 版本 |
+| --- | --- | --- | --- |
+| [#9933](https://github.com/volcengine/OpenViking/pull/9933) · [f17db7c](https://github.com/volcengine/OpenViking/pull/9933/commits/f17db7c2ecc7bb7f604029c8fc5366b70a70d030) | 新账号照中英文示例读文件得到 `NOT_FOUND`。先在私有子目录创建，再列出并读取。实连重复创建得到 `CONFLICT`，原文保留 | 未合并 | 未发布 |
+| [#9935](https://github.com/volcengine/OpenViking/pull/9935) · [15b8f3e](https://github.com/volcengine/OpenViking/pull/9935/commits/15b8f3eb2830020daa45e6b1f6422d1038e930a4) | 导入资料时用私有资源根目录批量写入得到 `400 INVALID_ARGUMENT`，换成已有子目录成功。中英文文档补充部分写入后逐项核对再推进游标 | 未合并 | 未发布 |
+| [#9936](https://github.com/volcengine/OpenViking/pull/9936) · [4c21739](https://github.com/volcengine/OpenViking/pull/9936/commits/4c2173934c0752dedc86403165afbe83f897d1ed) | 安装官方包后 mypy 看不到批量写入的类型。将 [`py.typed`](https://typing.python.org/en/latest/spec/distributing.html#packaging-type-information) 放进发行包，标注同步构造函数并检查安装结果 | 未合并 | 未发布 |
+| [#9937](https://github.com/volcengine/OpenViking/pull/9937) · [ffd768d](https://github.com/volcengine/OpenViking/pull/9937/commits/ffd768d064cc58ad2113add4f23bc1dd03d79a3e) | 同一批 `list[Message]` 在客户端通过，换成会话接口就报参数类型错误。同步、异步入口统一复用客户端类型，同时修正读结果和请求参数的标注 | 未合并 | 未发布 |
+
+## 复现批量写入的类型问题
+
+在安装了 SDK 和 mypy 的独立环境中，将以下两行保存为 `consumer.py`，无需服务或密钥。
+
+```python
+from openviking_sdk import BatchWriteOptions
+opts: BatchWriteOptions = {"defer_processing": "false"}
+```
+
+| 检查 | 结果 |
+| --- | --- |
+| 正式版 0.1.26，`python -m mypy --config-file= --strict consumer.py` | `import-untyped`。加 `--ignore-missing-imports` 后错误的字符串也会通过 |
+| [#9936](https://github.com/volcengine/OpenViking/pull/9936) 构建的 wheel，运行同一条严格检查 | 报 `typeddict-item`，指出字段需要布尔值。改成 `True` 后通过 |
+| 正式版 0.1.26，从 AGL 仓库根目录运行 `python -m mypy consumer.py` | 使用[开发配置](../pyproject.toml)读取 SDK 已有标注，同样能拦住字符串。仅对 `SyncHTTPClient` 放宽未标注调用检查，兼容当前构造函数 |
+
+[#9937 的独立复现](https://github.com/volcengine/OpenViking/pull/9937)直接读取 SDK 源码，无需预先打包。原来两处会话调用报错，修改后都通过。已声明为宽泛 `list[dict]` 的调用方可能需要按客户端约定改为 `list[Message]`。
+
+## 合并和发布后如何更新
+
+- 以 PR 的 `mergedAt` 和 `mergeCommit` 登记合并时间与提交。仅关闭时记录原因。
+- 文档记录首次可读的正式页面或版本。SDK 记录实际包含修复的官方发行包。AGL 升级到包含类型标记和构造函数标注的包时，移除上面两项 mypy 兼容配置，用同一示例确认结果。
+
+## 已有上游讨论
+
+[#6349](https://github.com/volcengine/OpenViking/issues/6349) 和候选修复 [#6350](https://github.com/volcengine/OpenViking/pull/6350)、[#6399](https://github.com/volcengine/OpenViking/pull/6399) 涵盖 HTTP 200 返回 HTML 被误读为空结果的问题。AGL 沿用[现有响应检查](../src/agl/connection.py)，未重复提案。

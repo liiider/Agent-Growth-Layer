@@ -24,4 +24,4 @@ python tests/live_intake.py
 
 旧版的源码、说明和验证入口都在 [archive/v0.7](archive/v0.7/README.md)。维护旧版时切到该目录并使用另一套虚拟环境。
 
-上游贡献遵守 [OpenViking 贡献指南](https://github.com/volcengine/OpenViking/blob/main/docs/repository/CONTRIBUTING_CN.md)。提交之前查重，保留最小复现、变更范围和实际验证结果。工作区策略留在这里。
+上游贡献遵守 [OpenViking 贡献指南](https://github.com/volcengine/OpenViking/blob/main/docs/repository/CONTRIBUTING_CN.md)。提交之前查重，保留最小复现、变更范围和实际验证结果。工作区策略留在这里。收到评审或采用新版 SDK 时更新[上游贡献记录](docs/upstream.md)，其中包含可独立运行的示例和移除兼容配置的条件。

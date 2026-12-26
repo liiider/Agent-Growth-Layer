@@ -4,7 +4,7 @@
 
 [产品需求与五阶段路线图](../PRD.md) · [统一管理架构](architecture/README.md) · [V0.7 已验证范围](../archive/v0.7/docs/prd-coverage.md#v07-验收口径)
 
-**第二阶段命令行预览已交付。** OpenViking 和 Mem0 OSS 通过本机接入验收。RAGFlow、Dify、Langfuse 的 HTTP 行为用模拟响应验收，尚未连接企业实例。
+**命令行预览已交付，第三阶段上游贡献待评审。** OpenViking 和 Mem0 OSS 通过本机接入验收。RAGFlow、Dify、Langfuse 的 HTTP 行为用模拟响应验收，尚未连接企业实例。
 
 ### 第一阶段 · 连接并管理 OpenViking 上下文
 
@@ -52,8 +52,13 @@
 
 **成本与适用范围。** 使用前台轮询，每个范围保留一个私有进度文件，单页在内存中处理。打开副本需要来源在线，能复核当前授权和内容。原生服务可直接查看单一资料，AGL 增加的是跨来源接收、统一查阅和停用能力。未测企业负载、节省工时或对 Agent 答案的改善。具体凭据与保留规则见[接入指南](intake.md)。
 
-### 上游贡献记录
+### 第三阶段 · 贡献上游
 
-2026-12-26 · [OpenViking #9933](https://github.com/volcengine/OpenViking/pull/9933) 已提交。Python SDK 的中英文示例在空目录直接读文件，实连返回 `NOT_FOUND`。修订后先创建私有文件，再列出并读回。重复创建返回 `CONFLICT`，原文保留。提交时仍待上游评审，尚无合并或发布版本。AGL 已使用现有 SDK 完成[本轮交付](https://github.com/liiider/Agent-Growth-Layer/actions/runs/51934652564)。
+交付一组其他 SDK 使用者能独立复现、维护者能分别合入的改进。问题、提交、合并和首次可用版本见[上游贡献记录](upstream.md)。企业身份、来源权限与同步策略继续留在 AGL。
 
-2026-12-26 · [OpenViking #9935](https://github.com/volcengine/OpenViking/pull/9935) 已提交，待评审。第二阶段实连发现把私有资源根目录传给批量写入会返回 `400 INVALID_ARGUMENT`。改用已创建的子目录后成功。中英文参考补充了根目录限制、部分提交和分页确认方式，沿用上游已有行为。上游文档 API 检查、一致性检查及站点构建均通过。
+### 2026-12-26 第三阶段结果
+
+- **接入文档。** [#9933](https://github.com/volcengine/OpenViking/pull/9933) 修正新账号的首次读写示例。[#9935](https://github.com/volcengine/OpenViking/pull/9935) 补充批量写入的目录限制和部分提交后的恢复方式。两项问题来自前两阶段实连。后者的 API 文档检查、一致性检查和站点构建在本机通过。
+- **SDK。** [#9936](https://github.com/volcengine/OpenViking/pull/9936) 让安装包携带类型信息。隔离安装后，批量写入布尔字段误传字符串会报错。[#9937](https://github.com/volcengine/OpenViking/pull/9937) 修正 SDK 内部类型不一致，两个会话调用的误报消失，SDK 源码的 mypy 报错从 17 个降到 0 个。Windows 上两个分支分别通过 133 和 138 个独立 SDK 测试，均有 1 个符号链接权限测试跳过。
+- **AGL。** 在正式版 SDK 0.1.26 上启用上述字段检查，手工保存和同步进度复用同一写入条件。[回归测试](../tests/test_workspace.py)区分空文件和未创建的文件。33 个测试通过，含分支覆盖率 88%。没有新增运行时依赖或网络请求。
+- **采纳情况。** 四项 PR 均已提交，上游工作流等待维护者批准，尚无合并或可用版本。前两阶段的 [工作区](https://github.com/liiider/Agent-Growth-Layer/actions/runs/51934652564) 和 [持续接收](https://github.com/liiider/Agent-Growth-Layer/actions/runs/51938982526) 独立交付。
