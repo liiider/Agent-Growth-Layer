@@ -1,8 +1,8 @@
-# Agent Growth Layer · OpenViking 工作区
+# Agent Growth Layer · 企业上下文统一管理
 
-把已有的 OpenViking 实例交给团队使用。管理员指定成员和共享目录，成员用自己的密钥浏览资源、记忆和会话。保存一份获准共享的资料后，接手人能重新打开它，查到原件链接、当前版本和变更记录。
+管理员选择已有的记忆库、知识库、会话或执行平台，配置一次后由 AGL 持续接收授权范围内的资料。团队可以按来源或明确关联的 Agent 查原件、当前副本和修订记录。只需要浏览已有 OpenViking 实例时，可以直接使用下面的工作区命令。
 
-**V0.8 第一阶段 · 命令行预览**　[路线图](PRD.md) · [架构](docs/architecture/README.md) · [验收与限制](docs/prd-coverage.md) · [旧版独立工程](archive/v0.7/README.md)
+**V0.8 第二阶段 · 命令行预览**　[接入指南](docs/intake.md) · [路线图](PRD.md) · [架构](docs/architecture/README.md) · [验收与限制](docs/prd-coverage.md) · [旧版独立工程](archive/v0.7/README.md)
 
 ## 接入已有实例
 
@@ -29,6 +29,25 @@ agl doctor
 ```
 
 `doctor` 只读检查，显示成员、服务和 SDK 版本、四个可读范围及写入权限。下列命令可以分别在新进程运行。新终端需由宿主提供相同的环境变量。
+
+## 持续接收已有系统的变化
+
+在可信主机上，按[来源接入指南](docs/intake.md)配置单独的普通同步账号。从[完整样例](workspace.sync.example.json)中只保留企业需要的来源。支持 Mem0 OSS 的偏好与修订、RAGFlow 文档、Dify 会话和 Langfuse 调用与评分。未配置 `sync` 的工作区保持原有行为。
+
+```sh
+agl sync status
+agl sync watch
+```
+
+`watch` 在前台立即回填，此后按来源独立轮询。另一个受信进程可以查看进度或暂停某个来源。成员视图由受信宿主注入当前成员的个人密钥和来源授权，**不得将同步账号密钥交给成员**。
+
+```sh
+agl inbox --source handbook
+agl inbox --agent support
+agl show handbook document:policy
+```
+
+用列表里的 `source` 和 `key` 替换样例值。授权失效、原件已变或无法确认当前内容时，旧副本停止展示。同步使用隔离的私有目录，手工保存的共享资料仍按工作区目录 ACL 读取。
 
 ## 查找并打开上下文
 
@@ -63,7 +82,7 @@ agl open shared support--kb--refund.agl.json
 agl save kb handbook --version 1 --original https://kb.example.org/handbook --reference-only
 ```
 
-该模式不接收正文，也不会清除已保存的历史快照。需要单独授权的资料请先在原系统及 OpenViking 落实授权。此阶段不自动发现源端变更、删除或撤权。
+手工保存的引用不接收正文，也不会清除已保存的历史快照。`save` 适用于明确批准共享的资料。需要跟踪来源授权变化时，请使用上面的来源接入流程。
 
 ## 排查与停用
 
@@ -76,7 +95,7 @@ agl save kb handbook --version 1 --original https://kb.example.org/handbook --re
 | `unavailable` | 检查服务、网络或响应格式。写入结果不明时先打开目标核对 |
 | `invalid` / `conflict` | 检查参数、配置或原件版本，冲突后先看已有记录 |
 
-按需从宿主撤下配置与密钥，并在 OpenViking 撤销访问权。AGL 没有后台同步进程，远端副本和快照由管理员按保留政策处理。不要将不同成员的命令输出写入共享日志。
+用 `agl sync disable handbook` 停用指定来源，或停止前台 `watch` 进程结束整轮调度。停止进程仍允许按当前授权读取。退役工作区时撤下配置和密钥，在 OpenViking 撤销访问权，并按保留政策处理远端副本与快照。不要将不同成员的命令输出写入共享日志。
 
 ## 历史版本
 

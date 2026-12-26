@@ -15,7 +15,7 @@ import httpx
 from openviking_sdk import SyncHTTPClient
 
 
-def smoke() -> None:
+def prepare() -> tuple[dict, Path, SyncHTTPClient, str, str]:
     url = f"http://127.0.0.1:{int(os.environ['AGL_TEST_PORT'])}"
     key = os.environ["AGL_TEST_ROOT"]
     config = json.loads(Path("workspace.example.json").read_text(encoding="utf-8"))
@@ -57,6 +57,15 @@ def smoke() -> None:
     effective = admin.acl_get(root)
     assert effective["acl_mode"] == "restricted", "Check directory indexing and ACL setup"
     assert effective["effective_entries"] == grants
+    return config, workspace, admin, alice, bob
+
+
+def smoke() -> None:
+    config, workspace, admin, alice, bob = prepare()
+    url = config["url"]
+    root = config["directory"]
+    key = os.environ["AGL_TEST_ROOT"]
+    work = workspace.parent
     owner = SyncHTTPClient(url=url, api_key=alice)
     owner.initialize()
     owner.write(root + "/guide.md", "Guide", options={"defer_processing": True})

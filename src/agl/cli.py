@@ -13,6 +13,8 @@ from openviking_sdk import OpenVikingError
 from .catalog import SCOPES, doctor, listing, open_item
 from .config import Problem, Workspace
 from .connection import connect, sdk_problem
+from .inbox import browse
+from .intake import synchronize
 from .records import Source, save
 
 MESSAGES = {
@@ -49,6 +51,18 @@ def parser() -> argparse.ArgumentParser:
     mode = put.add_mutually_exclusive_group(required=True)
     mode.add_argument("--file", type=Path, help="已获准复制到该共享目录的 UTF-8 文件")
     mode.add_argument("--reference-only", action="store_true", help="仅登记已获准共享的引用")
+    sync = commands.add_parser("sync", help="管理已配置来源，watch 持续接收，once 同步一轮")
+    sync.add_argument(
+        "action", choices=("status", "once", "watch", "pause", "resume", "disable", "rescan")
+    )
+    sync.add_argument("source", nargs="?", help="来源代号，暂停、恢复、停用和重新扫描时必填")
+    inbox = commands.add_parser("inbox", help="列出当前有权访问的来源记录")
+    inbox.add_argument("--source")
+    inbox.add_argument("--agent")
+    inbox.add_argument("--trace")
+    detail = commands.add_parser("show", help="打开来源原件的当前副本或已获准保存的引用")
+    detail.add_argument("source")
+    detail.add_argument("key", help="inbox 给出的 key")
     return cli
 
 
@@ -59,7 +73,13 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         if not path.is_absolute():
             raise Problem("invalid")
     config = Workspace.model_validate_json(path.read_bytes())
+    if args.command == "sync":
+        return synchronize(config, args.action, args.source)
     with connect(config) as conn:
+        if args.command == "inbox":
+            return browse(conn, source=args.source, agent=args.agent, trace=args.trace)
+        if args.command == "show":
+            return browse(conn, source=args.source, key=args.key)
         if args.command == "doctor":
             return doctor(conn)
         if args.command == "list":
@@ -80,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         result = execute(args)
+    except KeyboardInterrupt:
+        return 130
     except Problem as exc:
         code = str(exc)
     except OpenVikingError as exc:
@@ -90,6 +112,18 @@ def main(argv: list[str] | None = None) -> int:
         code = "invalid"
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        if args.command == "sync":
+            return int(
+                any(
+                    "mode" not in source
+                    or (
+                        args.action in ("once", "rescan")
+                        and source["error"]
+                        and source["mode"] == "active"
+                    )
+                    for source in result["sources"].values()
+                )
+            )
         if args.command == "doctor" and any(
             value in ("forbidden", "not_visible")
             for value in [*result["scopes"].values(), result["write"]]

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-growth-layer"
-version = "0.8.0a1"
-description = "Manage scoped OpenViking context and keep the provenance of approved copies."
+version = "0.8.0a2"
+description = "Sync authorized memory, knowledge, conversations and traces into OpenViking."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["openviking-sdk==0.1.26", "httpx>=0.27,<1", "pydantic>=2.6,<3"]

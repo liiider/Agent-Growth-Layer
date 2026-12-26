@@ -2,9 +2,9 @@
 
 **企业管理员为每个来源配置一次，AGL 自动接收授权范围内的历史记录和后续变化。团队在同一处管理已有记忆、知识、会话和执行记录，无需为每个 Agent 重接一遍。**
 
-2026-12-26 · **第一阶段命令行预览** · [接入已有实例](README.md) · [架构](docs/architecture/README.md) · [分阶段验收](docs/prd-coverage.md#v08-验收口径) · [V0.7 存档](archive/v0.7/docs/archive/prd-v0.7.md)
+2026-12-26 · **第二阶段命令行预览** · [接入已有实例](README.md) · [来源接入](docs/intake.md) · [架构](docs/architecture/README.md) · [分阶段验收](docs/prd-coverage.md#v08-验收口径) · [V0.7 存档](archive/v0.7/docs/archive/prd-v0.7.md)
 
-当前可以按成员身份访问独立服务，显式保存获准的资料和引用。下文的自动回填与持续接收是第二阶段目标。
+当前可按成员身份访问独立服务，通过常驻命令接收来源的历史和变化。已实连 OpenViking 与本机 Mem0 OSS。其余三种来源按公开接口模拟验收，具体边界见[验收记录](docs/prd-coverage.md)。
 
 ## 企业怎样使用
 

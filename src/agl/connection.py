@@ -90,11 +90,16 @@ def sdk_problem(exc: OpenVikingError) -> Problem:
     )
 
 
-@contextmanager
-def connect(config: Workspace) -> Iterator[Connection]:
-    key = os.environ.get(config.credential_env)
+def secret(name: str) -> str:
+    key = os.environ.get(name)
     if not key or not key.isascii() or any(ord(c) <= 32 for c in key):
         raise Problem("credentials")
+    return key
+
+
+@contextmanager
+def connect(config: Workspace, *, collector: bool = False) -> Iterator[Connection]:
+    key = secret(config.intake().credential_env if collector else config.credential_env)
     # SDK health() returns a boolean, omitting the resolved account, user and role.
     response = httpx.get(
         config.url + "/health", headers={"X-API-Key": key}, timeout=10, trust_env=False
@@ -110,7 +115,11 @@ def connect(config: Workspace) -> Iterator[Connection]:
         or identity.get("role") != "user"
     ):
         raise Problem("forbidden")
-    members = {member.user: (name, member) for name, member in config.members.items()}
+    if collector:
+        user = config.intake().collector
+        members = {user: ("collector", Member(user=user, private=True))}
+    else:
+        members = {member.user: (name, member) for name, member in config.members.items()}
     if identity.get("user_id") not in members:
         raise Problem("forbidden")
     name, member = members[identity["user_id"]]

@@ -1,0 +1,69 @@
+{
+  "workspace": "support",
+  "url": "http://127.0.0.1:1933",
+  "account": "company",
+  "credential_env": "AGL_OV_KEY",
+  "directory": "viking://resources/support",
+  "members": {
+    "alice": {
+      "user": "alice-ov",
+      "private": true,
+      "write": true
+    },
+    "bob": {
+      "user": "bob-ov",
+      "private": true
+    }
+  },
+  "sync": {
+    "collector": "agl-collector",
+    "credential_env": "AGL_COLLECTOR_KEY",
+    "interval_seconds": 300,
+    "sources": {
+      "preferences": {
+        "kind": "mem0",
+        "url": "https://mem0.example.org",
+        "scope": "customer-27",
+        "agent": "support",
+        "credential_env": "AGL_MEM0_SYNC",
+        "retention": "sealed",
+        "readers": {
+          "alice": "AGL_MEM0_ALICE"
+        }
+      },
+      "handbook": {
+        "kind": "ragflow",
+        "url": "https://ragflow.example.org",
+        "scope": "returns-dataset",
+        "agent": "support",
+        "credential_env": "AGL_RAGFLOW_SYNC",
+        "retention": "sealed",
+        "readers": {
+          "alice": "AGL_RAGFLOW_ALICE"
+        }
+      },
+      "chats": {
+        "kind": "dify",
+        "url": "https://dify.example.org",
+        "scope": "customer-27",
+        "app": "support-chat",
+        "credential_env": "AGL_DIFY_SYNC",
+        "retention": "reference",
+        "readers": {
+          "alice": "AGL_DIFY_ALICE"
+        }
+      },
+      "runs": {
+        "kind": "langfuse",
+        "url": "https://langfuse.example.org",
+        "scope": "support-project",
+        "since": "2026-01-01T00:00:00Z",
+        "credential_env": "AGL_LANGFUSE_SYNC",
+        "retention": "sealed",
+        "readers": {
+          "alice": "AGL_LANGFUSE_ALICE"
+        }
+      }
+    }
+  }
+}
