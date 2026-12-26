@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-growth-layer"
+version = "0.8.0a1"
+description = "Manage scoped OpenViking context and keep the provenance of approved copies."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["openviking-sdk==0.1.26", "httpx>=0.27,<1", "pydantic>=2.6,<3"]
+
+[project.scripts]
+agl = "agl.cli:main"
+
+[project.optional-dependencies]
+dev = ["build", "coverage", "mypy", "pytest>=8", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["archive", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+files = ["src"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["openviking_sdk.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["agl"]
+branch = true

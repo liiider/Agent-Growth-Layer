@@ -1,0 +1,11 @@
+{
+  "workspace": "support",
+  "url": "http://127.0.0.1:1933",
+  "account": "company",
+  "credential_env": "AGL_OV_KEY",
+  "directory": "viking://resources/support",
+  "members": {
+    "alice": {"user": "alice-ov", "private": true, "write": true},
+    "bob": {"user": "bob-ov", "private": true}
+  }
+}

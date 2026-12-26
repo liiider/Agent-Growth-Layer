@@ -11,4 +11,7 @@ node_modules/
 *.egg-info/
 build/
 .agl/
+/workspace.json
+/.mypy_cache/
+/.coverage.*
 /.codex/skills/ui-ux-pro-max/

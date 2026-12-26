@@ -1,0 +1,106 @@
+"""Command-line entry point for a trusted host with one member's key."""
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+import httpx
+from openviking_sdk import OpenVikingError
+
+from .catalog import SCOPES, doctor, listing, open_item
+from .config import Problem, Workspace
+from .connection import connect, sdk_problem
+from .records import Source, save
+
+MESSAGES = {
+    "invalid": "请检查配置、相对路径、原件链接、版本和 UTF-8 文件。",
+    "credentials": "个人密钥缺失或失效，请检查凭据引用。",
+    "forbidden": "当前身份或共享授权范围不符合工作区设置。",
+    "not_visible": "当前范围内找不到可见记录。",
+    "conflict": "版本冲突，请先打开当前记录核对。",
+    "unavailable": "无法确认服务响应。写入结果不明时，请先重新打开记录。",
+}
+
+
+def parser() -> argparse.ArgumentParser:
+    cli = argparse.ArgumentParser(description="按当前成员权限管理 OpenViking 工作区")
+    cli.add_argument(
+        "--config", type=Path, help="管理员提供的配置，默认读取 AGL_WORKSPACE 指定的绝对路径"
+    )
+    commands = cli.add_subparsers(dest="command", required=True)
+    commands.add_parser("doctor", help="检查身份、可读范围和写入授权，不写入")
+    ls = commands.add_parser("list", help="列出当前目录或会话")
+    ls.add_argument("scope", choices=SCOPES)
+    ls.add_argument("path", nargs="?", default="")
+    ls.add_argument("--offset", type=int, default=0)
+    show = commands.add_parser("open", help="按 list 返回的相对路径或会话编号打开")
+    show.add_argument("scope", choices=SCOPES)
+    show.add_argument("path")
+    show.add_argument("--archive", help="打开指定会话存档")
+    put = commands.add_parser("save", help="把已获准共享的资料保存或更新到配置目录")
+    put.add_argument("source", help="来源实例代号")
+    put.add_argument("object_id", help="来源中的稳定对象代号")
+    put.add_argument("--version", type=int, required=True, help="递增的源版本号")
+    put.add_argument("--original", required=True, help="不含凭据的 HTTPS 原件链接")
+    put.add_argument("--updated-at", help="带时区的源更新时间")
+    mode = put.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--file", type=Path, help="已获准复制到该共享目录的 UTF-8 文件")
+    mode.add_argument("--reference-only", action="store_true", help="仅登记已获准共享的引用")
+    return cli
+
+
+def execute(args: argparse.Namespace) -> dict[str, Any]:
+    path = args.config
+    if path is None:
+        path = Path(os.environ.get("AGL_WORKSPACE", ""))
+        if not path.is_absolute():
+            raise Problem("invalid")
+    config = Workspace.model_validate_json(path.read_bytes())
+    with connect(config) as conn:
+        if args.command == "doctor":
+            return doctor(conn)
+        if args.command == "list":
+            return listing(conn, args.scope, args.path, args.offset)
+        if args.command == "open":
+            return open_item(conn, args.scope, args.path, args.archive)
+        source = Source(
+            source=args.source,
+            object_id=args.object_id,
+            version=args.version,
+            original=args.original,
+            updated_at=args.updated_at,
+        )
+        return save(conn, source, args.file)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        result = execute(args)
+    except Problem as exc:
+        code = str(exc)
+    except OpenVikingError as exc:
+        code = str(sdk_problem(exc))
+    except (httpx.HTTPError, KeyError, TypeError, AttributeError, json.JSONDecodeError):
+        code = "unavailable"
+    except (OSError, ValueError):
+        code = "invalid"
+    else:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if args.command == "doctor" and any(
+            value in ("forbidden", "not_visible")
+            for value in [*result["scopes"].values(), result["write"]]
+        ):
+            return 1
+        return 0
+    print(
+        json.dumps({"error": code, "message": MESSAGES[code]}, ensure_ascii=False), file=sys.stderr
+    )
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -2,73 +2,38 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main, codex/enterprise-context-v0.8]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  python:
-    name: Python
+  workspace:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - run: python -m pip install ".[dev]"
+      - run: python -m build
+      - run: python -m mypy
+      - run: python -m ruff check src tests
+      - run: python -m coverage run -m pytest && python -m coverage report
+      - run: agl --help
 
-      - name: Install dependencies
-        run: python -m pip install -e ".[dev]"
-
-      - name: Lint
-        run: python -m ruff check .
-
-      - name: Test
-        run: python -m pytest
-
-      - name: Test the scoped search fixture
-        run: python -m pytest research/context_assembly
-
-      - name: Replay cross-role handoffs in fresh processes
-        run: python -m scripts.verify_context data/ci-context
-
-      - name: Check the read-only starter with the public example
-        run: |
-          python -m compileall starter scripts/package_starter.py
-          python -m starter doctor
-          python -m starter get Q196 --expand
-
-      - name: Compile
-        run: python -m compileall server sdk examples
-
-  javascript:
-    name: JavaScript SDK
+  archive:
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: archive/v0.7
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Set up Node
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
-          node-version: "24"
-          package-manager-cache: false
-
-      - name: Install dependencies
-        working-directory: sdk/javascript
-        run: npm ci
-
-      - name: Build
-        working-directory: sdk/javascript
-        run: npm run build
-
-      - name: Test SDK guidance contract
-        working-directory: sdk/javascript
-        run: npm test
+          python-version: "3.12"
+      - run: python -m pip install ".[dev]"
+      - run: python -m starter doctor
+      - run: agl-pr --help
+      - run: python -m pytest tests/test_packaging_files.py tests/test_starter.py tests/test_pr_replay.py

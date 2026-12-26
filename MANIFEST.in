@@ -1,0 +1,2 @@
+include workspace.example.json
+include tests/live_openviking.py

@@ -2,7 +2,9 @@
 
 **企业管理员为每个来源配置一次，AGL 自动接收授权范围内的历史记录和后续变化。团队在同一处管理已有记忆、知识、会话和执行记录，无需为每个 Agent 重接一遍。**
 
-2026-12-26 · **规划中，下一步接入 OpenViking 官方 Python SDK** · [架构](docs/architecture/README.md) · [分阶段验收](docs/prd-coverage.md#v08-验收口径) · [V0.7 存档](docs/archive/prd-v0.7.md)
+2026-12-26 · **第一阶段命令行预览** · [接入已有实例](README.md) · [架构](docs/architecture/README.md) · [分阶段验收](docs/prd-coverage.md#v08-验收口径) · [V0.7 存档](archive/v0.7/docs/archive/prd-v0.7.md)
+
+当前可以按成员身份访问独立服务，显式保存获准的资料和引用。下文的自动回填与持续接收是第二阶段目标。
 
 ## 企业怎样使用
 
@@ -59,4 +61,4 @@ AGL 长期维护企业来源配置、跨系统身份与关联、同步调度和�
 
 ## 本轮边界
 
-先完成接收、保存与管理。相关性筛选、自动摘要、上下文分发、提示词注入、业务判断与自动执行留待后续规划。保留 [V0.7 PR 复核](docs/architecture/v0.7.md)和 [V0.6 工单交接](docs/architecture/v0.6.md)的独立使用方式。旧流程无需安装 OpenViking，GitHub PR 号和固定五源联查不再是新版入口或验收条件。
+先完成接收、保存与管理。相关性筛选、自动摘要、上下文分发、提示词注入、业务判断与自动执行留待后续规划。保留 [V0.7 PR 复核](archive/v0.7/docs/architecture/v0.7.md)和 [V0.6 工单交接](archive/v0.7/docs/architecture/v0.6.md)的独立使用方式。旧流程无需安装 OpenViking，GitHub PR 号和固定五源联查不再是新版入口或验收条件。
