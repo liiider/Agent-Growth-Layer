@@ -1,0 +1,135 @@
+name: Publish Studio preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agl-studio-preview
+
+env:
+  IMAGE: ghcr.io/liiider/agent-growth-layer
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main' && github.repository == 'liiider/Agent-Growth-Layer'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      ci: ${{ steps.release.outputs.ci }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Select the successful main build for this revision
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(a|b|rc)[0-9]+$ ]]
+          grep -Fq "$IMAGE:$version}" deploy/compose.yaml
+          ci=$(gh run list --workflow ci.yml --event push --branch main --commit "$GITHUB_SHA" --status success --json databaseId --jq '.[0].databaseId')
+          [[ "$ci" =~ ^[0-9]+$ ]] || { echo "Wait for CI on this commit to pass."; exit 1; }
+          tags=$(git ls-remote --tags origin "refs/tags/v$version")
+          [[ -z "$tags" ]] || { echo "This version is already tagged."; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "ci=$ci" >> "$GITHUB_OUTPUT"
+
+  image:
+    needs: version
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the native image and start an empty workspace
+        run: |
+          set -euo pipefail
+          docker build --provenance=false --tag "$IMAGE:$VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$VERSION" .
+          test "$(docker image inspect --format '{{.Architecture}}' "$IMAGE:$VERSION")" = "$ARCH"
+          printf '%s\n' AGL_OV_URL=https://openviking.example.org AGL_ACCOUNT=preview AGL_ADMIN_USER=alice > deploy/studio.env
+          docker compose -f deploy/compose.yaml up -d --pull never --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:8765/health | grep -q '"healthy":true'
+          curl -fsS http://127.0.0.1:8765/ | grep -q 'assets/studio.js'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/api/v1/admin/workspace)" = 401
+          docker compose -f deploy/compose.yaml stop
+      - name: Make a self-contained Docker bundle
+        run: |
+          docker save --output agl-studio.tar "$IMAGE:$VERSION"
+          zip -j -1 "agl-studio-$VERSION-linux-$ARCH.zip" \
+            agl-studio.tar deploy/compose.yaml deploy/studio.env.example deploy/START.md LICENSE
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bundle-${{ matrix.arch }}
+          path: agl-studio-*.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+      - name: Push the tested architecture to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGE:$VERSION" "$IMAGE:$VERSION-$ARCH"
+          docker push "$IMAGE:$VERSION-$ARCH"
+
+  preview:
+    needs: [version, image]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      packages: write
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      CI_RUN: ${{ needs.version.outputs.ci }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Publish the multi-platform image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --tag "$IMAGE:$VERSION" \
+            "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
+          docker buildx imagetools inspect "$IMAGE:$VERSION"
+      - name: Attach the two Docker bundles and the tested Python distributions to a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$CI_RUN" -n agl-studio -D build
+          mkdir release
+          for arch in amd64 arm64; do
+            gh run download "$GITHUB_RUN_ID" -n "bundle-$arch" -D release
+            unzip -tq "release/agl-studio-$VERSION-linux-$arch.zip"
+          done
+          cp "build/dist/agent_growth_layer-$VERSION-py3-none-any.whl" "build/dist/agent_growth_layer-$VERSION.tar.gz" release/
+          cp deploy/compose.yaml deploy/studio.env.example release/
+          (cd release && sha256sum * > SHA256SUMS)
+          gh release create "v$VERSION" --draft --prerelease --target "$GITHUB_SHA" \
+            --title "AGL Studio · V0.8 Preview ($VERSION)" --notes-file docs/preview.md release/*

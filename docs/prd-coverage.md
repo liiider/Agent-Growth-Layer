@@ -4,7 +4,7 @@
 
 [产品建设](../PRD.md#产品建设主线) · [开源生态](../PRD.md#开源生态主线) · [统一管理架构](architecture/README.md) · [V0.7 已验证范围](../archive/v0.7/docs/prd-coverage.md#v07-验收口径)
 
-**0.8.0a5 已交付 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。下一项是 [P5 真实企业试用](../PRD.md#p5-真实企业试用)。
+**0.8.0a6 已交付 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。下一项是 [P5 真实企业试用](../PRD.md#p5-真实企业试用)。
 
 旧路线的第一、二阶段对应 P1、P2，第三至第五阶段对应 E1、E2、E3。原第四阶段补做的双源实连计入 P2，相关 PR 计入 E1，同步提议计入 E2。下文保留各次交付时的版本和证据。
 
@@ -104,6 +104,12 @@
 **自动化覆盖。** [服务测试](../tests/test_server.py)检查首次创建、身份隔离、成员移除、连接绑定、配置冲突和停用后重启。[浏览器测试](../web-studio/e2e/workspace.spec.ts)通过模拟上游完成两处来源接入、独立成员查阅、停用后刷新，覆盖 375、768、1024 和 1440 像素宽度。
 
 **边界。** 单工作区、单进程。运维预置服务地址和密钥，接入新实例或轮换密钥需重新加载环境。实连沿用 [P2 隔离条件](#p2-双源实连)，使用虚构资料和测试向量。未由外部企业管理员独立部署，尚无真实采用或工时收益证据。
+
+#### 2026-12-27 V0.8 对外预览
+
+[0.8.0a6](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a6) 将 V0.8 设为 `main` 的产品入口。[English](../README.md) 和[中文](../README_CN.md)首页提供同一套安装步骤。保留 V0.7 归档以及[切换前的 main 快照](https://github.com/liiider/Agent-Growth-Layer/tree/b0af583b3da2005e40089ffb24bde5b743102695)。
+
+[三项配置](deployment.md#用-docker-compose-部署)即可创建默认工作区。独立目录中的本机 AMD64 容器以普通用户启动，健康检查、首页和脚本均可访问。服务端测试用模拟 OpenViking 响应完成首次登录与已有配置重启。浏览器用例覆盖未登记来源时的操作指引。上面的双源实连记录仍对应 0.8.0a5。
 
 ### P5 待交付
 

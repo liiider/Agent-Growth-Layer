@@ -1,4 +1,5 @@
 include CONTRIBUTING.md
+include README_CN.md
 include workspace.example.json
 include tests/live_openviking.py
 include tests/live_intake.py
@@ -7,6 +8,10 @@ include tests/conftest.py
 include workspace.sync.example.json
 include docs/intake.md
 include docs/deployment.md
+include docs/deployment.en.md
+include docs/cli.md
+include docs/agl.svg
+include docs/preview.md
 include docs/studio.png
 include PRD.md
 include docs/architecture/README.md
@@ -14,6 +19,7 @@ include docs/prd-coverage.md
 include docs/project-lessons.md
 include docs/index.md
 include deploy/compose.yaml
+include deploy/START.md
 include deploy/studio.env.example
 include Dockerfile
 include .dockerignore

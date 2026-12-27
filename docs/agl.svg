@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="72" height="72">
+  <title>AGL Studio</title>
+  <rect width="36" height="36" rx="10" fill="#2556d9"/>
+  <path d="m6 13 12-6 12 6-12 6z" fill="white"/>
+  <path d="m6 18 12 6 12-6M6 23l12 6 12-6" stroke="white" stroke-width="2.4" fill="none"/>
+</svg>

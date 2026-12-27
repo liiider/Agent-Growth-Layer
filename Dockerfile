@@ -6,6 +6,10 @@ COPY web-studio/ ./
 RUN npm run build
 
 FROM python:3.12-slim
+LABEL org.opencontainers.image.title="AGL Studio" \
+    org.opencontainers.image.source="https://github.com/liiider/Agent-Growth-Layer" \
+    org.opencontainers.image.description="Shared source history and access management for OpenViking workspaces" \
+    org.opencontainers.image.licenses="MIT"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 AGL_WORKSPACE=/var/lib/agl/workspace.json
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./

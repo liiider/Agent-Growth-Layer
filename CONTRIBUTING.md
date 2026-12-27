@@ -65,6 +65,13 @@ python tests/live_intake.py
 2. 停止 AGL，让独立发布者修改两个源对象，等 RAGFlow 完成自身同步。重启同一工作区，分别重新登录。两人都应看到同一手册的第 2 版和原件，只有客服能打开修订后的偏好。
 3. 仅解除售后关联，售后成员仍能按来源打开手册。再撤回该成员的读取凭据，刷新后仅客服可以打开手册。对应[本机实连结果](docs/prd-coverage.md#p4-管理界面与部署)。
 
+## 发布预览版
+
+1. 在 `pyproject.toml`、`deploy/compose.yaml`、[中英文首页](README.md)、部署文档与[发布说明](docs/preview.md)中使用同一版本。请勿复用已发布的版本号。
+2. 合入 `main` 并等该提交的 CI 通过后，维护者在 Actions 手动运行 [Publish Studio preview](.github/workflows/preview.yml)，选择 `main`。工作流复用这次 CI 的 Python 产物，在两种架构上构建镜像，用三项非敏感设置启动工作区，上传 Docker 包并推送 GHCR 镜像。
+3. 在 GitHub 的预发布草稿核对目标提交、镜像版本、两个 ZIP、wheel、源码包和校验文件，确认后发布。首次发布需在 GitHub Packages 确认镜像可见性。公开下载流程直接使用 Release 中的 ZIP。
+4. 从公开入口取回本机架构的 ZIP 核对摘要，在独立目录按 [START.md](deploy/START.md) 加载并启动。版本发布后保留旧标签、归档和已有部署配置。
+
 ## 维护与贡献
 
 旧版的源码、说明和验证入口都在 [archive/v0.7](archive/v0.7/README.md)。维护旧版时切到该目录并使用另一套虚拟环境。

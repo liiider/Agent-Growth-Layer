@@ -1,0 +1,79 @@
+<p align="center"><img src="docs/agl.svg" width="64" height="64" alt="AGL Studio"></p>
+<h1 align="center">Agent Growth Layer</h1>
+<p align="center"><strong>每个来源只接入一次，多个 Agent 共用版本历史，每位成员按自己的权限查阅。</strong></p>
+<p align="center">
+  <a href="README.md">English</a> · 简体中文 &nbsp; | &nbsp;
+  <a href="https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a6">V0.8 预览版</a> ·
+  <a href="docs/deployment.md">部署指南</a> ·
+  <a href="https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml"><img alt="持续集成" src="https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+</p>
+
+**AGL Studio** 将团队已有的知识库、记忆库、会话和执行记录接入 [OpenViking](https://github.com/volcengine/OpenViking) 工作区。管理员登记来源后，AGL 持续接收变化，成员可以按来源或 Agent 查阅原件与修订记录。
+
+假设退货期限从 21 天改为 28 天。客服和售后都能查到同一份新版手册，看到它何时变更。客户的联络偏好仍只对获授权的客服开放。再关联一个 Agent，原有同步进度和历史都能沿用。
+
+![AGL Studio 来源管理页，两个 Agent 共享手册，客户偏好只关联客服](docs/studio.png)
+
+*来源管理界面使用示例数据。*
+
+## 用 Docker 启动
+
+准备支持 Linux 容器的 Docker 和支持 `up --wait` 的 Compose。需要已有的 OpenViking 实例，启用个人 API 密钥和目录 ACL，并准备一个受限共享目录。详见[部署前准备](docs/deployment.md#准备已有服务)。
+
+**1. 下载对应的安装包**，解压到新目录。压缩包内已包含 Docker 镜像、Compose 文件和配置模板。
+
+| 设备 | V0.8 预览版 · 0.8.0a6 |
+| --- | --- |
+| Intel 或 AMD 电脑与服务器 | [下载 Linux AMD64 版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-amd64.zip) |
+| Apple 芯片 Mac 与 ARM64 服务器 | [下载 Linux ARM64 版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-arm64.zip) |
+
+**2. 将 `studio.env.example` 复制为 `studio.env`**，按实际情况填写以下三项。管理员使用 OpenViking 普通用户 ID。个人密钥只在登录页输入。
+
+```dotenv
+AGL_OV_URL=https://openviking.example.org
+AGL_ACCOUNT=company
+AGL_ADMIN_USER=alice-ov
+```
+
+共享目录默认是 `viking://resources/support`。使用其他目录时，在首次启动前设置 `AGL_DIRECTORY`。
+
+**3. 在解压目录启动 Studio。**
+
+```sh
+docker load -i agl-studio.tar
+docker compose up -d --wait
+```
+
+打开 [127.0.0.1:8765](http://127.0.0.1:8765)，用个人密钥登录。首次登录无需来源密钥，页面会显示已连接的目录和[接入第一个来源](docs/deployment.md#接入第一个来源)的步骤。
+
+已有 Python 环境也可以下载[内置界面的 wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agent_growth_layer-0.8.0a6-py3-none-any.whl)，按[安装与启动说明](docs/deployment.md#从-wheel-启动或沿用旧工作区)运行。
+
+## 如何共享资料
+
+```mermaid
+flowchart LR
+    H["RAGFlow · 手册"] -->|只读| S["AGL Studio"]
+    M["Mem0 · 客户偏好"] -->|只读| S
+    S <-->|版本和同步进度| O["OpenViking"]
+    S -->|手册和偏好| C["客服视图"]
+    S -->|手册| A["售后视图"]
+```
+
+- **运维人员**在服务端登记可信地址与凭据。每个来源独立同步，可只存引用或封存获准复制的内容。
+- **管理员**在浏览器关联 Agent、分配读取权限、暂停或停用接收。解除关联只会从相应视图移除资料。撤回某人的读取权需单独操作。
+- **成员**查阅当前有权访问的记录、修订历史和原件链接。每次读取都会核对工作区与来源授权。AGL 不会自动把正文发送给 Agent。
+
+## 预览版覆盖范围
+
+| 来源 | 可管理的资料 | 当前进度 |
+| --- | --- | --- |
+| RAGFlow | 文档原件与同一编号下的修订 | 已实连 v1.1.0。一篇文档关联多个文件时可能返回重复编号，扫描会提示不完整 |
+| Mem0 OSS | 指定用户的有效记忆及可获取的修订历史 | 已实连。达到 1,000 条接口上限时历史可能不全 |
+| Dify | 指定应用和用户的会话与消息 | 仅测试模拟响应 |
+| Langfuse | 按运行编号关联的观察和评分 | 仅测试模拟响应 |
+
+当前一个进程管理一个工作区。[双身份实连](docs/prd-coverage.md#p4-管理界面与部署)使用本机隔离服务和虚构资料。企业管理员独立部署、实际采用情况及维护成本将在试用中记录。
+
+[命令行指南](docs/cli.md) · [来源配置](docs/intake.md) · [产品路线](PRD.md) · [架构](docs/architecture/README.md) · [上游贡献](docs/upstream.md) · [参与开发](CONTRIBUTING.md) · [MIT 许可](LICENSE)
+
+[V0.6 工单交接](archive/v0.7/starter/README.md)和 [V0.7 PR 复核](archive/v0.7/README.md)均保存在历史归档中。使用旧版时请单独创建 Python 环境。
