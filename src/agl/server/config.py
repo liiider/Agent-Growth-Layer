@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from ..config import (
     Env,
@@ -26,6 +26,13 @@ from ..config import (
 from ..records import digest
 
 
+class SetupError(ValueError):
+    """Only include setting names in operator diagnostics, never their submitted values."""
+
+    def __init__(self, *names: str):
+        super().__init__(", ".join(names))
+
+
 class ServerConfig(StrictModel):
     """Pin the public origin and administrative principal outside the browser."""
 
@@ -36,12 +43,17 @@ class ServerConfig(StrictModel):
 
     @classmethod
     def from_env(cls, origin: str) -> "ServerConfig":
-        return cls(
-            origin=origin,
-            admin_user=os.environ.get("AGL_ADMIN_USER", ""),
-            collector=os.environ.get("AGL_COLLECTOR", "agl-collector"),
-            interval_seconds=int(os.environ.get("AGL_INTERVAL_SECONDS", "300")),
-        )
+        try:
+            return cls(
+                origin=origin,
+                admin_user=os.environ.get("AGL_ADMIN_USER", ""),
+                collector=os.environ.get("AGL_COLLECTOR", "agl-collector"),
+                interval_seconds=int(os.environ.get("AGL_INTERVAL_SECONDS", "300")),
+            )
+        except ValidationError as exc:
+            raise SetupError(*("AGL_" + str(e["loc"][0]).upper() for e in exc.errors())) from None
+        except ValueError:
+            raise SetupError("AGL_INTERVAL_SECONDS") from None
 
 
 class Link(StrictModel):
@@ -62,21 +74,24 @@ def configured_links() -> dict[str, Link]:
         if not match:
             continue
         slot = match[1]
-        kind, url = value.split()
         prefix = f"AGL_{slot}_"
         sync = prefix + "SYNC"
         if not os.getenv(sync):
-            raise Problem("credentials")
+            raise SetupError(sync)
         refs = sorted(k for k, v in os.environ.items() if k.startswith(prefix + "READ_") and v)
-        link = Link.model_validate(
-            {
-                "name": slot.lower(),
-                "kind": kind,
-                "url": url,
-                "credential_env": sync,
-                "readers": refs,
-            }
-        )
+        try:
+            kind, url = value.split()
+            link = Link.model_validate(
+                {
+                    "name": slot.lower(),
+                    "kind": kind,
+                    "url": url,
+                    "credential_env": sync,
+                    "readers": refs,
+                }
+            )
+        except ValueError:
+            raise SetupError(key) from None
         links[link.name] = link
     return links
 
@@ -112,14 +127,27 @@ def check_link_bindings(workspace: Workspace, links: dict[str, Link]) -> None:
 def bootstrap(settings: ServerConfig) -> Workspace:
     """Create a minimal first workspace without requesting any OpenViking root credential."""
     name = os.environ.get("AGL_WORKSPACE_NAME", "support")
-    return Workspace(
-        workspace=name,
-        url=os.environ.get("AGL_OV_URL", ""),
-        account=os.environ.get("AGL_ACCOUNT", ""),
-        credential_env="AGL_OV_KEY",
-        directory=os.environ.get("AGL_DIRECTORY", "viking://resources/" + name),
-        members={settings.admin_user: Member(user=settings.admin_user)},
-    )
+    if settings.admin_user == settings.collector:
+        raise SetupError("AGL_ADMIN_USER", "AGL_COLLECTOR")
+    try:
+        return Workspace(
+            workspace=name,
+            url=os.environ.get("AGL_OV_URL", ""),
+            account=os.environ.get("AGL_ACCOUNT", ""),
+            credential_env="AGL_OV_KEY",
+            directory=os.environ.get("AGL_DIRECTORY", "viking://resources/" + name),
+            members={settings.admin_user: Member(user=settings.admin_user)},
+        )
+    except ValidationError as exc:
+        names = {
+            "url": "AGL_OV_URL",
+            "workspace": "AGL_WORKSPACE_NAME",
+            "account": "AGL_ACCOUNT",
+            "directory": "AGL_DIRECTORY",
+        }
+        raise SetupError(*(names[str(e["loc"][0])] for e in exc.errors())) from None
+    except Problem:
+        raise SetupError("AGL_DIRECTORY") from None
 
 
 @dataclass(frozen=True)
@@ -143,7 +171,7 @@ class WorkspaceStore:
             with path.open("x", encoding="utf-8", newline="") as target:
                 target.write(raw)
         if settings.admin_user not in {member.user for member in config.members.values()}:
-            raise Problem("invalid")
+            raise SetupError("AGL_ADMIN_USER")
         self.current = Snapshot(config, digest(raw))
 
     def change(self, revision: str, edit: Callable[[dict[str, Any]], None]) -> Snapshot:

@@ -2,10 +2,12 @@
 
 import json
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from agl.cli import main
 from agl.config import Problem
 from agl.server.app import create_app
 
@@ -75,6 +77,42 @@ def test_bootstrap_opens_an_empty_workspace_without_storing_personal_keys(worksp
         assert config["name"] == "service" and config["members"] == {"alice-ov": "alice-ov"}
         assert client.get("/api/v1/inbox").json()["result"] == {"items": [], "partial": False}
     assert "test-alice-ov" not in path.read_text(encoding="utf-8")
+
+
+def test_preview_template_needs_only_three_settings_for_first_login(workspace, monkeypatch):
+    example = Path("deploy/studio.env.example").read_text(encoding="utf-8")
+    keys = {line.split("=", 1)[0] for line in example.splitlines() if line and line[0] != "#"}
+    assert keys == {"AGL_OV_URL", "AGL_ACCOUNT", "AGL_ADMIN_USER"}
+    monkeypatch.setenv("AGL_OV_URL", "http://127.0.0.1:1933")
+    monkeypatch.setenv("AGL_ACCOUNT", "company")
+    path = workspace.with_name("fresh.json")
+    with browser(path) as client:
+        assert login(client)["admin"]
+        config = policy(client)
+        assert config["directory"] == "viking://resources/support" and not config["links"]
+    monkeypatch.delenv("AGL_OV_URL")
+    monkeypatch.delenv("AGL_ACCOUNT")
+    with browser(path) as client:
+        assert login(client)["admin"]
+
+
+def test_setup_reports_variable_names_without_values(workspace, monkeypatch, capsys):
+    from agl.server import app
+
+    monkeypatch.setattr(app, "STATIC", workspace.parent)
+    (workspace.parent / "index.html").touch()
+    monkeypatch.setenv("AGL_OV_URL", "https://user:private-value@example.org")
+    monkeypatch.setenv("AGL_ACCOUNT", "company")
+    path = workspace.with_name("new.json")
+    args = ["--config", str(path), "serve"]
+    assert main(args) == 1
+    error = capsys.readouterr().err
+    assert "AGL_OV_URL" in error and "private-value" not in error and not path.exists()
+    monkeypatch.setenv("AGL_OV_URL", "https://example.org")
+    monkeypatch.setenv("AGL_LINK_HANDBOOK", "ragflow https://ragflow.example.org")
+    assert main(args) == 1
+    assert "AGL_HANDBOOK_SYNC" in capsys.readouterr().err
+    assert not path.exists()
 
 
 def test_reusing_a_connection_for_another_host_cannot_forward_its_keys(workspace, lab, monkeypatch):

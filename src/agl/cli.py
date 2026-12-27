@@ -16,6 +16,7 @@ from .connection import connect, sdk_problem
 from .inbox import browse
 from .intake import synchronize
 from .records import Source, save
+from .server.config import SetupError
 
 MESSAGES = {
     "studio_missing": "请安装带管理界面的安装包，或按部署文档先构建 web-studio。",
@@ -120,6 +121,11 @@ def main(argv: list[str] | None = None) -> int:
         result = execute(args)
     except KeyboardInterrupt:
         return 130
+    except SetupError as exc:
+        message = f"请检查以下部署设置 / Check the settings listed here — {exc}"
+        report = {"error": "invalid", "message": message}
+        print(json.dumps(report, ensure_ascii=False), file=sys.stderr)
+        return 1
     except Problem as exc:
         code = str(exc)
     except OpenVikingError as exc:

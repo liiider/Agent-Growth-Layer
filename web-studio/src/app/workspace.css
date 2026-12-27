@@ -329,6 +329,45 @@ nav a[aria-current='page'] {
   margin: 30px 0 14px;
   font-size: 17px;
 }
+.first-source {
+  max-width: 850px;
+  overflow-wrap: anywhere;
+}
+.first-source > div {
+  display: flex;
+  gap: 16px;
+  padding: 24px clamp(16px, 3vw, 32px);
+}
+.first-source > div + div {
+  border-top: 1px solid var(--line);
+}
+.first-source .connected {
+  align-items: center;
+  gap: 10px;
+  padding-block: 16px;
+  color: #077454;
+}
+.first-source .connected span {
+  flex-shrink: 0;
+}
+.first-source h2 {
+  font-size: 16px;
+}
+.first-source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  text-underline-offset: 4px;
+}
+.first-source dl {
+  margin-top: 14px;
+  padding: 14px;
+  background: #f6f8fc;
+  border-radius: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 24px;
+}
 
 @media (max-width: 1120px) {
   .shell {
@@ -378,6 +417,13 @@ nav a[aria-current='page'] {
   }
 }
 @media (max-width: 740px) {
+  .first-source dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .first-source dd + dt {
+    margin-top: 8px;
+  }
   .main main {
     padding: 24px 15px;
   }

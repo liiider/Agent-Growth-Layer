@@ -14,6 +14,29 @@ async function checkWidth(page: Page) {
   ).toBeTruthy()
 }
 
+test('首次登录可从空工作区找到来源配置步骤', async ({ page }, info) => {
+  await page.route('**/api/v1/admin/workspace', async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    json.result.links = []
+    json.result.sources = {}
+    await route.fulfill({ response, json })
+  })
+  await page.goto('/')
+  await login(page, 'test-alice-ov')
+  await expect(page.getByText('viking://resources/support')).toBeVisible()
+  await expect(
+    page.getByText('AGL_HANDBOOK_SYNC', { exact: true }),
+  ).toBeVisible()
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 880 })
+    await checkWidth(page)
+    await page.screenshot({ path: info.outputPath('setup-' + width + '.png') })
+  }
+  await page.getByRole('link', { name: '管理工作区成员' }).click()
+  await expect(page.getByRole('heading', { name: '成员权限' })).toBeVisible()
+})
+
 test('管理员接入手册和记忆，独立成员仅能查看授权资料', async ({
   page,
   browser,

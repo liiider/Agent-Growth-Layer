@@ -26,6 +26,7 @@ import {
   Loading,
   SearchBox,
 } from '../../shared/ui'
+import { FirstSource } from './first-source'
 
 const states = {
   active: '运行中',
@@ -112,6 +113,9 @@ export function Sources({
       setBusy(false)
     }
   }
+
+  if (!names.length && !data.links.length)
+    return <FirstSource directory={data.directory} />
 
   const filtered = names.filter((name) => {
     const feed = data.sources[name]

@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from os import getenv
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -15,7 +16,7 @@ from pydantic import ValidationError
 
 from ..config import Problem
 from ..connection import sdk_problem
-from .config import ServerConfig
+from .config import ServerConfig, SetupError
 from .routers import admin, catalog, session
 from .service import Studio
 
@@ -50,6 +51,11 @@ async def handle_error(request: Request, exc: Exception) -> JSONResponse:
 
 def create_app(path: Path, *, origin: str) -> FastAPI:
     """Bind the session, admin and member APIs to the same origin as the static studio."""
+    if not path.exists():
+        required = ("AGL_OV_URL", "AGL_ACCOUNT", "AGL_ADMIN_USER")
+        missing = [key for key in required if not getenv(key)]
+        if missing:
+            raise SetupError(*missing)
     settings = ServerConfig.from_env(origin)
     studio = Studio(path, settings)
     host = urlsplit(settings.origin).netloc.lower()
