@@ -2,9 +2,11 @@
 
 **产品目标**是让企业管理员只需为每个来源配置一次。AGL 自动回填授权范围内的历史，持续接收变化。团队按来源或 Agent 管理记忆、知识、会话和执行记录，追溯原件和版本。新增 Agent 时，只需关联已有来源。
 
-2026-12-27 · [V0.8 Preview · 0.8.0a6](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a6) · [产品建设](#产品建设主线) · [开源生态](#开源生态主线) · [部署指南](docs/deployment.md) · [交付证据](docs/prd-coverage.md#v08-验收口径) · [架构](docs/architecture/README.md)
+2026-12-27 · [V0.8 Preview · 0.8.0a7](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a7) · [产品建设](#产品建设主线) · [开源生态](#开源生态主线) · [部署指南](docs/deployment.md) · [交付证据](docs/prd-coverage.md#v08-验收口径) · [架构](docs/architecture/README.md)
 
 **P4 管理界面与部署预览已交付。** 管理员在浏览器接入一份手册，分配给客服和售后。服务重启后，两人按各自身份读到同一原件的新版。管理员可以单独解除关联或撤回读取权。[本机实连](docs/prd-coverage.md#p4-管理界面与部署)使用虚构资料。下一步由试用团队按说明独立部署，进入 [P5 真实企业试用](#p5-真实企业试用)。
+
+**P0 首次体验与接入** 已在 [在线 Demo](https://liiider.github.io/Agent-Growth-Layer/)、[单文件体验版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-demo.html) 与 Docker 中提供。新用户可以先在隔离的示例中发布修订、切换角色、撤销读取权，再从空白示例练习接入。正式环境沿用 P4 的登录、授权与持续同步。P0 为进入试用提供入口，企业独立部署与真实跨岗使用仍按 P5 记录。
 
 ## 产品建设主线
 

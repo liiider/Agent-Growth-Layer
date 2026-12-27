@@ -10,6 +10,8 @@ Copy-Item workspace.example.json workspace.json
 
 复制配置只需做一次，已有文件请直接编辑。以下命令假定已激活这个环境，也可用 `.\.venv\Scripts\agl.exe` 代替 `agl`。
 
+使用带界面的预览版 wheel 时，运行 `agl demo` 可在 [127.0.0.1:8765](http://127.0.0.1:8765) 打开示例工作区。用 `agl demo --port 8766` 避开正在运行的正式服务。体验命令无需 `AGL_WORKSPACE` 或任何密钥，也不会访问真实来源。正式接入请使用 [`agl serve`](deployment.md#从-wheel-启动或沿用旧工作区)。
+
 ## 管理员配置一次
 
 1. 在 OpenViking 使用 `api_key` 模式，按[账号配置](https://github.com/volcengine/OpenViking/blob/v0.6.0/docs/zh/reference/api/admin.md)启用 `acl.enabled`，准备专用的共享子目录。禁止把根目录当作工作区目标。

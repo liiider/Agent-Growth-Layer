@@ -1,8 +1,22 @@
 # 部署 AGL Studio
 
-[English](deployment.en.md) · [下载 V0.8 Preview](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a6) · [命令行](cli.md) · [各来源覆盖范围](intake.md)
+[English](deployment.en.md) · [下载 V0.8 Preview](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a7) · [命令行](cli.md) · [各来源覆盖范围](intake.md)
 
 一个 AGL 进程提供界面和定时同步。首次启动只需要已有的 OpenViking 和一位普通用户。接入业务资料时，再由运维提供独立同步身份与来源凭据。
+
+## 先体验示例工作区
+
+[在线打开晴川商店](https://liiider.github.io/Agent-Growth-Layer/)，或下载 [agl-studio-demo.html](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-demo.html) 后双击打开。也可使用以下命令，在 [127.0.0.1:8766](http://127.0.0.1:8766) 体验同一示例。
+
+```sh
+docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a7 agl demo --host 0.0.0.0
+```
+
+- 用 Alice 发布新版退换货手册，打开第 2 版。切到 Bob，确认手册同样是 28 天，顾客偏好只对 Alice 开放。
+- 切回 Alice，在「成员权限」中选 Bob 的 `handbook`，将 Bob 的读取凭据改成「未授权」并保存。切换到 Bob 后手册不可读。重置示例可恢复初始状态。
+- 「练习首次接入」打开单独的空工作区。选择 `handbook` 和「退换货与服务手册」，选择封存副本，关联 `support`，为 `alice` 指定自己的读取凭据。确认后应看到三条记录。选择「返回示例」可继续原场景。
+
+示例中的身份和同步均为浏览器内模拟。虚构资料随文件提供，刷新后恢复初始状态。请勿输入密钥或业务资料。「部署自己的工作区」仅在当前页面生成 `compose.yaml` 与 `studio.env`，不联系填入的地址。将两份文件保存在同一新目录，确认下列前提后直接执行启动命令。示例与正式工作区各自独立。
 
 ## 准备已有服务
 
@@ -14,10 +28,10 @@
 
 准备一个独立、仅运维可写的目录，后续命令都在该目录执行。已有部署请先看[升级说明](#运维与升级)。
 
-- **在线部署**。下载 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/compose.yaml) 和 [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/studio.env.example) 到该目录。启动时 Compose 自动拉取适合 AMD64 或 ARM64 的[公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a6`。
-- **使用自带镜像的安装包**。下载 [AMD64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-amd64.zip)或 [ARM64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-arm64.zip)，解压到该目录。
+- **在线部署**。下载 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/compose.yaml) 和 [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/studio.env.example) 到该目录。启动时 Compose 自动拉取适合 AMD64 或 ARM64 的[公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a7`。
+- **使用自带镜像的安装包**。下载 [AMD64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-0.8.0a7-linux-amd64.zip)或 [ARM64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-0.8.0a7-linux-arm64.zip)，解压到该目录。
 
-下载 [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/SHA256SUMS)，用 `Get-FileHash` 或 `sha256sum` 核对所选文件。
+下载 [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/SHA256SUMS)，用 `Get-FileHash` 或 `sha256sum` 核对所选文件。
 
 将 `studio.env.example` 复制为 `studio.env`，只填写三项。下方是示例，请用实际值替换。
 
@@ -50,8 +64,11 @@ AGL_COLLECTOR_KEY=
 AGL_LINK_HANDBOOK=ragflow https://ragflow.example.org
 AGL_HANDBOOK_SYNC=
 AGL_HANDBOOK_READ_ALICE=
+AGL_HANDBOOK_ADMIN_READER=AGL_HANDBOOK_READ_ALICE
 AGL_HANDBOOK_READ_BOB=
 ```
+
+`AGL_HANDBOOK_ADMIN_READER` 可选，值为同一连接下管理员本人的只读凭据变量名。此处假设 Alice 是管理员。启用后，向导使用该身份分页读取 RAGFlow 数据集名称和 ID。该引用仅可分配给管理员，不能与同步密钥共用。未启用时手填数据集 ID。列表仅说明管理员在原系统的可见范围，是否能同步还取决于独立同步身份。
 
 `studio.env` 只允许运维读取。不要提交此文件或把同步密钥分发给成员。若值含有 `$` 等 Compose 插值字符，请使用单引号包裹。企业密钥服务也可以向进程注入同名变量。重新加载环境后，原会话将结束。
 
@@ -60,8 +77,8 @@ docker compose up -d --wait --force-recreate
 ```
 
 1. 登录后，在“成员权限”添加已有用户，填写成员代号和 OpenViking 用户 ID。此操作只建立映射，原系统授权由原系统管理。
-2. 在“来源管理”选择“接入来源”。选择预先登记的连接，填写稳定的来源代号和范围编号。核对历史覆盖、同步方式和保留策略。默认只登记引用。仅在允许复制时选择封存副本。
-3. 给手册关联 `support` 和 `after-sales`。分别选择每个人自己的读取凭据引用。确认后开始第一次接收。另一处记忆库可只关联 `support`，只分配给客服成员。
+2. 在“来源管理”选择“接入来源”，确认 OpenViking 地址、账号与授权目录，选择预先登记的连接。填写稳定的来源代号，从列表选择 RAGFlow 数据集或手动填 ID。Mem0 需填写记忆所属用户 ID，Dify 需应用和终端用户 ID，Langfuse 需项目 ID 和历史起点。默认只登记引用。仅在允许复制时选择封存副本。
+3. 给手册关联 `support` 和 `after-sales`。分别选择每个人自己的读取凭据引用。确认页列出范围、保存方式和读者。选择“接入并同步”才会保存，接收数量或处理建议将显示在来源管理页。另一处记忆库可只关联 `support`，只分配给客服成员。
 4. 在“上下文目录”核对记录、原件位置和修订历史。成员用自己的浏览器登录，只看到自己有权访问的资料。原件链接需要原系统的独立授权。
 5. 选择来源查看范围、最近成功时间、覆盖限制和错误处理建议。可以立即同步、暂停、恢复或停用。暂停或停用都会阻止新请求并关闭该来源的查阅入口，已在途的请求不会被取消。
 
@@ -89,11 +106,11 @@ Compose 将端口绑定在宿主机回环地址。对团队开放时，通过企
 
 ## 从 wheel 启动或沿用旧工作区
 
-下载[含界面的 wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agent_growth_layer-0.8.0a6-py3-none-any.whl)。在 Python 3.11+ 的独立环境中安装。原生服务从进程环境读取设置，使用服务管理器或终端注入同名变量。以下为 PowerShell 首次启动示例。
+下载[含界面的 wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agent_growth_layer-0.8.0a7-py3-none-any.whl)。在 Python 3.11+ 的独立环境中安装。原生服务从进程环境读取设置，使用服务管理器或终端注入同名变量。以下为 PowerShell 首次启动示例。
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python -m pip install .\agent_growth_layer-0.8.0a6-py3-none-any.whl
+.\.venv\Scripts\python -m pip install .\agent_growth_layer-0.8.0a7-py3-none-any.whl
 $env:AGL_WORKSPACE = Join-Path $PWD 'workspace.json'
 $env:AGL_OV_URL = 'https://openviking.example.org'
 $env:AGL_ACCOUNT = 'company'

@@ -3,7 +3,8 @@
 <p align="center"><strong>每个来源只接入一次，多个 Agent 共用版本历史，每位成员按自己的权限查阅。</strong></p>
 <p align="center">
   <a href="README.md">English</a> · 简体中文 &nbsp; | &nbsp;
-  <a href="https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a6">V0.8 预览版</a> ·
+  <a href="https://liiider.github.io/Agent-Growth-Layer/"><strong>在线体验</strong></a> ·
+  <a href="https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a7">V0.8 预览版</a> ·
   <a href="https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer">Docker 镜像</a> ·
   <a href="docs/deployment.md">部署指南</a> ·
   <a href="https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml"><img alt="持续集成" src="https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg?branch=main"></a>
@@ -13,22 +14,38 @@
 
 假设退货期限从 21 天改为 28 天。客服和售后都能查到同一份新版手册，看到它何时变更。客户的联络偏好仍只对获授权的客服开放。再关联一个 Agent，原有同步进度和历史都能沿用。
 
-![AGL Studio 来源管理页，两个 Agent 共享手册，客户偏好只关联客服](docs/studio.png)
+[![晴川商店示例工作区，客服与售后共用手册，客户偏好只关联客服](docs/demo.png)](https://liiider.github.io/Agent-Growth-Layer/)
 
-*来源管理界面使用示例数据。*
+*点击截图在线体验，也可以查看[来源管理界面](docs/studio.png)。*
+
+## 先试试示例工作区
+
+**[打开在线 Demo](https://liiider.github.io/Agent-Growth-Layer/)**，也可以[下载单文件体验版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-demo.html)，双击 HTML 离线使用。无需账号、密钥或外部服务。示例使用虚构资料，刷新后恢复初始状态。
+
+1. 用客服 Alice 的身份选择「发布新版手册」，把退货期限从 21 天改为 28 天。
+2. 在右上角切换为售后 Bob，打开「退换货手册」。两人看到同一份新版手册，顾客偏好仅对客服开放。
+3. 切回 Alice，选择「练习首次接入」，从空工作区接入示例数据集。准备使用自己的系统时，选择「部署自己的工作区」，在本地生成两份启动文件，无需填写密钥。
+
+也可以用一条 Docker 命令启动体验版，打开 [127.0.0.1:8766](http://127.0.0.1:8766) 即可。
+
+```sh
+docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a7 agl demo --host 0.0.0.0
+```
 
 ## 用 Docker 启动
 
+如果已通过体验版生成 `compose.yaml` 和 `studio.env`，把两个文件放在同一个新目录，确认满足以下前提后直接进行第 3 步。
+
 准备支持 Linux 容器的 Docker 和支持 `up --wait` 的 Compose。请使用容器能通过 HTTPS 访问的 OpenViking 实例，启用个人 API 密钥和目录 ACL，并准备一个受限共享目录。详见[部署前准备](docs/deployment.md#准备已有服务)。
 
-**1. 下载 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/compose.yaml) 和 [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/studio.env.example)**，放在同一个新目录里。启动时 Compose 会自动拉取适合当前设备的 `ghcr.io/liiider/agent-growth-layer:0.8.0a6`，无需登录镜像仓库。
+**1. 下载 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/compose.yaml) 和 [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/studio.env.example)**，放在同一个新目录里。启动时 Compose 会自动拉取适合当前设备的 `ghcr.io/liiider/agent-growth-layer:0.8.0a7`，无需登录镜像仓库。
 
 如果无法访问镜像仓库，直接下载下表中的一个 ZIP，解压到新目录即可。压缩包内已包含这两个文件和 Docker 镜像。
 
-| 设备 | 含镜像的安装包 · 0.8.0a6 |
+| 设备 | 含镜像的安装包 · 0.8.0a7 |
 | --- | --- |
-| Intel 或 AMD 电脑与服务器 | [下载 Linux AMD64 版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-amd64.zip) |
-| Apple 芯片 Mac 与 ARM64 服务器 | [下载 Linux ARM64 版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-arm64.zip) |
+| Intel 或 AMD 电脑与服务器 | [下载 Linux AMD64 版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-0.8.0a7-linux-amd64.zip) |
+| Apple 芯片 Mac 与 ARM64 服务器 | [下载 Linux ARM64 版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-0.8.0a7-linux-arm64.zip) |
 
 **2. 将 `studio.env.example` 复制为 `studio.env`**，按实际情况填写以下三项。管理员使用 OpenViking 普通用户 ID。个人密钥只在登录页输入。
 
@@ -48,7 +65,7 @@ docker compose up -d --wait
 
 打开 [127.0.0.1:8765](http://127.0.0.1:8765)，用个人密钥登录。首次登录无需来源密钥，页面会显示已连接的目录和[接入第一个来源](docs/deployment.md#接入第一个来源)的步骤。
 
-已有 Python 环境也可以下载[内置界面的 wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agent_growth_layer-0.8.0a6-py3-none-any.whl)，按[安装与启动说明](docs/deployment.md#从-wheel-启动或沿用旧工作区)运行。
+已有 Python 环境也可以下载[内置界面的 wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agent_growth_layer-0.8.0a7-py3-none-any.whl)，按[安装与启动说明](docs/deployment.md#从-wheel-启动或沿用旧工作区)运行。
 
 ## 如何共享资料
 

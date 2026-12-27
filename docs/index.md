@@ -1,5 +1,6 @@
 # 项目文档
 
+- [在线体验](https://liiider.github.io/Agent-Growth-Layer/) · [示例工作区与本地体验版](deployment.md#先体验示例工作区)
 - [部署 AGL Studio 与首次接入](deployment.md)
 - [English deployment guide](deployment.en.md)
 - [管理员接入与成员使用](../README_CN.md) · [命令行指南](cli.md) · [预览版说明](preview.md)

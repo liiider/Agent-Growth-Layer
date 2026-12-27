@@ -17,7 +17,7 @@ python -m coverage report -m
 
 Python 代码遵循 [OpenViking 代码风格](https://github.com/volcengine/OpenViking/blob/c5223ededa274ec73caa443c0628e4b1ba3411e4/docs/repository/CONTRIBUTING_CN.md#代码风格)。行宽 100 字符，使用 Ruff 和 mypy。公开接口写简短的文档字符串，优先在现有测试中覆盖使用者可观察的行为。AGL 另保留针对 Python 3.11+ 的语法升级检查。
 
-管理界面沿用 OpenViking Studio 的 React、TypeScript 和 Vite 组织方式。`src/app` 负责应用框架，`src/features` 组织业务功能，`src/shared` 放共享接口与组件。构建时先执行类型检查，再将页面写入 `src/agl/server/static/`。该目录随安装包发布，不纳入 Git。
+管理界面沿用 OpenViking Studio 的 React、TypeScript 和 Vite 组织方式。`src/app` 负责应用框架，`src/features` 组织业务功能，`src/shared` 放共享接口与组件。构建时先执行类型检查，再将页面写入 `src/agl/server/static/`。[体验版入口](web-studio/src/demo/main.tsx)复用工作区组件，`npm run build:demo` 单独生成 `src/agl/server/sample/index.html`。两个目录随安装包发布，不纳入 Git。可以直接在浏览器中打开示例文件或运行 `agl demo`。真实请求实现与内存示例保持分离，示例不读取服务端配置或个人凭据。
 
 ```sh
 cd web-studio
@@ -69,8 +69,8 @@ python tests/live_intake.py
 
 1. 在 `pyproject.toml`、`deploy/compose.yaml`、[中英文首页](README.md)、部署文档与[发布说明](docs/preview.md)中使用同一版本。请勿复用已发布的版本号。
 2. 合入 `main` 并等该提交的 CI 通过后，维护者在 Actions 手动运行 [Publish Studio preview](.github/workflows/preview.yml)，选择 `main`。工作流复用这次 CI 的 Python 产物，在两种架构上构建镜像，用三项非敏感设置启动工作区，上传 Docker 包并推送 GHCR 镜像。
-3. 在 GitHub 的预发布草稿核对目标提交、镜像版本、两个 ZIP、wheel、源码包和校验文件。确认 GHCR 镜像可以匿名拉取，在草稿中补充本次的多架构镜像摘要，再发布预览版。
-4. 从公开入口取回本机架构的 ZIP 核对摘要，在独立目录按 [START.md](deploy/START.md) 加载并启动。版本发布后保留旧标签、归档和已有部署配置。
+3. 在 GitHub 的预发布草稿核对目标提交、镜像版本、单文件示例、两个 ZIP、wheel、源码包和校验文件。确认 GHCR 镜像可以匿名拉取，在草稿中补充本次的多架构镜像摘要，再发布预览版。
+4. 从公开入口取回本机架构的 ZIP 核对摘要，在独立目录按 [START.md](deploy/START.md) 加载并启动。确认 [Pages](https://liiider.github.io/Agent-Growth-Layer/) 和 Release 中的 HTML 来自同一次 CI。版本发布后保留旧标签、归档和已有部署配置。
 
 ## 维护与贡献
 

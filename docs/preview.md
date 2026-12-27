@@ -1,34 +1,27 @@
-[English guide](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a6/docs/deployment.en.md) · [中文部署指南](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a6/docs/deployment.md) · [Source management screenshot](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a6/docs/studio.png)
+**[打开在线 Demo](https://liiider.github.io/Agent-Growth-Layer/) · [Download offline HTML](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-demo.html) · [中文指南](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a7/docs/deployment.md) · [English guide](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a7/docs/deployment.en.md)**
 
-AGL Studio brings source management, Agent views, member permissions and revision history into a single OpenViking workspace. This is the first V0.8 preview on `main`. The Studio interface is in Simplified Chinese.
+### V0.8 Preview · 0.8.0a7
 
-### [Docker · Linux AMD64 / ARM64](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer)
+无需注册或准备 OpenViking。打开在线 Demo，或下载 `agl-studio-demo.html` 后双击打开。
 
-```sh
-docker pull ghcr.io/liiider/agent-growth-layer:0.8.0a6
-```
+1. 以客服 Alice 的身份发布新版退换货手册。切换到售后 Bob，查看更新后的 28 天政策。
+2. 切回 Alice，通过成员权限撤回 Bob 对手册的读取权，或选择「练习首次接入」从空白示例开始。
+3. 「部署自己的工作区」可在浏览器本地生成启动文件。登录自己的 Studio 后，按向导选择连接、范围和读取成员，确认后查看接收进度。RAGFlow 可用管理员本人专用的只读身份列出数据集。
 
-[Compose file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/compose.yaml) · [Configuration template](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/studio.env.example) · [Checksums](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/SHA256SUMS)
+示例仅使用虚构资料，刷新后重置。正式部署需要启用 API 密钥和目录 ACL 的 OpenViking。来源凭据保留在服务端。当前界面为简体中文。
 
-For online deployment, put the Compose file and template together in a new directory, configure `studio.env` as described below, then run `docker compose up -d --wait`.
-
-### Bundled installation
-
-**Choose one Docker ZIP** for Linux AMD64 (Intel and AMD) or Linux ARM64 (Apple silicon and ARM servers). It includes a ready-to-load image, Compose file, configuration template and bilingual instructions. You can download the ZIP without a container registry account. See `SHA256SUMS` for checksums.
-
-Extract it to a new directory. Copy `studio.env.example` to `studio.env` and set `AGL_OV_URL`, `AGL_ACCOUNT` and `AGL_ADMIN_USER`. Use an existing OpenViking instance with API key authentication and ACLs. Set `AGL_DIRECTORY` if your restricted directory differs from `viking://resources/support`.
+### Docker · Linux AMD64 / ARM64
 
 ```sh
-docker load -i agl-studio.tar
-docker compose up -d --wait
+docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a7 agl demo --host 0.0.0.0
 ```
 
-Open [Studio](http://127.0.0.1:8765) and sign in with a personal key. For Python 3.11+, use the wheel with the bundled UI. One process manages one workspace. RAGFlow and Mem0 OSS were tested against local services with sample data. Dify and Langfuse have simulated coverage only.
+[Local demo](http://127.0.0.1:8766) · [Public image](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) · [Checksums](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/SHA256SUMS)
 
----
+### Try it or deploy it
 
-**V0.8 预览版**将来源同步、Agent 关联、成员授权和版本追溯带入同一工作区。在线部署可直接下载上面的 Compose 文件和配置模板，填好同目录的 `studio.env` 后运行 `docker compose up -d --wait`。也可以下载一个与设备架构匹配的 ZIP，解压后按 `START.md` 操作即可。压缩包内含完整的 Docker 镜像，首次启动无需从容器仓库拉取镜像。
+**Try it** in a browser without a server or credentials. The online demo, offline HTML file and Docker demo share the same sample workspace. Publish a policy revision, switch between Alice and Bob, revoke access or practice connecting a dataset. Reload to reset. The sample runs entirely in memory.
 
-使用已有的 OpenViking 服务，启用个人密钥和目录 ACL。填写服务地址、账号与管理员 ID，按需指定受限目录。运行上面两条命令后访问[本地工作区](http://127.0.0.1:8765)。已有 Python 3.11+ 环境也可以直接安装 wheel。
+**Deploy it** with the two files generated in **部署自己的工作区**, or download [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/studio.env.example) and configure `studio.env` using the guide. Run `docker compose up -d --wait` and sign in at [127.0.0.1:8765](http://127.0.0.1:8765). Use an existing OpenViking instance with API key authentication and directory ACLs. The new wizard supports a read-only RAGFlow dataset picker and shows the first sync result.
 
-当前为单工作区、单进程预览版。RAGFlow 和 Mem0 OSS 已使用本机服务和虚构资料实连，Dify 和 Langfuse 目前只覆盖模拟响应。[旧版工程与文档](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a6/archive/v0.7/README.md)完整保留。
+For hosts without registry access, extract the ZIP for your CPU and follow `START.md`. The Python 3.11+ wheel includes both `agl demo` and `agl serve`. Studio currently uses Simplified Chinese and serves one workspace per process. Local integration covers RAGFlow and Mem0 OSS with sample data. Dify and Langfuse have simulated coverage only.

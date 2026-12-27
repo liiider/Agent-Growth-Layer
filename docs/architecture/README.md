@@ -57,6 +57,12 @@
 4. [常驻服务](../../src/agl/server/service.py)为每个来源启动一个同步任务，立即同步和恢复只唤醒现有任务。修改关联、增减成员都不会重启同步。停用状态、进度和历史沿用 OpenViking 私有目录，重新启动服务后仍生效。
 5. [Compose 部署](../../deploy/compose.yaml)把配置持久化到卷，端口仅绑定宿主机回环地址。对团队开放时由企业代理提供 HTTPS。部署与权限分工见[运维说明](../deployment.md)。
 
+### 首次体验和正式接入
+
+[共用工作区](../../web-studio/src/app/workspace.tsx)通过[工作区接口](../../web-studio/src/shared/client.ts)使用两种实现。正式版使用[同源 HTTP 客户端](../../web-studio/src/app/http.ts)，示例版使用[标签页内的虚构数据](../../web-studio/src/demo/client.ts)。示例单独构建，脚本和样式内嵌并按摘要授权，禁止向服务发起数据请求。GitHub Pages、HTML 下载与 [`agl demo`](../../src/agl/server/demo.py) 复用同一构建文件。体验进程只提供首页和健康检查，不加载配置卷、登录接口或同步任务。
+
+[接入向导](../../web-studio/src/features/admin/source-form.tsx)在确认前保留草稿，最后通过现有接口创建一个来源。RAGFlow 可选数据集列表需由运维指定管理员本人专用的读取凭据引用。服务端验证身份、目录、连接类型与凭据绑定，只返回名称和 ID。列出数据集不会启动同步或为成员授权。原系统保留实际读取和同步授权。
+
 ## 开源协作与现有实现
 
 ### E1 复用官方 SDK

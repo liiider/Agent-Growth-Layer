@@ -4,7 +4,7 @@
 
 [产品建设](../PRD.md#产品建设主线) · [开源生态](../PRD.md#开源生态主线) · [统一管理架构](architecture/README.md) · [V0.7 已验证范围](../archive/v0.7/docs/prd-coverage.md#v07-验收口径)
 
-**0.8.0a6 已交付 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。下一项是 [P5 真实企业试用](../PRD.md#p5-真实企业试用)。
+**[0.8.0a7](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a7) 补齐 P0 首次体验和接入向导，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。下一项是 [P5 真实企业试用](../PRD.md#p5-真实企业试用)。
 
 旧路线的第一、二阶段对应 P1、P2，第三至第五阶段对应 E1、E2、E3。原第四阶段补做的双源实连计入 P2，相关 PR 计入 E1，同步提议计入 E2。下文保留各次交付时的版本和证据。
 
@@ -112,6 +112,12 @@
 [三项配置](deployment.md#用-docker-compose-部署)即可创建默认工作区。独立目录中的本机 AMD64 容器以普通用户启动，健康检查、首页和脚本均可访问。服务端测试用模拟 OpenViking 响应完成首次登录与已有配置重启。浏览器用例覆盖未登记来源时的操作指引。上面的双源实连记录仍对应 0.8.0a5。
 
 [预览版 CI](https://github.com/liiider/Agent-Growth-Layer/actions/runs/52116142709) 和[双架构发布](https://github.com/liiider/Agent-Growth-Layer/actions/runs/52116338184)均对应提交 [65f4bbd](https://github.com/liiider/Agent-Growth-Layer/commit/65f4bbdcd698dbedaae6c9442f64b4c373f71921)。Linux AMD64 和 ARM64 分别在原生环境构建并启动。[公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer)可匿名拉取，跨架构摘要为 `sha256:bbcd08cd19c4eca1b15119c24f1f73fd97ecbdb40b08953c2899c2798bcf09fd`。从公开 Release 下载的 AMD64 安装包与 wheel 通过 SHA-256 核对。安装包可直接启动，内含的两份配置与在线下载文件一致。
+
+#### 2026-12-27 P0 首次体验与接入
+
+- **体验路径**。[在线 Demo](https://liiider.github.io/Agent-Growth-Layer/)、单文件 HTML 与 `agl demo` 使用同一示例。浏览器断网打开 HTML，Alice 发布手册第 2 版后 Bob 可见，撤回读取权后不可见，重置后回到第 1 版。另从空白示例接入 `policies`，显示三份文档。示例身份为模拟，数据只在当前标签页发生变化。
+- **首次部署**。在浏览器生成 `studio.env` 与 `compose.yaml`，前者只含工作区初始值，后者与发行模板一致。实际登录和目录授权在用户自己的服务上完成。
+- **接入向导**。[工作区浏览器用例](../web-studio/e2e/workspace.spec.ts)通过真实 Studio 路由与模拟上游接入手册和记忆，并切换到独立成员。另用本机 RAGFlow v1.1.0 的隔离读者实连新增的数据集列表接口，返回两个数据集，包含目标手册。未配置管理员专用读取身份时只手填 ID。上述结果不计入企业试用。
 
 ### P5 待交付
 

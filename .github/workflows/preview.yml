@@ -75,6 +75,14 @@ jobs:
           curl -fsS http://127.0.0.1:8765/ | grep -q 'assets/studio.js'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/api/v1/admin/workspace)" = 401
           docker compose -f deploy/compose.yaml stop
+      - name: Serve the offline sample without configuration or workspace API
+        run: |
+          set -euo pipefail
+          docker run -d --name studio-sample -p 127.0.0.1:8765:8765 "$IMAGE:$VERSION" agl demo --host 0.0.0.0
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8765/ -o sample.html
+          grep -q '示例工作区' sample.html
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/api/v1/session)" = 404
+          docker stop studio-sample
       - name: Make a self-contained Docker bundle
         run: |
           docker save --output agl-studio.tar "$IMAGE:$VERSION"
@@ -129,6 +137,7 @@ jobs:
             unzip -tq "release/agl-studio-$VERSION-linux-$arch.zip"
           done
           cp "build/dist/agent_growth_layer-$VERSION-py3-none-any.whl" "build/dist/agent_growth_layer-$VERSION.tar.gz" release/
+          cp build/src/agl/server/sample/index.html release/agl-studio-demo.html
           cp deploy/compose.yaml deploy/studio.env.example release/
           (cd release && sha256sum * > SHA256SUMS)
           gh release create "v$VERSION" --draft --prerelease --target "$GITHUB_SHA" \
