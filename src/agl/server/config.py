@@ -23,6 +23,7 @@ from ..config import (
     StrictModel,
     Workspace,
 )
+from ..connection import secret
 from ..records import digest
 
 
@@ -64,6 +65,7 @@ class Link(StrictModel):
     url: Origin
     credential_env: Env
     readers: list[Env]
+    admin_reader: Env | None = None
 
 
 def configured_links() -> dict[str, Link]:
@@ -79,6 +81,15 @@ def configured_links() -> dict[str, Link]:
         if not os.getenv(sync):
             raise SetupError(sync)
         refs = sorted(k for k, v in os.environ.items() if k.startswith(prefix + "READ_") and v)
+        admin_ref = prefix + "ADMIN_READER"
+        reader = os.getenv(admin_ref) or None
+        if reader:
+            if reader not in refs or os.getenv(reader) == os.getenv(sync):
+                raise SetupError(admin_ref)
+            try:
+                secret(reader)
+            except Problem:
+                raise SetupError(admin_ref) from None
         try:
             kind, url = value.split()
             link = Link.model_validate(
@@ -88,6 +99,7 @@ def configured_links() -> dict[str, Link]:
                     "url": url,
                     "credential_env": sync,
                     "readers": refs,
+                    "admin_reader": reader,
                 }
             )
         except ValueError:
@@ -109,7 +121,7 @@ def reader_options(feed: Feed, links: dict[str, Link]) -> list[str]:
     return sorted(refs)
 
 
-def check_link_bindings(workspace: Workspace, links: dict[str, Link]) -> None:
+def check_link_bindings(workspace: Workspace, links: dict[str, Link], admin_user: str) -> None:
     """Do not send a reassigned host credential to an endpoint saved in an older workspace."""
     if not workspace.sync:
         return
@@ -118,7 +130,11 @@ def check_link_bindings(workspace: Workspace, links: dict[str, Link]) -> None:
         for link in links.values()
         for ref in (link.credential_env, *link.readers)
     }
+    pinned = {link.admin_reader for link in links.values() if link.admin_reader}
     for feed in workspace.sync.sources.values():
+        for member, reader in feed.readers.items():
+            if reader in pinned and workspace.members[member].user != admin_user:
+                raise Problem("invalid")
         for ref in (feed.credential_env, *feed.readers.values()):
             if ref in origins and origins[ref] != (feed.kind, feed.url):
                 raise Problem("invalid")

@@ -36,6 +36,7 @@ def main() -> None:
         "AGL_HANDBOOK_SYNC": "test-ragflow-sync",
         "AGL_HANDBOOK_READ_BOB": "test-ragflow-bob",
         "AGL_HANDBOOK_READ_ALICE": "test-ragflow-alice",
+        "AGL_HANDBOOK_ADMIN_READER": "AGL_HANDBOOK_READ_ALICE",
         "AGL_LINK_MEMORY": "mem0 https://mem0.example.org",
         "AGL_MEMORY_SYNC": "test-mem0-sync",
         "AGL_MEMORY_READ_ALICE": "test-mem0-read",

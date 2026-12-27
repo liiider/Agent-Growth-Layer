@@ -92,38 +92,18 @@ class Page:
     limited: bool = False
 
 
-class Reader:
-    """One connection pool per source. Never follow a redirect with a key."""
+class SourceClient:
+    """Read-only requests to a host-approved endpoint, with no redirects or ambient proxy."""
 
-    def __init__(
-        self,
-        feed: Feed,
-        *,
-        member: str | None = None,
-        detail: str | None = None,
-        before: Callable[[], None] | None = None,
-    ):
-        self.feed = feed
+    def __init__(self, url: str, headers: dict[str, str], before: Callable[[], None] | None = None):
         self.before = before
-        self.detail = detail
-        self.known: dict[str, str] = {}
-        env = feed.credential_env if member is None else feed.readers[member]
-        key = secret(env)
-        if member is not None and key == os.environ.get(feed.credential_env):
-            raise Problem("forbidden")
-        headers = {"X-API-Key": key} if feed.kind == "mem0" else {"Authorization": "Bearer " + key}
-        if feed.kind == "langfuse":
-            headers["langfuse-project-id"] = feed.scope
         self.client = httpx.Client(
-            base_url=feed.url,
+            base_url=url,
             headers=headers,
             trust_env=False,
             follow_redirects=False,
             timeout=30,
         )
-
-    def wants(self, key: str) -> bool:
-        return self.feed.retention == "sealed" and self.detail in ("*", key)
 
     def get(self, path: str, **params: str) -> httpx.Response:
         if self.before:
@@ -149,3 +129,30 @@ class Reader:
         if not isinstance(body, dict):
             raise Problem("source_format")
         return body
+
+
+class Reader(SourceClient):
+    """One connection pool per source. Never follow a redirect with a key."""
+
+    def __init__(
+        self,
+        feed: Feed,
+        *,
+        member: str | None = None,
+        detail: str | None = None,
+        before: Callable[[], None] | None = None,
+    ):
+        self.feed = feed
+        self.detail = detail
+        self.known: dict[str, str] = {}
+        env = feed.credential_env if member is None else feed.readers[member]
+        key = secret(env)
+        if member is not None and key == os.environ.get(feed.credential_env):
+            raise Problem("forbidden")
+        headers = {"X-API-Key": key} if feed.kind == "mem0" else {"Authorization": "Bearer " + key}
+        if feed.kind == "langfuse":
+            headers["langfuse-project-id"] = feed.scope
+        super().__init__(feed.url, headers, before)
+
+    def wants(self, key: str) -> bool:
+        return self.feed.retention == "sealed" and self.detail in ("*", key)

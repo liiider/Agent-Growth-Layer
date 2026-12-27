@@ -25,7 +25,7 @@ class Studio:
         self.settings = settings
         self.links = configured_links()
         self.store = WorkspaceStore(path, settings)
-        check_link_bindings(self.workspace, self.links)
+        check_link_bindings(self.workspace, self.links, settings.admin_user)
         self.sessions = Sessions()
         self._workers: dict[str, Worker] = {}
         self._threads: list[threading.Thread] = []

@@ -1,10 +1,12 @@
 """Configuration and source controls reserved to the pinned workspace administrator."""
 
-from typing import Any, Literal
+from os import getenv
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from ...config import Env, Identity, Problem, Slug, StrictModel
+from ...feeds.knowledge import datasets
 from ...intake import COVERAGE
 from ..config import reader_options
 from ..dependencies import Service, require_admin, success
@@ -48,6 +50,11 @@ def workspace(studio: Service) -> dict[str, Any]:
             ),
             "members": {name: member.user for name, member in config.members.items()},
             "admin_user": studio.settings.admin_user,
+            "endpoint": config.url,
+            "account": config.account,
+            "collector_ready": bool(
+                getenv(config.sync.credential_env if config.sync else "AGL_COLLECTOR_KEY")
+            ),
             "links": list(studio.links.values()),
             "coverage": COVERAGE,
             "sources": {
@@ -56,6 +63,19 @@ def workspace(studio: Service) -> dict[str, Any]:
             },
         }
     )
+
+
+@router.get("/links/{name}/datasets")
+def list_datasets(
+    name: Slug, studio: Service, page: Annotated[int, Query(ge=1, le=100000)] = 1
+) -> dict[str, Any]:
+    link = studio.links.get(name)
+    if not link or link.kind != "ragflow" or not link.admin_reader:
+        raise Problem("forbidden")
+    sync = studio.workspace.sync
+    if sync and any(f.credential_env == link.credential_env for f in sync.sources.values()):
+        raise Problem("conflict")
+    return success(datasets(link.url, link.admin_reader, page))
 
 
 @router.get("/status")
@@ -96,11 +116,23 @@ def remove_member(name: Identity, revision: str, studio: Service) -> dict[str, A
     return success()
 
 
+def check_readers(studio: Service, readers: dict[str, str], options: list[str]) -> None:
+    """A designated admin credential must never become a different member's grant."""
+    if set(readers.values()) - set(options):
+        raise Problem("invalid")
+    pinned = {link.admin_reader for link in studio.links.values() if link.admin_reader}
+    for name, ref in readers.items():
+        member = studio.workspace.members.get(name)
+        if ref in pinned and (not member or member.user != studio.settings.admin_user):
+            raise Problem("forbidden")
+
+
 @router.post("/sources")
 def add_source(body: SourceRequest, studio: Service) -> dict[str, Any]:
     link = studio.links.get(body.link)
-    if link is None or set(body.readers.values()) - set(link.readers):
+    if link is None:
         raise Problem("invalid")
+    check_readers(studio, body.readers, link.readers)
 
     def edit(data: dict[str, Any]) -> None:
         if not data["sync"]:
@@ -132,8 +164,7 @@ def update_access(name: Slug, body: AccessRequest, studio: Service) -> dict[str,
         if not sync or name not in sync.sources:
             raise Problem("not_visible")
         options = reader_options(sync.sources[name], studio.links)
-        if set(body.readers.values()) - set(options):
-            raise Problem("invalid")
+        check_readers(studio, body.readers, options)
         data["sync"]["sources"][name].update(agents=body.agents, readers=body.readers)
 
     studio.store.change(body.revision, edit)

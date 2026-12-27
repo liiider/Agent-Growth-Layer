@@ -5,8 +5,20 @@ from typing import Any
 from urllib.parse import quote, unquote
 
 from ..config import Problem
+from ..connection import secret
 from ..records import digest
-from .base import Cursor, Item, Page, Reader, canonical, identifier, item_key, rows, timestamp
+from .base import (
+    Cursor,
+    Item,
+    Page,
+    Reader,
+    SourceClient,
+    canonical,
+    identifier,
+    item_key,
+    rows,
+    timestamp,
+)
 
 
 def mem0(reader: Reader, cursor: Cursor) -> Page:
@@ -45,6 +57,29 @@ def check_ragflow(code: object) -> None:
         raise Problem("source_missing")
     if code:
         raise Problem("source_rejected")
+
+
+def datasets(url: str, reader_env: str, page: int) -> dict[str, Any]:
+    """List names and IDs only, with the operator-designated administrator's own key."""
+    reader = SourceClient(url, {"Authorization": "Bearer " + secret(reader_env)})
+    size = 20
+    try:
+        result = reader.json("/api/v1/datasets", page=str(page), page_size=str(size))
+        check_ragflow(result.get("code"))
+        records = rows(result.get("data"))
+        total = result.get("total")
+        if total is not None and (type(total) is not int or total < 0):
+            raise Problem("source_format")
+        items = [
+            {"id": identifier(row.get("id")), "name": identifier(row.get("name"))}
+            for row in records
+        ]
+        more = len(items) == size and (total is None or page * size < total)
+        return {"items": items, "more": more}
+    except ValueError:
+        raise Problem("source_format") from None
+    finally:
+        reader.client.close()
 
 
 def download(reader: Reader, path: str, row: dict[str, Any]) -> dict[str, Any]:

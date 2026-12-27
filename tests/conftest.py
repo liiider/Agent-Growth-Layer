@@ -117,6 +117,9 @@ class Lab:
             return ok({"results": [self.memory] if self.memory else []})
         if url.path == "/memories/same/history":
             return ok([{"new_memory": "短信"}, {"old_memory": "短信", "new_memory": "邮件"}])
+        if url.path == "/api/v1/datasets":
+            datasets = [{"id": "policies", "name": "退换货政策", "owner": "not for the client"}]
+            return ok({"code": 0, "data": datasets, "total": 1})
         if url.path == DATASET:
             i = int(url.params["page"]) - 1
             if self.fail_page == i + 1:

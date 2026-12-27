@@ -28,6 +28,10 @@ STATUS = {
     "not_visible": 404,
     "conflict": 409,
     "rate_limited": 429,
+    "source_credentials": 403,
+    "source_forbidden": 403,
+    "source_unavailable": 503,
+    "source_format": 502,
     "unavailable": 503,
 }
 

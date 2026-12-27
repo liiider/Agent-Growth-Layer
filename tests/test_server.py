@@ -135,6 +135,78 @@ def until_synced(client, name):
     pytest.fail("No confirmed sync")
 
 
+def test_dataset_picker_only_uses_the_pinned_admin_reader(workspace, lab, monkeypatch):
+    path = "/api/v1/admin/links/manual/datasets"
+    workspace.write_text(json.dumps({k: v for k, v in lab.config.items() if k != "sync"}))
+    monkeypatch.setenv("AGL_LINK_MANUAL", "ragflow https://ragflow.example.org")
+    monkeypatch.setenv("AGL_MANUAL_SYNC", "test-ragflow-sync")
+    monkeypatch.setenv("AGL_MANUAL_READ_SELF", "test-ragflow-self")
+    with browser(workspace) as client:
+        login(client)
+        assert not policy(client)["collector_ready"]
+        assert client.get(path).status_code == 403
+        assert not lab.calls
+
+    monkeypatch.setenv("AGL_MANUAL_ADMIN_READER", "AGL_MANUAL_READ_SELF")
+    monkeypatch.setenv("AGL_COLLECTOR_KEY", "test-collector")
+    with browser(workspace) as client:
+        assert client.get(path).status_code == 401
+        login(client, "bob")
+        assert client.get(path).status_code == 403
+        login(client)
+        assert policy(client)["collector_ready"]
+        assert client.get(path + "?page=0").status_code == 400
+        assert not lab.calls
+        response = client.get(path)
+        assert response.json()["result"] == {
+            "items": [{"id": "policies", "name": "退换货政策"}],
+            "more": False,
+        }
+        assert len(lab.calls) == 1
+        assert lab.calls[0][-1] == "test-ragflow-self"
+        payload = {
+            "revision": policy(client)["revision"],
+            "name": "manual",
+            "link": "manual",
+            "scope": "policies",
+            "retention": "reference",
+            "agents": [],
+            "readers": {"bob": "AGL_MANUAL_READ_SELF"},
+        }
+        assert client.post("/api/v1/admin/sources", json=payload).status_code == 403
+        lab.read_denied.add("test-ragflow-self")
+        response = client.get(path)
+        assert response.status_code == 403 and "restricted" not in response.text
+        assert client.get("/api/v1/session").status_code == 200
+        assert not policy(client)["sources"]
+
+
+def test_dataset_picker_rejects_unbound_and_shared_keys(workspace, monkeypatch):
+    from agl.server.config import SetupError
+
+    monkeypatch.setenv("AGL_LINK_MANUAL", "ragflow https://ragflow.example.org")
+    monkeypatch.setenv("AGL_MANUAL_SYNC", "test-ragflow-sync")
+    monkeypatch.setenv("AGL_MANUAL_READ_A", "test-ragflow-sync")
+    for ref in ("AGL_COLLECTOR_KEY", "AGL_MANUAL_READ_A"):
+        monkeypatch.setenv("AGL_MANUAL_ADMIN_READER", ref)
+        with pytest.raises(SetupError, match="AGL_MANUAL_ADMIN_READER"):
+            create_app(workspace, origin=ORIGIN)
+
+
+def test_restart_rejects_reserved_admin_reader_assigned_to_someone_else(
+    workspace, lab, monkeypatch
+):
+    monkeypatch.setenv("AGL_LINK_MANUAL", "ragflow https://ragflow.example.org")
+    monkeypatch.setenv("AGL_MANUAL_SYNC", "test-ragflow-sync")
+    monkeypatch.setenv("AGL_MANUAL_READ_SELF", "test-ragflow-self")
+    monkeypatch.setenv("AGL_MANUAL_ADMIN_READER", "AGL_MANUAL_READ_SELF")
+    lab.sources["ragflow"]["readers"] = {"bob": "AGL_MANUAL_READ_SELF"}
+    workspace.write_text(json.dumps(lab.config), encoding="utf-8")
+    with pytest.raises(Problem, match="invalid"):
+        create_app(workspace, origin=ORIGIN)
+    assert not lab.calls
+
+
 def test_first_source_shared_views_controls_and_restart(workspace, lab, monkeypatch):
     monkeypatch.setenv("AGL_LINK_MANUAL", "ragflow https://ragflow.example.org")
     monkeypatch.setenv("AGL_MANUAL_SYNC", "test-ragflow-sync")
