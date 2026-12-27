@@ -20,6 +20,7 @@ include docs/prd-coverage.md
 include docs/project-lessons.md
 include docs/index.md
 include deploy/compose.yaml
+include deploy/demo.yaml
 include deploy/START.md
 include deploy/studio.env.example
 include Dockerfile

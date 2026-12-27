@@ -35,6 +35,7 @@ jobs:
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(a|b|rc)[0-9]+$ ]]
           grep -Fq "$IMAGE:$version}" deploy/compose.yaml
+          grep -Fq "$IMAGE:$version}" deploy/demo.yaml
           ci=$(gh run list --workflow ci.yml --event push --branch main --commit "$GITHUB_SHA" --status success --json databaseId --jq '.[0].databaseId')
           [[ "$ci" =~ ^[0-9]+$ ]] || { echo "Wait for CI on this commit to pass."; exit 1; }
           tags=$(git ls-remote --tags origin "refs/tags/v$version")
@@ -78,16 +79,16 @@ jobs:
       - name: Serve the offline sample without configuration or workspace API
         run: |
           set -euo pipefail
-          docker run -d --name studio-sample -p 127.0.0.1:8765:8765 "$IMAGE:$VERSION" agl demo --host 0.0.0.0
-          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8765/ -o sample.html
+          docker compose -f deploy/demo.yaml up -d --pull never --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:8766/ -o sample.html
           grep -q '示例工作区' sample.html
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/api/v1/session)" = 404
-          docker stop studio-sample
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8766/api/v1/session)" = 404
+          docker compose -f deploy/demo.yaml stop
       - name: Make a self-contained Docker bundle
         run: |
           docker save --output agl-studio.tar "$IMAGE:$VERSION"
           zip -j -1 "agl-studio-$VERSION-linux-$ARCH.zip" \
-            agl-studio.tar deploy/compose.yaml deploy/studio.env.example deploy/START.md LICENSE
+            agl-studio.tar deploy/compose.yaml deploy/demo.yaml deploy/studio.env.example deploy/START.md LICENSE
       - uses: actions/upload-artifact@v7
         with:
           name: bundle-${{ matrix.arch }}
@@ -138,7 +139,7 @@ jobs:
           done
           cp "build/dist/agent_growth_layer-$VERSION-py3-none-any.whl" "build/dist/agent_growth_layer-$VERSION.tar.gz" release/
           cp build/src/agl/server/sample/index.html release/agl-studio-demo.html
-          cp deploy/compose.yaml deploy/studio.env.example release/
+          cp deploy/compose.yaml deploy/demo.yaml deploy/studio.env.example release/
           (cd release && sha256sum * > SHA256SUMS)
           gh release create "v$VERSION" --draft --prerelease --target "$GITHUB_SHA" \
             --title "AGL Studio · V0.8 Preview ($VERSION)" --notes-file docs/preview.md release/*

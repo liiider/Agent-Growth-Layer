@@ -12,6 +12,8 @@ AGL Studio serves the web interface and runs periodic sync in one process. You c
 docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a7 agl demo --host 0.0.0.0
 ```
 
+With Compose, download [demo.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/demo.yaml) and run `docker compose -f demo.yaml up -d --wait`. No environment file is needed. Run `docker compose -f demo.yaml stop` to stop the sample.
+
 - As Alice, click **发布新版手册**. Switch to Bob and open **退换货手册**. Both see the 28-day revision. Only Alice can read customer preferences.
 - Switch back to Alice. Under **成员权限**, select Bob's `handbook` grant, set his reader to **未授权** and save. Switch to Bob again. His access ends. **重置示例** restores the initial example.
 - **练习首次接入** starts a separate empty workspace. Choose `handbook`, dataset `policies`, sealed copies, Agent `support` and Alice's own reader. Confirm to receive three example documents. **返回示例** returns to the original scenario.

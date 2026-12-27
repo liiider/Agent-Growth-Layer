@@ -12,6 +12,8 @@
 docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a7 agl demo --host 0.0.0.0
 ```
 
+使用 Compose 时只需下载 [demo.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/demo.yaml)，运行 `docker compose -f demo.yaml up -d --wait`。无需准备环境文件。运行 `docker compose -f demo.yaml stop` 可停止体验版。
+
 - 用 Alice 发布新版退换货手册，打开第 2 版。切到 Bob，确认手册同样是 28 天，顾客偏好只对 Alice 开放。
 - 切回 Alice，在「成员权限」中选 Bob 的 `handbook`，将 Bob 的读取凭据改成「未授权」并保存。切换到 Bob 后手册不可读。重置示例可恢复初始状态。
 - 「练习首次接入」打开单独的空工作区。选择 `handbook` 和「退换货与服务手册」，选择封存副本，关联 `support`，为 `alice` 指定自己的读取凭据。确认后应看到三条记录。选择「返回示例」可继续原场景。

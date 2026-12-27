@@ -1,0 +1,13 @@
+name: agl-demo
+services:
+  demo:
+    image: ${AGL_IMAGE:-ghcr.io/liiider/agent-growth-layer:0.8.0a7}
+    command: ["agl", "demo", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:8766:8765"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true

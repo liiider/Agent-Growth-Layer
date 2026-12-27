@@ -4,9 +4,9 @@
 
 **Try before connecting / 先体验示例** · [Online Demo](https://liiider.github.io/Agent-Growth-Layer/) · [Offline HTML](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-demo.html)
 
-Once the bundled image is loaded, run `docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a7 agl demo --host 0.0.0.0` and open [the local sample](http://127.0.0.1:8766). No credentials or volume required.
+Load the bundled image with `docker load -i agl-studio.tar`, run `docker compose -f demo.yaml up -d --wait` and open [the local sample](http://127.0.0.1:8766). Stop it with `docker compose -f demo.yaml stop`. No credentials or volume required.
 
-加载镜像后可用上述命令打开[本地示例](http://127.0.0.1:8766)。体验版只操作虚构资料，刷新即重置。正式部署请按下文操作。
+运行 `docker load -i agl-studio.tar` 加载镜像，执行 `docker compose -f demo.yaml up -d --wait` 即可打开[本地示例](http://127.0.0.1:8766)。体验版只操作虚构资料，刷新即重置。用 `docker compose -f demo.yaml stop` 停止。正式部署请按下文操作。
 
 ## Start Studio
 
