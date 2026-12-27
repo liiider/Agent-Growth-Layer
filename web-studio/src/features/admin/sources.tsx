@@ -16,7 +16,8 @@ import {
   RotateCw,
   SlidersHorizontal,
 } from 'lucide-react'
-import { connectors, message, request, timestamp } from '../../shared/api'
+import { useClient } from '../../shared/client'
+import { connectors, message, timestamp } from '../../shared/api'
 import type { StatusMap, SyncStatus, Workspace } from '../../shared/api'
 import {
   Dialog,
@@ -50,10 +51,13 @@ function state(status?: SyncStatus): keyof typeof states {
 export function Sources({
   data,
   edit,
+  created,
 }: {
+  created: string
   data: Workspace
   edit: (name: string) => void
 }) {
+  const client = useClient()
   const [statuses, setStatuses] = useState<StatusMap>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -71,18 +75,19 @@ export function Sources({
     let timer: ReturnType<typeof setTimeout>
     async function load() {
       try {
-        const result = await request<StatusMap>(
-          'admin/status',
-          'GET',
-          undefined,
-          abort.signal,
-        )
+        const result = await client.status(abort.signal)
         if (abort.signal.aborted) return
         setStatuses(result)
         setError('')
         timer = setTimeout(
           load,
-          Object.values(result).some((row) => row.running) ? 3000 : 30000,
+          Object.values(result).some(
+            (row) =>
+              row.running ||
+              (row.mode === 'active' && !row.last_success && !row.error),
+          )
+            ? 3000
+            : 30000,
         )
       } catch (err) {
         if (!abort.signal.aborted) setError(message(err))
@@ -93,18 +98,18 @@ export function Sources({
       clearTimeout(timer)
       abort.abort()
     }
-  }, [refresh, names.length])
+  }, [client, refresh, names.length])
 
   function close() {
     setSelected('')
     setConfirm(false)
     setActionError('')
   }
-  async function control(action: string) {
+  async function control(action: 'pause' | 'resume' | 'sync' | 'disable') {
     setBusy(true)
     setActionError('')
     try {
-      await request('admin/sources/' + selected + '/' + action, 'POST')
+      await client.control(selected, action)
       setConfirm(false)
       setRefresh((value) => value + 1)
     } catch (err) {
@@ -114,8 +119,14 @@ export function Sources({
     }
   }
 
-  if (!names.length && !data.links.length)
-    return <FirstSource directory={data.directory} />
+  if (!names.length) return <FirstSource data={data} start={() => edit('')} />
+
+  const receipt = statuses?.[created]
+  const canRead =
+    created &&
+    Object.keys(data.sources[created].readers).some(
+      (key) => data.members[key] === data.admin_user,
+    )
 
   const filtered = names.filter((name) => {
     const feed = data.sources[name]
@@ -136,12 +147,11 @@ export function Sources({
     { label: '已接入来源', value: names.length, icon: Network },
     {
       label: '正在运行',
-      value:
-        statuses || !names.length
-          ? Object.values(statuses ?? {}).filter(
-              (row) => row.mode === 'active' && !row.error,
-            ).length
-          : '—',
+      value: statuses
+        ? Object.values(statuses ?? {}).filter(
+            (row) => row.mode === 'active' && !row.error,
+          ).length
+        : '—',
       icon: Activity,
     },
     {
@@ -151,13 +161,12 @@ export function Sources({
     },
     {
       label: '已登记记录',
-      value:
-        statuses || !names.length
-          ? Object.values(statuses ?? {}).reduce(
-              (n, row) => n + (row.stored ?? 0),
-              0,
-            )
-          : '—',
+      value: statuses
+        ? Object.values(statuses ?? {}).reduce(
+            (n, row) => n + (row.stored ?? 0),
+            0,
+          )
+        : '—',
       icon: Files,
     },
   ]
@@ -173,6 +182,40 @@ export function Sources({
           接入来源
         </button>
       </Heading>
+      {created && data.sources[created] && (
+        <section className="receipt" role="status">
+          <FolderSync size={21} />
+          <div>
+            <strong>
+              {created} ·{' '}
+              {receipt?.error
+                ? '首次接收遇到问题'
+                : receipt?.mode && receipt.mode !== 'active'
+                  ? states[receipt.mode]
+                  : receipt?.last_success
+                    ? '已接收 ' + (receipt.stored ?? 0) + ' 条记录'
+                    : '已登记，等待首次同步'}
+            </strong>
+            <small>
+              {receipt?.action ||
+                (canRead
+                  ? '目录按当前身份展示可读记录。'
+                  : '当前管理员未分配读取凭据，可在成员权限中调整。')}
+            </small>
+          </div>
+          {receipt?.last_success &&
+          !receipt.error &&
+          receipt.mode === 'active' ? (
+            canRead ? (
+              <a href="#catalog">查看上下文目录</a>
+            ) : (
+              <a href="#members">分配读取权限</a>
+            )
+          ) : (
+            <button onClick={() => setSelected(created)}>查看进度</button>
+          )}
+        </section>
+      )}
       <section className="metrics" aria-label="接入概览">
         {metrics.map(({ label, value, icon: Icon }) => (
           <div key={label}>
@@ -213,23 +256,10 @@ export function Sources({
           </button>
         </div>
         <ErrorNote text={error} />
-        {names.length && !statuses && !error ? (
+        {!statuses && !error ? (
           <Loading />
         ) : !filtered.length ? (
-          <Empty>
-            {names.length ? (
-              '没有符合条件的来源'
-            ) : (
-              <>
-                <h3>接入第一个来源</h3>
-                <p>选择已授权的连接，指定接收范围和读取成员。</p>
-                <button onClick={() => edit('')}>
-                  <FolderSync />
-                  选择连接
-                </button>
-              </>
-            )}
-          </Empty>
+          <Empty>没有符合条件的来源</Empty>
         ) : (
           <div className="rows">
             <div className="source-row row-title">

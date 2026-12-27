@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
-import { ChevronRight, ExternalLink, FileText, RefreshCw } from 'lucide-react'
-import { message, request, timestamp } from '../../shared/api'
+import {
+  ChevronRight,
+  ExternalLink,
+  FileText,
+  RefreshCw,
+  Brain,
+} from 'lucide-react'
+import { useClient } from '../../shared/client'
+import { message, timestamp } from '../../shared/api'
 import type { Detail, Inbox, Item } from '../../shared/api'
 import {
   Dialog,
@@ -43,19 +50,19 @@ function RecordDialog({
   agent: string
   close: () => void
 }) {
+  const client = useClient()
   const [detail, setDetail] = useState<Detail>()
   const [error, setError] = useState('')
   useEffect(() => {
     const abort = new AbortController()
-    const query = new URLSearchParams({ source: item.source, key: item.key })
-    if (agent) query.set('agent', agent)
-    request<Detail>('record?' + query, 'GET', undefined, abort.signal)
+    client
+      .record(item.source, item.key, agent, abort.signal)
       .then(setDetail)
       .catch((err) => {
         if (!abort.signal.aborted) setError(message(err))
       })
     return () => abort.abort()
-  }, [item, agent])
+  }, [client, item, agent])
   return (
     <Dialog title="记录详情" onClose={close} wide>
       <div className="form-body">
@@ -75,13 +82,17 @@ function RecordDialog({
               <dd>{detail.object_id}</dd>
               <dt>原件位置</dt>
               <dd>
-                <a
-                  href={detail.original}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {detail.original} <ExternalLink size={14} />
-                </a>
+                {/^https?:\/\//.test(detail.original) ? (
+                  <a
+                    href={detail.original}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {detail.original} <ExternalLink size={14} />
+                  </a>
+                ) : (
+                  detail.original
+                )}
               </dd>
               <dt>关联 Agent</dt>
               <dd>{detail.agents.join(' · ') || '未关联'}</dd>
@@ -111,6 +122,7 @@ function RecordDialog({
 }
 
 export function Catalog() {
+  const client = useClient()
   const [data, setData] = useState<Inbox>()
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
@@ -121,13 +133,14 @@ export function Catalog() {
 
   useEffect(() => {
     const controller = new AbortController()
-    request<Inbox>('inbox', 'GET', undefined, controller.signal)
+    client
+      .inbox(controller.signal)
       .then(setData)
       .catch((err) => {
         if (!controller.signal.aborted) setError(message(err))
       })
     return () => controller.abort()
-  }, [revision])
+  }, [client, revision])
 
   function refresh() {
     setData(undefined)
@@ -203,7 +216,7 @@ export function Catalog() {
         ) : (
           <div className="rows">
             <div className="record-row row-title">
-              <span>来源 / 原始编号</span>
+              <span>原始编号 / 来源</span>
               <span>类型</span>
               <span>版本</span>
               <span>接收时间</span>
@@ -217,12 +230,16 @@ export function Catalog() {
                 onClick={() => setSelected(item)}
               >
                 <span className="entity">
-                  <span className="kind ragflow">
-                    <FileText />
+                  <span
+                    className={
+                      item.kind === 'memory' ? 'kind mem0' : 'kind ragflow'
+                    }
+                  >
+                    {item.kind === 'memory' ? <Brain /> : <FileText />}
                   </span>
                   <span>
-                    <strong>{item.source}</strong>
-                    <small title={item.object_id}>{item.object_id}</small>
+                    <strong title={item.object_id}>{item.object_id}</strong>
+                    <small>{item.source}</small>
                   </span>
                 </span>
                 <span>{labels[item.kind]}</span>

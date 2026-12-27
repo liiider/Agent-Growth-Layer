@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { UserPlus } from 'lucide-react'
 import type { Workspace } from '../../shared/api'
-import { message, request } from '../../shared/api'
+import { message } from '../../shared/api'
+import { useClient } from '../../shared/client'
 import { Dialog, ErrorNote, Heading } from '../../shared/ui'
 
 export function Members({
@@ -14,6 +15,7 @@ export function Members({
   edit: (name: string) => void
   done: (notice: string) => void
 }) {
+  const client = useClient()
   const [removing, setRemoving] = useState<string>()
   const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
@@ -31,13 +33,10 @@ export function Members({
     setBusy(true)
     try {
       if (removing) {
-        await request(
-          'admin/members/' + removing + '?revision=' + data.revision,
-          'DELETE',
-        )
+        await client.removeMember(removing, data.revision)
         done('已移除成员并撤销工作区会话')
       } else {
-        await request('admin/members', 'POST', {
+        await client.addMember({
           name,
           user,
           revision: data.revision,

@@ -1,0 +1,130 @@
+.first-source select,
+.first-source button,
+.env-example {
+  margin-top: 16px;
+}
+.first-source > div > div {
+  min-width: 0;
+}
+.first-source select {
+  max-width: 300px;
+}
+.env-example {
+  border: 1px solid var(--line);
+  font:
+    13px/1.85 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.wizard-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+}
+.wizard-steps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.wizard-steps li span {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+  background: #eef1f7;
+}
+.wizard-steps [aria-current] {
+  color: var(--blue);
+  font-weight: 600;
+}
+.wizard-steps [aria-current] span {
+  background: var(--blue);
+  color: white;
+}
+.wizard-steps .past span {
+  background: #e3f7ef;
+  color: #067857;
+}
+.step-heading {
+  scroll-margin-top: 145px;
+  outline: 0;
+}
+.connection-summary,
+.review {
+  background: #f6f8fc;
+  padding: 18px;
+  border-radius: 10px;
+}
+.connection-summary strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #077454;
+  margin-bottom: 14px;
+}
+.connection-summary dl,
+.review {
+  grid-template-columns: 90px minmax(0, 1fr);
+  font-size: 13px;
+  gap: 9px;
+}
+.picker-heading {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.text-action {
+  color: var(--blue);
+  font-size: 13px;
+  border: none;
+  min-height: auto;
+  padding: 0;
+}
+.receipt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #edf4ff;
+  border: 1px solid #d7e5ff;
+  margin-bottom: 18px;
+  color: #1c428e;
+  overflow-wrap: anywhere;
+}
+.receipt > div {
+  flex: 1;
+  min-width: 160px;
+}
+.receipt small {
+  margin-top: 3px;
+}
+.receipt a {
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+@media (max-width: 560px) {
+  .wizard-steps li {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .receipt {
+    flex-wrap: wrap;
+  }
+  .connection-summary dl,
+  .review {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+}

@@ -13,6 +13,7 @@ include docs/cli.md
 include docs/agl.svg
 include docs/preview.md
 include docs/studio.png
+include docs/demo.png
 include PRD.md
 include docs/architecture/README.md
 include docs/prd-coverage.md
@@ -26,6 +27,8 @@ include .dockerignore
 include web-studio/package.json
 include web-studio/package-lock.json
 include web-studio/index.html
+include web-studio/build-demo.mjs
+include src/agl/server/sample/index.html
 include web-studio/tsconfig.json
 include web-studio/*.ts
 include web-studio/*.js

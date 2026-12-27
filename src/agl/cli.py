@@ -35,9 +35,13 @@ def parser() -> argparse.ArgumentParser:
         "--config", type=Path, help="管理员提供的配置，默认读取 AGL_WORKSPACE 指定的绝对路径"
     )
     commands = cli.add_subparsers(dest="command", required=True)
-    server = commands.add_parser("serve", help="启动工作区管理界面和按来源同步的服务")
-    server.add_argument("--host", default="127.0.0.1")
-    server.add_argument("--port", type=int, default=8765)
+    for command, help_text in (
+        ("serve", "启动工作区管理界面和按来源同步的服务"),
+        ("demo", "体验内置示例工作区，无需配置服务或密钥"),
+    ):
+        server = commands.add_parser(command, help=help_text)
+        server.add_argument("--host", default="127.0.0.1")
+        server.add_argument("--port", type=int, default=8765)
     commands.add_parser("doctor", help="检查身份、可读范围和写入授权，不写入")
     ls = commands.add_parser("list", help="列出当前目录或会话")
     ls.add_argument("scope", choices=SCOPES)
@@ -72,26 +76,33 @@ def parser() -> argparse.ArgumentParser:
     return cli
 
 
-def execute(args: argparse.Namespace) -> dict[str, Any]:
-    path = args.config
+def workspace_path(args: argparse.Namespace) -> Path:
+    path: Path | None = args.config
     if path is None:
         path = Path(os.environ.get("AGL_WORKSPACE", ""))
         if not path.is_absolute():
             raise Problem("invalid")
-    if args.command == "serve":
+    return path
+
+
+def execute(args: argparse.Namespace) -> dict[str, Any]:
+    if args.command in ("serve", "demo"):
         import uvicorn
 
-        from .server.app import STATIC, create_app
+        from .server import app, demo
 
-        if not (STATIC / "index.html").is_file():
-            raise Problem("studio_missing")
         if not 1 <= args.port <= 65535:
             raise Problem("invalid")
-        origin = os.environ.get("AGL_ORIGIN", f"http://127.0.0.1:{args.port}")
-        app = create_app(path, origin=origin)
-        uvicorn.run(app, host=args.host, port=args.port, proxy_headers=False, access_log=False)
+        if args.command == "demo":
+            server = demo.create_app()
+        else:
+            if not (app.STATIC / "index.html").is_file():
+                raise Problem("studio_missing")
+            origin = os.environ.get("AGL_ORIGIN", f"http://127.0.0.1:{args.port}")
+            server = app.create_app(workspace_path(args), origin=origin)
+        uvicorn.run(server, host=args.host, port=args.port, proxy_headers=False, access_log=False)
         return {}
-    config = Workspace.model_validate_json(path.read_bytes())
+    config = Workspace.model_validate_json(workspace_path(args).read_bytes())
     if args.command == "sync":
         return synchronize(config, args.action, args.source)
     with connect(config) as conn:
@@ -135,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError):
         code = "invalid"
     else:
-        if args.command == "serve":
+        if args.command in ("serve", "demo"):
             return 0
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if args.command == "sync":

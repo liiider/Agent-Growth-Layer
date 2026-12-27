@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
-    "lint": "eslint src e2e && prettier --check src e2e",
+    "build": "tsc --noEmit && vite build && npm run build:demo",
+    "build:demo": "node build-demo.mjs",
+    "lint": "eslint src e2e build-demo.mjs && prettier --check src e2e build-demo.mjs",
     "test": "playwright test"
   },
   "dependencies": {

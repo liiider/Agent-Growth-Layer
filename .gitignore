@@ -16,6 +16,7 @@ build/
 /.coverage.*
 /.codex/skills/ui-ux-pro-max/
 /src/agl/server/static/
+/src/agl/server/sample/
 /web-studio/test-results/
 /web-studio/playwright-report/
 /deploy/*.env

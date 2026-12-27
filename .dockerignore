@@ -3,7 +3,9 @@
 !README.md
 !LICENSE
 !src/agl/**/*.py
+!deploy/compose.yaml
 !web-studio/index.html
+!web-studio/build-demo.mjs
 !web-studio/package.json
 !web-studio/package-lock.json
 !web-studio/tsconfig.json

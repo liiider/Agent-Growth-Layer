@@ -2,6 +2,7 @@ FROM node:24-bookworm-slim AS studio
 WORKDIR /build/web-studio
 COPY web-studio/package*.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY deploy/compose.yaml /build/deploy/compose.yaml
 COPY web-studio/ ./
 RUN npm run build
 
@@ -15,6 +16,7 @@ WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
 COPY src/ ./src/
 COPY --from=studio /build/src/agl/server/static/ ./src/agl/server/static/
+COPY --from=studio /build/src/agl/server/sample/ ./src/agl/server/sample/
 RUN python -m pip install --no-cache-dir . \
     && useradd --no-create-home --uid 10001 agl \
     && mkdir -p /var/lib/agl && chown agl /var/lib/agl

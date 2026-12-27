@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
-import { message, request } from '../../shared/api'
+import { message } from '../../shared/api'
+import { useClient } from '../../shared/client'
 import type { Workspace } from '../../shared/api'
 import { ErrorNote, Loading } from '../../shared/ui'
 import { Agents } from './agents'
@@ -9,21 +10,24 @@ import { Sources } from './sources'
 import { SourceForm } from './source-form'
 
 export function Admin({ page }: { page: 'sources' | 'agents' | 'members' }) {
+  const client = useClient()
   const [data, setData] = useState<Workspace>()
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
   const [editor, setEditor] = useState<string | null>(null)
+  const [created, setCreated] = useState('')
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
-    request<Workspace>('admin/workspace', 'GET', undefined, controller.signal)
+    client
+      .workspace(controller.signal)
       .then(setData)
       .catch((err) => {
         if (!controller.signal.aborted) setError(message(err))
       })
     return () => controller.abort()
-  }, [revision])
+  }, [client, revision])
 
   useEffect(() => {
     if (!notice) return
@@ -31,7 +35,9 @@ export function Admin({ page }: { page: 'sources' | 'agents' | 'members' }) {
     return () => clearTimeout(timer)
   }, [notice])
 
-  function reload(text = '') {
+  function reload(text = '', source = '') {
+    setCreated(source)
+    if (source && page !== 'sources') window.location.hash = 'sources'
     setNotice(text)
     setEditor(null)
     setData(undefined)
@@ -57,7 +63,9 @@ export function Admin({ page }: { page: 'sources' | 'agents' | 'members' }) {
           {notice}
         </div>
       )}
-      {page === 'sources' && <Sources data={data} edit={setEditor} />}
+      {page === 'sources' && (
+        <Sources data={data} edit={setEditor} created={created} />
+      )}
       {page === 'agents' && <Agents data={data} edit={setEditor} />}
       {page === 'members' && (
         <Members data={data} edit={setEditor} done={reload} />

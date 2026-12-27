@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-growth-layer"
-version = "0.8.0a6"
+version = "0.8.0a7"
 description = "Sync authorized memory, knowledge, conversations and traces into OpenViking."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,7 +26,7 @@ dev = ["build", "coverage", "mypy>=1.14", "pytest>=8", "ruff"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"agl.server" = ["static/index.html", "static/assets/*"]
+"agl.server" = ["static/index.html", "static/assets/*", "sample/index.html"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

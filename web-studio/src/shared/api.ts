@@ -14,7 +14,11 @@ export const connectors = {
 
 export type Kind = keyof typeof connectors
 type Endpoint = { url: string; kind: Kind; credential_env: string }
-export type Link = Endpoint & { name: string; readers: string[] }
+export type Link = Endpoint & {
+  name: string
+  readers: string[]
+  admin_reader: string | null
+}
 export type Access = { readers: Record<string, string>; agents: string[] }
 export type Source = Endpoint &
   Access & {
@@ -25,10 +29,23 @@ export type Source = Endpoint &
     retention: 'sealed' | 'reference'
   }
 
+export type AccessChange = Access & { revision: string }
+export type NewSource = AccessChange &
+  Pick<Source, 'scope' | 'app' | 'since' | 'retention'> & {
+    name: string
+    link: string
+  }
+export type NewMember = { name: string; user: string; revision: string }
+export type Datasets = { items: { id: string; name: string }[]; more: boolean }
+
 export type Workspace = {
+  sample?: boolean
   revision: string
   name: string
   admin_user: string
+  endpoint: string
+  account: string
+  collector_ready: boolean
   directory: string
   interval: number
   members: Record<string, string>
@@ -71,6 +88,10 @@ export type Detail = Item & {
 }
 
 const errors: Record<string, string> = {
+  source_forbidden: '当前读取身份无权列出数据集，请核对 RAGFlow 授权。',
+  source_credentials: 'RAGFlow 读取凭据无效，请联系运维更新。',
+  source_unavailable: '无法连接到 RAGFlow，请核对已登记的地址与网络。',
+  source_format: '无法识别数据集列表，请核对 RAGFlow 接口版本。',
   invalid: '请检查输入格式、重复的来源范围或凭据引用。',
   forbidden: '当前身份无权访问，请核对工作区和目录授权。',
   credentials: '登录已失效或个人密钥有误，请重新登录。',
@@ -84,28 +105,6 @@ export class ApiError extends Error {
   constructor(readonly code: string) {
     super(errors[code] ?? errors.unavailable)
   }
-}
-
-export async function request<T>(
-  path: string,
-  method = 'GET',
-  data?: unknown,
-  signal?: AbortSignal,
-): Promise<T> {
-  const response = await fetch('/api/v1/' + path, {
-    method,
-    headers: { 'Content-Type': 'application/json', 'X-AGL-Request': 'studio' },
-    body: data === undefined ? undefined : JSON.stringify(data),
-    signal,
-  })
-  if (response.status === 401 && path !== 'session') {
-    window.dispatchEvent(new Event('session-expired'))
-  }
-  const body = await response.json()
-  if (!response.ok || body.status !== 'ok') {
-    throw new ApiError(body.error?.code ?? 'unavailable')
-  }
-  return body.result
 }
 
 export function message(error: unknown) {
