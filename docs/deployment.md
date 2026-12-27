@@ -12,7 +12,12 @@
 
 ## 用 Docker Compose 部署
 
-下载 [AMD64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-amd64.zip)或 [ARM64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-arm64.zip)。在 [Release](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a6) 中下载 `SHA256SUMS`，用 `Get-FileHash` 或 `sha256sum` 核对安装包。解压到一个独立、仅运维可写的目录，后续命令都在该目录执行。已有部署请先看[升级说明](#运维与升级)。
+准备一个独立、仅运维可写的目录，后续命令都在该目录执行。已有部署请先看[升级说明](#运维与升级)。
+
+- **在线部署**。下载 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/compose.yaml) 和 [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/studio.env.example) 到该目录。启动时 Compose 自动拉取适合 AMD64 或 ARM64 的[公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a6`。
+- **使用自带镜像的安装包**。下载 [AMD64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-amd64.zip)或 [ARM64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-arm64.zip)，解压到该目录。
+
+下载 [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/SHA256SUMS)，用 `Get-FileHash` 或 `sha256sum` 核对所选文件。
 
 将 `studio.env.example` 复制为 `studio.env`，只填写三项。下方是示例，请用实际值替换。
 
@@ -24,14 +29,15 @@ AGL_ADMIN_USER=alice-ov
 
 若共享目录与默认值不同，首次启动前设置 `AGL_DIRECTORY`。服务地址、账号、目录和工作区代号在创建时写入配置卷。之后沿用原配置。
 
+在 `compose.yaml` 所在目录启动 Studio。使用 ZIP 包时，请先运行 `docker load -i agl-studio.tar`。
+
 ```sh
-docker load -i agl-studio.tar
 docker compose up -d --wait
 ```
 
 访问 [http://127.0.0.1:8765](http://127.0.0.1:8765)，用管理员的个人密钥登录。第一次应看到已连接的目录与接入来源的步骤。若容器未启动，运行 `docker compose logs --tail 30 studio`，按提示核对变量名。进程健康检查只说明服务已启动，登录才会核对账号、身份和目录。
 
-**其他镜像来源。** 安装包内的镜像与 `ghcr.io/liiider/agent-growth-layer:0.8.0a6` 使用相同标签。可访问 GHCR 的环境也可直接使用 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/compose.yaml) 和[配置模板](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/studio.env.example)，在同一目录填写 `studio.env` 后执行 `docker compose up -d --wait`。从源码构建时，在仓库根目录执行 `docker build -t agl-studio:local .`，将 `AGL_IMAGE=agl-studio:local` 设置在终端环境，使用 `docker compose -f deploy/compose.yaml up -d --wait`。源码部署的环境文件位于 `deploy/studio.env`。
+**从源码构建。** 在仓库根目录执行 `docker build -t agl-studio:local .`，将 `AGL_IMAGE=agl-studio:local` 设置在终端环境，使用 `docker compose -f deploy/compose.yaml up -d --wait`。源码部署的环境文件位于 `deploy/studio.env`。
 
 ## 接入第一个来源
 

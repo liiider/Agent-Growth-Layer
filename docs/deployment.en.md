@@ -12,7 +12,12 @@ AGL Studio serves the web interface and runs periodic sync in one process. You c
 
 ## Start with Docker Compose
 
-Download the [AMD64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-amd64.zip) or [ARM64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-arm64.zip). Compare its SHA-256 with [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/SHA256SUMS) using `sha256sum` or PowerShell's `Get-FileHash`. Extract to a new directory that only operators can write to. Use Docker with Linux containers and a version of Compose that supports `up --wait`.
+Use Docker with Linux containers and a version of Compose that supports `up --wait`. Choose a new directory that only operators can write to.
+
+- **Online** — Save [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/studio.env.example) in that directory. Compose pulls the [public image](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a6` for AMD64 or ARM64.
+- **Bundled image** — Download the [AMD64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-amd64.zip) or [ARM64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-arm64.zip). Extract the ZIP into that directory.
+
+Compare the downloaded files with [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/SHA256SUMS) using `sha256sum` or PowerShell's `Get-FileHash`.
 
 Copy `studio.env.example` to `studio.env`. Replace the three example values with your own.
 
@@ -24,16 +29,15 @@ AGL_ADMIN_USER=alice-ov
 
 The workspace defaults to `support`. The directory defaults to `viking://resources/support`. Set `AGL_WORKSPACE_NAME` or `AGL_DIRECTORY` before the first start if needed. The service persists the initial account, endpoint, workspace and directory in a Docker volume.
 
-Run in the directory containing `compose.yaml`.
+Start Studio in the directory containing `compose.yaml`. If you chose the bundled image, run `docker load -i agl-studio.tar` first.
 
 ```sh
-docker load -i agl-studio.tar
 docker compose up -d --wait
 ```
 
 Open [Studio](http://127.0.0.1:8765) and enter the designated user's personal OpenViking key in **个人密钥**. Click **进入工作区**. A fresh workspace displays the connected directory and first-source instructions. Use `docker compose logs --tail 30 studio` to identify missing settings. The health endpoint checks the process. Signing in checks the identity and directory.
 
-**Other image sources.** The archive loads `ghcr.io/liiider/agent-growth-layer:0.8.0a6`. With access to GHCR, download [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/compose.yaml) and [the environment template](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/studio.env.example) to one directory, create `studio.env` as above and run `docker compose up -d --wait`. For a local build, run `docker build -t agl-studio:local .` at the repository root, set `AGL_IMAGE=agl-studio:local` in the calling shell and run `docker compose -f deploy/compose.yaml up -d --wait`. The source tree uses `deploy/studio.env`.
+**Build from source.** Run `docker build -t agl-studio:local .` at the repository root, set `AGL_IMAGE=agl-studio:local` in the calling shell and run `docker compose -f deploy/compose.yaml up -d --wait`. The source tree uses `deploy/studio.env`.
 
 ## Connect a source
 

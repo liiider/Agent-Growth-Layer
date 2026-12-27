@@ -111,6 +111,8 @@
 
 [三项配置](deployment.md#用-docker-compose-部署)即可创建默认工作区。独立目录中的本机 AMD64 容器以普通用户启动，健康检查、首页和脚本均可访问。服务端测试用模拟 OpenViking 响应完成首次登录与已有配置重启。浏览器用例覆盖未登记来源时的操作指引。上面的双源实连记录仍对应 0.8.0a5。
 
+[预览版 CI](https://github.com/liiider/Agent-Growth-Layer/actions/runs/52116142709) 和[双架构发布](https://github.com/liiider/Agent-Growth-Layer/actions/runs/52116338184)均对应提交 [65f4bbd](https://github.com/liiider/Agent-Growth-Layer/commit/65f4bbdcd698dbedaae6c9442f64b4c373f71921)。Linux AMD64 和 ARM64 分别在原生环境构建并启动。[公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer)可匿名拉取，跨架构摘要为 `sha256:bbcd08cd19c4eca1b15119c24f1f73fd97ecbdb40b08953c2899c2798bcf09fd`。从公开 Release 下载的 AMD64 安装包与 wheel 通过 SHA-256 核对。安装包可直接启动，内含的两份配置与在线下载文件一致。
+
 ### P5 待交付
 
 | 阶段 | 已有基础 | 何时登记为已交付 |

@@ -4,6 +4,7 @@
 <p align="center">
   <a href="README.md">English</a> · 简体中文 &nbsp; | &nbsp;
   <a href="https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a6">V0.8 预览版</a> ·
+  <a href="https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer">Docker 镜像</a> ·
   <a href="docs/deployment.md">部署指南</a> ·
   <a href="https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml"><img alt="持续集成" src="https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg?branch=main"></a>
 </p>
@@ -18,11 +19,13 @@
 
 ## 用 Docker 启动
 
-准备支持 Linux 容器的 Docker 和支持 `up --wait` 的 Compose。需要已有的 OpenViking 实例，启用个人 API 密钥和目录 ACL，并准备一个受限共享目录。详见[部署前准备](docs/deployment.md#准备已有服务)。
+准备支持 Linux 容器的 Docker 和支持 `up --wait` 的 Compose。请使用容器能通过 HTTPS 访问的 OpenViking 实例，启用个人 API 密钥和目录 ACL，并准备一个受限共享目录。详见[部署前准备](docs/deployment.md#准备已有服务)。
 
-**1. 下载对应的安装包**，解压到新目录。压缩包内已包含 Docker 镜像、Compose 文件和配置模板。
+**1. 下载 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/compose.yaml) 和 [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/studio.env.example)**，放在同一个新目录里。启动时 Compose 会自动拉取适合当前设备的 `ghcr.io/liiider/agent-growth-layer:0.8.0a6`，无需登录镜像仓库。
 
-| 设备 | V0.8 预览版 · 0.8.0a6 |
+如果无法访问镜像仓库，直接下载下表中的一个 ZIP，解压到新目录即可。压缩包内已包含这两个文件和 Docker 镜像。
+
+| 设备 | 含镜像的安装包 · 0.8.0a6 |
 | --- | --- |
 | Intel 或 AMD 电脑与服务器 | [下载 Linux AMD64 版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-amd64.zip) |
 | Apple 芯片 Mac 与 ARM64 服务器 | [下载 Linux ARM64 版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-arm64.zip) |
@@ -37,10 +40,9 @@ AGL_ADMIN_USER=alice-ov
 
 共享目录默认是 `viking://resources/support`。使用其他目录时，在首次启动前设置 `AGL_DIRECTORY`。
 
-**3. 在解压目录启动 Studio。**
+**3. 在 `compose.yaml` 所在目录启动 Studio。** 如果使用 ZIP 包，请先运行 `docker load -i agl-studio.tar`。
 
 ```sh
-docker load -i agl-studio.tar
 docker compose up -d --wait
 ```
 

@@ -69,7 +69,7 @@ python tests/live_intake.py
 
 1. 在 `pyproject.toml`、`deploy/compose.yaml`、[中英文首页](README.md)、部署文档与[发布说明](docs/preview.md)中使用同一版本。请勿复用已发布的版本号。
 2. 合入 `main` 并等该提交的 CI 通过后，维护者在 Actions 手动运行 [Publish Studio preview](.github/workflows/preview.yml)，选择 `main`。工作流复用这次 CI 的 Python 产物，在两种架构上构建镜像，用三项非敏感设置启动工作区，上传 Docker 包并推送 GHCR 镜像。
-3. 在 GitHub 的预发布草稿核对目标提交、镜像版本、两个 ZIP、wheel、源码包和校验文件，确认后发布。首次发布需在 GitHub Packages 确认镜像可见性。公开下载流程直接使用 Release 中的 ZIP。
+3. 在 GitHub 的预发布草稿核对目标提交、镜像版本、两个 ZIP、wheel、源码包和校验文件。确认 GHCR 镜像可以匿名拉取，在草稿中补充本次的多架构镜像摘要，再发布预览版。
 4. 从公开入口取回本机架构的 ZIP 核对摘要，在独立目录按 [START.md](deploy/START.md) 加载并启动。版本发布后保留旧标签、归档和已有部署配置。
 
 ## 维护与贡献

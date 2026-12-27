@@ -4,6 +4,7 @@
 <p align="center">
   English · <a href="README_CN.md">简体中文</a> &nbsp; | &nbsp;
   <a href="https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a6">V0.8 Preview</a> ·
+  <a href="https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer">Docker</a> ·
   <a href="docs/deployment.en.md">Deployment</a> ·
   <a href="https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg?branch=main"></a>
 </p>
@@ -18,11 +19,13 @@ Say a returns policy changes from 21 to 28 days. Support and after-sales staff c
 
 ## Start with Docker
 
-Use Docker with Linux containers and a version of Compose that supports `up --wait`. Bring an existing OpenViking instance with API key authentication, directory ACLs and a restricted shared directory. The [deployment guide](docs/deployment.en.md) covers prerequisites, networking and upgrades.
+Use Docker with Linux containers and a version of Compose that supports `up --wait`. Your container needs HTTPS access to an existing OpenViking instance with API key authentication, directory ACLs and a restricted shared directory. The [deployment guide](docs/deployment.en.md) covers prerequisites, networking and upgrades.
 
-**1. Download one bundle** and extract it into a new directory. Each ZIP includes a prebuilt Docker image, Compose file and configuration template.
+**1. Download [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/studio.env.example)** to a new directory. At startup, Compose pulls `ghcr.io/liiider/agent-growth-layer:0.8.0a6` for your platform. No registry account is required.
 
-| Host | V0.8 Preview · 0.8.0a6 |
+If you cannot reach the registry, extract one of these bundles into a new directory instead. Each ZIP contains both files and the Docker image.
+
+| Host | Bundle with image · 0.8.0a6 |
 | --- | --- |
 | Intel or AMD computers and servers | [Download Linux AMD64](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-amd64.zip) |
 | Apple silicon and ARM64 servers | [Download Linux ARM64](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a6/agl-studio-0.8.0a6-linux-arm64.zip) |
@@ -37,10 +40,9 @@ AGL_ADMIN_USER=alice-ov
 
 If the shared directory differs from `viking://resources/support`, set `AGL_DIRECTORY` before the first start.
 
-**3. Start Studio** from the extracted directory.
+**3. Start Studio** in the directory containing `compose.yaml`. If you downloaded a ZIP, run `docker load -i agl-studio.tar` first.
 
 ```sh
-docker load -i agl-studio.tar
 docker compose up -d --wait
 ```
 
