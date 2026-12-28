@@ -63,6 +63,8 @@
 
 [个人工作区](../../web-studio/src/demo/personal/)与示例使用独立的内存状态。用户明确选择文件、粘贴文本或授权只读文件夹，浏览器按名称记录文本修订。[交接](../../web-studio/src/demo/personal/handoff.tsx)以选中资料为起点，用户可以把范围扩到当前筛选结果里关联该 Agent 的资料。只导出每份资料的最新版。成功复制或请求下载后，当前修订可标记已为该 Agent 准备。新修订的标记为空。[演练](../../web-studio/src/demo/personal/rehearsal.tsx)在对话框内共享一份独立的临时修订。
 
+[文件导入](../../web-studio/src/demo/personal/library.ts)只将文件名和提取的文字传给修订逻辑。Word 在本地解压并读取主文档 XML，PDF 在内嵌 Worker 内逐页提取文字，CSV 保留 UTF-8 原文。任一文件读取失败或用户取消时，整批不会写入。只读文件夹沿用原有的 Markdown 和 TXT 范围。
+
 [浏览器续用](../../web-studio/src/demo/personal/device.tsx)由用户主动开启，沿用 `.agl.json` 的明文格式和大小限制，键按页面路径区分，路径不提供安全隔离。写入前核对上次读取的副本，发现其他页面已更新时提示先另存。只读文件夹停止并保留副本后才可开启。任务文字、演练稿和文件夹权限不会写入存档。正式版不加载个人文件读写逻辑或示例数据。
 
 [启动包](../../web-studio/src/demo/startup.tsx)复用部署用 Compose 模板和正式界面的[凭据变量约定](../../web-studio/src/shared/setup.ts)，只写环境配置和空白密钥位。正式版的 [共享目录](../../src/agl/server/routers/catalog.py) 通过 `POST /api/v1/shared/list` 和 `POST /api/v1/shared/open` 接收相对路径。成员用自己的会话在绑定目录内只读，复用 SDK 和目录过滤规则。无须启动采集或登记来源。中英文界面共用[语言设置](../../web-studio/src/i18n/)，[反馈草稿](../../web-studio/src/shared/feedback.tsx)由用户主动复制、下载或调用系统分享。GitHub 链接只引用版本和预设选项。

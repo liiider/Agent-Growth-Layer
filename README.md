@@ -4,7 +4,7 @@
 <p align="center">
   English · <a href="README_CN.md">简体中文</a> &nbsp; | &nbsp;
   <a href="https://liiider.github.io/Agent-Growth-Layer/?lang=en#try"><strong>Try your own files</strong></a> ·
-  <a href="https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a9">V0.8 Preview</a> ·
+  <a href="https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a10">V0.8 Preview</a> ·
   <a href="https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer">Docker</a> ·
   <a href="docs/deployment.en.md">Deployment</a> ·
   <a href="https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/liiider/Agent-Growth-Layer/actions/workflows/ci.yml/badge.svg?branch=main"></a>
@@ -14,13 +14,13 @@
 
 | What would you like to do? | Get started |
 | --- | --- |
-| [Try your own files](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) | Drop in Markdown or TXT, or paste text. No sign-up or installation. Your files stay on your device. |
+| [Try your own files](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) | Drop in Word (.docx), PDF with selectable text, CSV, Markdown or TXT. You can also paste text. No sign-up or installation. Files stay on your device. |
 | [Explore a team handoff](https://liiider.github.io/Agent-Growth-Layer/?lang=en) | Publish a new policy in the sample store, switch users and revoke access. |
 | [Connect OpenViking](https://liiider.github.io/Agent-Growth-Layer/?lang=en#deploy) | Enter an endpoint, account and administrator ID. Download the startup ZIP and browse shared files at first sign-in. |
 
 **Start with a real task.** Add a handbook and choose **Prepare for an Agent**. Try “Make a shift checklist from this handbook.” Review the title, revision and text, then paste the result into your usual Agent. Choose **Practice team handoff** to see how a colleague would experience a revision or a change in access.
 
-**Pick up where you left off.** On a personal device, choose **Remember in this browser** or **Save workspace** to reopen a downloaded `.agl.json` later. Both keep history and per-Agent handoff progress in plain text. Use approved, non-sensitive material. To work offline, [download the single HTML file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/agl-studio-demo.html) and open it in a browser.
+**Pick up where you left off.** On a personal device, choose **Remember in this browser** or **Save workspace** to reopen a downloaded `.agl.json` later. Both keep history and per-Agent handoff progress in plain text. Use approved, non-sensitive material. To work offline, [download the single HTML file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a10/agl-studio-demo.html) and open it in a browser.
 
 [![Personal workspace with files filtered by Agent and a pickup code highlighted in the latest handbook](docs/try-en.png)](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try)
 
@@ -39,7 +39,7 @@
 Prefer Docker? Run the sample on [127.0.0.1:8766](http://127.0.0.1:8766) with one command.
 
 ```sh
-docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a9 agl demo --host 0.0.0.0
+docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a10 agl demo --host 0.0.0.0
 ```
 
 ## Start with Docker
@@ -48,14 +48,14 @@ docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a9 agl
 
 Use Docker with Linux containers and a version of Compose that supports `up --wait`. Your container needs HTTPS access to an existing OpenViking instance with API key authentication, directory ACLs and a restricted shared directory. The [deployment guide](docs/deployment.en.md) covers prerequisites, networking and upgrades.
 
-**1. Download [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/studio.env.example)** to a new directory. At startup, Compose pulls `ghcr.io/liiider/agent-growth-layer:0.8.0a9` for your platform. No registry account is required.
+**1. Download [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a10/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a10/studio.env.example)** to a new directory. At startup, Compose pulls `ghcr.io/liiider/agent-growth-layer:0.8.0a10` for your platform. No registry account is required.
 
 If you cannot reach the registry, extract one of these bundles into a new directory instead. Each ZIP contains both files and the Docker image.
 
-| Host | Bundle with image · 0.8.0a9 |
+| Host | Bundle with image · 0.8.0a10 |
 | --- | --- |
-| Intel or AMD computers and servers | [Download Linux AMD64](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/agl-studio-0.8.0a9-linux-amd64.zip) |
-| Apple silicon and ARM64 servers | [Download Linux ARM64](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/agl-studio-0.8.0a9-linux-arm64.zip) |
+| Intel or AMD computers and servers | [Download Linux AMD64](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a10/agl-studio-0.8.0a10-linux-amd64.zip) |
+| Apple silicon and ARM64 servers | [Download Linux ARM64](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a10/agl-studio-0.8.0a10-linux-arm64.zip) |
 
 **2. Copy `studio.env.example` to `studio.env`** and replace the three values below. Use the ID of an ordinary OpenViking user as the Studio administrator. Enter the personal key only on the sign-in page.
 
@@ -75,7 +75,7 @@ docker compose up -d --wait
 
 Open [Studio](http://127.0.0.1:8765/?lang=en) and sign in with your personal key. Choose **Open shared files** to read existing [OpenViking](https://github.com/volcengine/OpenViking) files without a sync account. When you want to sync another system, [connect a source](docs/deployment.en.md#connect-a-source).
 
-Prefer Python? The [wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/agent_growth_layer-0.8.0a9-py3-none-any.whl) includes Studio and the CLI. See [installation and startup](docs/deployment.en.md#run-the-python-package).
+Prefer Python? The [wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a10/agent_growth_layer-0.8.0a10-py3-none-any.whl) includes Studio and the CLI. See [installation and startup](docs/deployment.en.md#run-the-python-package).
 
 ## How sharing works
 
@@ -103,6 +103,6 @@ flowchart LR
 
 One process serves one workspace. The local integration used fictional data and separate user identities. Independent enterprise deployment and operational savings remain open questions.
 
-[Release notes and checksums](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a9) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Release notes and checksums](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a10) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 Further reading in Chinese includes the [roadmap](PRD.md), [architecture](docs/architecture/README.md), [integration results](docs/prd-coverage.md) and [upstream contributions](docs/upstream.md). The [V0.6 handoff tool](archive/v0.7/starter/README.md) and [V0.7 PR review project](archive/v0.7/README.md) remain available in the archive. Install them in separate environments.

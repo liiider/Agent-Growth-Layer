@@ -4,7 +4,7 @@
 
 [产品建设](../PRD.md#产品建设主线) · [开源生态](../PRD.md#开源生态主线) · [统一管理架构](architecture/README.md) · [V0.7 已验证范围](../archive/v0.7/docs/prd-coverage.md#v07-验收口径)
 
-**[0.8.0a9](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a9) 开放[个人资料交接](#2026-12-28-个人资料交接)，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。[P5 真实企业试用](../PRD.md#p5-真实企业试用)仍待独立团队参与。
+**[0.8.0a10](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a10) 支持[常用文件导入](#2026-12-28-常用文件导入)和[个人资料交接](#2026-12-28-个人资料交接)，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。[P5 真实企业试用](../PRD.md#p5-真实企业试用)仍待独立团队参与。
 
 旧路线的第一、二阶段对应 P1、P2，第三至第五阶段对应 E1、E2、E3。原第四阶段补做的双源实连计入 P2，相关 PR 计入 E1，同步提议计入 E2。下文保留各次交付时的版本和证据。
 
@@ -131,6 +131,11 @@
 - [浏览器用例](../web-studio/e2e/handoff.spec.ts)用自带文件在 Alice 和 Bob 之间模拟共享、发布新版和撤权。关闭演练后，个人工作区的版本和正文保持原样。
 - 交接内容经替代剪贴板和真实 Markdown 下载检查。按 Agent 划分进度，过滤旧版和未选中的资料。只记录用户准备了哪些版本。未调用外部模型，尚无实际采用记录。
 - 开启浏览器保存后可重开历史和交接进度，关闭后清除浏览器副本。手机英文界面可编辑、下载反馈，公开链接不带用户填写的文字。系统分享由设备提供，未向第三方发送测试资料。
+
+#### 2026-12-28 常用文件导入
+
+- [离线导入用例](../web-studio/e2e/documents.spec.ts)覆盖 Word 表格、同名更新、交接新版、CSV 原文和两页 PDF 搜索。无文字的 PDF 和损坏的 Word 会给出提示，先前版本保留。
+- [目录用例](../web-studio/e2e/folder.spec.ts)在同一文件夹放入上述三种文件，授权后只读取顶层非隐藏的 Markdown 或 TXT。新格式需要主动选择或拖入。
 
 ### P5 待交付
 
