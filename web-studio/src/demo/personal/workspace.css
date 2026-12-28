@@ -258,6 +258,7 @@ dialog .local-editor {
   margin-bottom: 14px;
 }
 .local-status {
+  overflow-wrap: anywhere;
   color: #086854;
   font-size: 13px;
 }

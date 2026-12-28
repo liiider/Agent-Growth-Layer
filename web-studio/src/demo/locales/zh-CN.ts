@@ -204,7 +204,17 @@ export default {
       '无法打开工作区文件。请使用在个人工作区保存的 .agl.json 文件。',
     tooLarge:
       '个人工作区最多容纳 100 份资料，含历史共 5 MB。请减少内容后重试。',
-    invalidText: '请选择非空的 UTF-8 文本，支持 .md、.markdown 和 .txt。',
+    invalidText: '请选择非空的 UTF-8 文本（Markdown、TXT 或 CSV）。',
+    invalidWord:
+      '无法读取「{{title}}」。请选择未加密、正文可读的 Word .docx 文件。',
+    invalidPdf: '无法读取「{{title}}」。请选择可正常打开且未加密的 PDF。',
+    pdfTooLong: '「{{title}}」超过 {{limit}} 页。请选择较短的 PDF。',
+    noText:
+      '「{{title}}」未读到文字。扫描件或图片请先识别文字，再粘贴到工作区。',
+    unsupported:
+      '不支持「{{title}}」。请选择 Word (.docx)、PDF、CSV、Markdown 或 TXT。',
+    progress: '正在读取 {{number}} / {{total}} · {{title}}',
+    textOnly: '提取文字，图片和扫描页不识别',
     readError: '未能读取资料，请检查文件访问权限后重试。',
     invalidTitle: '请使用不超过 255 个字符的单行标题。',
     invalidAgent:
@@ -241,7 +251,7 @@ export default {
     stop: '断开连接',
     busy: '正在读取…',
     drop: '把文件拖到这里',
-    supports: '支持 UTF-8 编码的 Markdown 和 TXT',
+    supports: 'Word (.docx)、PDF、CSV、Markdown 和 TXT',
     limits: '最多 100 份，含历史共 5 MB',
     connect: '连接文件夹',
     reopen: '也可以打开已保存的 .agl.json 工作区',

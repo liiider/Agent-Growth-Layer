@@ -1,6 +1,6 @@
 // The same file runs on Pages, in the demo container and directly from disk.
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { build } from 'vite'
 
 const bundles = await build({
@@ -26,7 +26,23 @@ if (files.length !== 3 || !entry || !style || !licenses) {
   )
 }
 
-const notices = [await readFile('../LICENSE', 'utf8'), licenses.source]
+// Inline worker dependencies are built separately from the page license report.
+const pdfNotices = 'node_modules/unpdf/dist/licenses'
+const pdfLicenses = await Promise.all(
+  (await readdir(pdfNotices))
+    .sort()
+    .map(
+      async (name) =>
+        name + '\n' + (await readFile(pdfNotices + '/' + name, 'utf8')),
+    ),
+)
+const notices = [
+  await readFile('../LICENSE', 'utf8'),
+  licenses.source,
+  'unpdf and PDF.js',
+  await readFile('node_modules/unpdf/LICENSE', 'utf8'),
+  ...pdfLicenses,
+]
   .join('\n')
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;')
@@ -43,6 +59,7 @@ const policy = [
   "base-uri 'none'",
   "form-action 'none'",
   "connect-src 'none'",
+  'worker-src blob:',
   'script-src ' + integrity(script),
   'style-src ' + integrity(css),
 ].join('; ')

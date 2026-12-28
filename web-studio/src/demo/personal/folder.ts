@@ -1,6 +1,7 @@
 import i18n from '../../i18n'
 import { useEffect, useState } from 'react'
-import { importFiles, inputMessage, maxFiles, maxSize } from './library'
+import { importFiles, inputMessage } from './library'
+import { folderText, maxFiles, maxSize } from './formats'
 import type { Material } from './library'
 
 type Picker = (options: { mode: 'read' }) => Promise<FileSystemDirectoryHandle>
@@ -25,7 +26,7 @@ async function scan(
     if (
       handle.kind !== 'file' ||
       handle.name.startsWith('.') ||
-      !/\.(md|markdown|txt)$/i.test(handle.name)
+      !folderText.test(handle.name)
     )
       continue
     const file = await (handle as FileSystemFileHandle).getFile()

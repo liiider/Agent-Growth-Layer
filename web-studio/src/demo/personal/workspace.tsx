@@ -1,7 +1,7 @@
 import i18n from '../../i18n'
 import { Language } from '../../i18n/language'
 import { useTranslation } from 'react-i18next'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -20,6 +20,7 @@ import { Editor, Reader } from './editor'
 import { archive, importFiles, inputMessage, latest } from './library'
 import type { Material, Change } from './library'
 import type { Folder } from './folder'
+import { fileTypes } from './formats'
 import { DeviceControl } from './device'
 import type { PersonalLibrary } from './device'
 import './workspace.css'
@@ -60,7 +61,10 @@ export function PersonalWorkspace({
   const [agent, setAgent] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const reading = useRef<AbortController | null>(null)
+  const [progress, setProgress] = useState('')
+  const busy = !!progress
+  useEffect(() => () => reading.current?.abort(), [])
   const [editor, setEditor] = useState<'add' | 'edit' | 'remove'>()
   const [dragging, setDragging] = useState(false)
   const { session } = folder
@@ -89,15 +93,28 @@ export function PersonalWorkspace({
 
   async function load(files: File[]) {
     if (!files.length || busy || session) return
-    setBusy(true)
+    const controller = new AbortController()
+    reading.current = controller
+    setProgress(t('personal.busy'))
     setError('')
     setMessage('')
     try {
-      accept(await importFiles(records, files))
+      const result = await importFiles(
+        records,
+        files,
+        controller.signal,
+        (title, number) => {
+          setProgress(
+            t('personal.progress', { title, number, total: files.length }),
+          )
+        },
+      )
+      if (!controller.signal.aborted) accept(result)
     } catch (err) {
-      setError(inputMessage(err))
+      if (!controller.signal.aborted) setError(inputMessage(err))
     } finally {
-      setBusy(false)
+      reading.current = null
+      setProgress('')
     }
   }
 
@@ -267,7 +284,7 @@ export function PersonalWorkspace({
           multiple
           ref={picker}
           aria-label={t('personal.picker')}
-          accept=".txt,.md,.markdown,.json"
+          accept={fileTypes}
           disabled={busy}
           onChange={(event) => {
             void load(Array.from(event.target.files ?? []))
@@ -313,7 +330,10 @@ export function PersonalWorkspace({
         <ErrorNote text={session?.error || error} />
         {busy ? (
           <div role="status" className="local-status">
-            {t('personal.busy')}
+            <span>{progress}</span>
+            <button onClick={() => reading.current?.abort()}>
+              {t('common.cancel')}
+            </button>
           </div>
         ) : (
           message && (
@@ -335,6 +355,8 @@ export function PersonalWorkspace({
                   <h2>{t('personal.drop')}</h2>
                   <p>
                     {t('personal.supports')}
+                    <br />
+                    {t('personal.textOnly')}
                     <br />
                     {t('personal.limits')}
                   </p>

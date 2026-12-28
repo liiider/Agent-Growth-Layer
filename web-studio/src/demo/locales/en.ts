@@ -223,8 +223,18 @@ export default {
       'This workspace file is not valid. Choose a .agl.json saved in your personal workspace.',
     tooLarge:
       'The workspace holds up to 100 files and 5 MB including revisions. Try fewer or smaller files.',
-    invalidText:
-      'Choose non-empty UTF-8 text in .md, .markdown or .txt format.',
+    invalidText: 'Choose a non-empty UTF-8 Markdown, TXT or CSV file.',
+    invalidWord:
+      'Cannot read “{{title}}”. Choose an unencrypted Word .docx document with readable text.',
+    invalidPdf:
+      'Cannot read “{{title}}”. Choose an unencrypted PDF that opens normally.',
+    pdfTooLong: '“{{title}}” exceeds {{limit}} pages. Choose a shorter PDF.',
+    noText:
+      'No text found in “{{title}}”. For scans or images, use OCR first and paste the text here.',
+    unsupported:
+      'Unsupported file “{{title}}”. Choose Word (.docx), PDF, CSV, Markdown or TXT.',
+    progress: 'Reading {{number}} of {{total}} · {{title}}',
+    textOnly: 'Text only. Images and scanned pages are skipped.',
     readError: 'Could not read the file. Check its permissions and try again.',
     invalidTitle: 'Choose a single-line title of up to 255 characters.',
     invalidAgent:
@@ -267,7 +277,7 @@ export default {
     stop: 'Disconnect',
     busy: 'Reading…',
     drop: 'Drop files here',
-    supports: 'UTF-8 Markdown or TXT',
+    supports: 'Word (.docx), PDF, CSV, Markdown and TXT',
     limits: 'Up to 100 documents and 5 MB including history',
     connect: 'Connect folder',
     reopen: 'You can also open a saved .agl.json workspace',

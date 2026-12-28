@@ -1,4 +1,8 @@
 import i18n from '../../i18n'
+import { wordText } from './docx'
+import { folderText, maxFiles, maxSize, maxPdfPages } from './formats'
+import { readPdf } from './pdf'
+
 // This format contains copies of user-supplied text. It never includes service settings.
 type Revision = { received: number; text: string }
 export type Material = {
@@ -19,8 +23,6 @@ export type Change = {
 }
 
 const format = 'agl-personal/1'
-export const maxFiles = 100
-export const maxSize = 5 * 1024 * 1024
 const encoder = new TextEncoder()
 const decoder = new TextDecoder('utf-8', { fatal: true })
 const invalidArchive = 'personal.invalidArchive'
@@ -197,10 +199,43 @@ async function readText(file: File) {
   }
 }
 
+async function readDocument(file: File, signal?: AbortSignal) {
+  if (folderText.test(file.name) || /\.csv$/i.test(file.name))
+    return readText(file)
+  if (/\.docx$/i.test(file.name)) {
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    signal?.throwIfAborted()
+    try {
+      const text = wordText(bytes)
+      if (text) return text
+    } catch {
+      throw new InputError(i18n.t('personal.invalidWord', { title: file.name }))
+    }
+    throw new InputError(i18n.t('personal.noText', { title: file.name }))
+  }
+  if (/\.pdf$/i.test(file.name)) {
+    const result = await readPdf(
+      new Uint8Array(await file.arrayBuffer()),
+      signal,
+    )
+    if ('error' in result) {
+      throw new InputError(
+        i18n.t('personal.' + result.error, {
+          title: file.name,
+          limit: maxPdfPages,
+        }),
+      )
+    }
+    return result.text
+  }
+  throw new InputError(i18n.t('personal.unsupported', { title: file.name }))
+}
+
 export async function importFiles(
   records: Material[],
   files: File[],
   signal?: AbortSignal,
+  progress?: (file: string, number: number) => void,
 ): Promise<Change> {
   if (!files.length) throw new InputError(i18n.t('personal.choose'))
   if (
@@ -214,15 +249,15 @@ export async function importFiles(
     return restore(await readText(files[0]))
   }
   const entries: Entry[] = []
+  let total = 0
   for (const file of files) {
     signal?.throwIfAborted()
-    if (!/\.(txt|md|markdown)$/i.test(file.name))
-      throw new InputError(i18n.t(invalidText))
-    entries.push({
-      title: file.name,
-      source: 'file',
-      text: await readText(file),
-    })
+    progress?.(file.name, entries.length + 1)
+    const text = await readDocument(file, signal)
+    signal?.throwIfAborted()
+    total += encoder.encode(text).length
+    if (total > maxSize) throw new InputError(i18n.t(tooLarge))
+    entries.push({ title: file.name, source: 'file', text })
   }
   return addEntries(records, entries)
 }

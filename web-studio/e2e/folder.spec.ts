@@ -30,6 +30,9 @@ test('只读已选目录的顶层文本，连续接收修订，断开后只读�
       [dir, '原件.md'],
       [dir, '.hidden.txt'],
       [dir, 'key.env'],
+      [dir, '客户名单.csv'],
+      [dir, '合同.docx'],
+      [dir, '发票.pdf'],
       [nested, '机密.md'],
     ] as const) {
       const file = await folder.getFileHandle(name, { create: true })
