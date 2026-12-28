@@ -4,7 +4,7 @@
 
 [产品建设](../PRD.md#产品建设主线) · [开源生态](../PRD.md#开源生态主线) · [统一管理架构](architecture/README.md) · [V0.7 已验证范围](../archive/v0.7/docs/prd-coverage.md#v07-验收口径)
 
-**[0.8.0a7](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a7) 补齐 P0 首次体验和接入向导，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。下一项是 [P5 真实企业试用](../PRD.md#p5-真实企业试用)。
+**[0.8.0a8](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a8) 开放[个人试用与首次查阅](#2026-12-28-个人试用与首次查阅)，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。[P5 真实企业试用](../PRD.md#p5-真实企业试用)仍待独立团队参与。
 
 旧路线的第一、二阶段对应 P1、P2，第三至第五阶段对应 E1、E2、E3。原第四阶段补做的双源实连计入 P2，相关 PR 计入 E1，同步提议计入 E2。下文保留各次交付时的版本和证据。
 
@@ -118,6 +118,13 @@
 - **体验路径**。[在线 Demo](https://liiider.github.io/Agent-Growth-Layer/)、单文件 HTML 与 `agl demo` 使用同一示例。浏览器断网打开 HTML，Alice 发布手册第 2 版后 Bob 可见，撤回读取权后不可见，重置后回到第 1 版。另从空白示例接入 `policies`，显示三份文档。示例身份为模拟，数据只在当前标签页发生变化。
 - **首次部署**。在浏览器生成 `studio.env` 与 `compose.yaml`，前者只含工作区初始值，后者与发行模板一致。实际登录和目录授权在用户自己的服务上完成。
 - **接入向导**。[工作区浏览器用例](../web-studio/e2e/workspace.spec.ts)通过真实 Studio 路由与模拟上游接入手册和记忆，并切换到独立成员。另用本机 RAGFlow v1.1.0 的隔离读者实连新增的数据集列表接口，返回两个数据集，包含目标手册。未配置管理员专用读取身份时只手填 ID。上述结果不计入企业试用。
+
+#### 2026-12-28 个人试用与首次查阅
+
+- **个人资料**。在[个人工作区](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)打开本仓库 0.8.0a6 的中文 README 和项目复盘，再加入 0.8.0a8 的同名 README。搜索「单文件体验版」可定位到第 2 版，回看第 1 版时该内容尚未出现。按当前列表导出 TXT 只得到新版 README。该操作使用公开仓库资料。
+- **再次打开**。[浏览器用例](../web-studio/e2e/personal.spec.ts)断网保存明文工作区、重新打开并读到原有历史和 Agent 关联。复制功能用替代剪贴板检查所选版本。[文件夹用例](../web-studio/e2e/folder.spec.ts)以浏览器私有文件系统的真实目录句柄替代操作系统选取弹窗，观察连续修订和停止读取，未覆盖各设备的系统授权弹窗。
+- **首登查阅**。本机独立 OpenViking 的共享目录由原件所有者放入公开 README。仅配置地址、账号和管理员 ID，使用对该目录只读的普通用户从 Studio 登录，未配置同步身份和来源便打开了正文。索引使用本地测试嵌入端点。成员接口另覆盖路径限制和撤权。
+- **部署与反馈**。从网页下载三项配置的启动包，通过 Compose 解析。附加 RAGFlow 的包只生成凭据空位。中英文界面提供公开反馈草稿和本地文字模板，均不自动附加用户资料或服务设置。以上是开发方操作，尚未取得独立团队的使用记录。
 
 ### P5 待交付
 

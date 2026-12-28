@@ -14,6 +14,8 @@ include docs/agl.svg
 include docs/preview.md
 include docs/studio.png
 include docs/demo.png
+include docs/try-cn.png
+include docs/try-en.png
 include PRD.md
 include docs/architecture/README.md
 include docs/prd-coverage.md
@@ -35,7 +37,7 @@ include web-studio/*.ts
 include web-studio/*.js
 recursive-include web-studio/src *.ts *.tsx *.css
 recursive-include web-studio/e2e *.ts
-recursive-include src/agl/server/static *.html *.js *.css
+recursive-include src/agl/server/static *.html *.js *.css *.md
 include tests/studio_fixture.py
 include docs/context-connectors.md
 include docs/upstream.md

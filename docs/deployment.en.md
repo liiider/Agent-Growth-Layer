@@ -1,24 +1,41 @@
 # Deploy AGL Studio
 
-[简体中文](deployment.md) · [V0.8 Preview downloads](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a7) · [Source configuration examples](../workspace.sync.example.json)
+[简体中文](deployment.md) · [V0.8 Preview downloads](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a8) · [Source configuration examples](../workspace.sync.example.json)
 
-AGL Studio serves the web interface and runs periodic sync in one process. You can sign in before adding a business data source. Bring an existing OpenViking instance. The Docker bundle contains AGL and its UI.
+[Try your own files](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) without a server. For teams, AGL Studio serves the web interface and runs periodic sync in one process. Bring an existing OpenViking instance. You can sign in and open shared files before connecting any other system.
+
+## Try your own files
+
+1. [Open the personal workspace](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) or [download the offline HTML file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/agl-studio-demo.html), open it and choose **Try your own files**. Switch between English and Chinese at any time. Use approved, non-sensitive material.
+2. Drop in UTF-8 `.md`, `.markdown` or `.txt` files, or paste text. The workspace holds up to 100 documents and 5 MB including history. Add an updated file with the same name or choose **Add revision** to keep both versions. Editing and removing copies affects only this tab.
+3. Search current versions by title, text or Agent. Enter `support, after-sales`, save the links and filter by Agent. **Copy text** copies the version in view. TXT export includes the latest version of each document in the filtered list. Review content and permissions before sharing. Links are filters only. Nothing is sent to Agents automatically.
+4. Choose **Save workspace** before refreshing or closing the tab. The downloaded `.agl.json` contains every document, revision and link in plain text. Next time, open it in an empty personal workspace with **Choose files**. This page never uploads your files or automatically saves them to browser storage or a deployed workspace.
+
+**Follow a local folder.** Browsers with a directory picker, such as desktop Edge and Chrome, offer **Connect folder** in an empty workspace. With permission, Studio reads nonempty, non-hidden Markdown and TXT files at the top level every 15 seconds. **Read now** refreshes immediately. Moving a file out also removes its history from the page. To keep a snapshot, save your workspace or stop reading and keep the copies. Reopening the saved workspace does not reconnect the folder.
+
+**Give feedback.** Use the feedback button to choose a topic, then open a [GitHub draft](https://github.com/liiider/Agent-Growth-Layer/issues/new?template=first-use.md) or download the text template. Only the version, screen, topic and fixed prompts are prefilled. Tell us what you tried and where you got stuck. GitHub issues are public after submission. Leave out documents, credentials, addresses and logs.
 
 ## Try the sample first
 
-[Open the demo](https://liiider.github.io/Agent-Growth-Layer/) or [download the offline HTML file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-demo.html). With Docker, run the same sample on [127.0.0.1:8766](http://127.0.0.1:8766).
+[Open the demo](https://liiider.github.io/Agent-Growth-Layer/?lang=en) or [download the offline HTML file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/agl-studio-demo.html). With Docker, run the same sample on [127.0.0.1:8766](http://127.0.0.1:8766).
 
 ```sh
-docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a7 agl demo --host 0.0.0.0
+docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a8 agl demo --host 0.0.0.0
 ```
 
-With Compose, download [demo.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/demo.yaml) and run `docker compose -f demo.yaml up -d --wait`. No environment file is needed. Run `docker compose -f demo.yaml stop` to stop the sample.
+With Compose, download [demo.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/demo.yaml) and run `docker compose -f demo.yaml up -d --wait`. No environment file is needed. Run `docker compose -f demo.yaml stop` to stop the sample.
 
-- As Alice, click **发布新版手册**. Switch to Bob and open **退换货手册**. Both see the 28-day revision. Only Alice can read customer preferences.
-- Switch back to Alice. Under **成员权限**, select Bob's `handbook` grant, set his reader to **未授权** and save. Switch to Bob again. His access ends. **重置示例** restores the initial example.
-- **练习首次接入** starts a separate empty workspace. Choose `handbook`, dataset `policies`, sealed copies, Agent `support` and Alice's own reader. Confirm to receive three example documents. **返回示例** returns to the original scenario.
+- As Alice, click **Publish revision**. Switch to Bob and open **Returns handbook**. Both see the 28-day revision. Only Alice can read customer preferences.
+- Switch back to Alice. Under **Members**, select Bob's `handbook` grant, set his reader to **No access** and save. Switch to Bob again. His access ends. **Reset sample** restores the initial state.
+- **Practice setup** opens a separate empty workspace. Choose `handbook`, dataset `policies`, sealed copies, Agent `support` and Alice's own reader. Confirm to receive three example documents. **Back to sample** returns to the original scenario.
 
-The sample simulates users and sync in one browser tab. Reloading resets the fictional data. Keep real documents and keys out of the demo. **部署自己的工作区** generates `compose.yaml` and `studio.env` locally without contacting your service. Save them in a new directory. Once the prerequisites below are in place, skip to the Compose start command.
+The sample simulates users and sync in one browser tab. Reloading resets the fictional data. Keep credentials out of the sample. Your deployment starts with a separate workspace.
+
+## Generate a startup ZIP
+
+[Deploy your workspace](https://liiider.github.io/Agent-Growth-Layer/?lang=en#deploy) generates startup files in your browser without contacting your services. Supply the OpenViking HTTPS origin, account ID and administrator user ID. Download `agl-studio-start.zip` and extract it into a new directory writable only by the operator. It contains `compose.yaml`, `studio.env` and `START.txt`. Compose pulls the image at startup.
+
+The default setup browses shared files without any source keys. If you included a source, complete the three empty keys in `studio.env` on the host for the collector, read-only source sync and the administrator’s own reader. Check the prerequisites below and skip to the [Compose startup command](#start-with-docker-compose) with your generated settings.
 
 ## Prepare OpenViking
 
@@ -30,12 +47,12 @@ The sample simulates users and sync in one browser tab. Reloading resets the fic
 
 Use Docker with Linux containers and a version of Compose that supports `up --wait`. Choose a new directory that only operators can write to.
 
-- **Online** — Save [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/studio.env.example) in that directory. Compose pulls the [public image](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a7` for AMD64 or ARM64.
-- **Bundled image** — Download the [AMD64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-0.8.0a7-linux-amd64.zip) or [ARM64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agl-studio-0.8.0a7-linux-arm64.zip). Extract the ZIP into that directory.
+- **Online** — Save [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/studio.env.example) in that directory. Compose pulls the [public image](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a8` for AMD64 or ARM64.
+- **Bundled image** — Download the [AMD64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/agl-studio-0.8.0a8-linux-amd64.zip) or [ARM64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/agl-studio-0.8.0a8-linux-arm64.zip). Extract the ZIP into that directory.
 
-Compare the downloaded files with [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/SHA256SUMS) using `sha256sum` or PowerShell's `Get-FileHash`.
+Compare the downloaded files with [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/SHA256SUMS) using `sha256sum` or PowerShell's `Get-FileHash`.
 
-Copy `studio.env.example` to `studio.env`. Replace the three example values with your own.
+For manual setup, copy `studio.env.example` to `studio.env` and replace the three values. The browser-generated ZIP already includes `studio.env`.
 
 ```dotenv
 AGL_OV_URL=https://openviking.example.org
@@ -51,13 +68,15 @@ Start Studio in the directory containing `compose.yaml`. If you chose the bundle
 docker compose up -d --wait
 ```
 
-Open [Studio](http://127.0.0.1:8765) and enter the designated user's personal OpenViking key in **个人密钥**. Click **进入工作区**. A fresh workspace displays the connected directory and first-source instructions. Use `docker compose logs --tail 30 studio` to identify missing settings. The health endpoint checks the process. Signing in checks the identity and directory.
+Open [Studio](http://127.0.0.1:8765/?lang=en), enter the designated user’s **Personal key** and click **Open workspace**. Choose **Open shared files** or select **Shared files** in the sidebar. Browse folders, search names on the current page and open text with your own permissions. No collector account is required. If startup fails, use `docker compose logs --tail 30 studio` to identify missing settings. The health endpoint checks the process. Signing in checks the identity and directory.
 
 **Build from source.** Run `docker build -t agl-studio:local .` at the repository root, set `AGL_IMAGE=agl-studio:local` in the calling shell and run `docker compose -f deploy/compose.yaml up -d --wait`. The source tree uses `deploy/studio.env`.
 
 ## Connect a source
 
 Create a dedicated ordinary OpenViking user, `agl-collector`, to hold private sync progress and any approved copies. Keep that identity separate from workspace members. It does not need write access to the shared directory. Use a separate read-only identity for syncing the source and a distinct read credential for each authorized member.
+
+If you generated a ZIP with RAGFlow, keep `AGL_HANDBOOK_READ_ADMIN` and the `AGL_HANDBOOK_ADMIN_READER` setting pointing to it. Choose **Use my reader** in the access step. The manual example below uses `AGL_HANDBOOK_READ_ALICE` for the same purpose. Use one configuration.
 
 For a RAGFlow dataset, uncomment and complete the following entries in `studio.env`. Substitute the actual service origin and fill the empty values. Omit the last line if there is only one reader. Set `AGL_COLLECTOR` if you chose another collector ID.
 
@@ -76,23 +95,23 @@ Restrict access to the file. Keep keys out of Git, browser forms for managing so
 
 | Studio control | What to do |
 | --- | --- |
-| 成员权限 · Members | Map each colleague to their ordinary OpenViking user ID. They also need access to the shared directory. |
-| 来源管理 → 接入来源 · Add source | Confirm the workspace and choose `handbook`. Enter an alias and select or enter a RAGFlow dataset ID. Use references unless copies are explicitly permitted. |
-| Agent 关联 · Agent views | Associate the handbook with `support` and `after-sales`. Select each reader’s own credential reference. Review the scope and click **接入并同步** to save. Studio reports sync progress and received records. |
-| 上下文目录 · Catalog | After the first successful sync, open the current record, original link and revision history. The original service still requires its own authorization. |
-| 来源管理 · Source controls | Check the last successful scan, coverage and any action required. Sync now, pause, resume or disable one source at a time. |
+| Members | Map each colleague to their ordinary OpenViking user ID. They also need access to the shared directory. |
+| Sources → Connect source | Confirm the workspace and choose `handbook`. Enter an alias and select or enter a RAGFlow dataset ID. Use references unless copies are explicitly permitted. |
+| Agent links | Associate the handbook with `support` and `after-sales`. Select each reader’s own credential reference. Review the scope and click **Connect and sync** to save. Studio reports sync progress and received records. |
+| Catalog | After the first successful sync, open the current record, original link and revision history. The original service still requires its own authorization. |
+| Sources | Check the last successful scan, coverage and any action required. Sync now, pause, resume or disable one source at a time. |
 
-**Access and views are separate.** Unlinking a view leaves access by source intact. Revoke a reader's grant under 成员权限 or at the original service. Removing a member ends their Studio sessions. Pausing or disabling a source closes its catalog entries and blocks new source requests. In-flight requests may finish and material already delivered to a browser cannot be recalled.
+**Access and views are separate.** Unlinking a view leaves access by source intact. Revoke a reader's grant under Members or at the original service. Removing a member ends their Studio sessions. Pausing or disabling a source closes its catalog entries and blocks new source requests. In-flight requests may finish and material already delivered to a browser cannot be recalled.
 
 Each authorization scope needs its own set of variables. For a second connection, use a new uppercase alphanumeric slot, for example `AGL_LINK_MEMORY=mem0 https://memory.example.org`, `AGL_MEMORY_SYNC` and `AGL_MEMORY_READ_ALICE`. Recreate the container after changing operator settings. Keep existing slot names bound to their original endpoint and scope. Dify and Langfuse have only been exercised with simulated responses.
 
 ## Run the Python package
 
-Install the [wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a7/agent_growth_layer-0.8.0a7-py3-none-any.whl) in a Python 3.11+ environment. It bundles the web UI. The native process reads environment variables supplied by the shell or service manager. In a POSIX shell, replace the sample settings and run the following commands.
+Install the [wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/agent_growth_layer-0.8.0a8-py3-none-any.whl) in a Python 3.11+ environment. It bundles the web UI. The native process reads environment variables supplied by the shell or service manager. In a POSIX shell, replace the sample settings and run the following commands.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install ./agent_growth_layer-0.8.0a7-py3-none-any.whl
+.venv/bin/python -m pip install ./agent_growth_layer-0.8.0a8-py3-none-any.whl
 export AGL_WORKSPACE="$PWD/workspace.json"
 export AGL_OV_URL=https://openviking.example.org
 export AGL_ACCOUNT=company
