@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { message } from '../../shared/api'
@@ -10,6 +11,7 @@ import { Sources } from './sources'
 import { SourceForm } from './source-form'
 
 export function Admin({ page }: { page: 'sources' | 'agents' | 'members' }) {
+  const { t } = useTranslation()
   const client = useClient()
   const [data, setData] = useState<Workspace>()
   const [error, setError] = useState('')
@@ -51,7 +53,7 @@ export function Admin({ page }: { page: 'sources' | 'agents' | 'members' }) {
         <ErrorNote text={error} />
         <button onClick={() => reload()}>
           <RefreshCw />
-          重试
+          {t('access.retry')}
         </button>
       </>
     )

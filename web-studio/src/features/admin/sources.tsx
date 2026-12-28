@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import {
   Activity,
@@ -30,13 +31,13 @@ import {
 import { FirstSource } from './first-source'
 
 const states = {
-  active: '运行中',
-  running: '同步中',
-  paused: '已暂停',
-  disabled: '已停用',
-  limited: '覆盖受限',
-  error: '需处理',
-  waiting: '待同步',
+  active: 'sources.active',
+  running: 'sources.syncing',
+  paused: 'sources.paused',
+  disabled: 'sources.disabled',
+  limited: 'sources.limited',
+  error: 'sources.error',
+  waiting: 'sources.pending',
 }
 
 function state(status?: SyncStatus): keyof typeof states {
@@ -57,6 +58,7 @@ export function Sources({
   data: Workspace
   edit: (name: string) => void
 }) {
+  const { t } = useTranslation()
   const client = useClient()
   const [statuses, setStatuses] = useState<StatusMap>()
   const [error, setError] = useState('')
@@ -144,9 +146,9 @@ export function Sources({
   })
   const feeds = Object.values(data.sources)
   const metrics = [
-    { label: '已接入来源', value: names.length, icon: Network },
+    { label: t('sources.total'), value: names.length, icon: Network },
     {
-      label: '正在运行',
+      label: t('sources.running'),
       value: statuses
         ? Object.values(statuses ?? {}).filter(
             (row) => row.mode === 'active' && !row.error,
@@ -155,12 +157,12 @@ export function Sources({
       icon: Activity,
     },
     {
-      label: '已关联 Agent',
+      label: t('sources.agents'),
       value: new Set(feeds.flatMap((feed) => feed.agents)).size,
       icon: Bot,
     },
     {
-      label: '已登记记录',
+      label: t('sources.records'),
       value: statuses
         ? Object.values(statuses ?? {}).reduce(
             (n, row) => n + (row.stored ?? 0),
@@ -173,13 +175,10 @@ export function Sources({
 
   return (
     <>
-      <Heading
-        title="来源管理"
-        intro="接收知识、记忆、会话与执行记录，管理各来源的同步状态。"
-      >
+      <Heading title={t('nav.sources')} intro={t('sources.intro')}>
         <button className="primary" onClick={() => edit('')}>
           <Plus />
-          接入来源
+          {t('agents.connect')}
         </button>
       </Heading>
       {created && data.sources[created] && (
@@ -189,34 +188,37 @@ export function Sources({
             <strong>
               {created} ·{' '}
               {receipt?.error
-                ? '首次接收遇到问题'
+                ? t('sources.firstError')
                 : receipt?.mode && receipt.mode !== 'active'
-                  ? states[receipt.mode]
+                  ? t(states[receipt.mode])
                   : receipt?.last_success
-                    ? '已接收 ' + (receipt.stored ?? 0) + ' 条记录'
-                    : '已登记，等待首次同步'}
+                    ? t('sources.received', { number: receipt.stored ?? 0 })
+                    : t('sources.waiting')}
             </strong>
             <small>
-              {receipt?.action ||
-                (canRead
-                  ? '目录按当前身份展示可读记录。'
-                  : '当前管理员未分配读取凭据，可在成员权限中调整。')}
+              {(receipt?.action &&
+                t('actions.' + (receipt.error || 'limited'), {
+                  defaultValue: receipt.action,
+                })) ||
+                (canRead ? t('sources.visible') : t('sources.assign'))}
             </small>
           </div>
           {receipt?.last_success &&
           !receipt.error &&
           receipt.mode === 'active' ? (
             canRead ? (
-              <a href="#catalog">查看上下文目录</a>
+              <a href="#catalog">{t('sources.open')}</a>
             ) : (
-              <a href="#members">分配读取权限</a>
+              <a href="#members">{t('sources.grant')}</a>
             )
           ) : (
-            <button onClick={() => setSelected(created)}>查看进度</button>
+            <button onClick={() => setSelected(created)}>
+              {t('sources.progress')}
+            </button>
           )}
         </section>
       )}
-      <section className="metrics" aria-label="接入概览">
+      <section className="metrics" aria-label={t('sources.overview')}>
         {metrics.map(({ label, value, icon: Icon }) => (
           <div key={label}>
             <span className="metric-icon">
@@ -234,22 +236,22 @@ export function Sources({
           <SearchBox
             value={query}
             onChange={setQuery}
-            placeholder="搜索来源、范围或 Agent"
+            placeholder={t('sources.search')}
           />
           <select
-            aria-label="同步状态"
+            aria-label={t('sources.status')}
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           >
-            <option value="all">全部状态</option>
-            <option value="active">运行中</option>
-            <option value="attention">需处理或受限</option>
-            <option value="off">已暂停或停用</option>
+            <option value="all">{t('sources.all')}</option>
+            <option value="active">{t('sources.active')}</option>
+            <option value="attention">{t('sources.attention')}</option>
+            <option value="off">{t('sources.inactive')}</option>
           </select>
           <button
             className="icon"
-            title="刷新同步状态"
-            aria-label="刷新同步状态"
+            title={t('sources.refresh')}
+            aria-label={t('sources.refresh')}
             onClick={() => setRefresh((value) => value + 1)}
           >
             <RefreshCw />
@@ -259,15 +261,15 @@ export function Sources({
         {!statuses && !error ? (
           <Loading />
         ) : !filtered.length ? (
-          <Empty>没有符合条件的来源</Empty>
+          <Empty>{t('sources.empty')}</Empty>
         ) : (
           <div className="rows">
             <div className="source-row row-title">
-              <span>来源 / 类型</span>
-              <span>同步状态</span>
-              <span>可用记录</span>
-              <span>上次成功</span>
-              <span>关联 Agent</span>
+              <span>{t('sources.type')}</span>
+              <span>{t('sources.status')}</span>
+              <span>{t('sources.available')}</span>
+              <span>{t('sources.success')}</span>
+              <span>{t('catalog.agents')}</span>
               <span />
             </div>
             {filtered.map((name) => {
@@ -289,13 +291,17 @@ export function Sources({
                       <small>{connectors[feed.kind]}</small>
                     </span>
                   </span>
-                  <span className={'status ' + phase}>{states[phase]}</span>
-                  <span data-label="可用记录">{row?.available ?? '—'}</span>
-                  <span data-label="上次成功" className="time">
+                  <span className={'status ' + phase}>{t(states[phase])}</span>
+                  <span data-label={t('sources.available')}>
+                    {row?.available ?? '—'}
+                  </span>
+                  <span data-label={t('sources.success')} className="time">
                     {timestamp(row?.last_success)}
                   </span>
                   <span className="agent-list">
-                    {feed.agents.length ? feed.agents.join(' · ') : '未关联'}
+                    {feed.agents.length
+                      ? feed.agents.join(' · ')
+                      : t('catalog.unlinked')}
                   </span>
                   <ChevronRight className="arrow" />
                 </button>
@@ -310,49 +316,65 @@ export function Sources({
             <div className="inline">
               <strong>{connectors[source.kind]}</strong>
               <span className={'status ' + state(status)}>
-                {states[state(status)]}
+                {t(states[state(status)])}
               </span>
             </div>
             <dl>
-              <dt>原系统</dt>
+              <dt>{t('sources.origin')}</dt>
               <dd>{source.url}</dd>
-              <dt>授权范围</dt>
+              <dt>{t('sources.scope')}</dt>
               <dd>
                 {source.scope}
                 {source.app && ' · ' + source.app}
               </dd>
               {source.since && (
                 <>
-                  <dt>历史起点</dt>
+                  <dt>{t('wizard.since')}</dt>
                   <dd>{timestamp(source.since)}</dd>
                 </>
               )}
-              <dt>保留方式</dt>
+              <dt>{t('wizard.retention')}</dt>
               <dd>
-                {source.retention === 'sealed' ? '封存授权副本' : '仅登记引用'}
+                {source.retention === 'sealed'
+                  ? t('sources.copies')
+                  : t('sources.links')}
               </dd>
-              <dt>关联 Agent</dt>
-              <dd>{source.agents.join(' · ') || '未关联'}</dd>
-              <dt>读取成员</dt>
-              <dd>{Object.keys(source.readers).join(' · ') || '未授权'}</dd>
-              <dt>上次成功</dt>
+              <dt>{t('catalog.agents')}</dt>
+              <dd>{source.agents.join(' · ') || t('catalog.unlinked')}</dd>
+              <dt>{t('wizard.readers')}</dt>
+              <dd>
+                {Object.keys(source.readers).join(' · ') || t('access.none')}
+              </dd>
+              <dt>{t('sources.success')}</dt>
               <dd>{timestamp(status?.last_success)}</dd>
-              <dt>可用 / 已登记</dt>
+              <dt>{t('sources.counts')}</dt>
               <dd>
                 {status?.available ?? '—'} / {status?.stored ?? '—'}
               </dd>
-              <dt>待接收</dt>
-              <dd>{status?.remaining === 0 ? '本轮已完成' : '数量未知'}</dd>
+              <dt>{t('sources.remaining')}</dt>
+              <dd>
+                {status?.remaining === 0
+                  ? t('sources.confirmed')
+                  : t('sources.unknown')}
+              </dd>
             </dl>
             <div className="note">
               <Archive size={16} />
-              {data.coverage[source.kind]} 每 {data.interval} 秒轮询。
+              {data.sample
+                ? data.coverage[source.kind]
+                : t('coverage.' + source.kind, {
+                    defaultValue: data.coverage[source.kind],
+                  })}{' '}
+              {t('sources.interval', { seconds: data.interval })}
             </div>
             {status?.action && (
               <p role="alert" className="error">
-                {status.error || '覆盖受限'} · {status.action}
+                {status.error || t('sources.limited')} ·{' '}
+                {t('actions.' + (status.error || 'limited'), {
+                  defaultValue: status.action,
+                })}
                 {source.kind === 'ragflow' && status.error === 'incomplete'
-                  ? ' 若一份文档关联了多个文件，请检查列表是否返回了重复的文档编号。'
+                  ? t('sources.duplicates')
                   : ''}
               </p>
             )}
@@ -364,24 +386,22 @@ export function Sources({
               }}
             >
               <SlidersHorizontal />
-              管理关联与权限
+              {t('wizard.edit')}
             </button>
-            {confirm && (
-              <p className="error">
-                停用后将停止新请求，所有成员都无法查阅此来源。已接收的记录保留。
-              </p>
-            )}
+            {confirm && <p className="error">{t('sources.warn')}</p>}
           </div>
           <footer>
             {confirm ? (
               <>
-                <button onClick={() => setConfirm(false)}>取消</button>
+                <button onClick={() => setConfirm(false)}>
+                  {t('common.cancel')}
+                </button>
                 <button
                   className="danger"
                   disabled={busy}
                   onClick={() => control('disable')}
                 >
-                  确认停用
+                  {t('sources.confirm')}
                 </button>
               </>
             ) : (
@@ -393,14 +413,14 @@ export function Sources({
                     onClick={() => setConfirm(true)}
                   >
                     <Power />
-                    停用
+                    {t('sources.disable')}
                   </button>
                 )}
                 {status?.mode === 'active' ? (
                   <>
                     <button disabled={busy} onClick={() => control('pause')}>
                       <CirclePause />
-                      暂停
+                      {t('sources.pause')}
                     </button>
                     <button
                       className="primary"
@@ -408,7 +428,7 @@ export function Sources({
                       onClick={() => control('sync')}
                     >
                       <RotateCw />
-                      立即同步
+                      {t('sources.sync')}
                     </button>
                   </>
                 ) : (
@@ -419,7 +439,7 @@ export function Sources({
                       onClick={() => control('resume')}
                     >
                       <Play />
-                      恢复同步
+                      {t('sources.resume')}
                     </button>
                   )
                 )}

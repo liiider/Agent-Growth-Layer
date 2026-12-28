@@ -1,9 +1,12 @@
+import i18n from '../i18n'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowLeft,
   ArrowRightLeft,
   BookOpenCheck,
   FilePenLine,
   FolderPlus,
+  Files,
   Users,
 } from 'lucide-react'
 import type { SampleClient } from './client'
@@ -112,55 +115,25 @@ function instructions(client: SampleClient) {
     return Object.values(client.data.sources).some((source) =>
       Object.hasOwn(source.readers, client.member),
     )
-      ? [
-          '用成员身份查阅资料',
-          '打开手册查看当前版本。切回客服管理员，可在「成员权限」单独撤回读取权。',
-        ]
-      : [
-          '这位成员还没有读取权限',
-          '切回管理员，在「成员权限」中分配来源的读取凭据。关联 Agent 不会授予读取权。',
-        ]
+      ? [i18n.t('guide.member'), i18n.t('guide.memberText')]
+      : [i18n.t('guide.noAccess'), i18n.t('guide.noAccessText')]
   }
   if (client.empty)
     return Object.keys(client.data.sources).length
-      ? [
-          '已接入示例来源',
-          '在「上下文目录」查看记录。若目录为空，请检查是否给自己分配了读取凭据。',
-        ]
-      : [
-          '从空白工作区开始',
-          '选择 handbook 和退换货手册，关联 support，为 alice 选择读取凭据。选择封存副本可以阅读正文。',
-        ]
+      ? [i18n.t('guide.connected'), i18n.t('guide.connectedText')]
+      : [i18n.t('guide.practice'), i18n.t('guide.practiceText')]
   if (!policy || !client.policyActive)
-    return [
-      '手册接收已暂停或停用',
-      '请在「来源管理」中恢复同步，再发布手册新版。',
-    ]
+    return [i18n.t('guide.paused'), i18n.t('guide.pausedText')]
   if (!Object.hasOwn(client.data.members, 'bob'))
-    return [
-      '售后成员已移除',
-      '管理员可以继续查看自己的资料。选择「重置示例」恢复原来的两位成员。',
-    ]
+    return [i18n.t('guide.removed'), i18n.t('guide.removedText')]
   if (!Object.hasOwn(policy.readers, 'alice'))
-    return [
-      '当前账号未获手册读取权限',
-      '管理员也需要自己的读取凭据。可在「成员权限」中调整。',
-    ]
+    return [i18n.t('guide.restricted'), i18n.t('guide.restrictedText')]
   if (client.published) {
     if (!Object.hasOwn(policy.readers, 'bob'))
-      return [
-        '售后读取权已撤回',
-        '切换到售后身份，查看手册是否还在目录里。重置示例可重新体验。',
-      ]
-    return [
-      '退货期限已从 21 天改为 28 天',
-      '打开手册查看第 2 版，再切换到售后身份。两位同事能看到同一份新版手册。',
-    ]
+      return [i18n.t('guide.revoked'), i18n.t('guide.revokedText')]
+    return [i18n.t('guide.published'), i18n.t('guide.publishedText')]
   }
-  return [
-    '一份退换货手册，两个岗位共享',
-    '模拟将退货期限从 21 天改为 28 天。发布后，切换到售后身份查看同一份新版手册。',
-  ]
+  return [i18n.t('guide.title'), i18n.t('guide.intro')]
 }
 
 export function Guide({
@@ -170,15 +143,16 @@ export function Guide({
   client: SampleClient
   toggle: () => void
 }) {
+  const { t } = useTranslation()
   const [title, intro] = instructions(client)
   const admin = client.member === 'alice'
   return (
-    <section className="sample-guide" aria-label="体验指南">
+    <section className="sample-guide" aria-label={t('guide.guide')}>
       <div>
         <div className="sample-eyebrow">
           <BookOpenCheck size={16} />
-          晴川商店
-          <span /> {client.empty ? '接入练习' : '跨岗位协作'}
+          {t('guide.store')}
+          <span /> {client.empty ? t('guide.setup') : t('guide.roles')}
         </div>
         <h2>{title}</h2>
         <p>{intro}</p>
@@ -192,31 +166,37 @@ export function Guide({
               }}
             >
               <FilePenLine />
-              发布新版手册
+              {t('guide.publish')}
             </button>
           )}
           {admin && !client.empty && client.published && (
             <a className="guide-link" href="#members">
               <Users size={16} />
-              管理读取权限
+              {t('guide.manage')}
             </a>
           )}
           {!admin && (
             <a className="guide-link" href="#catalog">
               <ArrowRightLeft size={15} />
-              查看当前目录
+              {t('guide.browse')}
+            </a>
+          )}
+          {!client.empty && (
+            <a href="#try" className="guide-link try-link">
+              <Files size={16} />
+              {t('guide.try')}
             </a>
           )}
           <button onClick={toggle}>
             {client.empty ? (
               <>
                 <ArrowLeft />
-                返回示例
+                {t('guide.back')}
               </>
             ) : (
               <>
                 <FolderPlus />
-                练习首次接入
+                {t('feedback.practice')}
               </>
             )}
           </button>

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { unzipSync, strFromU8 } from 'fflate'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -130,4 +131,62 @@ test('生成部署文件时只使用非敏感字段，不发出请求', async ({
   expect(
     await page.evaluate(() => [localStorage.length, sessionStorage.length]),
   ).toEqual([0, 0])
+})
+
+test('一次配置 OpenViking 和 RAGFlow，下载的启动包只含空白密钥位', async ({
+  page,
+  context,
+}, info) => {
+  await context.setOffline(true)
+  await page.goto(sample + '#deploy')
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('OpenViking 地址').fill('https://ov.example.org')
+  await dialog.getByLabel('账号 ID').fill('demo')
+  await dialog.getByLabel('管理员用户 ID').fill('support-ov')
+  await dialog.getByLabel('同时接入来源').selectOption('ragflow')
+  await dialog
+    .getByLabel('来源地址')
+    .fill('https://ragflow.example.org/api?token=private')
+  const generate = dialog.getByRole('button', { name: '生成启动文件' })
+  await generate.click()
+  await expect(dialog.getByRole('alert')).toContainText('来源')
+  await dialog.getByLabel('来源地址').fill('https://ragflow.example.org/')
+  await generate.click()
+  await page.screenshot({ path: info.outputPath('deploy-source.png') })
+  const pending = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: '下载启动包 ZIP' }).click()
+  const zip = await pending
+  const files = unzipSync(await readFile(await zip.path()))
+  expect(Object.keys(files).sort()).toEqual([
+    'START.txt',
+    'compose.yaml',
+    'studio.env',
+  ])
+  expect(strFromU8(files['compose.yaml'])).toBe(
+    (await readFile('../deploy/compose.yaml', 'utf8')).replaceAll('\r\n', '\n'),
+  )
+  expect(strFromU8(files['studio.env'])).toBe(
+    [
+      'AGL_OV_URL=https://ov.example.org',
+      'AGL_ACCOUNT=demo',
+      'AGL_ADMIN_USER=support-ov',
+      'AGL_COLLECTOR_KEY=',
+      'AGL_LINK_HANDBOOK=ragflow https://ragflow.example.org',
+      'AGL_HANDBOOK_SYNC=',
+      'AGL_HANDBOOK_READ_ADMIN=',
+      'AGL_HANDBOOK_ADMIN_READER=AGL_HANDBOOK_READ_ADMIN',
+      '',
+    ].join('\n'),
+  )
+  expect(strFromU8(files['START.txt'])).toContain('AGL_COLLECTOR_KEY')
+  expect(strFromU8(files['START.txt'])).toContain('docker compose up -d --wait')
+  await dialog.getByRole('button', { name: '修改配置' }).click()
+  await dialog.getByLabel('同时接入来源').selectOption('mem0')
+  await expect(dialog.getByLabel('来源地址')).toHaveValue('')
+  await dialog.getByLabel('来源地址').fill('https://memory.example.org')
+  await generate.click()
+  const settings = dialog.getByRole('link', { name: 'studio.env', exact: true })
+  expect(decodeURIComponent((await settings.getAttribute('href'))!)).toContain(
+    'AGL_MEMORY_ADMIN_READER=AGL_MEMORY_READ_ADMIN',
+  )
 })

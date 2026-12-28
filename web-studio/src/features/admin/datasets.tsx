@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { message } from '../../shared/api'
@@ -24,6 +25,7 @@ export function DatasetPicker({
   manual,
   setManual,
 }: PickerProps) {
+  const { t } = useTranslation()
   const client = useClient()
   const [result, setResult] = useState<Datasets>()
   const [error, setError] = useState('')
@@ -51,7 +53,7 @@ export function DatasetPicker({
   return (
     <div>
       <div className="picker-heading">
-        <strong>{manual ? '数据集 ID' : '可读数据集'}</strong>
+        <strong>{manual ? t('datasets.id') : t('datasets.available')}</strong>
         <button
           type="button"
           className="text-action"
@@ -60,12 +62,12 @@ export function DatasetPicker({
             changePage(1)
           }}
         >
-          {manual ? '返回列表' : '手动填写 ID'}
+          {manual ? t('datasets.back') : t('datasets.manual')}
         </button>
       </div>
       {manual ? (
         <input
-          aria-label="数据集 ID"
+          aria-label={t('datasets.id')}
           value={scope}
           required
           maxLength={200}
@@ -75,18 +77,18 @@ export function DatasetPicker({
         <>
           <select
             required
-            aria-label="可读数据集"
+            aria-label={t('datasets.available')}
             value={scope}
             onChange={(event) => select(event.target.value)}
           >
             <option value="">
               {result?.items.length
-                ? '选择一个数据集'
+                ? t('datasets.choose')
                 : error
-                  ? '读取失败'
+                  ? t('datasets.failed')
                   : result
-                    ? '没有可读的数据集'
-                    : '正在读取…'}
+                    ? t('datasets.empty')
+                    : t('common.loading')}
             </option>
             {result?.items.map((item) => (
               <option key={item.id} value={item.id}>
@@ -103,15 +105,15 @@ export function DatasetPicker({
                 onClick={() => changePage(page - 1)}
               >
                 <ChevronLeft />
-                上一页
+                {t('shared.previous')}
               </button>
-              <small>第 {page} 页</small>
+              <small>{t('datasets.page', { page })}</small>
               <button
                 type="button"
                 disabled={!result?.more}
                 onClick={() => changePage(page + 1)}
               >
-                下一页
+                {t('shared.next')}
                 <ChevronRight />
               </button>
             </div>

@@ -10,7 +10,25 @@ import type {
   Workspace,
 } from './api'
 
+export type SharedPage = {
+  directory: string
+  items: { path: string; type: 'file' | 'folder' }[]
+  next_offset: number | null
+}
+export type SharedFile = {
+  uri: string
+  content: string | null
+  original?: string
+  version?: number
+}
+
+export interface SharedReader {
+  list(path: string, offset: number, signal: AbortSignal): Promise<SharedPage>
+  open(path: string, signal: AbortSignal): Promise<SharedFile>
+}
+
 export interface WorkspaceClient {
+  shared?: SharedReader
   workspace(signal: AbortSignal): Promise<Workspace>
   status(signal: AbortSignal): Promise<StatusMap>
   datasets(link: string, page: number, signal: AbortSignal): Promise<Datasets>

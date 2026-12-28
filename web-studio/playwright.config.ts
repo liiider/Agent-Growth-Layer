@@ -7,6 +7,7 @@ export default defineConfig({
   timeout: 120000,
   expect: { timeout: 20000 },
   use: {
+    locale: 'zh-CN',
     baseURL: 'http://127.0.0.1:18864',
     channel: process.env.AGL_BROWSER || undefined,
     viewport: { width: 1440, height: 940 },

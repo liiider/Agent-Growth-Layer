@@ -20,3 +20,7 @@ build/
 /web-studio/test-results/
 /web-studio/playwright-report/
 /deploy/*.env
+studio.env
+agl-studio-start.zip
+*.agl.json
+agl-context.txt

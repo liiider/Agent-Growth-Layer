@@ -1,0 +1,42 @@
+.feedback-link.text-action {
+  display: inline-flex;
+  gap: 6px;
+  color: var(--blue);
+  font-size: 13px;
+  min-height: 36px;
+  border: 0;
+  padding: 4px 6px;
+  background: transparent;
+}
+.feedback-form a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  text-decoration: none;
+  min-height: 36px;
+}
+.feedback-form a.feedback-action {
+  background: var(--blue);
+  color: white;
+  padding: 10px;
+  border-radius: 8px;
+}
+.feedback-form a:hover {
+  text-decoration: underline;
+}
+.login-body form > .feedback-link {
+  display: flex;
+  margin: 14px auto 0;
+}
+.topbar > .feedback-link {
+  margin-left: 8px;
+}
+@media (max-width: 670px) {
+  .topbar:has(.feedback-link) .version {
+    display: none;
+  }
+  .topbar > .feedback-link {
+    margin-left: auto;
+  }
+}

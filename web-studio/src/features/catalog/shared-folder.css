@@ -1,0 +1,49 @@
+.shared-files {
+  overflow: hidden;
+}
+.shared-files .toolbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.shared-files .toolbar code,
+.shared-text {
+  overflow-wrap: anywhere;
+}
+.shared-files .toolbar .search-box {
+  max-width: 100%;
+}
+.shared-files > button:last-child:not(.shared-row) {
+  margin: 16px;
+}
+button.shared-row {
+  width: 100%;
+  background: white;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 18px 24px;
+  gap: 14px;
+  text-align: left;
+}
+.shared-row strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.shared-row svg {
+  color: var(--blue);
+}
+.shared-row svg:last-child {
+  color: var(--muted);
+}
+button.shared-row:focus-visible {
+  outline-offset: -3px;
+}
+.shared-text pre {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  button.shared-row {
+    padding: 16px;
+    gap: 10px;
+  }
+}

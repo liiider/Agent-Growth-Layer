@@ -23,6 +23,17 @@ test('首次登录可从空工作区找到来源配置步骤', async ({ page }, 
     await route.fulfill({ response, json })
   })
   await page.goto('/')
+  await page
+    .getByLabel('个人密钥', { exact: true })
+    .fill('test-key-do-not-send')
+  await page.getByRole('button', { name: '反馈体验' }).click()
+  const feedback = page.getByRole('dialog')
+  const href = await feedback
+    .getByRole('link', { name: '在 GitHub 填写' })
+    .getAttribute('href')
+  expect(decodeURIComponent(href!)).toContain('登录工作区')
+  expect(href).not.toContain('test-key-do-not-send')
+  await feedback.getByRole('button', { name: '关闭' }).click()
   await login(page, 'test-alice-ov')
   await expect(page.getByText('viking://resources/support')).toBeVisible()
   await expect(
@@ -33,6 +44,18 @@ test('首次登录可从空工作区找到来源配置步骤', async ({ page }, 
     await checkWidth(page)
     await page.screenshot({ path: info.outputPath('setup-' + width + '.png') })
   }
+  await page.getByRole('link', { name: '打开共享目录' }).click()
+  await page.getByRole('button', { name: '值班手册' }).click()
+  await page.getByRole('button', { name: '交接.md' }).click()
+  await expect(
+    page.getByRole('dialog').getByText('到店自提请带取件码。'),
+  ).toBeVisible()
+  await checkWidth(page)
+  await page.getByRole('button', { name: '关闭' }).click()
+  await page.getByRole('button', { name: '上一级' }).click()
+  await expect(page.getByRole('button', { name: '值班手册' })).toBeVisible()
+  await page.setViewportSize({ width: 1440, height: 880 })
+  await page.getByRole('link', { name: '来源管理' }).click()
   await page.getByRole('link', { name: '管理工作区成员' }).click()
   await expect(page.getByRole('heading', { name: '成员权限' })).toBeVisible()
 })
@@ -47,6 +70,7 @@ test('管理员接入手册和记忆，独立成员仅能查看授权资料', as
   await login(page, 'test-alice-ov')
   await page.getByRole('button', { name: '接入来源' }).click()
   const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('button', { name: '取消' })).toBeVisible()
   await dialog.getByLabel('已授权连接').selectOption('handbook')
   await expect(dialog.getByText('viking://resources/support')).toBeVisible()
   const next = dialog.getByRole('button', { name: '下一步' })
@@ -65,9 +89,10 @@ test('管理员接入手册和记忆，独立成员仅能查看授权资料', as
   await dialog
     .getByLabel('bob 的读取凭据')
     .selectOption('AGL_HANDBOOK_READ_BOB')
-  await dialog
-    .getByLabel('alice 的读取凭据')
-    .selectOption('AGL_HANDBOOK_READ_ALICE')
+  await dialog.getByRole('button', { name: '使用我的读取凭据' }).click()
+  await expect(dialog.getByLabel('alice 的读取凭据')).toHaveValue(
+    'AGL_HANDBOOK_READ_ALICE',
+  )
   await next.click()
   await expect(dialog.getByText('support · after-sales')).toBeVisible()
   await expect(dialog.getByText('alice · bob')).toBeVisible()

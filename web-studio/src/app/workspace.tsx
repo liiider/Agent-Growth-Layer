@@ -1,8 +1,11 @@
+import { Language } from '../i18n/language'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import {
   Bot,
   ChevronRight,
   FolderOpen,
+  FolderTree,
   Layers3,
   LogOut,
   Menu,
@@ -17,18 +20,23 @@ import { Brand, ErrorNote } from '../shared/ui'
 
 import { Admin } from '../features/admin/admin'
 import { Catalog } from '../features/catalog/catalog'
+import { SharedFolder } from '../features/catalog/shared-folder'
+import { useClient } from '../shared/client'
+import { Feedback } from '../shared/feedback'
 
 const pages = {
-  sources: { title: '来源管理', icon: Network },
-  agents: { title: 'Agent 关联', icon: Bot },
-  members: { title: '成员权限', icon: Users },
-  catalog: { title: '上下文目录', icon: FolderOpen },
+  sources: { title: 'nav.sources', icon: Network },
+  agents: { title: 'nav.agents', icon: Bot },
+  members: { title: 'nav.members', icon: Users },
+  catalog: { title: 'nav.catalog', icon: FolderOpen },
+  shared: { title: 'nav.shared', icon: FolderTree },
 }
 
 type Page = keyof typeof pages
 
-function currentPage(admin: boolean, home: Page): Page {
+function currentPage(admin: boolean, home: Page, hasShared: boolean): Page {
   const name = window.location.hash.slice(1)
+  if (hasShared && name === 'shared') return 'shared'
   if (admin && (name === 'sources' || name === 'agents' || name === 'members'))
     return name
   return !admin || name === 'catalog' ? 'catalog' : home
@@ -47,17 +55,21 @@ export function WorkspaceShell({
   controls?: ReactNode
   guide?: ReactNode
 }) {
-  const [page, setPage] = useState(() => currentPage(session.admin, home))
+  const { t } = useTranslation()
+  const { shared } = useClient()
+  const [page, setPage] = useState(() =>
+    currentPage(session.admin, home, !!shared),
+  )
   const [open, setOpen] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
     function changePage() {
-      setPage(currentPage(session.admin, home))
+      setPage(currentPage(session.admin, home, !!shared))
       setOpen(false)
     }
     window.addEventListener('hashchange', changePage)
     return () => window.removeEventListener('hashchange', changePage)
-  }, [session.admin, home])
+  }, [session.admin, home, shared])
   async function logout() {
     try {
       await onLogout?.()
@@ -73,9 +85,12 @@ export function WorkspaceShell({
           <Layers3 size={17} />
           <span>{session.workspace}</span>
         </div>
-        <nav aria-label="工作区导航">
+        <nav aria-label={t('nav.navigation')}>
           {(Object.keys(pages) as Page[]).map((key) => {
-            if (!session.admin && key !== 'catalog') return null
+            if (
+              key === 'shared' ? !shared : !session.admin && key !== 'catalog'
+            )
+              return null
             const { icon: Icon, title } = pages[key]
             return (
               <a
@@ -85,7 +100,7 @@ export function WorkspaceShell({
                 onClick={() => setOpen(false)}
               >
                 <Icon size={18} />
-                {title}
+                {t(title)}
               </a>
             )
           })}
@@ -94,12 +109,12 @@ export function WorkspaceShell({
           <span className="avatar">{session.member[0].toUpperCase()}</span>
           <div>
             <strong>{session.member}</strong>
-            <small>{session.admin ? '管理员' : '工作区成员'}</small>
+            <small>{session.admin ? t('nav.admin') : t('nav.member')}</small>
           </div>
           {onLogout && (
             <button
-              title="退出登录"
-              aria-label="退出登录"
+              title={t('nav.logout')}
+              aria-label={t('nav.logout')}
               className="icon"
               onClick={logout}
             >
@@ -114,22 +129,32 @@ export function WorkspaceShell({
             className="icon menu"
             onClick={() => setOpen(!open)}
             aria-expanded={open}
-            aria-label="展开导航"
+            aria-label={t('nav.menu')}
           >
             {open ? <X /> : <Menu />}
           </button>
           <span className="breadcrumb">
-            工作区 <ChevronRight size={14} />
+            {t('nav.workspace')} <ChevronRight size={14} />
           </span>
-          <strong>{pages[page].title}</strong>
+          <strong>{t(pages[page].title)}</strong>
           {controls ?? (
-            <span className="version">OpenViking {session.server}</span>
+            <>
+              <span className="version">OpenViking {session.server}</span>
+              <Language />
+              <Feedback screen={page} />
+            </>
           )}
         </div>
         <main>
           {guide}
           <ErrorNote text={error} />
-          {page === 'catalog' ? <Catalog /> : <Admin page={page} />}
+          {page === 'shared' ? (
+            shared && <SharedFolder reader={shared} />
+          ) : page === 'catalog' ? (
+            <Catalog />
+          ) : (
+            <Admin page={page} />
+          )}
         </main>
       </div>
     </div>

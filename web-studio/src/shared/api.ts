@@ -1,3 +1,4 @@
+import i18n from '../i18n'
 export type Session = {
   workspace: string
   member: string
@@ -88,31 +89,33 @@ export type Detail = Item & {
 }
 
 const errors: Record<string, string> = {
-  source_forbidden: '当前读取身份无权列出数据集，请核对 RAGFlow 授权。',
-  source_credentials: 'RAGFlow 读取凭据无效，请联系运维更新。',
-  source_unavailable: '无法连接到 RAGFlow，请核对已登记的地址与网络。',
-  source_format: '无法识别数据集列表，请核对 RAGFlow 接口版本。',
-  invalid: '请检查输入格式、重复的来源范围或凭据引用。',
-  forbidden: '当前身份无权访问，请核对工作区和目录授权。',
-  credentials: '登录已失效或个人密钥有误，请重新登录。',
-  not_visible: '无法查看这条记录，请重新加载目录并核对来源权限。',
-  conflict: '配置已变化或代号重复，请刷新后重新编辑。',
-  rate_limited: '请求过于频繁，请稍后重试。',
-  unavailable: '暂时无法连接工作区，请检查服务后重试。',
+  source_forbidden: 'errors.source_forbidden',
+  source_credentials: 'errors.source_credentials',
+  source_unavailable: 'errors.source_unavailable',
+  source_format: 'errors.source_format',
+  invalid: 'errors.invalid',
+  forbidden: 'errors.forbidden',
+  credentials: 'errors.credentials',
+  not_visible: 'errors.not_visible',
+  conflict: 'errors.conflict',
+  rate_limited: 'errors.rate_limited',
+  unavailable: 'errors.unavailable',
 }
 
 export class ApiError extends Error {
   constructor(readonly code: string) {
-    super(errors[code] ?? errors.unavailable)
+    super(
+      i18n.t(Object.hasOwn(errors, code) ? errors[code] : errors.unavailable),
+    )
   }
 }
 
 export function message(error: unknown) {
-  return error instanceof ApiError ? error.message : errors.unavailable
+  return error instanceof ApiError ? error.message : i18n.t(errors.unavailable)
 }
 
 export function timestamp(value?: string | null) {
   return value
-    ? new Date(value).toLocaleString('zh-CN', { hour12: false })
-    : '暂无记录'
+    ? new Date(value).toLocaleString(i18n.language, { hour12: false })
+    : i18n.t('errors.empty')
 }

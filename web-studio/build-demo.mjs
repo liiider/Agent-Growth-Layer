@@ -1,6 +1,6 @@
 // The same file runs on Pages, in the demo container and directly from disk.
 import { createHash } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { build } from 'vite'
 
 const bundles = await build({
@@ -9,6 +9,7 @@ const bundles = await build({
   define: { 'process.env.NODE_ENV': '"production"' },
   build: {
     lib: { entry: 'src/demo/main.tsx', name: 'StudioDemo', formats: ['iife'] },
+    license: { fileName: 'third-party-licenses.md' },
     cssCodeSplit: false,
     write: false,
   },
@@ -16,9 +17,19 @@ const bundles = await build({
 const files = [bundles].flat().flatMap(({ output }) => output)
 const entry = files.find((file) => file.type === 'chunk' && file.isEntry)
 const style = files.find((file) => file.fileName.endsWith('.css'))
-if (files.length !== 2 || !entry || !style) {
-  throw new Error('The offline sample requires one script and one stylesheet')
+const licenses = files.find(
+  (file) => file.fileName === 'third-party-licenses.md',
+)
+if (files.length !== 3 || !entry || !style || !licenses) {
+  throw new Error(
+    'The offline sample requires a script, stylesheet and licenses',
+  )
 }
+
+const notices = [await readFile('../LICENSE', 'utf8'), licenses.source]
+  .join('\n')
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
 
 const script = entry.code
   .replace(/<\/script/gi, '<\\/script')
@@ -52,6 +63,7 @@ await writeFile(
     <style>${css}</style>
   </head>
   <body>
+    <template id="licenses">${notices}</template>
     <div id="app"></div>
     <script>${script}</script>
   </body>

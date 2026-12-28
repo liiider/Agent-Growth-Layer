@@ -1,3 +1,5 @@
+import i18n from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { ApiError, message } from '../shared/api'
 import type { Session } from '../shared/api'
@@ -8,12 +10,16 @@ import { http, request } from './http'
 import { WorkspaceShell } from './workspace'
 
 export function App() {
+  const { t } = useTranslation()
+  useEffect(() => {
+    document.title = t('nav.title')
+  }, [t])
   const [session, setSession] = useState<Session | null>()
   const [error, setError] = useState('')
   useEffect(() => {
     const abort = new AbortController()
     const expired = () => {
-      setError('登录已过期，请重新登录。')
+      setError(i18n.t('nav.expired'))
       setSession(null)
     }
     window.addEventListener('session-expired', expired)
@@ -38,7 +44,7 @@ export function App() {
         session={session}
         onLogout={async () => {
           await request('session', 'DELETE')
-          history.replaceState(null, '', location.pathname)
+          history.replaceState(null, '', location.pathname + location.search)
           setSession(null)
           setError('')
         }}

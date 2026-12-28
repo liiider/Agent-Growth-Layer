@@ -1,3 +1,5 @@
+import i18n from '../../i18n'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { UserPlus } from 'lucide-react'
@@ -15,6 +17,7 @@ export function Members({
   edit: (name: string) => void
   done: (notice: string) => void
 }) {
+  const { t } = useTranslation()
   const client = useClient()
   const [removing, setRemoving] = useState<string>()
   const [adding, setAdding] = useState(false)
@@ -34,14 +37,14 @@ export function Members({
     try {
       if (removing) {
         await client.removeMember(removing, data.revision)
-        done('已移除成员并撤销工作区会话')
+        done(i18n.t('members.removed'))
       } else {
         await client.addMember({
           name,
           user,
           revision: data.revision,
         })
-        done('已添加成员，请按来源分配读取权限')
+        done(i18n.t('members.added'))
       }
     } catch (err) {
       setError(message(err))
@@ -51,13 +54,10 @@ export function Members({
   }
   return (
     <>
-      <Heading
-        title="成员权限"
-        intro="成员使用个人身份登录，读取范围由工作区映射和原系统授权共同决定。"
-      >
+      <Heading title={t('nav.members')} intro={t('members.intro')}>
         <button className="primary" onClick={() => setAdding(true)}>
           <UserPlus />
-          添加成员
+          {t('members.add')}
         </button>
       </Heading>
       <section className="panel">
@@ -86,18 +86,18 @@ export function Members({
                     </button>
                   ))
                 ) : (
-                  <small>未分配来源</small>
+                  <small>{t('members.empty')}</small>
                 )}
               </div>
               {id === data.admin_user ? (
-                <small>管理员</small>
+                <small>{t('nav.admin')}</small>
               ) : (
                 <button
-                  aria-label={'移除 ' + alias}
+                  aria-label={t('members.removeLabel') + alias}
                   className="danger-text"
                   onClick={() => setRemoving(alias)}
                 >
-                  移除
+                  {t('members.remove')}
                 </button>
               )}
             </div>
@@ -106,38 +106,45 @@ export function Members({
       </section>
       {Object.keys(data.sources).length > 0 && (
         <>
-          <h2 className="section-title">按来源分配权限</h2>
+          <h2 className="section-title">{t('members.assign')}</h2>
           <section className="panel">
             {Object.entries(data.sources).map(([source, feed]) => (
               <div className="line" key={source}>
                 <div>
                   <strong>{source}</strong>
-                  <small>{Object.keys(feed.readers).length} 名读取成员</small>
+                  <small>
+                    {Object.keys(feed.readers).length} {t('members.count')}
+                  </small>
                 </div>
-                <button onClick={() => edit(source)}>管理读取权限</button>
+                <button onClick={() => edit(source)}>
+                  {t('members.manage')}
+                </button>
               </div>
             ))}
           </section>
         </>
       )}
       {(adding || removing) && (
-        <Dialog title={adding ? '添加成员' : '移除成员'} onClose={close}>
+        <Dialog
+          title={adding ? t('members.add') : t('members.confirm')}
+          onClose={close}
+        >
           <form onSubmit={save}>
             <div className="form-body">
               {adding ? (
                 <>
                   <label>
-                    成员代号
+                    {t('members.id')}
                     <input
                       required
                       value={name}
                       maxLength={128}
-                      placeholder="如 sales"
+                      placeholder={t('members.example')}
                       onChange={(event) => setName(event.target.value)}
                     />
                   </label>
                   <label>
-                    OpenViking 用户 ID
+                    {t('members.user')}
                     <input
                       required
                       value={user}
@@ -146,28 +153,26 @@ export function Members({
                     />
                   </label>
                   <p>
-                    请先确认该用户在 OpenViking 拥有 {data.directory}{' '}
-                    的读取权限。新成员默认没有来源权限。
+                    {t('members.check')} {data.directory} {t('members.scope')}
                   </p>
                 </>
               ) : (
                 <p>
-                  移除 {removing}{' '}
-                  将结束其当前会话并撤销工作区内的读取映射。原系统账号和资料会保留。
+                  {t('members.remove')} {removing} {t('members.effect')}
                 </p>
               )}
               <ErrorNote text={error} />
             </div>
             <footer>
               <button type="button" onClick={close}>
-                取消
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 className={adding ? 'primary' : 'danger'}
                 disabled={busy}
               >
-                {adding ? '确认添加' : '确认移除'}
+                {adding ? t('members.confirmAdd') : t('members.confirmRemove')}
               </button>
             </footer>
           </form>

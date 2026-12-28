@@ -1,3 +1,5 @@
+import i18n from '../../i18n'
+import { useTranslation } from 'react-i18next'
 import { Plus, X } from 'lucide-react'
 import type { Workspace } from '../../shared/api'
 
@@ -28,15 +30,20 @@ export function AccessFields({
   setReaders,
   setError,
 }: AccessProps) {
+  const { t } = useTranslation()
   const existing = Array.from(
     new Set(Object.values(data.sources).flatMap((feed) => feed.agents)),
+  )
+
+  const admin = Object.keys(data.members).find(
+    (name) => data.members[name] === data.admin_user,
   )
 
   function addAgent() {
     const value = agent.trim()
     if (!value) return
     if (value.length > 48 || !new RegExp('^' + slug + '$').test(value)) {
-      setError('Agent 代号使用小写字母、数字和单个连字符，最多 48 个字符。')
+      setError(i18n.t('access.invalidAgent'))
       return
     }
     setAgents([...new Set([...agents, value])])
@@ -48,13 +55,13 @@ export function AccessFields({
     <>
       {' '}
       <div>
-        <h3>Agent 关联</h3>
-        <p>共享同一份记录和历史。取消关联不影响成员权限。</p>
+        <h3>{t('nav.agents')}</h3>
+        <p>{t('access.help')}</p>
         <div className="inline">
           <input
-            aria-label="Agent 代号"
+            aria-label={t('access.agent')}
             value={agent}
-            placeholder="输入或选择 Agent 代号"
+            placeholder={t('access.choose')}
             maxLength={48}
             list="agent-options"
             pattern={slug}
@@ -75,7 +82,7 @@ export function AccessFields({
           </datalist>
           <button type="button" onClick={addAgent} disabled={!agent.trim()}>
             <Plus />
-            关联
+            {t('access.link')}
           </button>
         </div>
         {agents.length > 0 && (
@@ -85,7 +92,7 @@ export function AccessFields({
                 key={id}
                 type="button"
                 className="chip"
-                aria-label={'解除关联 ' + id}
+                aria-label={t('access.unlink') + id}
                 onClick={() =>
                   setAgents(agents.filter((value) => value !== id))
                 }
@@ -98,18 +105,32 @@ export function AccessFields({
         )}
       </div>
       <div>
-        <h3>成员读取权限</h3>
-        <p>为获授权成员选择其本人的来源凭据引用。留空即不可读。</p>
+        <h3>{t('access.readers')}</h3>
+        <p>{t('access.readerHelp')}</p>
         {reserved && (
           <p>
-            管理员专用凭据为 <code>{reserved}</code>，授权后可在目录中查阅。
+            {t('access.pinned')} <code>{reserved}</code>
+            {t('access.pinnedHint')}
           </p>
         )}
+        {admin &&
+          reserved &&
+          options.includes(reserved) &&
+          !Object.hasOwn(readers, admin) &&
+          !Object.values(readers).includes(reserved) && (
+            <button
+              type="button"
+              className="own-reader"
+              onClick={() => setReaders({ ...readers, [admin]: reserved })}
+            >
+              {t('access.assign')}
+            </button>
+          )}
         {Object.keys(data.members).map((member) => (
           <label key={member} className="reader">
             {member}
             <select
-              aria-label={member + ' 的读取凭据'}
+              aria-label={t('access.reader', { member })}
               value={Object.hasOwn(readers, member) ? readers[member] : ''}
               onChange={(event) => {
                 const next = { ...readers, [member]: event.target.value }
@@ -117,7 +138,7 @@ export function AccessFields({
                 setReaders(next)
               }}
             >
-              <option value="">未授权</option>
+              <option value="">{t('access.none')}</option>
               {options.map((ref) => (
                 <option
                   key={ref}
@@ -135,7 +156,7 @@ export function AccessFields({
             </select>
           </label>
         ))}
-        {options.length === 0 && <p>该连接尚未登记成员只读凭据。</p>}
+        {options.length === 0 && <p>{t('access.empty')}</p>}
       </div>
     </>
   )

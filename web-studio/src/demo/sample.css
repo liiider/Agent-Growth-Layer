@@ -1,7 +1,7 @@
 .sample-tools,
 .sample-info,
-.sample-info div,
-.sample-info a,
+.sample-info > div,
+.sample-info > div > a,
 .sample-eyebrow,
 .sample-actions,
 .sample-guide,
@@ -109,25 +109,44 @@
   font-size: 12px;
   gap: 8px;
 }
-.sample-info div {
-  gap: 18px;
+.sample-info > div {
+  flex-wrap: wrap;
+  column-gap: 18px;
+  row-gap: 10px;
 }
-.sample-info a {
+.sample-info > div > a {
   gap: 5px;
   text-decoration: none;
 }
-.sample-info a:hover,
-.sample-info button:hover {
+.sample-info > div > a:hover,
+.sample-info > div > button:hover {
   text-decoration: underline;
 }
-.sample-info button.text-action {
+.sample-info > div > button.text-action {
   font-size: 12px;
   gap: 5px;
   background: transparent;
 }
-.sample-info button svg {
+.sample-info > div > button svg {
   width: 14px;
   height: 14px;
+}
+.bundle {
+  margin: 14px 0 10px;
+}
+.launch-command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #f4f7fc;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+.launch-command code {
+  flex: 1;
+  user-select: all;
+  overflow-wrap: anywhere;
 }
 .config-downloads {
   display: flex;

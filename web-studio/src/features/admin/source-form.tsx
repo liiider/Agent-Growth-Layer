@@ -1,3 +1,5 @@
+import i18n from '../../i18n'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Check, CircleCheck, Info } from 'lucide-react'
@@ -10,13 +12,18 @@ import { DatasetPicker } from './datasets'
 import './onboarding.css'
 
 const scopes = {
-  ragflow: '数据集 ID',
-  mem0: '记忆所属用户 ID',
-  dify: '终端用户 ID',
-  langfuse: '项目 ID',
+  ragflow: 'datasets.id',
+  mem0: 'wizard.memory',
+  dify: 'wizard.user',
+  langfuse: 'wizard.project',
 }
 
-const steps = ['确认连接', '选择范围', '关联与授权', '确认同步']
+const steps = [
+  'wizard.connection',
+  'wizard.scope',
+  'wizard.access',
+  'wizard.confirm',
+]
 
 export function SourceForm({
   data,
@@ -29,6 +36,7 @@ export function SourceForm({
   close: () => void
   done: (notice: string, created?: string) => void
 }) {
+  const { t } = useTranslation()
   const client = useClient()
   const [step, setStep] = useState(0)
   const [page, setPage] = useState(1)
@@ -58,7 +66,7 @@ export function SourceForm({
   const link = links.find((item) => item.name === slot)
   const service = source ?? link
   const options = source?.options ?? link?.readers ?? []
-  const title = source ? '管理关联与权限' : '接入来源'
+  const title = source ? t('wizard.edit') : t('agents.connect')
   const selected = source
     ? data.links.find((item) => item.credential_env === source.credential_env)
     : link
@@ -70,20 +78,13 @@ export function SourceForm({
     return (
       <Dialog title={title} onClose={close}>
         <div className="form-body">
-          <h3>暂无可用连接</h3>
+          <h3>{t('wizard.noLinks')}</h3>
           {data.sample ? (
-            <p>
-              示例连接已全部使用。可重置示例，或在「练习首次接入」中从头配置。
-            </p>
+            <p>{t('wizard.sample')}</p>
           ) : (
             <>
-              <p>
-                请运维人员在服务环境中登记来源地址和只读凭据引用。每个接入范围使用独立的连接。
-              </p>
-              <p className="note">
-                例如为手册设置 AGL_LINK_MANUAL 和
-                AGL_MANUAL_SYNC，重新加载服务后在此选择连接。
-              </p>
+              <p>{t('wizard.prepare')}</p>
+              <p className="note">{t('wizard.example')}</p>
             </>
           )}
         </div>
@@ -101,7 +102,7 @@ export function SourceForm({
     if (!source && step < steps.length - 1) {
       if (!canContinue) return
       if (step === 1 && Object.hasOwn(data.sources, alias)) {
-        setError('来源代号已使用，请换一个代号。')
+        setError(i18n.t('wizard.duplicate'))
         return
       }
       if (step === 2) {
@@ -115,7 +116,7 @@ export function SourceForm({
     try {
       if (source) {
         await client.updateAccess(name, { ...access, agents: updated })
-        done('已保存关联与读取权限')
+        done(i18n.t('wizard.saved'))
       } else {
         await client.addSource({
           ...access,
@@ -146,7 +147,7 @@ export function SourceForm({
             </div>
           ) : (
             <>
-              <ol className="wizard-steps" aria-label="接入步骤">
+              <ol className="wizard-steps" aria-label={t('wizard.steps')}>
                 {steps.map((label, index) => (
                   <li
                     key={label}
@@ -156,12 +157,12 @@ export function SourceForm({
                     <span>
                       {index < step ? <Check size={14} /> : index + 1}
                     </span>
-                    {label}
+                    {t(label)}
                   </li>
                 ))}
               </ol>
               <h3 className="step-heading" ref={heading} tabIndex={-1}>
-                {steps[step]}
+                {t(steps[step])}
               </h3>
             </>
           )}
@@ -170,19 +171,19 @@ export function SourceForm({
               <div className="connection-summary">
                 <strong>
                   <CircleCheck size={16} />{' '}
-                  {data.sample ? '模拟连接 OpenViking' : '已连接 OpenViking'}
+                  {data.sample ? t('wizard.simulation') : t('wizard.connected')}
                 </strong>
                 <dl>
-                  <dt>服务地址</dt>
+                  <dt>{t('wizard.url')}</dt>
                   <dd>{data.endpoint}</dd>
-                  <dt>账号</dt>
+                  <dt>{t('wizard.account')}</dt>
                   <dd>{data.account}</dd>
-                  <dt>授权目录</dt>
+                  <dt>{t('wizard.directory')}</dt>
                   <dd>{data.directory}</dd>
                 </dl>
               </div>
               <label>
-                已授权连接
+                {t('wizard.approved')}
                 <select
                   value={slot}
                   required
@@ -209,14 +210,9 @@ export function SourceForm({
               </label>
 
               {data.collector_ready ? (
-                <p>
-                  已登记独立同步身份。选择运维预先授权的连接，下一步指定要接收的资料。
-                </p>
+                <p>{t('wizard.ready')}</p>
               ) : (
-                <p className="error">
-                  请运维人员在服务端设置
-                  AGL_COLLECTOR_KEY，重新加载服务后再接入。
-                </p>
+                <p className="error">{t('wizard.missing')}</p>
               )}
             </>
           )}
@@ -224,14 +220,14 @@ export function SourceForm({
             <>
               <div className="fields">
                 <label>
-                  来源代号
+                  {t('wizard.id')}
                   <input
                     required
                     maxLength={48}
                     value={alias}
                     pattern={slug}
-                    placeholder="如 handbook"
-                    title="小写字母、数字和单个连字符"
+                    placeholder={t('wizard.exampleID')}
+                    title={t('wizard.format')}
                     onChange={(event) => setAlias(event.target.value)}
                   />
                 </label>
@@ -248,7 +244,7 @@ export function SourceForm({
                   />
                 ) : (
                   <label>
-                    {scopes[service.kind]}
+                    {t(scopes[service.kind])}
                     <input
                       required
                       value={scope}
@@ -260,7 +256,7 @@ export function SourceForm({
                 )}
                 {service.kind === 'dify' && (
                   <label>
-                    应用 ID
+                    {t('wizard.application')}
                     <input
                       required
                       value={app}
@@ -270,7 +266,7 @@ export function SourceForm({
                 )}
                 {service.kind === 'langfuse' && (
                   <label>
-                    历史起点（本地时间）
+                    {t('wizard.start')}
                     <input
                       required
                       type="datetime-local"
@@ -281,7 +277,7 @@ export function SourceForm({
                 )}
               </div>
               <label>
-                保留方式
+                {t('wizard.retention')}
                 <select
                   value={retention}
                   onChange={(event) =>
@@ -290,14 +286,20 @@ export function SourceForm({
                     )
                   }
                 >
-                  <option value="reference">仅登记原件引用</option>
-                  <option value="sealed">封存授权副本及修订</option>
+                  <option value="reference">{t('wizard.reference')}</option>
+                  <option value="sealed">{t('wizard.sealed')}</option>
                 </select>
               </label>
               <div className="note">
                 <Info size={16} />
-                {data.coverage[service.kind]} 每 {data.interval}{' '}
-                秒轮询。同步凭据引用为 {service.credential_env}。
+                {data.sample
+                  ? data.coverage[service.kind]
+                  : t('coverage.' + service.kind, {
+                      defaultValue: data.coverage[service.kind],
+                    })}{' '}
+                {t('wizard.interval', { seconds: data.interval })}{' '}
+                {service.credential_env}
+                {t('wizard.end')}
               </div>
             </>
           )}
@@ -318,53 +320,53 @@ export function SourceForm({
           {!source && step === 3 && (
             <>
               <dl className="review">
-                <dt>来源</dt>
+                <dt>{t('catalog.source')}</dt>
                 <dd>
                   {alias} · {connectors[service.kind]}
                 </dd>
-                <dt>服务地址</dt>
+                <dt>{t('wizard.url')}</dt>
                 <dd>{service.url}</dd>
-                <dt>{scopes[service.kind]}</dt>
+                <dt>{t(scopes[service.kind])}</dt>
                 <dd>{scope}</dd>
                 {app && (
                   <>
-                    <dt>应用 ID</dt>
+                    <dt>{t('wizard.application')}</dt>
                     <dd>{app}</dd>
                   </>
                 )}
                 {since && (
                   <>
-                    <dt>历史起点</dt>
+                    <dt>{t('wizard.since')}</dt>
                     <dd>{since.replace('T', ' ')}</dd>
                   </>
                 )}
-                <dt>保留方式</dt>
+                <dt>{t('wizard.retention')}</dt>
                 <dd>
                   {retention === 'sealed'
-                    ? '封存授权副本及修订'
-                    : '仅登记原件引用'}
+                    ? t('wizard.sealed')
+                    : t('wizard.reference')}
                 </dd>
-                <dt>关联 Agent</dt>
-                <dd>{agents.join(' · ') || '未关联'}</dd>
-                <dt>读取成员</dt>
+                <dt>{t('catalog.agents')}</dt>
+                <dd>{agents.join(' · ') || t('catalog.unlinked')}</dd>
+                <dt>{t('wizard.readers')}</dt>
                 <dd>
                   {Object.keys(data.members)
                     .filter((member) => Object.hasOwn(readers, member))
-                    .join(' · ') || '未授权'}
+                    .join(' · ') || t('access.none')}
                 </dd>
-                <dt>同步间隔</dt>
-                <dd>{data.interval} 秒</dd>
+                <dt>{t('wizard.frequency')}</dt>
+                <dd>
+                  {data.interval} {t('wizard.seconds')}
+                </dd>
               </dl>
               {!Object.keys(readers).length && (
-                <div className="note">
-                  尚未分配读取权限。接收后，所有成员的目录中都不会显示此来源。
-                </div>
+                <div className="note">{t('wizard.empty')}</div>
               )}
               <p>
-                确认后将开始接收此范围内的记录。
+                {t('wizard.after')}
                 {retention === 'sealed'
-                  ? '请确认已获准保留内容副本。'
-                  : '正文留在原系统。'}
+                  ? t('wizard.permission')
+                  : t('wizard.location')}
               </p>
             </>
           )}
@@ -380,11 +382,11 @@ export function SourceForm({
                 setStep(step - 1)
               }}
             >
-              上一步
+              {t('wizard.previous')}
             </button>
           ) : (
             <button type="button" disabled={busy} onClick={close}>
-              取消
+              {t('common.cancel')}
             </button>
           )}
           <button
@@ -393,12 +395,12 @@ export function SourceForm({
             disabled={busy || (!source && !canContinue)}
           >
             {busy
-              ? '保存中…'
+              ? t('wizard.saving')
               : source
-                ? '保存更改'
+                ? t('wizard.save')
                 : step === 3
-                  ? '接入并同步'
-                  : '下一步'}
+                  ? t('wizard.sync')
+                  : t('wizard.next')}
           </button>
         </footer>
       </form>

@@ -1,3 +1,4 @@
+import i18n from '../i18n'
 import type { Detail, Link, Source, Workspace } from '../shared/api'
 
 type Example = {
@@ -9,41 +10,41 @@ type Example = {
 const materials: Record<string, Example[]> = {
   policies: [
     {
-      title: '退换货手册',
-      text: '签收后 21 天内可申请退货。商品需保持完好，并保留购买凭证。',
+      title: 'sample.returns',
+      text: 'sample.returnsText',
     },
     {
-      title: '运费处理说明',
-      text: '商品质量问题由商家承担寄回运费。其他情况请先确认订单的运费保障。',
+      title: 'sample.freight',
+      text: 'sample.freightText',
     },
     {
-      title: '门店自提流程',
-      text: '请在收到取件短信后 5 天内，携带取件码到服务台领取。',
+      title: 'sample.pickup',
+      text: 'sample.pickupText',
     },
   ],
   customer: [
     {
-      title: '顾客 1038 · 联系偏好',
-      text: '仅在工作日通过邮件联系，不要拨打电话。',
-      previous: '请通过短信联系。',
+      title: 'sample.contact',
+      text: 'sample.contactText',
+      previous: 'sample.previous',
     },
     {
-      title: '顾客 2065 · 收件偏好',
-      text: '工作日交由前台签收，周末请预约配送。',
+      title: 'sample.delivery',
+      text: 'sample.deliveryText',
     },
   ],
   delivery: [
-    { title: '大件预约配送', text: '配送员将在送达前一天联系收件人确认时段。' },
+    { title: 'sample.schedule', text: 'sample.scheduleText' },
     {
-      title: '配送地址修改',
-      text: '订单出库前可从订单详情修改地址，出库后联系配送专员。',
+      title: 'sample.address',
+      text: 'sample.addressText',
     },
   ],
 }
 
 export const library = [
-  { id: 'policies', name: '退换货与服务手册' },
-  { id: 'delivery', name: '配送指南' },
+  { id: 'policies', name: 'sample.policies' },
+  { id: 'delivery', name: 'sample.shipping' },
 ]
 
 function connection(name: string, kind: 'ragflow' | 'mem0'): Link {
@@ -85,7 +86,7 @@ export function sampleWorkspace(empty: boolean): Workspace {
   return {
     sample: true,
     revision: '1',
-    name: '晴川商店',
+    name: i18n.t('guide.store'),
     admin_user: 'alice-ov',
     account: 'qingchuan',
     directory: 'viking://resources/support',
@@ -96,8 +97,8 @@ export function sampleWorkspace(empty: boolean): Workspace {
     links: [handbook, memory, connection('shipping', 'ragflow')],
     sources,
     coverage: {
-      ragflow: '示例知识库包含服务手册和配送指南。按文档编号保留修订。',
-      mem0: '示例用户 customer 有两条记忆。其他用户没有示例资料。',
+      ragflow: i18n.t('sample.coverage'),
+      mem0: i18n.t('sample.memories'),
       dify: '',
       langfuse: '',
     },
@@ -120,11 +121,12 @@ export function examples(
   return materials[feed.scope].map((row, index) => {
     const revised =
       feed.scope === 'policies' && index === 0 && published !== undefined
-    const text = revised ? row.text.replace('21 天', '28 天') : row.text
+    const text = i18n.t(revised ? 'guide.revisedPolicy' : row.text)
     const previous = revised ? row.text : row.previous
+    const title = i18n.t(row.title)
     const original = memory
-      ? '顾客偏好'
-      : library.find((item) => item.id === feed.scope)?.name
+      ? i18n.t('sample.preferences')
+      : i18n.t(library.find((item) => item.id === feed.scope)!.name)
     const times = previous
       ? [start - 86400000, revised ? published : start]
       : [start]
@@ -138,9 +140,9 @@ export function examples(
       ...current,
       source,
       kind,
-      object_id: row.title,
+      object_id: title,
       key: kind + ':' + index,
-      original: original + ' / ' + row.title,
+      original: original + ' / ' + title,
       agents: feed.agents,
       retention: feed.retention,
       history,

@@ -1,3 +1,5 @@
+import { Language } from '../../i18n/language'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowRight, Eye, EyeOff, KeyRound, LockKeyhole } from 'lucide-react'
@@ -6,6 +8,7 @@ import { request } from '../../app/http'
 import type { Session } from '../../shared/api'
 import { Brand, ErrorNote } from '../../shared/ui'
 import { Illustration } from './illustration'
+import { Feedback } from '../../shared/feedback'
 
 export function Login({
   initialError,
@@ -14,6 +17,7 @@ export function Login({
   initialError: string
   onLogin: (session: Session) => void
 }) {
+  const { t } = useTranslation()
   const [key, setKey] = useState('')
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -42,17 +46,18 @@ export function Login({
         <Brand />
         <div className="welcome-content">
           <Illustration />
-          <h2>一份资料，多个 Agent 共享</h2>
-          <p>集中管理来源与授权，追溯每一次修订。</p>
+          <h2>{t('login.headline')}</h2>
+          <p>{t('login.intro')}</p>
         </div>
         <small>Agent Growth Layer</small>
       </section>
       <section className="login-body">
         <Brand />
         <form onSubmit={submit}>
-          <h1>登录工作区</h1>
-          <p>使用你的 OpenViking 个人 API 密钥。</p>
-          <label htmlFor="personal-key">个人密钥</label>
+          <Language />
+          <h1>{t('feedback.login')}</h1>
+          <p>{t('login.keyHelp')}</p>
+          <label htmlFor="personal-key">{t('login.key')}</label>
           <div className="key-field">
             <KeyRound size={18} />
             <input
@@ -60,7 +65,7 @@ export function Login({
               type={show ? 'text' : 'password'}
               value={key}
               onChange={(event) => setKey(event.target.value)}
-              placeholder="输入个人 API 密钥"
+              placeholder={t('login.placeholder')}
               autoComplete="off"
               required
               maxLength={4096}
@@ -68,7 +73,7 @@ export function Login({
             <button
               type="button"
               className="icon"
-              aria-label={show ? '隐藏密钥' : '显示密钥'}
+              aria-label={show ? t('login.hide') : t('login.show')}
               onClick={() => setShow(!show)}
             >
               {show ? <EyeOff /> : <Eye />}
@@ -80,13 +85,14 @@ export function Login({
             type="submit"
             disabled={busy || !key.trim()}
           >
-            {busy ? '正在登录…' : '进入工作区'}
+            {busy ? t('login.busy') : t('login.enter')}
             <ArrowRight size={17} />
           </button>
           <small>
             <LockKeyhole size={15} />
-            请勿使用根密钥或同步账号密钥。
+            {t('login.warning')}
           </small>
+          <Feedback screen="login" />
         </form>
       </section>
     </main>

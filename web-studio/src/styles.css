@@ -201,6 +201,52 @@ select:hover {
   font-weight: 740;
   letter-spacing: -0.6px;
 }
+.language {
+  font-size: 13px;
+  padding: 5px 8px;
+  min-height: 36px;
+  background: transparent;
+  color: #405579;
+  border-color: transparent;
+}
+.topbar > .language {
+  margin-left: 12px;
+}
+.login-body form > .language {
+  float: right;
+}
+.local-nav .language {
+  margin-left: auto;
+}
+@media (max-width: 700px) {
+  .local-nav .language svg,
+  .topbar .language svg {
+    display: none;
+  }
+  .topbar > .language {
+    margin-left: auto;
+  }
+  .topbar:has(.language) > .feedback-link {
+    margin-left: 0;
+  }
+  .sample-tools .language {
+    padding: 4px;
+  }
+}
+@media (max-width: 440px) {
+  .topbar .sample-marker {
+    display: none;
+  }
+  .local-nav {
+    gap: 3px;
+  }
+  .local-nav a {
+    font-size: 12px;
+  }
+  .local-nav .brand {
+    gap: 6px;
+  }
+}
 .brand strong span {
   color: #405579;
   font-weight: 500;

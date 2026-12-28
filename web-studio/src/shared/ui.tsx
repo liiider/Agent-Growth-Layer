@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef } from 'react'
 import { AlertCircle, Inbox, LoaderCircle, Search, X } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -32,10 +33,11 @@ export function ErrorNote({ text }: { text: string }) {
 }
 
 export function Loading() {
+  const { t } = useTranslation()
   return (
     <div role="status" className="loading">
       <LoaderCircle className="spin" />
-      正在加载…
+      {t('common.loading')}
     </div>
   )
 }
@@ -103,6 +105,7 @@ export function Dialog({
   onClose: () => void
   wide?: boolean
 }) {
+  const { t } = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const element = dialog.current!
@@ -120,7 +123,7 @@ export function Dialog({
         <h2>{title}</h2>
         <button
           type="button"
-          aria-label="关闭"
+          aria-label={t('common.close')}
           className="icon"
           onClick={onClose}
         >

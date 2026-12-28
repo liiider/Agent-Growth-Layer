@@ -1,3 +1,4 @@
+import i18n from '../i18n'
 import { ApiError } from '../shared/api'
 import type {
   AccessChange,
@@ -41,7 +42,11 @@ export class SampleClient implements WorkspaceClient {
 
   async workspace() {
     this.admin()
-    return structuredClone(this.data)
+    const workspace = structuredClone(this.data)
+    workspace.name = i18n.t('guide.store')
+    workspace.coverage.ragflow = i18n.t('sample.coverage')
+    workspace.coverage.mem0 = i18n.t('sample.memories')
+    return workspace
   }
 
   async datasets(name: string) {
@@ -54,12 +59,14 @@ export class SampleClient implements WorkspaceClient {
       throw new ApiError('forbidden')
     const linked = Object.values(this.data.sources)
     return {
-      items: library.filter(
-        (item) =>
-          !linked.some(
-            (feed) => feed.kind === 'ragflow' && feed.scope === item.id,
-          ),
-      ),
+      items: library
+        .filter(
+          (item) =>
+            !linked.some(
+              (feed) => feed.kind === 'ragflow' && feed.scope === item.id,
+            ),
+        )
+        .map((item) => ({ ...item, name: i18n.t(item.name) })),
       more: false,
     }
   }

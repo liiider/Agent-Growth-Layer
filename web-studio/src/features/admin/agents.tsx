@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Bot, Link2, Plus } from 'lucide-react'
 import { connectors } from '../../shared/api'
@@ -11,6 +12,7 @@ export function Agents({
   data: Workspace
   edit: (name: string) => void
 }) {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const sources = Object.entries(data.sources)
   const agents = Array.from(
@@ -21,29 +23,22 @@ export function Agents({
   )
   return (
     <>
-      <Heading
-        title="Agent 关联"
-        intro="按来源维护关联。多个 Agent 共用同一份同步进度和修订历史。"
-      >
+      <Heading title={t('nav.agents')} intro={t('agents.intro')}>
         <button className="primary" onClick={() => edit('')}>
           <Plus />
-          接入来源
+          {t('agents.connect')}
         </button>
       </Heading>
       <section className="panel">
         <div className="toolbar">
           <SearchBox
-            placeholder="搜索 Agent 代号"
+            placeholder={t('agents.search')}
             value={query}
             onChange={setQuery}
           />
         </div>
         {!matches.length ? (
-          <Empty>
-            {query
-              ? '未找到匹配的 Agent'
-              : '暂无关联。选择下方来源即可添加 Agent。'}
-          </Empty>
+          <Empty>{query ? t('agents.noResults') : t('agents.empty')}</Empty>
         ) : (
           matches.map((agent) => (
             <div className="line" key={agent}>
@@ -73,19 +68,20 @@ export function Agents({
       </section>
       {sources.length > 0 && (
         <>
-          <h2 className="section-title">按来源调整关联</h2>
+          <h2 className="section-title">{t('agents.manage')}</h2>
           <section className="panel">
             {sources.map(([name, feed]) => (
               <div className="line" key={name}>
                 <div>
                   <strong>{name}</strong>
                   <small>
-                    {connectors[feed.kind]} · {feed.agents.length} 个 Agent
+                    {connectors[feed.kind]} · {feed.agents.length}{' '}
+                    {t('agents.count')}
                   </small>
                 </div>
                 <button onClick={() => edit(name)}>
                   <Link2 />
-                  管理关联
+                  {t('agents.edit')}
                 </button>
               </div>
             ))}

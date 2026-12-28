@@ -1,0 +1,335 @@
+.sample-actions .try-link {
+  border: 1px solid #c1d1f5;
+  background: white;
+  color: #214fbe;
+  font-weight: 600;
+}
+.sample-actions .try-link:hover {
+  background: var(--tint);
+}
+.personal {
+  min-height: 100dvh;
+}
+.personal input[hidden] {
+  display: none;
+}
+.local-nav,
+.local-intro,
+.local-reader header,
+.local-actions,
+.local-nav a,
+.local-status,
+.privacy-note,
+.association label,
+.local-list strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.local-nav,
+.local-intro,
+.local-reader header {
+  justify-content: space-between;
+}
+.local-nav {
+  background: white;
+  padding: 16px max(5%, (100% - 1160px) / 2);
+  border-bottom: 1px solid var(--line);
+}
+.local-nav a {
+  text-decoration: none;
+  color: #405579;
+  font-size: 13px;
+  min-height: 40px;
+}
+.local-nav a:hover {
+  color: var(--blue);
+}
+.personal main {
+  width: min(90%, 1160px);
+  margin: auto;
+  padding: 48px 0 32px;
+}
+.local-intro,
+.local-actions,
+.local-reader header {
+  flex-wrap: wrap;
+}
+.local-intro {
+  margin-bottom: 22px;
+  gap: 16px;
+}
+.local-start,
+.local-library {
+  display: grid;
+  gap: 5%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.local-start {
+  padding: clamp(18px, 4vw, 48px);
+}
+.local-editor {
+  margin-top: 16px;
+  display: grid;
+  gap: 16px;
+}
+dialog .local-editor {
+  margin-top: 0;
+}
+.local-editor label {
+  font-size: 13px;
+}
+.local-editor label span {
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 6px;
+}
+.local-editor input,
+.local-editor textarea {
+  margin-top: 6px;
+}
+.local-editor textarea {
+  display: block;
+  background: white;
+  border: 1px solid #d8dfe9;
+  border-radius: 8px;
+  resize: vertical;
+  width: 100%;
+  min-height: 118px;
+  padding: 10px 12px;
+  color: inherit;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.local-editor button {
+  justify-self: start;
+}
+.drop-target {
+  border: 1.5px dashed #a8c0f5;
+  background: #f6f9ff;
+  border-radius: 12px;
+  padding: 36px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.drop-target > svg {
+  color: #3564d6;
+  margin-bottom: 16px;
+}
+.drop-target p {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.drop-target button {
+  margin: 22px 0 12px;
+}
+.drop-target .local-actions {
+  justify-content: center;
+}
+.drop-target .folder-hint {
+  max-width: 330px;
+  line-height: 1.65;
+  margin-top: 12px;
+}
+.folder-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  gap: 14px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  border: 1px solid #cdddfa;
+  background: #eff5ff;
+  color: #1f459e;
+  overflow-wrap: anywhere;
+}
+.folder-status strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.folder-status small {
+  margin-top: 3px;
+}
+.dragging main > .panel {
+  outline: 3px dashed #3867d4;
+  outline-offset: 4px;
+}
+.privacy-note {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 13px;
+  margin: 18px 0;
+  align-items: flex-start;
+}
+.privacy-note svg {
+  margin-top: 3px;
+}
+.personal .sample-info {
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.personal main > .error,
+.local-status {
+  margin-bottom: 14px;
+}
+.local-status {
+  color: #086854;
+  font-size: 13px;
+}
+.local-library {
+  grid-template-columns: minmax(254px, 30%) minmax(0, 1fr);
+  gap: 0;
+}
+.local-list {
+  padding: 22px;
+  border-right: 1px solid var(--line);
+}
+.local-list > select,
+.local-list > small {
+  margin: 10px 0;
+}
+.local-results {
+  max-height: 56vh;
+  overflow-y: auto;
+}
+.local-results button {
+  display: block;
+  padding: 12px;
+  text-align: left;
+  width: 100%;
+  border: 1px solid transparent;
+  margin-bottom: 5px;
+}
+.local-results button[aria-pressed='true'] {
+  background: #f0f5ff;
+  border-color: #c5d6ff;
+  color: #214fbe;
+}
+.local-list button.export-text {
+  width: 100%;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.local-list small,
+.local-results button span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.local-results button > span {
+  font-size: 12px;
+}
+.local-results button small {
+  margin: 5px 0;
+}
+.local-reader {
+  padding: clamp(18px, 3vw, 32px);
+  overflow-wrap: anywhere;
+}
+.local-reader header {
+  margin-bottom: 18px;
+}
+.local-reader small {
+  margin-top: 5px;
+}
+.local-reader select {
+  width: auto;
+  font-size: 13px;
+}
+.local-reader .remove-copy {
+  margin-left: auto;
+  color: var(--muted);
+  min-height: 36px;
+}
+.local-reader pre {
+  margin: 14px 0;
+  min-height: 140px;
+  max-height: 44vh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.association {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.association .inline {
+  margin: 10px 0;
+}
+@media (max-width: 800px) {
+  .personal main {
+    padding-top: 26px;
+  }
+  .local-start,
+  .local-library {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .local-start {
+    gap: 24px;
+  }
+  .local-list {
+    padding: 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .local-results {
+    max-height: 180px;
+  }
+  .local-actions button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .drop-target {
+    padding: 18px 10px;
+  }
+  .drop-target > svg {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 6px;
+  }
+  .drop-target button {
+    margin: 12px 0 8px;
+  }
+}
+@media (max-width: 480px) {
+  .local-actions button {
+    gap: 4px;
+    padding: 7px;
+  }
+  .local-actions svg {
+    width: 15px;
+  }
+  .local-nav {
+    padding-block: 10px;
+  }
+  .personal h1 {
+    font-size: 23px;
+  }
+  .personal .brand strong {
+    font-size: 18px;
+  }
+  .personal .brand svg {
+    width: 30px;
+  }
+  .local-editor input,
+  .local-editor textarea,
+  .association input {
+    font-size: 16px;
+  }
+  .association .inline {
+    flex-wrap: wrap;
+  }
+  .local-reader pre {
+    min-height: 76px;
+  }
+}

@@ -24,6 +24,11 @@ export async function request<T>(
 }
 
 export const http: WorkspaceClient = {
+  shared: {
+    list: (path, offset, signal) =>
+      request('shared/list', 'POST', { path, offset }, signal),
+    open: (path, signal) => request('shared/open', 'POST', { path }, signal),
+  },
   workspace: (signal) => request('admin/workspace', 'GET', undefined, signal),
   status: (signal) => request('admin/status', 'GET', undefined, signal),
   datasets: (link, page, signal) =>

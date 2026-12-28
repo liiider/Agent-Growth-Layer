@@ -1,3 +1,24 @@
+.first-source .connected {
+  flex-wrap: wrap;
+}
+.first-source .connected a {
+  margin: 0 0 0 auto;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.first-source .connected code {
+  overflow-wrap: anywhere;
+}
+.own-reader {
+  margin-top: 10px;
+  color: var(--blue);
+}
+@media (max-width: 600px) {
+  .first-source .connected code {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
 .first-source select,
 .first-source button,
 .env-example {

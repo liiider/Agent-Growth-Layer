@@ -1,3 +1,5 @@
+import i18n from '../../i18n'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import {
   ChevronRight,
@@ -19,18 +21,18 @@ import {
 } from '../../shared/ui'
 
 const labels: Record<string, string> = {
-  memory: '记忆',
-  document: '知识文档',
-  conversation: '会话',
-  observation: '执行观察',
-  score: '评分',
+  memory: 'catalog.memory',
+  document: 'catalog.document',
+  conversation: 'catalog.conversation',
+  observation: 'catalog.observation',
+  score: 'catalog.score',
 }
 
 function content(detail: Detail) {
   const body = detail.content
-  if (!body) return '仅保留原件引用。请使用原系统的授权身份打开原件。'
+  if (!body) return i18n.t('catalog.reference')
   if (typeof body.text === 'string') return body.text
-  if (body.base64) return '二进制文档，请前往原系统打开原件。'
+  if (body.base64) return i18n.t('catalog.binary')
   if (
     body.memory &&
     typeof body.memory === 'object' &&
@@ -50,6 +52,7 @@ function RecordDialog({
   agent: string
   close: () => void
 }) {
+  const { t } = useTranslation()
   const client = useClient()
   const [detail, setDetail] = useState<Detail>()
   const [error, setError] = useState('')
@@ -64,7 +67,7 @@ function RecordDialog({
     return () => abort.abort()
   }, [client, item, agent])
   return (
-    <Dialog title="记录详情" onClose={close} wide>
+    <Dialog title={t('catalog.detail')} onClose={close} wide>
       <div className="form-body">
         {error ? (
           <ErrorNote text={error} />
@@ -73,14 +76,16 @@ function RecordDialog({
         ) : (
           <>
             <div className="inline">
-              <span className="chip">{labels[detail.kind] ?? detail.kind}</span>
+              <span className="chip">
+                {labels[detail.kind] ? t(labels[detail.kind]) : detail.kind}
+              </span>
               <strong>{detail.source}</strong>
-              <span>第 {detail.version} 版</span>
+              <span>{t('catalog.version', { number: detail.version })}</span>
             </div>
             <dl>
-              <dt>原始编号</dt>
+              <dt>{t('catalog.id')}</dt>
               <dd>{detail.object_id}</dd>
-              <dt>原件位置</dt>
+              <dt>{t('catalog.original')}</dt>
               <dd>
                 {/^https?:\/\//.test(detail.original) ? (
                   <a
@@ -94,22 +99,26 @@ function RecordDialog({
                   detail.original
                 )}
               </dd>
-              <dt>关联 Agent</dt>
-              <dd>{detail.agents.join(' · ') || '未关联'}</dd>
-              <dt>原件更新</dt>
+              <dt>{t('catalog.agents')}</dt>
+              <dd>{detail.agents.join(' · ') || t('catalog.unlinked')}</dd>
+              <dt>{t('catalog.updated')}</dt>
               <dd>{timestamp(detail.updated_at)}</dd>
             </dl>
             <div>
-              <h3>当前版本</h3>
+              <h3>{t('catalog.current')}</h3>
               <pre>{content(detail)}</pre>
             </div>
             <div>
-              <h3>修订历史</h3>
+              <h3>{t('catalog.history')}</h3>
               <ol className="history">
                 {[...detail.history].reverse().map((row) => (
                   <li key={row.version}>
-                    <strong>第 {row.version} 版</strong>
-                    <span>接收于 {timestamp(row.received_at)}</span>
+                    <strong>
+                      {t('catalog.version', { number: row.version })}
+                    </strong>
+                    <span>
+                      {t('catalog.received')} {timestamp(row.received_at)}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -122,6 +131,7 @@ function RecordDialog({
 }
 
 export function Catalog() {
+  const { t } = useTranslation()
   const client = useClient()
   const [data, setData] = useState<Inbox>()
   const [error, setError] = useState('')
@@ -157,7 +167,7 @@ export function Catalog() {
     (item) =>
       (!source || item.source === source) &&
       (!agent || item.agents.includes(agent)) &&
-      [item.source, item.object_id, labels[item.kind], ...item.agents]
+      [item.source, item.object_id, t(labels[item.kind]), ...item.agents]
         .join(' ')
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -165,13 +175,10 @@ export function Catalog() {
 
   return (
     <>
-      <Heading
-        title="上下文目录"
-        intro="查看当前身份可读的资料、原件位置和修订记录。"
-      >
+      <Heading title={t('nav.catalog')} intro={t('catalog.intro')}>
         <button onClick={refresh}>
           <RefreshCw />
-          刷新目录
+          {t('catalog.refresh')}
         </button>
       </Heading>
       <section className="panel">
@@ -179,14 +186,14 @@ export function Catalog() {
           <SearchBox
             value={query}
             onChange={setQuery}
-            placeholder="搜索编号、类型或来源"
+            placeholder={t('catalog.search')}
           />
           <select
-            aria-label="来源"
+            aria-label={t('catalog.source')}
             value={source}
             onChange={(event) => setSource(event.target.value)}
           >
-            <option value="">全部来源</option>
+            <option value="">{t('catalog.allSources')}</option>
             {sources.map((name) => (
               <option key={name}>{name}</option>
             ))}
@@ -196,31 +203,34 @@ export function Catalog() {
             value={agent}
             onChange={(event) => setAgent(event.target.value)}
           >
-            <option value="">全部 Agent</option>
+            <option value="">{t('catalog.allAgents')}</option>
             {agents.map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>
         </div>
-        {data?.partial && (
-          <div className="note">
-            部分范围尚未同步完成或无法核实，目录可能不完整。
-          </div>
-        )}
+        {data?.partial && <div className="note">{t('catalog.partial')}</div>}
         {error ? (
           <ErrorNote text={error} />
         ) : !data ? (
           <Loading />
         ) : !filtered.length ? (
-          <Empty>{items.length ? '没有符合条件的记录' : '暂无可读记录'}</Empty>
+          <Empty>
+            {items.length ? t('catalog.noMatches') : t('catalog.empty')}
+            {!items.length && client.shared && (
+              <p>
+                <a href="#shared">{t('catalog.browse')}</a>
+              </p>
+            )}
+          </Empty>
         ) : (
           <div className="rows">
             <div className="record-row row-title">
-              <span>原始编号 / 来源</span>
-              <span>类型</span>
-              <span>版本</span>
-              <span>接收时间</span>
-              <span>关联 Agent</span>
+              <span>{t('catalog.origin')}</span>
+              <span>{t('catalog.type')}</span>
+              <span>{t('catalog.versionLabel')}</span>
+              <span>{t('catalog.time')}</span>
+              <span>{t('catalog.agents')}</span>
               <span />
             </div>
             {filtered.map((item) => (
@@ -242,13 +252,13 @@ export function Catalog() {
                     <small>{item.source}</small>
                   </span>
                 </span>
-                <span>{labels[item.kind]}</span>
-                <span>第 {item.version} 版</span>
-                <span className="time" data-label="接收">
+                <span>{t(labels[item.kind])}</span>
+                <span>{t('catalog.version', { number: item.version })}</span>
+                <span className="time" data-label={t('catalog.receivedAt')}>
                   {timestamp(item.received_at)}
                 </span>
                 <span className="agent-list">
-                  {item.agents.join(' · ') || '未关联'}
+                  {item.agents.join(' · ') || t('catalog.unlinked')}
                 </span>
                 <ChevronRight className="arrow" />
               </button>

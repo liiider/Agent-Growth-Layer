@@ -1,7 +1,13 @@
+import i18n from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowLeft, Download, ExternalLink, LockKeyhole } from 'lucide-react'
-import compose from '../../../deploy/compose.yaml?raw'
+import { LockKeyhole } from 'lucide-react'
+import { connectors } from '../shared/api'
+import type { Kind } from '../shared/api'
+import { connectionFields } from '../shared/setup'
+import { Feedback } from '../shared/feedback'
+import { Startup } from './startup'
 import { Dialog, ErrorNote } from '../shared/ui'
 
 const identity = '[A-Za-z0-9_][A-Za-z0-9_.\\-]{0,127}'
@@ -30,43 +36,31 @@ function validDirectory(value: string) {
   )
 }
 
-function DownloadFile({ name, text }: { name: string; text: string }) {
-  return (
-    <a
-      className="download-config"
-      download={name}
-      href={'data:text/plain;charset=utf-8,' + encodeURIComponent(text)}
-    >
-      <Download size={16} />
-      {name}
-    </a>
-  )
-}
-
 // Generate only the initial non-secret settings. No endpoint is contacted from the demo.
 export function Deployment({ close }: { close: () => void }) {
+  const { t } = useTranslation()
   const [endpoint, setEndpoint] = useState('')
   const [account, setAccount] = useState('')
   const [admin, setAdmin] = useState('')
   const [directory, setDirectory] = useState('')
   const [error, setError] = useState('')
   const [settings, setSettings] = useState('')
+  const [kind, setKind] = useState<Kind | ''>('')
+  const [source, setSource] = useState('')
 
   function generate(event: FormEvent) {
     event.preventDefault()
     const origin = serviceOrigin(endpoint)
     if (!origin) {
-      setError(
-        '请使用容器可达的 HTTPS 根地址，去掉路径、账号、密钥和查询参数。',
-      )
+      setError(i18n.t('deploy.originError'))
       return
     }
     if (admin === 'agl-collector') {
-      setError('请使用独立于默认同步账号的普通用户 ID。')
+      setError(i18n.t('deploy.adminError'))
       return
     }
     if (directory && !validDirectory(directory)) {
-      setError('请输入有效的 viking://resources/ 子目录。')
+      setError(i18n.t('deploy.directoryError'))
       return
     }
     setError('')
@@ -76,61 +70,36 @@ export function Deployment({ close }: { close: () => void }) {
       'AGL_ADMIN_USER=' + admin,
     ]
     if (directory) fields.push('AGL_DIRECTORY=' + directory)
+    if (kind) {
+      const url = serviceOrigin(source)
+      if (!url) {
+        setError(i18n.t('deploy.sourceError'))
+        return
+      }
+      fields.push(...connectionFields(kind, url).map((row) => row.join('=')))
+    }
     setSettings(fields.join('\n') + '\n')
   }
 
   return (
-    <Dialog title="部署自己的工作区" onClose={close} wide>
+    <Dialog title={t('feedback.deploy')} onClose={close} wide>
       {settings ? (
-        <>
-          <div className="form-body">
-            <h3>1. 将两个文件保存到同一个新目录</h3>
-            <div className="config-downloads">
-              <DownloadFile
-                name="compose.yaml"
-                text={compose.replaceAll('\r\n', '\n')}
-              />
-              <DownloadFile name="studio.env" text={settings} />
-            </div>
-            <h3>2. 在该目录启动 Docker Compose</h3>
-            <pre>docker compose up -d --wait</pre>
-            <div>
-              <h3>3. 登录本地 Studio</h3>
-              <p>
-                打开 <code>http://127.0.0.1:8765</code>，用 {admin}{' '}
-                的个人密钥登录。登录时会核对服务、身份和目录权限，再按向导接入第一个来源。
-              </p>
-            </div>
-            <a
-              href="https://github.com/liiider/Agent-Growth-Layer/blob/main/docs/deployment.md"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              部署与升级说明 <ExternalLink size={14} />
-            </a>
-          </div>
-          <footer>
-            <button onClick={() => setSettings('')}>
-              <ArrowLeft />
-              修改配置
-            </button>
-            <button className="primary" onClick={close}>
-              完成
-            </button>
-          </footer>
-        </>
+        <Startup
+          admin={admin}
+          kind={kind}
+          settings={settings}
+          edit={() => setSettings('')}
+          close={close}
+        />
       ) : (
         <form onSubmit={generate} autoComplete="off">
           <div className="form-body">
             <div className="note">
               <LockKeyhole size={16} />
-              <span>
-                在本页生成 Docker
-                启动文件。信息仅在当前页面处理，不连接服务。请勿填写密钥。
-              </span>
+              <span>{t('deploy.local')}</span>
             </div>
             <label>
-              OpenViking 地址
+              {t('deploy.endpoint')}
               <input
                 required
                 maxLength={255}
@@ -139,13 +108,10 @@ export function Deployment({ close }: { close: () => void }) {
                 onChange={(event) => setEndpoint(event.target.value)}
               />
             </label>
-            <p>
-              请使用容器可访问的 HTTPS 根地址。已有服务需启用个人 API 密钥和目录
-              ACL。
-            </p>
+            <p>{t('deploy.endpointHelp')}</p>
             <div className="fields">
               <label>
-                账号 ID
+                {t('deploy.account')}
                 <input
                   required
                   pattern={identity}
@@ -155,7 +121,7 @@ export function Deployment({ close }: { close: () => void }) {
                 />
               </label>
               <label>
-                管理员用户 ID
+                {t('deploy.admin')}
                 <input
                   required
                   pattern={identity}
@@ -166,7 +132,7 @@ export function Deployment({ close }: { close: () => void }) {
               </label>
             </div>
             <label>
-              授权目录（可选）
+              {t('deploy.directory')}
               <input
                 maxLength={1024}
                 value={directory}
@@ -174,17 +140,52 @@ export function Deployment({ close }: { close: () => void }) {
                 onChange={(e) => setDirectory(e.target.value)}
               />
             </label>
-            <p>
-              默认使用 viking://resources/support。指定一位有该目录读取权的
-              OpenViking 普通用户作为管理员。
-            </p>
+            <p>{t('deploy.directoryHelp')}</p>
+            <label>
+              {t('deploy.source')}
+              <select
+                value={kind}
+                onChange={(event) => {
+                  setKind(event.target.value as Kind | '')
+                  setSource('')
+                  setError('')
+                }}
+              >
+                <option value="">{t('deploy.skip')}</option>
+                {Object.entries(connectors).map(([name, label]) => (
+                  <option key={name} value={name}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {kind && (
+              <div>
+                <label>
+                  {t('deploy.sourceURL')}
+                  <input
+                    required
+                    maxLength={255}
+                    value={source}
+                    onChange={(event) => setSource(event.target.value)}
+                    placeholder={'https://' + kind + '.example.org'}
+                  />
+                </label>
+                <p>
+                  {t('deploy.credentials')}
+                  {(kind === 'dify' || kind === 'langfuse') &&
+                    t('deploy.simulated')}
+                </p>
+              </div>
+            )}
             <ErrorNote text={error} />
           </div>
           <footer>
+            <Feedback screen="deploy" />
             <button type="button" onClick={close}>
-              取消
+              {t('common.cancel')}
             </button>
-            <button className="primary">生成启动文件</button>
+            <button className="primary">{t('deploy.generate')}</button>
           </footer>
         </form>
       )}
