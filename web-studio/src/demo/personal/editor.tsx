@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowRight, Copy, FilePenLine, Link2 } from 'lucide-react'
+import { ArrowRight, Copy, FilePenLine, Link2, Send, Users } from 'lucide-react'
+import { Handoff } from './handoff'
+import { Rehearsal } from './rehearsal'
 import { ErrorNote } from '../../shared/ui'
 import { timestamp } from '../../shared/api'
 import { addEntries, inputMessage, latest, parseAgents } from './library'
@@ -109,14 +111,21 @@ export function Reader({
   edit,
   remove,
   associate,
+  visible,
+  agent,
+  prepare,
 }: {
   item: Material
   query: string
   edit?: () => void
   remove?: () => void
   associate: (agents: string[]) => void
+  visible: Material[]
+  agent: string
+  prepare: (items: Material[], name: string) => void
 }) {
   const { t } = useTranslation()
+  const [dialog, setDialog] = useState<'handoff' | 'rehearsal'>()
   const [version, setVersion] = useState(item.history.length)
   const [agents, setAgents] = useState(item.agents.join(', '))
   const [notice, setNotice] = useState('')
@@ -190,6 +199,18 @@ export function Reader({
       )}
       <Body text={current.text} query={historical ? '' : query} />
       <div className="local-actions">
+        {!historical && (
+          <>
+            <button className="primary" onClick={() => setDialog('handoff')}>
+              <Send />
+              {t('handoff.start')}
+            </button>
+            <button onClick={() => setDialog('rehearsal')}>
+              <Users />
+              {t('rehearsal.start')}
+            </button>
+          </>
+        )}
         <button onClick={copy}>
           <Copy />
           {t('personal.copy')}
@@ -227,6 +248,18 @@ export function Reader({
         <small>{t('personal.linkHelp')}</small>
         <ErrorNote text={error} />
       </form>
+      {dialog === 'handoff' && (
+        <Handoff
+          item={item}
+          visible={visible}
+          recipient={agent}
+          prepare={prepare}
+          close={() => setDialog(undefined)}
+        />
+      )}
+      {dialog === 'rehearsal' && (
+        <Rehearsal item={item} close={() => setDialog(undefined)} />
+      )}
     </article>
   )
 }

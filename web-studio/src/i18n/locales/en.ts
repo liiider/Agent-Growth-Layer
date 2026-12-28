@@ -32,11 +32,18 @@ export default {
     feedback: 'Feedback',
     type: 'Feedback type',
     instructions:
-      'Only the version, step and feedback type are included. Tell us what you tried and what happened on GitHub. Review your text before submitting.',
+      'Write a note and send it to the person who invited you. Only the version, step and feedback type are added.',
+    yours: 'Your feedback',
+    prompt: 'What did you try? What got in the way?',
+    copy: 'Copy feedback',
+    copied: 'Copied. Paste it into a message to the person who invited you.',
+    share: 'Share',
+    blocked:
+      'Could not complete the action. Download the feedback file instead.',
     privacy:
-      'Issues are public. Keep keys, private addresses, workspace files, logs and business data out of your report.',
+      'Leave out credentials, private URLs and business data. GitHub is public. Your note is not passed to GitHub.',
     open: 'Continue on GitHub',
-    download: 'Download feedback template',
+    download: 'Download feedback',
   },
   errors: {
     source_forbidden:

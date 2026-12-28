@@ -34,11 +34,17 @@ export default {
     feedback: '反馈体验',
     type: '反馈类型',
     instructions:
-      '只带入版本、当前环节和反馈类型。请在 GitHub 填写你想完成的操作和实际遇到的情况，确认后自行提交。',
+      '写一句话，复制或分享给邀请你试用的人。只附上版本、环节和反馈类型。',
+    yours: '你的反馈',
+    prompt: '想完成什么？哪一步不顺手？',
+    copy: '复制反馈',
+    copied: '已复制。请粘贴给邀请你试用的人。',
+    share: '分享',
+    blocked: '未能完成操作，请下载反馈文件。',
     privacy:
-      'GitHub Issue 公开可见。请勿附上密钥、内网地址、工作区文件、日志或业务原文。',
+      '请勿写入密钥、内网地址或业务原文。GitHub 公开可见，打开时不会带入你写的文字。',
     open: '在 GitHub 填写',
-    download: '下载反馈模板',
+    download: '下载反馈',
   },
   errors: {
     source_forbidden: '当前读取身份无权列出数据集，请核对 RAGFlow 授权。',

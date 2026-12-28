@@ -20,6 +20,8 @@ import { Editor, Reader } from './editor'
 import { archive, importFiles, inputMessage, latest } from './library'
 import type { Material, Change } from './library'
 import type { Folder } from './folder'
+import { DeviceControl } from './device'
+import type { PersonalLibrary } from './device'
 import './workspace.css'
 import { download } from '../download'
 
@@ -42,19 +44,16 @@ function snippet(item: Material, query: string) {
 }
 
 export function PersonalWorkspace({
-  records: copies,
+  library,
   folder,
-  onChange,
-  onSave,
   extras,
 }: {
-  records: Material[]
+  library: PersonalLibrary
   folder: Folder
-  onChange: (records: Material[], restored: boolean) => void
-  onSave: () => void
   extras: ReactNode
 }) {
   const { t } = useTranslation()
+  const { records: copies, change: onChange } = library
   const picker = useRef<HTMLInputElement>(null)
   const [selected, setSelected] = useState('')
   const [query, setQuery] = useState('')
@@ -104,7 +103,13 @@ export function PersonalWorkspace({
 
   function associate(names: string[]) {
     const next = records.map((item) =>
-      item === current ? { ...item, agents: names } : item,
+      item === current
+        ? {
+            ...item,
+            agents: names,
+            prepared: item.prepared?.filter((name) => names.includes(name)),
+          }
+        : item,
     )
     archive(next)
     accept({
@@ -112,6 +117,22 @@ export function PersonalWorkspace({
       selected: current.title,
       message: i18n.t('personal.linked'),
     })
+  }
+
+  function prepare(items: Material[], name: string) {
+    const next = records.map((item) => {
+      if (!items.includes(item) || item.prepared?.includes(name)) return item
+      return { ...item, prepared: [...(item.prepared ?? []), name] }
+    })
+    if (!next.some((item, index) => item !== records[index])) return
+    try {
+      archive(next)
+    } catch {
+      setError(t('handoff.untracked'))
+      return
+    }
+    if (session) folder.change(next, false)
+    else onChange(next, false)
   }
 
   function removeCopy() {
@@ -171,7 +192,7 @@ export function PersonalWorkspace({
       file,
     )
     if (session) folder.change(records, true)
-    else onSave()
+    else library.saved()
     setError('')
     setMessage(i18n.t('personal.saved'))
   }
@@ -198,7 +219,8 @@ export function PersonalWorkspace({
       onDrop={(event) => {
         event.preventDefault()
         setDragging(false)
-        if (!editor) void load(Array.from(event.dataTransfer.files))
+        if (!event.currentTarget.querySelector('dialog[open]'))
+          void load(Array.from(event.dataTransfer.files))
       }}
     >
       <div className="local-nav">
@@ -287,6 +309,7 @@ export function PersonalWorkspace({
             </div>
           </section>
         )}
+        {library.issue && <ErrorNote text={t(library.issue)} />}
         <ErrorNote text={session?.error || error} />
         {busy ? (
           <div role="status" className="local-status">
@@ -394,6 +417,9 @@ export function PersonalWorkspace({
                     edit={session ? undefined : () => setEditor('edit')}
                     remove={session ? undefined : () => setEditor('remove')}
                     associate={associate}
+                    visible={visible}
+                    agent={agent}
+                    prepare={prepare}
                   />
                 ) : (
                   <Empty>
@@ -412,9 +438,18 @@ export function PersonalWorkspace({
             )}
           </div>
         )}
-        <div className="privacy-note">
+        <div className="privacy-note" inert={busy}>
           <LockKeyhole size={16} />
-          <span>{t('personal.privacy')}</span>
+          <span>
+            {t(
+              library.remembered && !library.issue
+                ? 'device.stored'
+                : 'personal.privacy',
+            )}
+          </span>
+          {!session && (!empty || library.remembered) && (
+            <DeviceControl library={library} />
+          )}
         </div>
         {extras}
       </main>

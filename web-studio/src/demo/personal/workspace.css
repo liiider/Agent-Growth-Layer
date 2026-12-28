@@ -88,14 +88,16 @@ dialog .local-editor {
 .local-editor textarea {
   margin-top: 6px;
 }
-.local-editor textarea {
+.local-editor textarea,
+.rehearsal textarea,
+.handoff textarea {
   display: block;
   background: white;
   border: 1px solid #d8dfe9;
   border-radius: 8px;
   resize: vertical;
   width: 100%;
-  min-height: 118px;
+  min-height: 68px;
   padding: 10px 12px;
   color: inherit;
   font-family: inherit;
@@ -167,10 +169,84 @@ dialog .local-editor {
   line-height: 1.7;
   font-size: 13px;
   margin: 18px 0;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
 }
-.privacy-note svg {
-  margin-top: 3px;
+.privacy-note > span {
+  flex: 1 1 230px;
+}
+.privacy-note button {
+  min-height: 36px;
+  font-size: 13px;
+}
+.handoff,
+.rehearsal {
+  overflow-wrap: anywhere;
+  gap: 14px;
+}
+.handoff .handoff-scope {
+  display: grid;
+  gap: 6px;
+}
+.handoff .scope-option {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.scope-option input {
+  accent-color: var(--blue);
+  width: 17px;
+  min-height: 17px;
+  flex: none;
+}
+.handoff-titles {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  max-height: 80px;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.handoff-titles li {
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #254789;
+  background: var(--tint);
+}
+.handoff pre {
+  margin-top: 8px;
+  font-size: 13px;
+  max-height: 23vh;
+}
+.handoff + footer small {
+  flex: 1 0 100%;
+  color: #086854;
+}
+.practice-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.practice-roles button {
+  display: block;
+  padding: 12px 16px;
+  text-align: left;
+}
+.practice-roles button[aria-pressed='true'] {
+  border-color: #7398f7;
+  background: var(--tint);
+  color: #214fbe;
+}
+.practice-roles small {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
 }
 .personal .sample-info {
   margin: 22px 0 0;
@@ -239,10 +315,11 @@ dialog .local-editor {
 .local-reader header {
   margin-bottom: 18px;
 }
-.local-reader small {
+.local-reader > small,
+.local-reader header small {
   margin-top: 5px;
 }
-.local-reader select {
+.local-reader header select {
   width: auto;
   font-size: 13px;
 }
@@ -251,7 +328,7 @@ dialog .local-editor {
   color: var(--muted);
   min-height: 36px;
 }
-.local-reader pre {
+.local-reader > pre {
   margin: 14px 0;
   min-height: 140px;
   max-height: 44vh;
@@ -321,7 +398,16 @@ dialog .local-editor {
   .personal .brand svg {
     width: 30px;
   }
+  .practice-roles button {
+    padding: 10px;
+  }
+  .handoff + footer button,
+  .rehearsal + footer button {
+    flex: 1 1 auto;
+  }
   .local-editor input,
+  .rehearsal textarea,
+  .handoff textarea,
   .local-editor textarea,
   .association input {
     font-size: 16px;
@@ -329,7 +415,7 @@ dialog .local-editor {
   .association .inline {
     flex-wrap: wrap;
   }
-  .local-reader pre {
+  .local-reader > pre {
     min-height: 76px;
   }
 }

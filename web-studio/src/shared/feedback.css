@@ -16,11 +16,25 @@
   text-decoration: none;
   min-height: 36px;
 }
-.feedback-form a.feedback-action {
-  background: var(--blue);
-  color: white;
+.feedback-form textarea {
+  resize: vertical;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
   padding: 10px;
+  color: inherit;
+  border: 1px solid #d8dfe9;
   border-radius: 8px;
+}
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.feedback-actions > * {
+  flex: 1 1 auto;
+  font-size: 13px;
 }
 .feedback-form a:hover {
   text-decoration: underline;

@@ -13,7 +13,7 @@ import { Deployment } from './deployment'
 import { Guide } from './guide'
 import { PersonalWorkspace } from './personal/workspace'
 import { useFolder } from './personal/folder'
-import type { Material } from './personal/library'
+import { usePersonalWorkspace } from './personal/device'
 import '../styles.css'
 import './sample.css'
 
@@ -34,10 +34,9 @@ function Demo() {
   useEffect(() => {
     document.title = t(personal ? 'personal.titleBar' : 'guide.titleBar')
   }, [t, personal])
-  const [records, setRecords] = useState<Material[]>([])
-  const [dirty, setDirty] = useState(false)
+  const library = usePersonalWorkspace(personal)
   const folder = useFolder(personal)
-  const unsaved = dirty || folder.session?.dirty
+  const unsaved = library.dirty || folder.session?.dirty
   useEffect(() => {
     function change() {
       setPersonal(location.hash === '#try')
@@ -132,16 +131,7 @@ function Demo() {
   return (
     <>
       {personal ? (
-        <PersonalWorkspace
-          folder={folder}
-          records={records}
-          onChange={(next, restored) => {
-            setRecords(next)
-            setDirty(!restored)
-          }}
-          onSave={() => setDirty(false)}
-          extras={extras}
-        />
+        <PersonalWorkspace folder={folder} library={library} extras={extras} />
       ) : (
         <ClientContext.Provider value={client}>
           <WorkspaceShell

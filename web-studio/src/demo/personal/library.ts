@@ -5,6 +5,8 @@ export type Material = {
   title: string
   source: 'file' | 'note'
   agents: string[]
+  // Only the current revision can be marked as prepared for an Agent.
+  prepared?: string[]
   history: Revision[]
 }
 
@@ -74,7 +76,7 @@ export function archive(records: Material[]) {
   return text
 }
 
-function restore(text: string): Change {
+export function restore(text: string): Change {
   let data
   try {
     data = JSON.parse(text)
@@ -111,10 +113,15 @@ function restore(text: string): Change {
         throw new InputError(i18n.t(invalidArchive))
       history.push({ received: row.received, text: checkText(row.text) })
     }
+    const agents = checkAgents(item.agents)
+    const prepared = checkAgents(item.prepared ?? []).filter((name) =>
+      agents.includes(name),
+    )
     records.push({
       title,
       source: item.source,
-      agents: checkAgents(item.agents),
+      agents,
+      ...(prepared.length && { prepared }),
       history,
     })
   }
