@@ -61,9 +61,11 @@
 
 [共用工作区](../../web-studio/src/app/workspace.tsx)通过[工作区接口](../../web-studio/src/shared/client.ts)使用两种实现。正式版使用[同源 HTTP 客户端](../../web-studio/src/app/http.ts)，示例版使用[标签页内的虚构数据](../../web-studio/src/demo/client.ts)。示例单独构建，脚本和样式内嵌并按摘要授权，禁止向服务发起数据请求。GitHub Pages、HTML 下载与 [`agl demo`](../../src/agl/server/demo.py) 复用同一构建文件。体验进程只提供首页和健康检查，不加载配置卷、登录接口或同步任务。
 
-[个人工作区](../../web-studio/src/demo/personal/)与示例使用独立的内存状态。用户明确选择文件、粘贴文本或授权只读文件夹，浏览器按名称记录文本修订。列表和 Agent 筛选仅用于本页。用户可以复制正文、下载筛选后的最新版，或保存包含全部历史的明文工作区。正式版不加载个人文件读写逻辑或示例数据。
+[个人工作区](../../web-studio/src/demo/personal/)与示例使用独立的内存状态。用户明确选择文件、粘贴文本或授权只读文件夹，浏览器按名称记录文本修订。[交接](../../web-studio/src/demo/personal/handoff.tsx)以选中资料为起点，用户可以把范围扩到当前筛选结果里关联该 Agent 的资料。只导出每份资料的最新版。成功复制或请求下载后，当前修订可标记已为该 Agent 准备。新修订的标记为空。[演练](../../web-studio/src/demo/personal/rehearsal.tsx)在对话框内共享一份独立的临时修订。
 
-[启动包](../../web-studio/src/demo/startup.tsx)复用部署用 Compose 模板和正式界面的[凭据变量约定](../../web-studio/src/shared/setup.ts)，只写环境配置和空白密钥位。正式版的 [共享目录](../../src/agl/server/routers/catalog.py) 通过 `POST /api/v1/shared/list` 和 `POST /api/v1/shared/open` 接收相对路径。成员用自己的会话在绑定目录内只读，复用 SDK 和目录过滤规则。无须启动采集或登记来源。中英文界面共用[语言设置](../../web-studio/src/i18n/)，[反馈草稿](../../web-studio/src/shared/feedback.tsx)只引用版本和预设选项。
+[浏览器续用](../../web-studio/src/demo/personal/device.tsx)由用户主动开启，沿用 `.agl.json` 的明文格式和大小限制，键按页面路径区分，路径不提供安全隔离。写入前核对上次读取的副本，发现其他页面已更新时提示先另存。只读文件夹停止并保留副本后才可开启。任务文字、演练稿和文件夹权限不会写入存档。正式版不加载个人文件读写逻辑或示例数据。
+
+[启动包](../../web-studio/src/demo/startup.tsx)复用部署用 Compose 模板和正式界面的[凭据变量约定](../../web-studio/src/shared/setup.ts)，只写环境配置和空白密钥位。正式版的 [共享目录](../../src/agl/server/routers/catalog.py) 通过 `POST /api/v1/shared/list` 和 `POST /api/v1/shared/open` 接收相对路径。成员用自己的会话在绑定目录内只读，复用 SDK 和目录过滤规则。无须启动采集或登记来源。中英文界面共用[语言设置](../../web-studio/src/i18n/)，[反馈草稿](../../web-studio/src/shared/feedback.tsx)由用户主动复制、下载或调用系统分享。GitHub 链接只引用版本和预设选项。
 
 [接入向导](../../web-studio/src/features/admin/source-form.tsx)在确认前保留草稿，最后通过现有接口创建一个来源。RAGFlow 可选数据集列表需由运维指定管理员本人专用的读取凭据引用。服务端验证身份、目录、连接类型与凭据绑定，只返回名称和 ID。列出数据集不会启动同步或为成员授权。原系统保留实际读取和同步授权。
 

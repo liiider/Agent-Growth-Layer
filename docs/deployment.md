@@ -1,29 +1,34 @@
 # 部署 AGL Studio
 
-[English](deployment.en.md) · [下载 V0.8 Preview](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a8) · [命令行](cli.md) · [各来源覆盖范围](intake.md)
+[English](deployment.en.md) · [下载 V0.8 Preview](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a9) · [命令行](cli.md) · [各来源覆盖范围](intake.md)
 
 如果想先用一段自己的资料，直接[打开个人工作区](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)。团队版由一个 AGL 进程提供界面和定时同步。首次启动只需要已有的 OpenViking 和一位普通用户。需要持续接收其他系统的数据时，再由运维提供独立同步身份与来源凭据。
 
 ## 用自己的资料试用
 
-1. [在线打开](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)或下载[单文件 HTML](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/agl-studio-demo.html)，离线打开后选「用自己的资料试试」。界面支持中英文，无需登录。请选用获准的非敏感资料。
-2. 拖入 UTF-8 的 `.md`、`.markdown` 或 `.txt`，也可直接粘贴文字。上限 100 份，工作区含历史共 5 MB。再次加入改过的同名文件或选择「记录新版」，都可以保留旧版。编辑、移出只影响当前页面的副本。
-3. 用标题、正文或 Agent 搜索当前版本。填写 `support, after-sales` 并保存关联，再按 Agent 筛选。「复制正文」复制当前查看的版本。导出 TXT 则只包含当前列表中各份资料的最新版。分享前检查内容与授权。这里的关联只用于筛选，资料不会自动发给 Agent。
-4. 刷新或关闭前点「保存到电脑」。下载的 `.agl.json` 包含全部资料、历史和关联，采用明文保存。下次在空白个人工作区点「选择文件」重新打开。页面不上传资料，也不把它们自动写进浏览器存储或正式工作区。
+1. [在线打开](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)或下载[单文件 HTML](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/agl-studio-demo.html)，离线打开后选「用自己的资料试试」。界面支持中英文，无需登录。请选用获准的非敏感资料。
+2. 拖入 UTF-8 的 `.md`、`.markdown` 或 `.txt`，也可直接粘贴文字。上限 100 份，工作区含历史共 5 MB。再次加入改过的同名文件或选择「记录新版」，都可以保留旧版。原文件始终保持不变。
+3. 点「交给 Agent」，可写下任务，例如“整理今天需要通知同事的变化”。默认只选当前资料的最新版，核对预览后复制到常用对话，或下载 Markdown 作为附件。文件含标题、来源类型、版本、记录时间和正文。发送给外部服务前请确认有权分享。
+4. 给多份资料关联 `support, after-sales`，选中一个 Agent，再打开交接。可以勾选当前列表中关联的其他资料，或只选该 Agent 新增、更新的资料。复制成功或请求下载后会记录该版本。进度只表示已准备，需自行发送。查旧版可用「复制正文」，导出 TXT 只含当前筛选列表的最新版。
+5. 点「演练团队交接」，以 Alice 的身份共享给 Bob，再切回 Alice，改一句话并发布。Bob 能读到新版本。切回 Alice 收回权限，查看 Bob 的视角。演练只使用本机临时副本，关闭即丢弃。真实成员管理需在部署后的工作区完成。
+
+**下次继续。** 默认关闭即清空。可用「保存到电脑」下载 `.agl.json`，再到空白工作区打开。也可在个人设备上确认「在此浏览器记住」，下次在同一浏览器打开同一地址会恢复资料。点「已记住 · 管理」可停止保存并清除浏览器副本，当前页面和已下载文件仍保留。
+
+两种保存方式都包含明文资料、历史、Agent 关联和交接进度，均不含任务文字、演练稿或目录权限。使用同一浏览器的人及同源网页可能读取浏览器副本。浏览器配额不足、离线页面限制或清理站点数据都可能影响保存，请单独下载重要存档。
 
 **跟随本机文件夹。** 支持目录选择的浏览器（如桌面版 Edge 或 Chrome）会在空白工作区显示「连接文件夹」。授权后每 15 秒只读当前层中非隐藏、非空的 Markdown 与 TXT，也可点「立即读取」。文件移出后，它在本页的历史也会移出。要保留当前内容，先保存工作区，或点「停止并保留副本」。重新打开工作区文件不会自动重连。
 
-**反馈体验。** 点「反馈体验」，选中遇到的情况，打开 [GitHub 反馈草稿](https://github.com/liiider/Agent-Growth-Layer/issues/new?template=first-use.md) 或下载文字模板。界面只预填版本、所处页面、反馈类型和固定提示。你可以只写想做的事和卡住的那一步。GitHub 提交后内容公开，请勿附带资料、密钥、地址或日志。
+**反馈体验。** 选择类型，写一句想做的事或卡住的步骤，复制、下载或使用系统分享发给邀请人。只自动附上版本、当前页面和类型。若想公开讨论，可另开 [GitHub 草稿](https://github.com/liiider/Agent-Growth-Layer/issues/new?template=first-use.md)，自行填写并提交。自由文本不会附在公开链接中。请勿附带业务资料、密钥、地址或日志。
 
 ## 先体验示例工作区
 
-[在线打开晴川商店](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN)，或下载 [agl-studio-demo.html](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/agl-studio-demo.html) 后双击打开。也可使用以下命令，在 [127.0.0.1:8766](http://127.0.0.1:8766) 体验同一示例。
+[在线打开晴川商店](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN)，或下载 [agl-studio-demo.html](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/agl-studio-demo.html) 后双击打开。也可使用以下命令，在 [127.0.0.1:8766](http://127.0.0.1:8766) 体验同一示例。
 
 ```sh
-docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a8 agl demo --host 0.0.0.0
+docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a9 agl demo --host 0.0.0.0
 ```
 
-使用 Compose 时只需下载 [demo.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/demo.yaml)，运行 `docker compose -f demo.yaml up -d --wait`。无需准备环境文件。运行 `docker compose -f demo.yaml stop` 可停止体验版。
+使用 Compose 时只需下载 [demo.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/demo.yaml)，运行 `docker compose -f demo.yaml up -d --wait`。无需准备环境文件。运行 `docker compose -f demo.yaml stop` 可停止体验版。
 
 - 用 Alice 发布新版退换货手册，打开第 2 版。切到 Bob，确认手册同样是 28 天，顾客偏好只对 Alice 开放。
 - 切回 Alice，在「成员权限」中选 Bob 的 `handbook`，将 Bob 的读取凭据改成「未授权」并保存。切换到 Bob 后手册不可读。重置示例可恢复初始状态。
@@ -47,10 +52,10 @@ docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a8 agl
 
 准备一个独立、仅运维可写的目录，后续命令都在该目录执行。已有部署请先看[升级说明](#运维与升级)。
 
-- **在线部署**。下载 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/compose.yaml) 和 [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/studio.env.example) 到该目录。启动时 Compose 自动拉取适合 AMD64 或 ARM64 的[公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a8`。
-- **使用自带镜像的安装包**。下载 [AMD64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/agl-studio-0.8.0a8-linux-amd64.zip)或 [ARM64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/agl-studio-0.8.0a8-linux-arm64.zip)，解压到该目录。
+- **在线部署**。下载 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/compose.yaml) 和 [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/studio.env.example) 到该目录。启动时 Compose 自动拉取适合 AMD64 或 ARM64 的[公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a9`。
+- **使用自带镜像的安装包**。下载 [AMD64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/agl-studio-0.8.0a9-linux-amd64.zip)或 [ARM64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/agl-studio-0.8.0a9-linux-arm64.zip)，解压到该目录。
 
-下载 [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/SHA256SUMS)，用 `Get-FileHash` 或 `sha256sum` 核对所选文件。
+下载 [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/SHA256SUMS)，用 `Get-FileHash` 或 `sha256sum` 核对所选文件。
 
 手动下载时，将 `studio.env.example` 复制为 `studio.env`，按实际情况替换三项。使用网页生成的启动包时已有 `studio.env`。
 
@@ -127,11 +132,11 @@ Compose 将端口绑定在宿主机回环地址。对团队开放时，通过企
 
 ## 从 wheel 启动或沿用旧工作区
 
-下载[含界面的 wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a8/agent_growth_layer-0.8.0a8-py3-none-any.whl)。在 Python 3.11+ 的独立环境中安装。原生服务从进程环境读取设置，使用服务管理器或终端注入同名变量。以下为 PowerShell 首次启动示例。
+下载[含界面的 wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a9/agent_growth_layer-0.8.0a9-py3-none-any.whl)。在 Python 3.11+ 的独立环境中安装。原生服务从进程环境读取设置，使用服务管理器或终端注入同名变量。以下为 PowerShell 首次启动示例。
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python -m pip install .\agent_growth_layer-0.8.0a8-py3-none-any.whl
+.\.venv\Scripts\python -m pip install .\agent_growth_layer-0.8.0a9-py3-none-any.whl
 $env:AGL_WORKSPACE = Join-Path $PWD 'workspace.json'
 $env:AGL_OV_URL = 'https://openviking.example.org'
 $env:AGL_ACCOUNT = 'company'

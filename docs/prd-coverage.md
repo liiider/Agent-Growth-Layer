@@ -4,7 +4,7 @@
 
 [产品建设](../PRD.md#产品建设主线) · [开源生态](../PRD.md#开源生态主线) · [统一管理架构](architecture/README.md) · [V0.7 已验证范围](../archive/v0.7/docs/prd-coverage.md#v07-验收口径)
 
-**[0.8.0a8](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a8) 开放[个人试用与首次查阅](#2026-12-28-个人试用与首次查阅)，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。[P5 真实企业试用](../PRD.md#p5-真实企业试用)仍待独立团队参与。
+**[0.8.0a9](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a9) 开放[个人资料交接](#2026-12-28-个人资料交接)，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。[P5 真实企业试用](../PRD.md#p5-真实企业试用)仍待独立团队参与。
 
 旧路线的第一、二阶段对应 P1、P2，第三至第五阶段对应 E1、E2、E3。原第四阶段补做的双源实连计入 P2，相关 PR 计入 E1，同步提议计入 E2。下文保留各次交付时的版本和证据。
 
@@ -126,6 +126,12 @@
 - **首登查阅**。本机独立 OpenViking 的共享目录由原件所有者放入公开 README。仅配置地址、账号和管理员 ID，使用对该目录只读的普通用户从 Studio 登录，未配置同步身份和来源便打开了正文。索引使用本地测试嵌入端点。成员接口另覆盖路径限制和撤权。
 - **部署与反馈**。从网页下载三项配置的启动包，通过 Compose 解析。附加 RAGFlow 的包只生成凭据空位。中英文界面提供公开反馈草稿和本地文字模板，均不自动附加用户资料或服务设置。以上是开发方操作，尚未取得独立团队的使用记录。
 
+#### 2026-12-28 个人资料交接
+
+- [浏览器用例](../web-studio/e2e/handoff.spec.ts)用自带文件在 Alice 和 Bob 之间模拟共享、发布新版和撤权。关闭演练后，个人工作区的版本和正文保持原样。
+- 交接内容经替代剪贴板和真实 Markdown 下载检查。按 Agent 划分进度，过滤旧版和未选中的资料。只记录用户准备了哪些版本。未调用外部模型，尚无实际采用记录。
+- 开启浏览器保存后可重开历史和交接进度，关闭后清除浏览器副本。手机英文界面可编辑、下载反馈，公开链接不带用户填写的文字。系统分享由设备提供，未向第三方发送测试资料。
+
 ### P5 待交付
 
 | 阶段 | 已有基础 | 何时登记为已交付 |
@@ -146,11 +152,15 @@
 
 #### 2026-12-26 两项同步文档贡献
 
-[OpenViking #9938](https://github.com/volcengine/OpenViking/pull/9938) 通过 API 引用检查、双语文档检查与站点构建。[RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) 的复现脚本在同一真实服务下与原示例对照失败、修订后通过。两项独立文档 PR 均待评审，未改动上游运行时代码。
+[OpenViking #9938](https://github.com/volcengine/OpenViking/pull/9938) 通过 API 引用检查、双语文档检查与站点构建。[RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) 的复现脚本在同一真实服务下与原示例对照失败、修订后通过。两项独立文档 PR 当时均待评审，未改动上游运行时代码。
 
 #### 2026-12-26 管理界面接入时的上游贡献
 
 [OpenViking #9949](https://github.com/volcengine/OpenViking/pull/9949) 在中英文文档中说明 SDK 健康检查返回布尔值，核对登录身份需读取带凭据的 HTTP 响应。API 引用、双语一致性和文档站构建通过。[RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) 根据评审和查询实现补充多文件关联对总数的影响。两项均为独立文档变更，未修改上游运行逻辑。
+
+#### 2026-12-28 RAGFlow 首项合并
+
+[RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) 已合并至上游，合并提交 [82722ef](https://github.com/infiniflow/ragflow/commit/82722ef34a35f18ab7c1aa94b8d0b854de9659ee)。此次改动只涉及文档和复现示例，尚未确认首个包含修订的正式版本。
 
 ### E2 连接器同步约定
 
