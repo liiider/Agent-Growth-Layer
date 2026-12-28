@@ -96,6 +96,49 @@ def test_preview_template_needs_only_three_settings_for_first_login(workspace, m
         assert login(client)["admin"]
 
 
+def test_shared_folder_only_uses_the_current_member_without_a_source(workspace, lab):
+    workspace.write_text(json.dumps({k: v for k, v in lab.config.items() if k != "sync"}))
+    lab.shared["other--manual--returns.agl.json"] = "hidden"
+    listing = "/api/v1/shared/list"
+    opening = "/api/v1/shared/open"
+    with browser(workspace) as client:
+        assert client.post(listing, json={}).status_code == 401
+        login(client, "bob")
+        group = client.post(listing, json={}).json()["result"]
+        assert group["items"] == [{"path": "值班手册", "type": "folder"}]
+        page = client.post(listing, json={"path": "值班手册"}).json()["result"]
+        item = {"path": "值班手册/交接.md"}
+        assert page["items"] == [{**item, "type": "file"}]
+        assert not lab.shared_reads
+        response = client.post(opening, json=item)
+        assert response.headers["cache-control"] == "no-store"
+        assert response.json()["result"]["content"] == lab.shared[item["path"]]
+        assert lab.shared_reads == [("bob-ov", "viking://resources/support/值班手册/交接.md")]
+        assert client.post(listing, json={"scope": "sessions"}).status_code == 400
+        assert client.post(listing, json={"offset": -1}).status_code == 400
+        for path in ("../escape", "/root", "viking://user/bob-ov/memories", "a/%2e%2e/b"):
+            assert client.post(opening, json={"path": path}).status_code == 400
+        other = {"path": "other--manual--returns.agl.json"}
+        assert client.post(opening, json=other).status_code == 403
+        lab.authorized = False
+        assert client.post(opening, json=item).status_code == 403
+        assert client.post(listing, json={}).status_code == 403
+        assert len(lab.shared_reads) == 1
+        assert not lab.calls
+
+
+def test_shared_directory_pages_do_not_prefetch_text(workspace, lab):
+    workspace.write_text(json.dumps({k: v for k, v in lab.config.items() if k != "sync"}))
+    lab.shared = {f"file-{index:03}.txt": "Text" for index in range(101)}
+    with browser(workspace) as client:
+        login(client)
+        first = client.post("/api/v1/shared/list", json={}).json()["result"]
+        assert first["next_offset"] == 100 and len(first["items"]) == 100
+        page = client.post("/api/v1/shared/list", json={"offset": 100}).json()["result"]
+        assert page["next_offset"] is None and len(page["items"]) == 1
+        assert not lab.shared_reads
+
+
 def test_setup_reports_variable_names_without_values(workspace, monkeypatch, capsys):
     from agl.server import app
 

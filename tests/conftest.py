@@ -21,6 +21,8 @@ class Lab:
     def __init__(self):
         self.files = {}
         self.folders = set()
+        self.shared = {"值班手册/交接.md": "到店自提请带取件码。"}
+        self.shared_reads = []
         self.lose_receipt = False
         self.calls = []
         self.doc_writes = 0
@@ -64,6 +66,33 @@ class Lab:
             if uri.startswith(PRIVATE) and uri not in self.folders:
                 return httpx.Response(404, json={"status": "error", "error": {"code": "NOT_FOUND"}})
             result = {"uri": uri, "isDir": True, "access": "read" if self.authorized else "denied"}
+        elif url.path == "/api/v1/fs/ls":
+            assert user in {"alice-ov", "bob-ov"} and uri.startswith("viking://resources/support")
+            names = {
+                ("viking://resources/support/" + name).removeprefix(uri + "/").split("/")[0]
+                for name in self.shared
+                if ("viking://resources/support/" + name).startswith(uri + "/")
+            }
+            result = [
+                {
+                    "uri": uri + "/" + name,
+                    "access": "read",
+                    "isDir": (uri + "/" + name).removeprefix("viking://resources/support/")
+                    not in self.shared,
+                }
+                for name in sorted(names)
+            ]
+            result.append({"uri": uri + "/restricted.md", "access": "denied", "isDir": False})
+            offset = int(url.params["offset"])
+            end = offset + int(url.params["limit"])
+            return ok({"status": "ok", "result": result[offset:end], "has_more": len(result) > end})
+        elif url.path == "/api/v1/content/read" and uri.startswith("viking://resources/support/"):
+            assert user in {"alice-ov", "bob-ov"}
+            self.shared_reads.append((user, uri))
+            path = uri.removeprefix("viking://resources/support/")
+            if path not in self.shared:
+                return httpx.Response(403, json={"status": "error"})
+            result = self.shared[path]
         elif url.path == "/api/v1/content/read":
             assert user == "collector" and uri.startswith(PRIVATE + "/")
             if uri not in self.files:
