@@ -25,6 +25,13 @@ if TYPE_CHECKING:
     from ..local.access import LocalAccess
 
 STATIC = Path(__file__).parent / "static"
+READER_PATHS = {
+    "/api/v1/profile",
+    "/api/v1/session",
+    "/api/v1/local/join",
+    "/api/v1/shared/list",
+    "/api/v1/shared/open",
+}
 STATUS = {
     "invalid": 400,
     "credentials": 401,
@@ -93,10 +100,18 @@ def create_app(path: Path, *, origin: str, local: "LocalAccess | None" = None) -
     async def boundary(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        if request.url.path != "/health" and request.headers.get("host", "").lower() != host:
-            return failure("forbidden")
+        site = ""
+        authority = request.headers.get("host", "").lower()
+        path = request.url.path
+        if path != "/health" and authority != host:
+            site = local.site if local else ""
+            if not site or "https://" + authority != site:
+                return failure("forbidden")
+            if path.startswith("/api/") and path not in READER_PATHS:
+                return failure("forbidden")
+        request.state.reader_site = site
         if request.method not in ("GET", "HEAD") and (
-            request.headers.get("origin") != settings.origin
+            request.headers.get("origin") != (site or settings.origin)
             or request.headers.get("x-agl-request") != "studio"
         ):
             return failure("forbidden")

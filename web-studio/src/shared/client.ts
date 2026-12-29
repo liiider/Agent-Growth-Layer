@@ -18,6 +18,7 @@ export type SharedPage = {
 export type SharedFile = {
   uri: string
   content: string | null
+  sha256?: string
   original?: string
   version?: number
 }

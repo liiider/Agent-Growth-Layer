@@ -4,7 +4,7 @@
 
 [产品建设](../PRD.md#产品建设主线) · [开源生态](../PRD.md#开源生态主线) · [统一管理架构](architecture/README.md) · [V0.7 已验证范围](../archive/v0.7/docs/prd-coverage.md#v07-验收口径)
 
-**[0.8.0a11](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a11) 支持[本机首次共享](#2026-12-29-本机首次共享)、[常用文件导入](#2026-12-28-常用文件导入)和[个人资料交接](#2026-12-28-个人资料交接)，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。[P5 真实企业试用](../PRD.md#p5-真实企业试用)仍待独立团队参与。
+**[0.8.0a12](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a12) 支持[读者续用与撤权](#2026-12-29-读者续用与撤权)、[本机首次共享](#2026-12-29-本机首次共享)、[常用文件导入](#2026-12-28-常用文件导入)和[个人资料交接](#2026-12-28-个人资料交接)，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。[P5 真实企业试用](../PRD.md#p5-真实企业试用)仍待独立团队参与。
 
 旧路线的第一、二阶段对应 P1、P2，第三至第五阶段对应 E1、E2、E3。原第四阶段补做的双源实连计入 P2，相关 PR 计入 E1，同步提议计入 E2。下文保留各次交付时的版本和证据。
 
@@ -147,6 +147,12 @@
 
 - 在无预设工作区的独立 [Compose 项目](../deploy/local/compose.yaml)中运行官方 OpenViking v0.6.0。[实连脚本](../tests/live_local.py)使用一份公开 README，负责人发布，读者接受邀请并打开相同正文。重复使用登录链接、读者写入和邀请、用旧成员范围发布均被拒绝。
 - 从体验页下载 ZIP，用 Windows 启动器打开负责人会话，导入合成 Word。另一浏览器会话以读者身份查阅正文。试过文字 PDF 预览、粘贴文字和停止后重开。服务与两个账号真实运行，未有独立试用者参与。
+- [0.8.0a11](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a11) 已通过[主线 CI](https://github.com/liiider/Agent-Growth-Layer/actions/runs/52443772640)和[双架构实连与发布](https://github.com/liiider/Agent-Growth-Layer/actions/runs/52444118313)。公开启动包、AMD64 安装包和离线 HTML 摘要匹配，在线版与离线 HTML 一致。下载的 Windows 启动器在新项目中运行成功。
+
+#### 2026-12-29 读者续用与撤权
+
+- 从上一版启动包的隔离工作区升级后，原有 README 和读者仍在。[读者测试](../tests/test_readers.py)检查未启用地址、主机与来源匹配、7 天有效期、退出登录和撤权。[实连脚本](../tests/live_local.py)检查正文更新、过期写入拒绝、取消邀请、撤权与重新邀请。
+- 在仅监听回环地址的 HTTPS 代理下，用桌面中文界面发布正文，手机宽度的英文浏览器以只读身份接受邀请并读取同一份资料。负责人更新后读者重开可查看新版。服务重启后读者无需邀请即可续读。撤权后读者不能再读，关闭入口后负责人仍能从本机访问。使用同一台机器的独立 Edge 上下文和虚构资料，未连接公网或真实团队网络。
 
 ### P5 待交付
 
@@ -183,6 +189,11 @@
 - [OpenViking #10096](https://github.com/volcengine/OpenViking/pull/10096) 和 [#10097](https://github.com/volcengine/OpenViking/pull/10097) 分别通过目录选择和监听相关测试（含翻译检查）26 项、48 项，两个 Studio 分支均通过类型检查和构建。在 Edge 中用模拟响应选中第二页的目录，并确认已启用的计划首次同步失败时显示「失败」。
 - [RAGFlow #24343](https://github.com/infiniflow/ragflow/pull/24343) 在本机 v1.1.0 实例按创建时间筛选 3 份资料，每页 1 条。第一页为空，迭代器继续读到后两页的两份文档。按评审意见固定调用时选中的 ID 后，20 项独立 SDK 测试通过。
 - [RAGFlow #24362](https://github.com/infiniflow/ragflow/pull/24362) 在 SQLite 中用 3 份文档和 4 条文件关联逐页读取。相同时间的记录在原查询中未按 ID 排序，修订后升序和降序均通过，保留全部关联。在 Ubuntu 24.04 上运行上游构建脚本，DAO 包和两组原生测试均通过。
+
+#### 2026-12-29 本机共享期间的独立贡献
+
+- [OpenViking #10103](https://github.com/volcengine/OpenViking/pull/10103) 用两个普通账号确认受限目录上的管理和读取权。在其基线，API 检查还会报告已回滚的元数据路由。
+- [OpenViking #10104](https://github.com/volcengine/OpenViking/pull/10104) 单独修订该路由及属性响应字段。修正后 API 检查覆盖 236 条已挂载路由。两个分支分别通过 76 个主题测试、一致性检查、站点构建和 929 页链接检查。
 
 ### E2 连接器同步约定
 

@@ -4,27 +4,65 @@ import { useTranslation } from 'react-i18next'
 import type { FormEvent } from 'react'
 import { request } from '../../app/http'
 import { ApiError, message } from '../../shared/api'
-import { Dialog, ErrorNote } from '../../shared/ui'
+import { Dialog, ErrorNote, Loading } from '../../shared/ui'
+import { useAudience } from './audience'
+import { ReaderSite } from './site'
 
-type Ticket = { token: string; expires_in: number }
+type Ticket = { token: string; expires_in: number; site: string }
 
-export function Invite({ close }: { close: () => void }) {
+export function Invite({
+  initial,
+  close,
+}: {
+  initial: string
+  close: () => void
+}) {
   const { t } = useTranslation()
-  const [user, setUser] = useState('')
+  const { audience, failure } = useAudience()
+  const [user, setUser] = useState(initial)
+  const [remote, setRemote] = useState<boolean>()
+  const [address, setAddress] = useState('')
+  const anotherDevice = remote ?? !!audience?.site
   const [ticket, setTicket] = useState<Ticket>()
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const link = ticket ? location.origin + '/#join=' + ticket.token : ''
+  const link = ticket
+    ? (ticket.site || location.origin) + '/#join=' + ticket.token
+    : ''
 
   async function create(event: FormEvent) {
     event.preventDefault()
-    if (busy) return
+    if (busy || !audience) return
     setBusy(true)
     setError('')
     try {
+      let site = anotherDevice ? audience.site : ''
+      if (anotherDevice && !site) {
+        try {
+          const connected = await request<{ site: string }>(
+            'local/site',
+            'PUT',
+            {
+              site: address.trim(),
+              previous: '',
+            },
+          )
+          site = connected.site
+        } catch (err) {
+          setError(
+            err instanceof ApiError && err.code === 'invalid'
+              ? t('local.invalidSite')
+              : message(err),
+          )
+          return
+        }
+      }
       setTicket(
-        await request<Ticket>('local/invite', 'POST', { user: user.trim() }),
+        await request<Ticket>('local/invite', 'POST', {
+          user: user.trim(),
+          site,
+        }),
       )
     } catch (err) {
       setError(
@@ -49,7 +87,7 @@ export function Invite({ close }: { close: () => void }) {
       {ticket ? (
         <div className="form-body local-ticket">
           <p>
-            {t('local.created', {
+            {t(ticket.site ? 'local.remoteCreated' : 'local.created', {
               name: user,
               minutes: ticket.expires_in / 60,
             })}
@@ -70,6 +108,10 @@ export function Invite({ close }: { close: () => void }) {
           <small>{t('local.privacy')}</small>
           <ErrorNote text={error} />
         </div>
+      ) : !audience ? (
+        <div className="form-body">
+          {failure ? <ErrorNote text={failure} /> : <Loading />}
+        </div>
       ) : (
         <form className="form-body local-ticket" onSubmit={create}>
           <p>{t('local.inviteHelp')}</p>
@@ -78,6 +120,7 @@ export function Invite({ close }: { close: () => void }) {
             <input
               required
               autoComplete="off"
+              disabled={busy}
               maxLength={48}
               pattern="[a-zA-Z0-9_][a-zA-Z0-9_\-]{0,47}"
               value={user}
@@ -86,6 +129,41 @@ export function Invite({ close }: { close: () => void }) {
             />
           </label>
           <small>{t('local.badName')}</small>
+          <fieldset className="local-options" disabled={busy}>
+            <legend>{t('local.where')}</legend>
+            <label>
+              <input
+                type="radio"
+                name="device"
+                checked={!anotherDevice}
+                onChange={() => setRemote(false)}
+              />
+              {t('local.thisComputer')}
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="device"
+                checked={anotherDevice}
+                onChange={() => setRemote(true)}
+              />
+              {t('local.anotherDevice')}
+            </label>
+          </fieldset>
+          {anotherDevice &&
+            (audience.site ? (
+              <small className="local-domain">{audience.site}</small>
+            ) : (
+              <ReaderSite
+                address={address}
+                change={setAddress}
+                disabled={busy}
+              />
+            ))}
+          {(audience.readers.includes(user) ||
+            audience.pending.includes(user)) && (
+            <small className="local-notice">{t('local.privacy')}</small>
+          )}
           <div className="local-audience">
             <strong>{t('local.reader')}</strong>
             <p>{t('local.readAccess')}</p>
@@ -94,10 +172,20 @@ export function Invite({ close }: { close: () => void }) {
           <button
             type="submit"
             className="primary"
-            disabled={busy || !user.trim()}
+            disabled={
+              busy ||
+              !user.trim() ||
+              (anotherDevice && !audience.site && !address.trim())
+            }
           >
             <UserPlus />
-            {busy ? t('common.loading') : t('local.create')}
+            {busy
+              ? t('common.loading')
+              : t(
+                  anotherDevice && !audience.site
+                    ? 'local.enableInvite'
+                    : 'local.create',
+                )}
           </button>
         </form>
       )}

@@ -63,6 +63,10 @@
 
 启动器生成两分钟单次登录链接。负责人邀请链接十五分钟内可领取一次。链接凭据放在片段中，浏览器读取后清除。只有[本机入口](../../src/agl/local/routes.py)能为接收人分配普通用户并授予目录只读权。负责人[发布](../../src/agl/local/sharing.py)前校对成员范围，使用个人身份写入预览正文。企业管理路由和本机账号管理路由分别挂载。
 
+[读者入口](../../src/agl/server/app.py)只接受负责人在本机指定的 HTTPS 主机和端口。代理保留原始 Host，读者入口只开放站点资源、领取邀请、会话和共享目录读取。邀请与会话绑定入口。只有读者明确选择记住浏览器，才会在[私有卷](../../src/agl/local/devices.py)保存会话摘要、凭据和失效时间。撤权时撤销邀请、会话、普通用户目录授权和成员映射。停用入口只撤销该地址的会话和邀请。
+
+[新版确认](../../web-studio/src/features/local/review.tsx)保留编辑前的正文摘要。服务检查目录和文件的有效权限，用 OpenViking 批量写入的 `expected_sha256` 和快照选项更新文件。首次提交仍要求路径不存在。文件或成员范围变化时保留草稿，由负责人核对。
+
 [共用工作区](../../web-studio/src/app/workspace.tsx)通过[工作区接口](../../web-studio/src/shared/client.ts)使用两种实现。正式版使用[同源 HTTP 客户端](../../web-studio/src/app/http.ts)，示例版使用[标签页内的虚构数据](../../web-studio/src/demo/client.ts)。示例单独构建，脚本和样式内嵌并按摘要授权，禁止向服务发起数据请求。GitHub Pages、HTML 下载与 [`agl demo`](../../src/agl/server/demo.py) 复用同一构建文件。体验进程只提供首页和健康检查，不加载配置卷、登录接口或同步任务。
 
 [个人工作区](../../web-studio/src/demo/personal/)与示例使用独立的内存状态。用户明确选择文件、粘贴文本或授权只读文件夹，浏览器按名称记录文本修订。[交接](../../web-studio/src/demo/personal/handoff.tsx)以选中资料为起点，用户可以把范围扩到当前筛选结果里关联该 Agent 的资料。只导出每份资料的最新版。成功复制或请求下载后，当前修订可标记已为该 Agent 准备。新修订的标记为空。[演练](../../web-studio/src/demo/personal/rehearsal.tsx)在对话框内共享一份独立的临时修订。

@@ -3,14 +3,17 @@
 import secrets
 import threading
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from openviking_sdk.errors import NotFoundError
 
 from ..config import Member, Problem, Workspace
 from ..records import digest
+from ..server.auth import Sessions
 from ..server.config import WorkspaceStore
 from .bootstrap import FOLDER, MANAGER, SERVER, Account, client, store
+from .devices import Devices, reader_origin
 
 INVITATION_TTL = 15 * 60
 
@@ -40,38 +43,74 @@ class Launch:
             raise Problem("credentials") from None
 
 
+@dataclass(frozen=True)
+class Invitation:
+    fingerprint: str
+    expires: float
+    site: str
+
+
 class Tickets:
     """Pending invitations hold no personal keys and grant no access until redeemed."""
 
     def __init__(self) -> None:
-        self.pending: dict[str, tuple[str, float]] = {}
+        self.pending: dict[str, Invitation] = {}
 
-    def issue(self, user: str) -> str:
+    def names(self) -> list[str]:
         now = time.monotonic()
-        self.pending = {
-            name: item for name, item in self.pending.items() if item[1] > now and name != user
-        }
+        return [user for user, item in self.pending.items() if item.expires > now]
+
+    def issue(self, user: str, site: str = "") -> str:
+        self.pending = {name: self.pending[name] for name in self.names() if name != user}
         if len(self.pending) >= 64:
             raise Problem("rate_limited")
         token = secrets.token_urlsafe(32)
-        self.pending[user] = (digest(token), now + INVITATION_TTL)
+        self.pending[user] = Invitation(digest(token), time.monotonic() + INVITATION_TTL, site)
         return token
 
-    def take(self, token: str) -> str:
+    def cancel(self, user: str) -> None:
+        self.pending.pop(user, None)
+
+    def revoke_site(self, site: str) -> None:
+        self.pending = {user: item for user, item in self.pending.items() if item.site != site}
+
+    def take(self, token: str, site: str = "") -> str:
         value = digest(token)
-        for user, (expected, expires) in self.pending.items():
-            if secrets.compare_digest(value, expected) and expires > time.monotonic():
-                self.pending.pop(user)
+        for user, item in self.pending.items():
+            if (
+                secrets.compare_digest(value, item.fingerprint)
+                and item.expires > time.monotonic()
+                and item.site == site
+            ):
+                self.cancel(user)
                 return user
         raise Problem("credentials")
 
 
 class LocalAccess:
-    def __init__(self, account: Account, directory: Path):
+    def __init__(self, account: Account, directory: Path, *, state: Path | None = None):
         self.account = account
         self.launch = Launch(directory)
         self.tickets = Tickets()
         self.lock = threading.Lock()
+        self.devices = Devices(state or directory, account.owner)
+        self.site_file = (state or directory) / "reader-site"
+        self.site = (
+            reader_origin(self.site_file.read_text(encoding="utf-8"))
+            if self.site_file.exists()
+            else ""
+        )
+
+    def set_site(self, site: str, previous: str, sessions: Sessions) -> None:
+        if site == self.site:
+            return
+        if previous != self.site:
+            raise Problem("conflict")
+        if previous:
+            sessions.revoke_site(previous)
+            self.tickets.revoke_site(previous)
+        store(self.site_file, site)
+        self.site = site
 
     def check(self, workspace: Workspace) -> None:
         if (
@@ -87,7 +126,9 @@ class LocalAccess:
         ):
             raise Problem("forbidden")
 
-    def invite(self, user: str) -> str:
+    def invite(self, user: str, site: str = "") -> str:
+        if site and site != self.site:
+            raise Problem("conflict")
         if user.lower() in {
             self.account.owner.lower(),
             MANAGER,
@@ -96,7 +137,22 @@ class LocalAccess:
             "agl-collector",
         }:
             raise Problem("invalid")
-        return self.tickets.issue(user)
+        return self.tickets.issue(user, site)
+
+    def revoke(
+        self, workspace: WorkspaceStore, sessions: Sessions, user: str, revision: str
+    ) -> None:
+        snapshot = workspace.current
+        config = snapshot.workspace
+        if revision != snapshot.revision or user not in config.members:
+            raise Problem("conflict")
+        if user == self.account.owner or config.members[user] != Member(user=user):
+            raise Problem("forbidden")
+        self.tickets.cancel(user)
+        sessions.revoke_user(user)
+        with client(self.account.manager_key.get_secret_value()) as admin:
+            admin.acl_revoke(config.directory, "user:" + user)
+        workspace.change(revision, lambda data: data["members"].pop(user))
 
     def accept(self, workspace: WorkspaceStore, user: str) -> str:
         """Only a valid invitation can create a read-only OpenViking user."""

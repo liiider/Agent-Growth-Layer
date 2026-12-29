@@ -26,6 +26,7 @@ export default function Local() {
   const { t } = useTranslation()
   const [session, setSession] = useState<Session | null>()
   const [invitation, setInvitation] = useState(initial.invitation)
+  const [remember, setRemember] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => {
@@ -75,7 +76,10 @@ export default function Local() {
     setError('')
     try {
       setSession(
-        await request<Session>('local/join', 'POST', { token: invitation }),
+        await request<Session>('local/join', 'POST', {
+          token: invitation,
+          remember,
+        }),
       )
       setInvitation(null)
     } catch (err) {
@@ -142,9 +146,23 @@ export default function Local() {
           </p>
           <ErrorNote text={error} />
           {invitation && !session && (
-            <button className="primary" disabled={busy} onClick={join}>
-              {busy ? t('common.loading') : t('local.accept')} <ArrowRight />
-            </button>
+            <>
+              <label className="local-remember">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  disabled={busy}
+                  onChange={(event) => setRemember(event.target.checked)}
+                />
+                <span>
+                  {t('local.remember')}
+                  <small>{t('local.personalDevice')}</small>
+                </span>
+              </label>
+              <button className="primary" disabled={busy} onClick={join}>
+                {busy ? t('common.loading') : t('local.accept')} <ArrowRight />
+              </button>
+            </>
           )}
           {invitation && session && (
             <button onClick={() => setInvitation(null)}>

@@ -27,7 +27,54 @@ export default {
   future: 'Future readers of this folder will also see this file.',
   cancel: 'Cancel',
   publish: 'Publish to folder',
-  exists: 'This filename already exists. Rename your copy to keep both files.',
+  edit: 'Edit text',
+  reviewUpdate: 'Review the new version',
+  update: 'Publish new version',
+  updated: 'Updated {{name}}. Readers can reopen the file to see the new text.',
+  unchanged: '{{name}} already has this text.',
+  before: 'Current shared text',
+  stale:
+    'This file changed while you were editing. Compare your draft with the current text before publishing.',
+  saveAs: 'Will be saved as {{name}}',
+  manage: 'Manage readers',
+  active: 'Readers with access ({{count}})',
+  noReaders: 'Only you have access.',
+  pending: 'Pending invitations ({{count}})',
+  reinvite: 'New link',
+  revoke: 'Revoke access',
+  revokeHelp:
+    'End this reader’s sign-in and cancel pending links. They will lose access to the folder. Copies already saved remain with them.',
+  cancelInvite: 'Cancel invitation',
+  cancelHelp:
+    'The unused link will stop working. This leaves any existing access unchanged.',
+  confirmRemoval: 'Confirm',
+  backToList: 'Back to readers',
+  cancelled: 'Cancelled the invitation for {{name}}.',
+  revoked: 'Revoked access for {{name}}.',
+  remember: 'Remember this browser for 7 days',
+  personalDevice:
+    'Use only on your own device. Bookmark this page after signing in. Signing out forgets this browser.',
+  where: 'Where will they open the link?',
+  thisComputer: 'This computer',
+  anotherDevice: 'Another device',
+  address: 'Reader HTTPS address',
+  siteHelp:
+    'Only use an HTTPS address you control that already forwards to this Studio. Use the root URL without a path.',
+  siteGuide: 'How can I connect another device?',
+  proxy:
+    'Point a trusted HTTPS proxy at 127.0.0.1:8767 and preserve the Host header. If both devices already share a Tailscale network, run this on the host computer.',
+  tailscale:
+    'Use the HTTPS address it prints. Keep the command running while sharing. You can turn off reader access here under Manage readers.',
+  enableInvite: 'Enable address and create invitation',
+  invalidSite: 'Enter the HTTPS root address of this workspace.',
+  remoteCreated:
+    'Send this link privately to {{name}}. They have {{minutes}} minutes to open it from a device that can reach your HTTPS address.',
+  stopSite: 'Disable address',
+  stopSiteHelp:
+    'This signs readers out on other devices and cancels invitations for this address. Local access stays available. Stop your network proxy separately.',
+  siteOff: 'The HTTPS reader address is disabled.',
+  exists:
+    'This file exists. Compare the current text before updating it, or rename your draft to keep both.',
   changed:
     'The list of readers changed. Review who can read this, then publish again.',
   published: 'Saved {{name}} in your local OpenViking workspace.',

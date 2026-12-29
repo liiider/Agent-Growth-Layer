@@ -1,5 +1,6 @@
 """Run against a dedicated local Compose test project. No production key is needed."""
 
+import hashlib
 import os
 import re
 import subprocess
@@ -65,10 +66,13 @@ def smoke():
         assert reader.post("local/publish", json=body).status_code == 401
         saved = result(owner.post("local/publish", json=body))
         assert saved["path"] == name
+        duplicate = {**body, "content": "A second file with the same name"}
+        assert owner.post("local/publish", json=duplicate).status_code == 409
         print("Owner published a copy of the public Chinese README", flush=True)
         invitation = result(owner.post("local/invite", json={"user": "review-" + short}))
         claim = {"token": invitation["token"]}
-        session2 = result(reader.post("local/join", json=claim))
+        session2 = result(reader.post("local/join", json={**claim, "remember": True}))
+        assert reader.cookies.get("agl_local_session")
         assert session2["member"] == "review-" + short and not session2["admin"]
         assert owner.post("local/join", json=claim).status_code == 401
         listing = result(reader.post("shared/list", json={}))
@@ -79,6 +83,44 @@ def smoke():
         assert reader.post("local/invite", json={"user": "visitor"}).status_code == 403
         assert owner.post("local/publish", json=body).status_code == 409
         print("Reader signed in independently, read the same text and could not write or invite")
+        user = session2["member"]
+        audience = result(owner.get("local/readers"))
+        revision = audience["revision"]
+        assert user in audience["readers"] and user not in audience["pending"]
+        assert opened["sha256"] == hashlib.sha256(content.encode()).hexdigest()
+        amendment = {
+            **body,
+            "expected_sha256": opened["sha256"],
+            "revision": revision,
+            "content": content + "\n\nSecond edition.\n",
+        }
+        updated = result(owner.post("local/publish", json=amendment))
+        assert updated["status"] == "updated"
+        assert owner.post("local/publish", json=amendment).status_code == 409
+        latest = result(reader.post("shared/open", json={"path": name}))
+        assert latest["content"] == amendment["content"]
+        unchanged = result(
+            owner.post("local/publish", json={**amendment, "expected_sha256": latest["sha256"]})
+        )
+        assert unchanged["status"] == "unchanged"
+        pending = result(owner.post("local/invite", json={"user": user}))
+        result(owner.post("local/cancel", json={"user": user}))
+        assert reader.post("local/join", json={"token": pending["token"]}).status_code == 401
+        assert reader.get("session").status_code == 200
+        other = result(owner.post("local/invite", json={"user": user}))
+        assert (
+            reader.post("local/revoke", json={"user": user, "revision": revision}).status_code
+            == 403
+        )
+        result(owner.post("local/revoke", json={"user": user, "revision": revision}))
+        assert reader.post("shared/open", json={"path": name}).status_code == 401
+        assert reader.post("local/join", json={"token": other["token"]}).status_code == 401
+        print("Owner updated the same file, cancelled an invitation and revoked the reader")
+        new_link = result(owner.post("local/invite", json={"user": user}))
+        result(reader.post("local/join", json={"token": new_link["token"]}))
+        assert result(reader.post("shared/open", json={"path": name})) == latest
+        result(reader.delete("session"))
+        assert reader.get("session").status_code == 401
 
 
 if __name__ == "__main__":

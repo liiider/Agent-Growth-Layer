@@ -32,7 +32,7 @@ class Studio:
         self.local = local
         if local:
             local.check(self.workspace)
-        self.sessions = Sessions(local=local is not None)
+        self.sessions = Sessions(devices=local.devices if local else None)
         self._workers: dict[str, Worker] = {}
         self._threads: list[threading.Thread] = []
         self._lock = threading.Lock()

@@ -23,11 +23,15 @@ function basename(path: string) {
   return path.slice(path.lastIndexOf('/') + 1)
 }
 
+type Edit = (path: string, content: string, sha256: string) => void
+
 function FileDialog({
   reader,
   path,
   close,
+  edit,
 }: {
+  edit?: Edit
   reader: SharedReader
   path: string
   close: () => void
@@ -71,6 +75,17 @@ function FileDialog({
               </div>
             )}
             <pre tabIndex={0}>{file.content ?? t('shared.reference')}</pre>
+            {edit && file.sha256 && file.content !== null && (
+              <button
+                onClick={() => {
+                  if (!file.sha256 || file.content === null) return
+                  close()
+                  edit(path, file.content, file.sha256)
+                }}
+              >
+                {t('local.edit')}
+              </button>
+            )}
           </>
         )}
       </div>
@@ -84,7 +99,9 @@ export function Listing({
   location,
   change,
   empty,
+  edit,
 }: {
+  edit?: Edit
   reader: SharedReader
   location: Location
   change: (position: Location) => void
@@ -159,6 +176,7 @@ export function Listing({
         <FileDialog
           path={selected}
           reader={reader}
+          edit={edit}
           close={() => setSelected('')}
         />
       )}

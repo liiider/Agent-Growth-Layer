@@ -123,6 +123,9 @@
 .local-audience small {
   margin-top: 5px;
 }
+.form-body.local-ticket {
+  gap: 14px;
+}
 .local-ticket button {
   width: 100%;
 }
@@ -135,7 +138,125 @@
 .local-top .inline {
   flex-shrink: 0;
 }
+.local-owner-actions,
+.local-options,
+.local-row {
+  flex-wrap: wrap;
+}
+.local-remember,
+.local-options,
+.local-options label,
+.local-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.local-options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.local-options legend {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+  padding: 0;
+}
+.local-options label,
+.local-remember {
+  min-height: 40px;
+  cursor: pointer;
+}
+.local-options label {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #f5f7fa;
+  border: 1px solid var(--line);
+}
+.local-options label:has(input:checked) {
+  color: var(--blue);
+  background: var(--tint);
+  border-color: #a7bdf4;
+}
+.local-remember {
+  margin-top: 20px;
+  align-items: flex-start;
+}
+.local-remember small {
+  margin-top: 5px;
+}
+.local-remember input,
+.local-options input {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+}
+.local-remember input {
+  margin-top: 3px;
+}
+.local-row {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.local-readers strong,
+.local-domain,
+.local-site code {
+  overflow-wrap: anywhere;
+}
+.local-row strong {
+  flex: 1 1 112px;
+}
+.local-readers h3 {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.local-site {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.local-site summary,
+.local-previous summary {
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.local-site code,
+.local-previous pre {
+  display: block;
+  margin: 10px 0;
+  padding: 12px;
+  background: #f5f7fa;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.local-previous pre {
+  max-height: 210px;
+  overflow: auto;
+  font: inherit;
+}
+.local-notice {
+  background: #fff6df;
+  color: #82540a;
+  border-radius: 8px;
+  padding: 12px;
+}
 @media (max-width: 640px) {
+  .local-owner-actions {
+    width: 100%;
+  }
+  .local-owner-actions button,
+  .local-row button {
+    min-height: 44px;
+  }
+  .local-row strong {
+    flex-basis: 100%;
+  }
   .local-content {
     margin-top: 24px;
   }

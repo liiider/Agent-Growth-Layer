@@ -33,7 +33,12 @@ def list_shared(body: SharedFolder, conn: CurrentMember, studio: Service) -> dic
 
 @router.post("/shared/open")
 def open_shared(body: SharedFile, conn: CurrentMember, studio: Service) -> dict[str, Any]:
-    result = open_item(conn, "shared", body.path, None)
+    if studio.local:
+        from ...local.sharing import open_document
+
+        result = open_document(conn, body.path)
+    else:
+        result = open_item(conn, "shared", body.path, None)
     if studio.workspace is not conn.config:
         raise Problem("not_visible")
     return success(result)

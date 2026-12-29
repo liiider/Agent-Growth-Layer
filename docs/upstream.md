@@ -1,6 +1,6 @@
 # OpenViking 与 RAGFlow 上游贡献
 
-截至 2026-12-29，OpenViking 已提交 8 项 PR，RAGFlow 已提交 3 项 PR。其中 RAGFlow 的文档修订已合并，其余 10 项尚待合并。AGL 继续使用正式版 [openviking-sdk 0.1.26](https://pypi.org/project/openviking-sdk/0.1.26/) 和独立的 OpenViking 0.6.0，无需安装贡献分支。
+截至 2026-12-29，OpenViking 已提交 10 项 PR，RAGFlow 已提交 3 项 PR。其中 RAGFlow 的文档修订已合并，其余 12 项尚待合并。AGL 继续使用正式版 [openviking-sdk 0.1.26](https://pypi.org/project/openviking-sdk/0.1.26/) 和独立的 OpenViking 0.6.0，无需安装贡献分支。
 
 ## E1 持续贡献上游
 
@@ -10,6 +10,8 @@
 | --- | --- | --- | --- |
 | [OpenViking #10096](https://github.com/volcengine/OpenViking/pull/10096) · [0c332c9](https://github.com/volcengine/OpenViking/pull/10096/commits/0c332c9f07b98073c6ebc2a83eaced9d56f398c1) | 资源目录选择器只能显示第一页。按需加载后续目录，进入子目录从头读取，遇到文件后停止翻页。 | 未合并 | 未发布 |
 | [OpenViking #10097](https://github.com/volcengine/OpenViking/pull/10097) · [ed5343d](https://github.com/volcengine/OpenViking/pull/10097/commits/ed5343d9353d66aad2ff55523bfd9165a02abb9d) | 监听计划已启用时，首次导入仍可能失败。将最近一次同步结果与计划状态分开显示，支持部分完成。 | 未合并 | 未发布 |
+| [OpenViking #10103](https://github.com/volcengine/OpenViking/pull/10103) · [8ef66fc](https://github.com/volcengine/OpenViking/pull/10103/commits/8ef66fc11d3c631375125f66bf60f36a4f343fcb) | 受限目录的示例需保留显式管理权。补充普通用户用 SDK 建目录、在发布前核对生效授权的中英文示例。 | 未合并 | 未发布 |
+| [OpenViking #10104](https://github.com/volcengine/OpenViking/pull/10104) · [00cbc63](https://github.com/volcengine/OpenViking/pull/10104/commits/00cbc63716067265fb2492cd7fc6913aa92854a9) | 对齐已回滚的元数据接口，修正中英文文件属性查询字段和 API 目录。 | 未合并 | 未发布 |
 | [RAGFlow #24343](https://github.com/infiniflow/ragflow/pull/24343) · [1031403](https://github.com/infiniflow/ragflow/pull/24343/commits/10314033f7c9feead166ddd655765ac54c673ab9) · [d93f341](https://github.com/infiniflow/ragflow/pull/24343/commits/d93f3417239689c59a2aa340445d80bdadca14ad) | Python SDK 增加 `DataSet.iter_documents()`。按总行数继续翻过过滤后的空页和短页，保留调用时选中的文件。原有单页接口保持不变。 | 未合并 | 未发布 |
 | [RAGFlow #24362](https://github.com/infiniflow/ragflow/pull/24362) · [e0dddc7](https://github.com/infiniflow/ragflow/pull/24362/commits/e0dddc7c888ad8bbfb130b8d41f5a6fc90f468ac) | 文档的主排序字段相同时，按文档 ID 和文件关联 ID 依次排序。同一文档关联多个文件时保留全部关联行。并发写入仍会影响偏移量分页。 | 未合并 | 未发布 |
 | [OpenViking #9938](https://github.com/volcengine/OpenViking/pull/9938) · [3155186](https://github.com/volcengine/OpenViking/pull/9938/commits/315518607a3adf077170e7979633101ede501344) | Watch 返回字段漏列初始的 `null` 和部分导入的 `partial`。中英文说明补充原生导入保留上次检查点、Connector 失败后仍可能回传已保存进度的区别 | 未合并 | 未发布 |

@@ -43,7 +43,7 @@ def run(command: str) -> None:
         account = Account.model_validate_json((DATA / "account.json").read_bytes())
         os.environ["AGL_ADMIN_USER"] = account.owner
         app = create_app(
-            DATA / "workspace.json", origin=ORIGIN, local=LocalAccess(account, TICKETS)
+            DATA / "workspace.json", origin=ORIGIN, local=LocalAccess(account, TICKETS, state=DATA)
         )
         uvicorn.run(app, host="0.0.0.0", port=8765, access_log=False, proxy_headers=False)
 

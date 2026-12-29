@@ -7,8 +7,8 @@ from pydantic import Field, SecretStr
 
 from ...config import Problem, StrictModel
 from ...connection import Connection, connect
-from ..auth import LIFETIME
-from ..dependencies import CurrentMember, Service, success
+from ..auth import DEVICE_LIFETIME, LIFETIME
+from ..dependencies import CurrentMember, Service, session_cookie, success
 
 router = APIRouter()
 
@@ -36,22 +36,31 @@ def login(body: Login, request: Request, response: Response, studio: Service) ->
 
 
 def sign_in(
-    key: str, request: Request, response: Response, studio: Service, expected: str | None = None
+    key: str,
+    request: Request,
+    response: Response,
+    studio: Service,
+    expected: str | None = None,
+    *,
+    remember: bool = False,
 ) -> dict[str, Any]:
     with connect(studio.workspace, member_key=key) as conn:
         if expected is not None and conn.member.user != expected:
             raise Problem("forbidden")
         conn.shared()
-        cookie = studio.sessions.cookie
-        token = studio.sessions.issue(conn.member.user, key, request.cookies.get(cookie, ""))
+        cookie = session_cookie(request, studio)
+        site = request.state.reader_site
+        token = studio.sessions.issue(
+            conn.member.user, key, request.cookies.get(cookie, ""), site=site, remember=remember
+        )
         response.set_cookie(
             cookie,
             token,
             httponly=True,
-            secure=studio.settings.origin.startswith("https://"),
+            secure=bool(site) or studio.settings.origin.startswith("https://"),
             samesite="strict",
-            max_age=LIFETIME,
-            path="/api",
+            max_age=DEVICE_LIFETIME if remember else LIFETIME,
+            path="/" if site else "/api",
         )
         return identity(conn, studio)
 
@@ -64,7 +73,14 @@ def current(conn: CurrentMember, studio: Service) -> dict[str, Any]:
 
 @router.delete("/session")
 def logout(request: Request, response: Response, studio: Service) -> dict[str, Any]:
-    cookie = studio.sessions.cookie
+    cookie = session_cookie(request, studio)
     studio.sessions.revoke(request.cookies.get(cookie, ""))
-    response.delete_cookie(cookie, path="/api")
+    site = request.state.reader_site
+    response.delete_cookie(
+        cookie,
+        path="/" if site else "/api",
+        secure=bool(site) or studio.settings.origin.startswith("https://"),
+        httponly=True,
+        samesite="strict",
+    )
     return success()

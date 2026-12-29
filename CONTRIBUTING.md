@@ -41,7 +41,7 @@ python tests/live_intake.py
 
 ## 本机首次共享实连
 
-使用单独的测试项目，要求 Docker 和 Compose、宿主机 8767 端口空闲。以下示例会在测试卷中创建独立 OpenViking 账号，发布一份公开 README 并验证读者权限。停止后保留测试卷。启动入口和企业版共用构建产物，发布流程对两个架构分别运行。
+使用单独的测试项目，要求 Docker 和 Compose、宿主机 8767 端口空闲。以下示例会在测试卷中创建独立 OpenViking 账号，发布一份公开 README 并检查续读、同名更新、邀请、撤权和重新授权。停止后保留测试卷。启动入口和企业版共用构建产物，发布流程对两个架构分别运行。
 
 ```sh
 export AGL_TEST_PROJECT=agltrialdev
