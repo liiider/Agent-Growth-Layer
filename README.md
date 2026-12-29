@@ -27,7 +27,7 @@
 
 **Got stuck?** Open **Feedback**, write a short note and copy or share it with the person who invited you. No GitHub account required.
 
-[Personal workspace guide](docs/deployment.en.md#try-your-own-files) · [Public feedback](https://github.com/liiider/Agent-Growth-Layer/issues/new?template=first-use.md) · [Source management screenshot](docs/studio.png)
+[First share with a colleague](docs/first-share.en.md) · [Personal workspace guide](docs/deployment.en.md#try-your-own-files) · [Public feedback](https://github.com/liiider/Agent-Growth-Layer/issues/new?template=first-use.md) · [Source management screenshot](docs/studio.png)
 
 ## Share files locally
 

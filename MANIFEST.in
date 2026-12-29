@@ -10,6 +10,8 @@ include workspace.sync.example.json
 include docs/intake.md
 include docs/deployment.md
 include docs/deployment.en.md
+include docs/first-share.md
+include docs/first-share.en.md
 include docs/cli.md
 include docs/agl.svg
 include docs/preview.md

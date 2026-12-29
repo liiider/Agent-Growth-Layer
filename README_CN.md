@@ -27,7 +27,7 @@
 
 **遇到问题时**，点「反馈体验」写一句话，复制或分享给邀请你的人，无需 GitHub 账号。
 
-[个人工作区使用说明](docs/deployment.md#用自己的资料试用) · [公开反馈](https://github.com/liiider/Agent-Growth-Layer/issues/new?template=first-use.md) · [来源管理界面](docs/studio.png)
+[收到邀请或准备和同事试用？](docs/first-share.md) · [个人工作区使用说明](docs/deployment.md#用自己的资料试用) · [公开反馈](https://github.com/liiider/Agent-Growth-Layer/issues/new?template=first-use.md) · [来源管理界面](docs/studio.png)
 
 ## 在本机共享自己的资料
 

@@ -2,6 +2,7 @@
 
 - [用自己的资料试试](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try) · [保存和重新打开](deployment.md#用自己的资料试用) · [反馈体验](https://github.com/liiider/Agent-Growth-Layer/issues/new?template=first-use.md)
 - [示例商店](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN) · [单文件离线体验](deployment.md#先体验示例工作区) · [生成启动包](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#deploy)
+- [转给同事的首次共享指南](first-share.md) · [First share](first-share.en.md)
 - [没有 OpenViking 时在本机共享](deployment.md#本机共享)
 - [部署 AGL Studio 与首次接入](deployment.md)
 - [English deployment guide](deployment.en.md)
