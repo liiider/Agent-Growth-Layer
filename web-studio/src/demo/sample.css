@@ -10,6 +10,21 @@
 .local-package small {
   line-height: 1.6;
 }
+.local-steps h3 {
+  margin: 0 0 6px;
+}
+.local-steps p + p,
+.local-steps button,
+.local-steps a {
+  margin-top: 10px;
+}
+.local-steps a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-bottom: 6px;
+}
 .sample-tools,
 .sample-info,
 .sample-info > div,

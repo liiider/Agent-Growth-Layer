@@ -144,6 +144,21 @@ test('没有服务器也可以在离线页面下载不含任何凭据的本机�
   await page.getByRole('button', { name: '下载本机共享版' }).click()
   const zip = await pending
   expect(zip.suggestedFilename()).toBe('agl-local.zip')
+  const steps = page.getByRole('dialog', { name: '启动本机共享' })
+  await expect(steps).toBeVisible()
+  await expect(steps.getByText(/Start\.cmd/)).toBeVisible()
+  await expect(steps.getByText(/Start\.command/).first()).toBeVisible()
+  await expect(
+    steps.getByRole('link', { name: '安装 Docker Desktop' }),
+  ).toHaveAttribute('href', 'https://docs.docker.com/get-docker/')
+  await expect(steps.getByRole('textbox')).toHaveCount(0)
+  expect(
+    await steps.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth),
+  ).toBe(true)
+  await steps.getByRole('button', { name: '返回部署选项' }).click()
+  await expect(
+    page.getByPlaceholder('https://openviking.example.org'),
+  ).toBeVisible()
   const files = unzipSync(await readFile(await zip.path()))
   const names = [
     'README.md',

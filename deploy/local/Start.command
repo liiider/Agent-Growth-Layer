@@ -1,9 +1,20 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-if ! docker info >/dev/null 2>&1; then
-  echo "Start Docker with Linux containers and run Start.command again." >&2
+if ! docker --version >/dev/null 2>&1; then
+  echo "Install Docker from https://docs.docker.com/get-docker/ and run Start.command again." >&2
   exit 1
+fi
+case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in
+  unix:///*) ;;
+  *) echo "Select a local Docker context before using this package." >&2; exit 1 ;;
+esac
+if ! docker info >/dev/null 2>&1; then
+  echo "Starting Docker Desktop. Finish setup if Docker asks."
+  if ! docker desktop start --timeout 120; then
+    echo "Start Docker with Linux containers and run Start.command again." >&2
+    exit 1
+  fi
 fi
 export AGL_LOCAL_USER="${AGL_LOCAL_USER:-$(id -un)}"
 echo "Starting AGL Studio and OpenViking. The first download may take several minutes."

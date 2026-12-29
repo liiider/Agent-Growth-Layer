@@ -5,7 +5,22 @@ export default {
       'Start your own shared folder with Docker. No server address, account setup or model key required.',
     downloadLocal: 'Download local workspace',
     localSetup:
-      'Extract the ZIP, then open Start.cmd on Windows or Start.command on macOS. On Linux run sh Start.command. The first launch downloads two images.',
+      'Open Start.cmd on Windows or Start.command on macOS. On Linux, run sh Start.command in the extracted folder.',
+    localTitle: 'Start local sharing',
+    unpack: '1. Extract agl-local.zip',
+    unpackHelp:
+      'Find the ZIP in your downloads and extract all files into a new folder on your computer.',
+    downloadAgain: 'Download again',
+    runLocal: '2. Run Start',
+    installDocker: 'Install Docker Desktop',
+    firstLaunch:
+      'Complete Docker setup first. The launcher can start Docker Desktop if installed. It downloads the images and opens your workspace. Allow a few minutes the first time.',
+    firstShare: '3. Publish and invite a reader',
+    firstShareHelp:
+      'Drop in a file or paste text, review it and publish. Choose Invite a reader and send the invitation privately. They can accept in another browser on this computer to read the whole folder and future additions.',
+    stopLocal:
+      'Use Stop to pause the services and keep your files. Run Start to return.',
+    back: 'Back to setup',
     existing: 'Connect an existing OpenViking server',
     originError:
       'Enter an HTTPS origin reachable from the container. Omit paths, credentials and query parameters.',

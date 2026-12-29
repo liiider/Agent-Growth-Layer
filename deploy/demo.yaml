@@ -1,7 +1,7 @@
 name: agl-demo
 services:
   demo:
-    image: ${AGL_IMAGE:-ghcr.io/liiider/agent-growth-layer:0.8.0a13}
+    image: ${AGL_IMAGE:-ghcr.io/liiider/agent-growth-layer:0.8.0a14}
     command: ["agl", "demo", "--host", "0.0.0.0"]
     ports:
       - "127.0.0.1:8766:8765"

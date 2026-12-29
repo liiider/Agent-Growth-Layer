@@ -7,7 +7,20 @@ export default {
       '用 Docker 在本机创建共享目录，无需填写服务地址、注册账号或准备模型密钥。',
     downloadLocal: '下载本机共享版',
     localSetup:
-      '解压后，Windows 双击 Start.cmd，macOS 双击 Start.command，Linux 运行 sh Start.command。首次启动会联网下载两个镜像。',
+      'Windows 双击 Start.cmd，macOS 双击 Start.command，Linux 在解压目录运行 sh Start.command。',
+    localTitle: '启动本机共享',
+    unpack: '1. 解压 agl-local.zip',
+    unpackHelp: '在电脑的下载目录找到压缩包，完整解压到新文件夹。',
+    downloadAgain: '重新下载',
+    runLocal: '2. 运行 Start',
+    installDocker: '安装 Docker Desktop',
+    firstLaunch:
+      '请先完成 Docker 的首次设置。启动器会尝试打开已安装的 Docker Desktop，联网下载镜像后自动打开工作区。首次启动可能需要几分钟。',
+    firstShare: '3. 发布资料并邀请读者',
+    firstShareHelp:
+      '拖入一份文件或粘贴文字，核对后发布。点「邀请读者查阅」，私发邀请。对方在这台电脑的另一个浏览器中接受后，可以读取整个共享目录和后续资料。',
+    stopLocal: '用 Stop 停止服务，资料会保留。下次再运行 Start 即可。',
+    back: '返回部署选项',
     existing: '已有 OpenViking，连接现有服务',
     originError:
       '请使用容器可达的 HTTPS 根地址，去掉路径、账号、密钥和查询参数。',

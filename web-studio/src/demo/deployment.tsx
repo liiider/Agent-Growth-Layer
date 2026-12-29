@@ -8,7 +8,7 @@ import type { Kind } from '../shared/api'
 import { connectionFields } from '../shared/setup'
 import { Feedback } from '../shared/feedback'
 import { Startup } from './startup'
-import { LocalPackage } from './local-package'
+import { LocalPackage, LocalSteps } from './local-package'
 import { Dialog, ErrorNote } from '../shared/ui'
 
 const identity = '[A-Za-z0-9_][A-Za-z0-9_.\\-]{0,127}'
@@ -46,6 +46,7 @@ export function Deployment({ close }: { close: () => void }) {
   const [directory, setDirectory] = useState('')
   const [error, setError] = useState('')
   const [settings, setSettings] = useState('')
+  const [showLocal, setShowLocal] = useState(false)
   const [kind, setKind] = useState<Kind | ''>('')
   const [source, setSource] = useState('')
 
@@ -82,6 +83,13 @@ export function Deployment({ close }: { close: () => void }) {
     setSettings(fields.join('\n') + '\n')
   }
 
+  if (showLocal)
+    return (
+      <Dialog key="local" title={t('deploy.localTitle')} onClose={close} wide>
+        <LocalSteps back={() => setShowLocal(false)} close={close} />
+      </Dialog>
+    )
+
   return (
     <Dialog title={t('feedback.deploy')} onClose={close} wide>
       {settings ? (
@@ -95,7 +103,7 @@ export function Deployment({ close }: { close: () => void }) {
       ) : (
         <form onSubmit={generate} autoComplete="off">
           <div className="form-body">
-            <LocalPackage />
+            <LocalPackage onDownload={() => setShowLocal(true)} />
             <h3>{t('deploy.existing')}</h3>
             <div className="note">
               <LockKeyhole size={16} />

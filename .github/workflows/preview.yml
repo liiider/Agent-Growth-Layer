@@ -94,7 +94,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/share"
           "$RUNNER_TEMP/share/bin/pip" install 'httpx>=0.27,<1'
           export COMPOSE_PROJECT_NAME="$AGL_TEST_PROJECT"
-          docker compose -f deploy/local/compose.yaml up -d --wait --wait-timeout 180
+          # The last line is a one-use owner sign-in URL. Keep it out of CI logs.
+          sh deploy/local/Start.command --print-url > /dev/null
           "$RUNNER_TEMP/share/bin/python" tests/live_local.py
           sh deploy/local/Stop.command
       - name: Make a self-contained Docker bundle
