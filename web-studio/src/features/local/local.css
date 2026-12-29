@@ -1,0 +1,175 @@
+.local-top,
+.local-person,
+.local-actions,
+.local-section,
+.local-drop,
+.local-receipt,
+.local-draft h2,
+.local-person > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.local-top {
+  background: white;
+  justify-content: space-between;
+  padding: 16px clamp(20px, 5vw, 90px);
+  border-bottom: 1px solid var(--line);
+}
+.local-content,
+.local-gate {
+  width: min(960px, 92%);
+  margin: 34px auto 80px;
+}
+.local-gate {
+  max-width: 490px;
+  padding: 36px;
+  margin-top: 14vh;
+}
+.local-gate h1 {
+  margin-top: 16px;
+}
+.local-gate button {
+  margin-top: 24px;
+}
+.local-person {
+  margin-bottom: 24px;
+}
+.local-person > div,
+.local-receipt > span,
+.local-audience {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.local-person > span:last-child {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 6px;
+  flex-shrink: 0;
+}
+.local-drop {
+  padding: 30px;
+  gap: 18px;
+  border: 1.5px dashed #9aafe1;
+  flex-wrap: wrap;
+}
+.local-drop.active {
+  background: var(--tint);
+  border-color: var(--blue);
+}
+.local-drop input[hidden] {
+  display: none;
+}
+.local-drop-icon {
+  color: var(--blue);
+  padding: 15px;
+  background: var(--tint);
+  border-radius: 16px;
+  line-height: 0;
+}
+.local-drop-text {
+  flex: 1 1 285px;
+}
+.local-drop-text small {
+  margin-top: 6px;
+}
+.local-section {
+  margin: 32px 0 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.local-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.local-draft {
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+}
+.local-draft input,
+.local-draft textarea,
+.local-ticket input {
+  margin-top: 6px;
+}
+.local-draft textarea {
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.65;
+  width: 100%;
+  resize: vertical;
+  background: #fcfdff;
+  border: 1px solid #d8dfe9;
+  border-radius: 8px;
+  padding: 12px;
+}
+.local-receipt {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #e5f7f0;
+  color: #10634e;
+  flex-wrap: wrap;
+}
+.local-receipt button {
+  margin-left: auto;
+}
+.local-audience {
+  background: #f2f6ff;
+  border-radius: 10px;
+  padding: 15px 18px;
+}
+.local-audience small {
+  margin-top: 5px;
+}
+.local-ticket button {
+  width: 100%;
+}
+.local-ticket label {
+  min-width: 0;
+}
+.local-ticket small {
+  font-size: 13px;
+}
+.local-top .inline {
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .local-content {
+    margin-top: 24px;
+  }
+  .local-top {
+    padding: 12px 4%;
+  }
+  .local-top .brand strong {
+    display: none;
+  }
+  .local-content .heading,
+  .local-drop {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .local-drop-text {
+    flex: auto;
+  }
+  .local-drop-icon {
+    display: none;
+  }
+  .local-drop,
+  .local-draft {
+    padding: 18px;
+  }
+  .local-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .local-actions button {
+    padding-inline: 10px;
+    flex: 1 0 auto;
+    min-height: 44px;
+  }
+  .local-person > span:last-child {
+    font-size: 12px;
+  }
+}

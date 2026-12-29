@@ -8,6 +8,7 @@ import type { Kind } from '../shared/api'
 import { connectionFields } from '../shared/setup'
 import { Feedback } from '../shared/feedback'
 import { Startup } from './startup'
+import { LocalPackage } from './local-package'
 import { Dialog, ErrorNote } from '../shared/ui'
 
 const identity = '[A-Za-z0-9_][A-Za-z0-9_.\\-]{0,127}'
@@ -94,6 +95,8 @@ export function Deployment({ close }: { close: () => void }) {
       ) : (
         <form onSubmit={generate} autoComplete="off">
           <div className="form-body">
+            <LocalPackage />
+            <h3>{t('deploy.existing')}</h3>
             <div className="note">
               <LockKeyhole size={16} />
               <span>{t('deploy.local')}</span>

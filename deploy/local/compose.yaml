@@ -1,0 +1,78 @@
+name: agl-local
+
+x-studio: &studio
+  image: ${AGL_IMAGE:-ghcr.io/liiider/agent-growth-layer:0.8.0a11}
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  # The entire stack shares one network namespace. Only Studio is published.
+  index:
+    <<: *studio
+    command: [python, -m, agl.local, index]
+    ports: ["127.0.0.1:8767:8765"]
+    volumes: ["viking:/var/lib/agl"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:1934/health', timeout=3)"]
+      interval: 10s
+      start_period: 15s
+      start_interval: 1s
+
+  openviking:
+    image: ghcr.io/volcengine/openviking:v0.6.0@sha256:471884baf17eed8d67a9adabc0b0291a5d98437ee5ecd953c09248957f0cd318
+    network_mode: service:index
+    depends_on:
+      index: { condition: service_healthy }
+    user: "10001:10001"
+    environment:
+      HOME: /app/.openviking
+      OPENVIKING_CONFIG_FILE: /app/.openviking/ov.conf
+      OPENVIKING_SERVER_HOST: 127.0.0.1
+    volumes:
+      - type: volume
+        source: viking
+        target: /app/.openviking
+        volume: { nocopy: true }
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, curl, -fsS, "http://127.0.0.1:1933/health"]
+      interval: 15s
+      start_period: 90s
+      start_interval: 2s
+
+  provision:
+    <<: *studio
+    network_mode: service:index
+    depends_on:
+      openviking: { condition: service_healthy }
+    command: [python, -m, agl.local, provision]
+    environment:
+      AGL_LOCAL_USER: ${AGL_LOCAL_USER:-}
+    volumes:
+      - type: volume
+        source: viking
+        target: /bootstrap
+        read_only: true
+        volume: { nocopy: true }
+      - workspace:/var/lib/agl
+    healthcheck: { disable: true }
+
+  studio:
+    <<: *studio
+    network_mode: service:index
+    depends_on:
+      provision: { condition: service_completed_successfully }
+    command: [python, -m, agl.local, serve]
+    volumes: ["workspace:/var/lib/agl"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=3)"]
+      interval: 15s
+      start_period: 20s
+      start_interval: 1s
+
+volumes:
+  viking:
+  workspace:

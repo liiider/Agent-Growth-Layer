@@ -133,6 +133,40 @@ test('生成部署文件时只使用非敏感字段，不发出请求', async ({
   ).toEqual([0, 0])
 })
 
+test('没有服务器也可以在离线页面下载不含任何凭据的本机启动包', async ({
+  page,
+  context,
+}) => {
+  await context.setOffline(true)
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto(sample + '#deploy')
+  const pending = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下载本机共享版' }).click()
+  const zip = await pending
+  expect(zip.suggestedFilename()).toBe('agl-local.zip')
+  const files = unzipSync(await readFile(await zip.path()))
+  const names = [
+    'README.md',
+    'Start.cmd',
+    'Start.command',
+    'Stop.cmd',
+    'Stop.command',
+    'compose.yaml',
+  ]
+  expect(Object.keys(files).sort()).toEqual(names)
+  for (const name of names) {
+    expect(strFromU8(files[name]).replaceAll('\r\n', '\n')).toBe(
+      (await readFile('../deploy/local/' + name, 'utf8')).replaceAll(
+        '\r\n',
+        '\n',
+      ),
+    )
+  }
+  const compose = strFromU8(files['compose.yaml'])
+  expect(compose).toContain('127.0.0.1:8767:8765')
+  expect(compose).not.toMatch(/root_api_key|:1933:|:1934:/)
+})
+
 test('一次配置 OpenViking 和 RAGFlow，下载的启动包只含空白密钥位', async ({
   page,
   context,

@@ -4,6 +4,12 @@
 !LICENSE
 !src/agl/**/*.py
 !deploy/compose.yaml
+!deploy/local/README.md
+!deploy/local/compose.yaml
+!deploy/local/Start.cmd
+!deploy/local/Stop.cmd
+!deploy/local/Start.command
+!deploy/local/Stop.command
 !web-studio/index.html
 !web-studio/build-demo.mjs
 !web-studio/package.json

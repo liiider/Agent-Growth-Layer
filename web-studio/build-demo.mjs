@@ -6,6 +6,8 @@ import { build } from 'vite'
 const bundles = await build({
   configFile: false,
   publicDir: false,
+  // Only the portable HTML has to carry its own PDF worker.
+  resolve: { alias: { './pdf.worker?worker': './pdf.worker?worker&inline' } },
   define: { 'process.env.NODE_ENV': '"production"' },
   build: {
     lib: { entry: 'src/demo/main.tsx', name: 'StudioDemo', formats: ['iife'] },
@@ -36,12 +38,18 @@ const pdfLicenses = await Promise.all(
         name + '\n' + (await readFile(pdfNotices + '/' + name, 'utf8')),
     ),
 )
-const notices = [
-  await readFile('../LICENSE', 'utf8'),
-  licenses.source,
+const documentNotices = [
   'unpdf and PDF.js',
   await readFile('node_modules/unpdf/LICENSE', 'utf8'),
   ...pdfLicenses,
+].join('\n')
+const assets = '../src/agl/server/static/assets'
+await mkdir(assets, { recursive: true })
+await writeFile(assets + '/document-licenses.md', documentNotices)
+const notices = [
+  await readFile('../LICENSE', 'utf8'),
+  licenses.source,
+  documentNotices,
 ]
   .join('\n')
   .replaceAll('&', '&amp;')

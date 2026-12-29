@@ -1,3 +1,15 @@
+.local-package {
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid #d3dffc;
+  background: #f3f7ff;
+}
+.local-package button {
+  margin: 15px 0 10px;
+}
+.local-package small {
+  line-height: 1.6;
+}
 .sample-tools,
 .sample-info,
 .sample-info > div,

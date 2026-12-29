@@ -1,4 +1,21 @@
+import local from './local-en'
+
 export default {
+  local,
+  documents: {
+    invalidText: 'Choose a non-empty UTF-8 Markdown, TXT or CSV file.',
+    invalidWord:
+      'Cannot read “{{title}}”. Choose an unencrypted Word .docx document with readable text.',
+    invalidPdf:
+      'Cannot read “{{title}}”. Choose an unencrypted PDF that opens normally.',
+    pdfTooLong: '“{{title}}” exceeds {{limit}} pages. Choose a shorter PDF.',
+    noText:
+      'No text found in “{{title}}”. For scans or images, use OCR first and paste the text here.',
+    unsupported:
+      'Unsupported file “{{title}}”. Choose Word (.docx), PDF, CSV, Markdown or TXT.',
+    readError: 'Could not read the file. Check its permissions and try again.',
+    tooLarge: 'Choose a file and text up to 5 MB.',
+  },
   nav: {
     expired: 'Your session expired. Sign in again.',
     sources: 'Sources',

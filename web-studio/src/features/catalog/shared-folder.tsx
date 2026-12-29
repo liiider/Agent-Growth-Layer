@@ -79,14 +79,16 @@ function FileDialog({
 }
 
 type Location = { path: string; offset: number }
-function Listing({
+export function Listing({
   reader,
   location,
   change,
+  empty,
 }: {
   reader: SharedReader
   location: Location
   change: (position: Location) => void
+  empty?: string
 }) {
   const { t } = useTranslation()
   const [data, setData] = useState<SharedPage>()
@@ -144,7 +146,7 @@ function Listing({
         })
       ) : (
         <Empty>
-          {query.trim() ? t('shared.noMatches') : t('shared.empty')}
+          {query.trim() ? t('shared.noMatches') : (empty ?? t('shared.empty'))}
         </Empty>
       )}
       {next !== null && (

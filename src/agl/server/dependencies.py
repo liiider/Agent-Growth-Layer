@@ -7,7 +7,6 @@ from fastapi import Depends, Request
 
 from ..config import Problem
 from ..connection import Connection, connect
-from .auth import COOKIE
 from .service import Studio
 
 
@@ -20,7 +19,7 @@ Service = Annotated[Studio, Depends(get_studio)]
 
 def get_member(request: Request, studio: Service) -> Iterator[Connection]:
     """Authenticate each request with its own member key."""
-    token = request.cookies.get(COOKIE, "")
+    token = request.cookies.get(studio.sessions.cookie, "")
     session = studio.sessions.get(token)
     with connect(studio.workspace, member_key=session.key) as conn:
         if session.user != conn.member.user:

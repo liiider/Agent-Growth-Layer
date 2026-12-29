@@ -39,6 +39,21 @@ python tests/live_intake.py
 
 需要实连 Mem0 OSS 时，另在回环地址准备一次性服务。在 `customer` 下准备一条有效记忆，保留至少两条修订事件。设置 `AGL_TEST_MEM_PORT` 和两个不同的 `AGL_TEST_MEM_SYNC`、`AGL_TEST_MEM_READ` 密钥，然后运行第二个脚本。若已有独立测试发布者，可从 Python 调用 `live_intake.smoke(server, change_preference=...)`，让发布者在首轮完成后更新一次虚构偏好，脚本会核对第二版和来源历史。AGL 连接器本身只读。
 
+## 本机首次共享实连
+
+使用单独的测试项目，要求 Docker 和 Compose、宿主机 8767 端口空闲。以下示例会在测试卷中创建独立 OpenViking 账号，发布一份公开 README 并验证读者权限。停止后保留测试卷。启动入口和企业版共用构建产物，发布流程对两个架构分别运行。
+
+```sh
+export AGL_TEST_PROJECT=agltrialdev
+export COMPOSE_PROJECT_NAME="$AGL_TEST_PROJECT"
+export AGL_LOCAL_USER=studio-owner
+export AGL_IMAGE=agl-studio:local-dev
+docker build -t "$AGL_IMAGE" .
+docker compose -f deploy/local/compose.yaml up -d --wait --wait-timeout 180
+python tests/live_local.py
+sh deploy/local/Stop.command
+```
+
 ## 双源实连
 
 [live_sources.py](tests/live_sources.py) 直接调用 RAGFlow 和 Mem0 OSS。只在一次性的本机环境中执行，使用虚构资料和独立测试凭据。先安装本次构建的 wheel，沿用上面的 OpenViking 设置。脚本会创建新账号，用独立的成员进程打开接收结果，缺少服务或凭据时无法通过。
@@ -67,10 +82,10 @@ python tests/live_intake.py
 
 ## 发布预览版
 
-1. 在 `pyproject.toml`、`deploy/compose.yaml`、`deploy/demo.yaml`、[中英文首页](README.md)、部署文档与[发布说明](docs/preview.md)中使用同一版本。请勿复用已发布的版本号。
-2. 合入 `main` 并等该提交的 CI 通过后，维护者在 Actions 手动运行 [Publish Studio preview](.github/workflows/preview.yml)，选择 `main`。工作流复用这次 CI 的 Python 产物，在两种架构上构建镜像，用三项非敏感设置启动工作区，上传 Docker 包并推送 GHCR 镜像。
-3. 在 GitHub 的预发布草稿核对目标提交、镜像版本、单文件示例、两个 ZIP、wheel、源码包和校验文件。确认 GHCR 镜像可以匿名拉取，在草稿中补充本次的多架构镜像摘要，再发布预览版。
-4. 从公开入口取回本机架构的 ZIP 核对摘要，在独立目录按 [START.md](deploy/START.md) 加载并启动。确认 [Pages](https://liiider.github.io/Agent-Growth-Layer/) 和 Release 中的 HTML 来自同一次 CI。版本发布后保留旧标签、归档和已有部署配置。
+1. 在 `pyproject.toml`、`deploy/compose.yaml`、`deploy/demo.yaml`、`deploy/local/compose.yaml`、[中英文首页](README.md)、部署文档与[发布说明](docs/preview.md)中使用同一版本。请勿复用已发布的版本号。
+2. 合入 `main` 并等该提交的 CI 通过后，维护者在 Actions 手动运行 [Publish Studio preview](.github/workflows/preview.yml)，选择 `main`。工作流复用这次 CI 的 Python 产物，在两种架构上构建镜像，验证已有服务接入和独立本机共享，上传 Docker 包并推送 GHCR 镜像。
+3. 在 GitHub 的预发布草稿核对目标提交、镜像版本、单文件示例、本机共享包、两个含镜像的 ZIP、wheel、源码包和校验文件。确认 GHCR 镜像可以匿名拉取，在草稿中补充本次的多架构镜像摘要，再发布预览版。
+4. 从公开入口取回本机共享包与对应架构的 ZIP 核对摘要，在独立目录按 [START.md](deploy/START.md) 加载并启动。确认 [Pages](https://liiider.github.io/Agent-Growth-Layer/) 和 Release 中的 HTML 来自同一次 CI。版本发布后保留旧标签、归档和已有部署配置。
 
 ## 维护与贡献
 

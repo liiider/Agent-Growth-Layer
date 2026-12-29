@@ -1,4 +1,4 @@
-import PdfReader from './pdf.worker?worker&inline'
+import PdfReader from './pdf.worker?worker'
 import type { PdfResult } from './formats'
 
 export async function readPdf(data: Uint8Array, signal?: AbortSignal) {

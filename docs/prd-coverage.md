@@ -4,7 +4,7 @@
 
 [产品建设](../PRD.md#产品建设主线) · [开源生态](../PRD.md#开源生态主线) · [统一管理架构](architecture/README.md) · [V0.7 已验证范围](../archive/v0.7/docs/prd-coverage.md#v07-验收口径)
 
-**[0.8.0a10](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a10) 支持[常用文件导入](#2026-12-28-常用文件导入)和[个人资料交接](#2026-12-28-个人资料交接)，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。[P5 真实企业试用](../PRD.md#p5-真实企业试用)仍待独立团队参与。
+**[0.8.0a11](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a11) 支持[本机首次共享](#2026-12-29-本机首次共享)、[常用文件导入](#2026-12-28-常用文件导入)和[个人资料交接](#2026-12-28-个人资料交接)，沿用 [P4 管理界面与部署预览](#p4-管理界面与部署)。** OpenViking、RAGFlow 和 Mem0 OSS 使用独立服务，Dify 和 Langfuse 仍用模拟响应。[P5 真实企业试用](../PRD.md#p5-真实企业试用)仍待独立团队参与。
 
 旧路线的第一、二阶段对应 P1、P2，第三至第五阶段对应 E1、E2、E3。原第四阶段补做的双源实连计入 P2，相关 PR 计入 E1，同步提议计入 E2。下文保留各次交付时的版本和证据。
 
@@ -142,6 +142,11 @@
 - [0.8.0a10](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a10) 的[持续集成](https://github.com/liiider/Agent-Growth-Layer/actions/runs/52321395504)和[发布流程](https://github.com/liiider/Agent-Growth-Layer/actions/runs/52321913059)已通过。本机通过 19 个浏览器用例和 50 个 Python 测试，Python 覆盖率 89%。
 - 用 Edge 在[在线版](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)导入两版同名 Word、文字 PDF 和 CSV，查找正文、演练交接、下载 Markdown。保存后在断网的[单文件版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a10/agl-studio-demo.html)重开，能查阅两个版本。使用合成文件，导入和交接过程未观察到上传请求。
 - [公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer)已发布 Linux AMD64 与 ARM64。用在线版生成的启动包在本机匿名拉取 AMD64 镜像，首页和脚本返回 200，未登录访问管理接口返回 401。此处只检查启动，独立团队试用仍待开展。
+
+#### 2026-12-29 本机首次共享
+
+- 在无预设工作区的独立 [Compose 项目](../deploy/local/compose.yaml)中运行官方 OpenViking v0.6.0。[实连脚本](../tests/live_local.py)使用一份公开 README，负责人发布，读者接受邀请并打开相同正文。重复使用登录链接、读者写入和邀请、用旧成员范围发布均被拒绝。
+- 从体验页下载 ZIP，用 Windows 启动器打开负责人会话，导入合成 Word。另一浏览器会话以读者身份查阅正文。试过文字 PDF 预览、粘贴文字和停止后重开。服务与两个账号真实运行，未有独立试用者参与。
 
 ### P5 待交付
 

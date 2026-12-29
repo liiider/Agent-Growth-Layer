@@ -2,6 +2,13 @@ import type en from './en'
 
 export default {
   deploy: {
+    noServer: '还没有 OpenViking？',
+    startLocal:
+      '用 Docker 在本机创建共享目录，无需填写服务地址、注册账号或准备模型密钥。',
+    downloadLocal: '下载本机共享版',
+    localSetup:
+      '解压后，Windows 双击 Start.cmd，macOS 双击 Start.command，Linux 运行 sh Start.command。首次启动会联网下载两个镜像。',
+    existing: '已有 OpenViking，连接现有服务',
     originError:
       '请使用容器可达的 HTTPS 根地址，去掉路径、账号、密钥和查询参数。',
     adminError: '请使用独立于默认同步账号的普通用户 ID。',
@@ -204,18 +211,8 @@ export default {
       '无法打开工作区文件。请使用在个人工作区保存的 .agl.json 文件。',
     tooLarge:
       '个人工作区最多容纳 100 份资料，含历史共 5 MB。请减少内容后重试。',
-    invalidText: '请选择非空的 UTF-8 文本（Markdown、TXT 或 CSV）。',
-    invalidWord:
-      '无法读取「{{title}}」。请选择未加密、正文可读的 Word .docx 文件。',
-    invalidPdf: '无法读取「{{title}}」。请选择可正常打开且未加密的 PDF。',
-    pdfTooLong: '「{{title}}」超过 {{limit}} 页。请选择较短的 PDF。',
-    noText:
-      '「{{title}}」未读到文字。扫描件或图片请先识别文字，再粘贴到工作区。',
-    unsupported:
-      '不支持「{{title}}」。请选择 Word (.docx)、PDF、CSV、Markdown 或 TXT。',
     progress: '正在读取 {{number}} / {{total}} · {{title}}',
     textOnly: '提取文字，图片和扫描页不识别',
-    readError: '未能读取资料，请检查文件访问权限后重试。',
     invalidTitle: '请使用不超过 255 个字符的单行标题。',
     invalidAgent:
       '最多关联 32 个 Agent。名称限 48 个字符，可用中英文、数字、点、短横线和下划线。',

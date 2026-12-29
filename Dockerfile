@@ -3,6 +3,7 @@ WORKDIR /build/web-studio
 COPY web-studio/package*.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY deploy/compose.yaml /build/deploy/compose.yaml
+COPY deploy/local/ /build/deploy/local/
 COPY pyproject.toml LICENSE /build/
 COPY web-studio/ ./
 RUN npm run build

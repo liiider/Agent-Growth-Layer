@@ -4,6 +4,7 @@ include workspace.example.json
 include tests/live_openviking.py
 include tests/live_intake.py
 include tests/live_sources.py
+include tests/live_local.py
 include tests/conftest.py
 include workspace.sync.example.json
 include docs/intake.md
@@ -22,6 +23,7 @@ include docs/prd-coverage.md
 include docs/project-lessons.md
 include docs/index.md
 include deploy/compose.yaml
+recursive-include deploy/local *.cmd *.command *.md *.yaml
 include deploy/demo.yaml
 include deploy/START.md
 include deploy/studio.env.example

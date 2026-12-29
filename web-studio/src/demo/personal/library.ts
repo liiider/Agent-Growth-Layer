@@ -1,7 +1,11 @@
 import i18n from '../../i18n'
-import { wordText } from './docx'
-import { folderText, maxFiles, maxSize, maxPdfPages } from './formats'
-import { readPdf } from './pdf'
+import { maxFiles, maxSize } from '../../shared/documents/formats'
+import {
+  InputError,
+  readText,
+  readDocument,
+} from '../../shared/documents/reader'
+export { inputMessage } from '../../shared/documents/reader'
 
 // This format contains copies of user-supplied text. It never includes service settings.
 type Revision = { received: number; text: string }
@@ -24,18 +28,9 @@ export type Change = {
 
 const format = 'agl-personal/1'
 const encoder = new TextEncoder()
-const decoder = new TextDecoder('utf-8', { fatal: true })
 const invalidArchive = 'personal.invalidArchive'
 const tooLarge = 'personal.tooLarge'
-const invalidText = 'personal.invalidText'
-
-class InputError extends Error {}
-
-export function inputMessage(error: unknown) {
-  return error instanceof InputError
-    ? error.message
-    : i18n.t('personal.readError')
-}
+const invalidText = 'documents.invalidText'
 
 function checkText(value: unknown): string {
   if (typeof value !== 'string' || !value.trim() || value.includes('\0'))
@@ -188,47 +183,6 @@ export function addEntries(
         .filter(Boolean)
         .join(i18n.t('personal.join')) + i18n.t('personal.end'),
   }
-}
-
-async function readText(file: File) {
-  const bytes = await file.arrayBuffer()
-  try {
-    return decoder.decode(bytes)
-  } catch {
-    throw new InputError(i18n.t(invalidText))
-  }
-}
-
-async function readDocument(file: File, signal?: AbortSignal) {
-  if (folderText.test(file.name) || /\.csv$/i.test(file.name))
-    return readText(file)
-  if (/\.docx$/i.test(file.name)) {
-    const bytes = new Uint8Array(await file.arrayBuffer())
-    signal?.throwIfAborted()
-    try {
-      const text = wordText(bytes)
-      if (text) return text
-    } catch {
-      throw new InputError(i18n.t('personal.invalidWord', { title: file.name }))
-    }
-    throw new InputError(i18n.t('personal.noText', { title: file.name }))
-  }
-  if (/\.pdf$/i.test(file.name)) {
-    const result = await readPdf(
-      new Uint8Array(await file.arrayBuffer()),
-      signal,
-    )
-    if ('error' in result) {
-      throw new InputError(
-        i18n.t('personal.' + result.error, {
-          title: file.name,
-          limit: maxPdfPages,
-        }),
-      )
-    }
-    return result.text
-  }
-  throw new InputError(i18n.t('personal.unsupported', { title: file.name }))
 }
 
 export async function importFiles(

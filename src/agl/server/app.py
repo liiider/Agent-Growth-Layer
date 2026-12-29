@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from os import getenv
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
 import httpx
@@ -19,6 +20,9 @@ from ..connection import sdk_problem
 from .config import ServerConfig, SetupError
 from .routers import admin, catalog, session
 from .service import Studio
+
+if TYPE_CHECKING:
+    from ..local.access import LocalAccess
 
 STATIC = Path(__file__).parent / "static"
 STATUS = {
@@ -53,7 +57,7 @@ async def handle_error(request: Request, exc: Exception) -> JSONResponse:
     return failure("unavailable")
 
 
-def create_app(path: Path, *, origin: str) -> FastAPI:
+def create_app(path: Path, *, origin: str, local: "LocalAccess | None" = None) -> FastAPI:
     """Bind the session, admin and member APIs to the same origin as the static studio."""
     if not path.exists():
         required = ("AGL_OV_URL", "AGL_ACCOUNT", "AGL_ADMIN_USER")
@@ -61,7 +65,7 @@ def create_app(path: Path, *, origin: str) -> FastAPI:
         if missing:
             raise SetupError(*missing)
     settings = ServerConfig.from_env(origin)
-    studio = Studio(path, settings)
+    studio = Studio(path, settings, local=local)
     host = urlsplit(settings.origin).netloc.lower()
 
     @asynccontextmanager
@@ -114,7 +118,11 @@ def create_app(path: Path, *, origin: str) -> FastAPI:
     def health() -> dict[str, bool]:
         return {"healthy": True}
 
-    for router in (session.router, admin.router, catalog.router):
+    management = admin.router
+    if local:
+        from ..local.routes import router as management
+
+    for router in (session.router, management, catalog.router):
         app.include_router(router, prefix="/api/v1")
     if STATIC.is_dir():
         app.mount("/", StaticFiles(directory=STATIC, html=True), name="studio")

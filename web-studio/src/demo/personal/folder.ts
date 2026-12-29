@@ -1,7 +1,7 @@
 import i18n from '../../i18n'
 import { useEffect, useState } from 'react'
 import { importFiles, inputMessage } from './library'
-import { folderText, maxFiles, maxSize } from './formats'
+import { folderText, maxFiles, maxSize } from '../../shared/documents/formats'
 import type { Material } from './library'
 
 type Picker = (options: { mode: 'read' }) => Promise<FileSystemDirectoryHandle>

@@ -1,5 +1,6 @@
 import i18n from '../i18n'
 export type Session = {
+  local?: boolean
   workspace: string
   member: string
   server: string

@@ -22,7 +22,8 @@ class Session:
 class Sessions:
     """Single-process session store with bounded lifetime and login attempts."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, local: bool = False) -> None:
+        self.cookie = "agl_local_session" if local else COOKIE
         self._lock = threading.Lock()
         self._active: dict[str, Session] = {}
         self._attempts: deque[tuple[float, str]] = deque()

@@ -13,7 +13,10 @@ export async function request<T>(
     body: data === undefined ? undefined : JSON.stringify(data),
     signal,
   })
-  if (response.status === 401 && path !== 'session') {
+  if (
+    response.status === 401 &&
+    !['session', 'local/join', 'local/open'].includes(path)
+  ) {
     window.dispatchEvent(new Event('session-expired'))
   }
   const body = await response.json()

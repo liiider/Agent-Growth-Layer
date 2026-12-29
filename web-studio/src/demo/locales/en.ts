@@ -1,5 +1,12 @@
 export default {
   deploy: {
+    noServer: 'No OpenViking server yet?',
+    startLocal:
+      'Start your own shared folder with Docker. No server address, account setup or model key required.',
+    downloadLocal: 'Download local workspace',
+    localSetup:
+      'Extract the ZIP, then open Start.cmd on Windows or Start.command on macOS. On Linux run sh Start.command. The first launch downloads two images.',
+    existing: 'Connect an existing OpenViking server',
     originError:
       'Enter an HTTPS origin reachable from the container. Omit paths, credentials and query parameters.',
     adminError: 'Choose a regular user other than the default collector.',
@@ -223,19 +230,8 @@ export default {
       'This workspace file is not valid. Choose a .agl.json saved in your personal workspace.',
     tooLarge:
       'The workspace holds up to 100 files and 5 MB including revisions. Try fewer or smaller files.',
-    invalidText: 'Choose a non-empty UTF-8 Markdown, TXT or CSV file.',
-    invalidWord:
-      'Cannot read “{{title}}”. Choose an unencrypted Word .docx document with readable text.',
-    invalidPdf:
-      'Cannot read “{{title}}”. Choose an unencrypted PDF that opens normally.',
-    pdfTooLong: '“{{title}}” exceeds {{limit}} pages. Choose a shorter PDF.',
-    noText:
-      'No text found in “{{title}}”. For scans or images, use OCR first and paste the text here.',
-    unsupported:
-      'Unsupported file “{{title}}”. Choose Word (.docx), PDF, CSV, Markdown or TXT.',
     progress: 'Reading {{number}} of {{total}} · {{title}}',
     textOnly: 'Text only. Images and scanned pages are skipped.',
-    readError: 'Could not read the file. Check its permissions and try again.',
     invalidTitle: 'Choose a single-line title of up to 255 characters.',
     invalidAgent:
       'Link up to 32 Agents. Use up to 48 letters, digits, periods, underscores or hyphens per name.',

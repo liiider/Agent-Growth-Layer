@@ -1,6 +1,21 @@
 import type en from './en'
+import local from './local-zh'
 
 export default {
+  local,
+  documents: {
+    invalidText: '请选择非空的 UTF-8 文本（Markdown、TXT 或 CSV）。',
+    invalidWord:
+      '无法读取「{{title}}」。请选择未加密、正文可读的 Word .docx 文件。',
+    invalidPdf: '无法读取「{{title}}」。请选择可正常打开且未加密的 PDF。',
+    pdfTooLong: '「{{title}}」超过 {{limit}} 页。请选择较短的 PDF。',
+    noText:
+      '「{{title}}」未读到文字。扫描件或图片请先识别文字，再粘贴到工作区。',
+    unsupported:
+      '不支持「{{title}}」。请选择 Word (.docx)、PDF、CSV、Markdown 或 TXT。',
+    readError: '未能读取资料，请检查文件访问权限后重试。',
+    tooLarge: '请选择不超过 5 MB 的文件和正文。',
+  },
   nav: {
     expired: '登录已过期，请重新登录。',
     sources: '来源管理',

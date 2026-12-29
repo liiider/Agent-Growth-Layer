@@ -3,12 +3,15 @@
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..config import Problem, Workspace
 from ..intake import one
 from .auth import Sessions
 from .config import ServerConfig, WorkspaceStore, check_link_bindings, configured_links
+
+if TYPE_CHECKING:
+    from ..local.access import LocalAccess
 
 
 @dataclass
@@ -21,12 +24,15 @@ class Worker:
 class Studio:
     """Manage one workspace. Checkpoints and source controls remain in OpenViking."""
 
-    def __init__(self, path: Path, settings: ServerConfig):
+    def __init__(self, path: Path, settings: ServerConfig, *, local: "LocalAccess | None" = None):
         self.settings = settings
         self.links = configured_links()
         self.store = WorkspaceStore(path, settings)
         check_link_bindings(self.workspace, self.links, settings.admin_user)
-        self.sessions = Sessions()
+        self.local = local
+        if local:
+            local.check(self.workspace)
+        self.sessions = Sessions(local=local is not None)
         self._workers: dict[str, Worker] = {}
         self._threads: list[threading.Thread] = []
         self._lock = threading.Lock()
