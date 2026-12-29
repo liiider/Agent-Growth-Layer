@@ -19,7 +19,15 @@ class Login(StrictModel):
 
 def identity(conn: Connection, studio: Service) -> dict[str, Any]:
     admin = conn.member.user == studio.settings.admin_user
-    return success({**conn.identity(), "admin": admin, "local": studio.local is not None})
+    result: dict[str, Any] = {**conn.identity(), "admin": admin, "local": studio.local is not None}
+    if studio.local:
+        sync = conn.config.sync
+        result["sources"] = (
+            bool(studio.links or sync)
+            if admin
+            else bool(sync and any(conn.name in feed.readers for feed in sync.sources.values()))
+        )
+    return success(result)
 
 
 @router.get("/profile")

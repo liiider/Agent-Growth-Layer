@@ -2,14 +2,16 @@
 
 import json
 import os
+from contextlib import nullcontext
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
 
 from agl.config import Member, Problem, Workspace
 from agl.local.access import Launch, LocalAccess, Tickets
-from agl.local.bootstrap import FOLDER, SERVER, Account, credentials, owner_name
+from agl.local.bootstrap import FOLDER, SERVER, Account, collector_key, credentials, owner_name
 from agl.local.index import vector
 from agl.local.sharing import Publication
 from agl.server.app import create_app
@@ -79,6 +81,83 @@ def test_reissuing_a_reader_invitation_invalidates_the_previous_one():
     with pytest.raises(Problem, match="credentials"):
         tickets.take(second)
     assert tickets.take(other) == "jordan"
+
+
+def test_local_collector_is_created_once_and_never_joins_the_shared_folder(tmp_path, monkeypatch):
+    account = Account(account="team", owner="lin", manager_key="manager", owner_key="owner")
+    sdk = Mock()
+    sdk.admin_register_user.return_value = {"user_key": "private-collector"}
+    monkeypatch.setattr("agl.local.bootstrap.client", lambda _: nullcontext(sdk))
+    assert (
+        collector_key(tmp_path, account) == collector_key(tmp_path, account) == "private-collector"
+    )
+    sdk.admin_register_user.assert_called_once_with("team", "agl-collector")
+    sdk.acl_grant.assert_not_called()
+
+
+def test_local_sources_keep_invited_readers_and_revoke_their_grants(lab, tmp_path, monkeypatch):
+    account = Account(
+        account="company", owner="alice", manager_key="manager", owner_key="test-alice"
+    )
+    access = LocalAccess(account, tmp_path)
+    path = tmp_path / "workspace.json"
+    workspace = Workspace(
+        workspace="local",
+        account=account.account,
+        url=SERVER,
+        directory=FOLDER,
+        credential_env="AGL_OV_KEY",
+        members={"alice": Member(user="alice", write=True), "bob": Member(user="bob")},
+    )
+    path.write_text(workspace.model_dump_json(), encoding="utf-8")
+    monkeypatch.setenv("AGL_ADMIN_USER", "alice")
+    monkeypatch.setattr("agl.server.service.Studio.start", lambda _: None)
+    monkeypatch.setattr("agl.local.access.client", lambda _: nullcontext(Mock()))
+    origin = "http://127.0.0.1:8767"
+    headers = {"Origin": origin, "X-AGL-Request": "studio"}
+
+    def local_app():
+        return create_app(path, origin=origin, local=access)
+
+    with TestClient(local_app(), base_url=origin, headers=headers) as client:
+        assert client.get("/api/v1/admin/workspace").status_code in (404, 405)
+
+    monkeypatch.setenv("AGL_LINK_MANUAL", "ragflow https://ragflow.example.org")
+    monkeypatch.setenv("AGL_MANUAL_SYNC", "test-ragflow-sync")
+    monkeypatch.setenv("AGL_MANUAL_READ_BOB", "test-ragflow-bob")
+    monkeypatch.setenv("AGL_COLLECTOR_KEY", "test-agl-collector")
+    with TestClient(local_app(), base_url=origin, headers=headers) as client:
+        owner = client.post("/api/v1/local/open", json={"token": access.launch.issue()})
+        assert owner.json()["result"]["sources"]
+        config = client.get("/api/v1/admin/workspace").json()["result"]
+        assert config["members"] == {"alice": "alice", "bob": "bob"}
+        assert config["collector_ready"] and "test-" not in json.dumps(config)
+        assert client.post("/api/v1/admin/members", json={}).status_code in (404, 405)
+        response = client.post(
+            "/api/v1/admin/sources",
+            json={
+                "revision": config["revision"],
+                "name": "docs",
+                "link": "manual",
+                "scope": "policies",
+                "agents": ["support"],
+                "readers": {"bob": "AGL_MANUAL_READ_BOB"},
+                "retention": "sealed",
+            },
+        )
+        assert response.status_code == 200
+        assert "test-" not in path.read_text(encoding="utf-8")
+
+    with TestClient(local_app(), base_url=origin, headers=headers) as client:
+        client.post("/api/v1/local/open", json={"token": access.launch.issue()})
+        config = client.get("/api/v1/admin/workspace").json()["result"]
+        assert config["sources"]["docs"]["readers"] == {"bob": "AGL_MANUAL_READ_BOB"}
+        assert client.post(
+            "/api/v1/local/revoke", json={"revision": config["revision"], "user": "bob"}
+        ).is_success
+        changed = client.get("/api/v1/admin/workspace").json()["result"]
+        assert changed["sources"]["docs"]["readers"] == {}
+        assert changed["members"] == {"alice": "alice"}
 
 
 @pytest.mark.parametrize("title", ["../private", ".acl", "other/file", "trick.agl.json", "a%2fb"])

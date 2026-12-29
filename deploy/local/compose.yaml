@@ -66,6 +66,9 @@ services:
     depends_on:
       provision: { condition: service_completed_successfully }
     command: [python, -m, agl.local, serve]
+    env_file:
+      - path: ./sources.env
+        required: false
     volumes: ["workspace:/var/lib/agl"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=3)"]

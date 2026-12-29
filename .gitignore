@@ -21,6 +21,7 @@ build/
 /web-studio/playwright-report/
 /deploy/*.env
 studio.env
+sources.env
 agl-studio-start.zip
 *.agl.json
 agl-context.txt

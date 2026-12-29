@@ -209,7 +209,9 @@ export function Sources({
             canRead ? (
               <a href="#catalog">{t('sources.open')}</a>
             ) : (
-              <a href="#members">{t('sources.grant')}</a>
+              <a href={data.local ? '#shared' : '#members'}>
+                {t('sources.grant')}
+              </a>
             )
           ) : (
             <button onClick={() => setSelected(created)}>

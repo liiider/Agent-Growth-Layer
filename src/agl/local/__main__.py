@@ -11,7 +11,7 @@ import uvicorn
 from openviking_sdk import OpenVikingError
 
 from ..config import Problem
-from .bootstrap import DATA, Account, credentials, provision
+from .bootstrap import COLLECTOR, DATA, Account, collector_key, credentials, provision
 
 TICKETS = Path("/tmp")
 ORIGIN = "http://127.0.0.1:8767"
@@ -42,6 +42,10 @@ def run(command: str) -> None:
 
         account = Account.model_validate_json((DATA / "account.json").read_bytes())
         os.environ["AGL_ADMIN_USER"] = account.owner
+        os.environ["AGL_COLLECTOR"] = COLLECTOR
+        os.environ.pop("AGL_COLLECTOR_KEY", None)
+        if any(name.startswith("AGL_LINK_") for name in os.environ):
+            os.environ["AGL_COLLECTOR_KEY"] = collector_key(DATA, account)
         app = create_app(
             DATA / "workspace.json", origin=ORIGIN, local=LocalAccess(account, TICKETS, state=DATA)
         )

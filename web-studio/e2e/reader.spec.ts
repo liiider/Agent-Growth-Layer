@@ -1,10 +1,67 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 
 const title = '值班 + 交接.md'
 const uri = 'viking://resources/shared/' + title
 const token = 'x'.repeat(43)
 const version = 'abcd'.repeat(16)
+
+test('本机负责人就地准备来源，重开后仍能使用原文件与邀请', async ({ page }) => {
+  let configured = false
+  await page.route('**/api/v1/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.slice(
+      '/api/v1/'.length,
+    )
+    let result: unknown
+    if (path === 'profile') result = { local: true }
+    else if (path === 'session')
+      result = {
+        workspace: 'local',
+        member: 'owner',
+        admin: true,
+        local: true,
+        sources: configured,
+      }
+    else if (path === 'shared/list')
+      result = { items: [{ path: title, type: 'file' }], next_offset: null }
+    else if (path === 'admin/workspace' && configured)
+      result = {
+        local: true,
+        links: [{ name: 'handbook', kind: 'ragflow' }],
+        collector_ready: true,
+        sources: {},
+        members: { owner: 'owner' },
+        directory: 'viking://resources/shared',
+      }
+    else throw new Error('Unexpected request ' + path)
+    await route.fulfill({ json: { status: 'ok', result } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: '连接已有来源' }).click()
+  const dialog = page.getByRole('dialog')
+  const address = dialog.getByLabel('来源服务地址')
+  await address.fill('https://user:secret@company.example.org/')
+  const button = dialog.getByRole('button', { name: /sources.env/ })
+  await expect(button).toBeDisabled()
+  await address.fill('https://kb.example.org/')
+  const pending = page.waitForEvent('download')
+  await button.click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('sources.env')
+  const settings = await readFile(await file.path(), 'utf8')
+  expect(settings).toContain('AGL_LINK_HANDBOOK=ragflow https://kb.example.org')
+  expect(settings).toContain('AGL_HANDBOOK_SYNC=\n')
+  expect(settings).not.toMatch(/COLLECTOR|secret|交接/)
+  configured = true
+  await page.reload()
+  await expect(page.getByRole('button', { name: title })).toBeVisible()
+  await expect(page.getByRole('link', { name: '成员权限' })).toHaveCount(0)
+  await page.getByRole('link', { name: '来源管理' }).click()
+  await expect(page.getByRole('button', { name: '接入来源' })).toBeVisible()
+  await page.getByRole('link', { name: '打开共享目录' }).click()
+  await expect(page.getByRole('button', { name: '邀请读者' })).toBeVisible()
+})
 
 async function mockClipboard(page: Page) {
   await page.addInitScript(() => {

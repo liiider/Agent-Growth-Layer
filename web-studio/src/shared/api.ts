@@ -1,6 +1,7 @@
 import i18n from '../i18n'
 export type Session = {
   local?: boolean
+  sources?: boolean
   workspace: string
   member: string
   server: string
@@ -42,6 +43,7 @@ export type Datasets = { items: { id: string; name: string }[]; more: boolean }
 
 export type Workspace = {
   sample?: boolean
+  local?: boolean
   revision: string
   name: string
   admin_user: string

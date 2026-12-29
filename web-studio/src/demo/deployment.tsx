@@ -5,21 +5,13 @@ import type { FormEvent } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import { connectors } from '../shared/api'
 import type { Kind } from '../shared/api'
-import { connectionFields } from '../shared/setup'
+import { connectionFields, serviceOrigin } from '../shared/setup'
 import { Feedback } from '../shared/feedback'
 import { Startup } from './startup'
 import { LocalPackage, LocalSteps } from './local-package'
 import { Dialog, ErrorNote } from '../shared/ui'
 
 const identity = '[A-Za-z0-9_][A-Za-z0-9_.\\-]{0,127}'
-
-function serviceOrigin(value: string) {
-  if (!/^https:\/\/[A-Za-z0-9.:[\]-]+\/?$/.test(value) || !URL.canParse(value))
-    return
-  const url = new URL(value)
-  if (url.hostname && url.port !== '0' && !url.username && !url.password)
-    return url.origin
-}
 
 function validDirectory(value: string) {
   const prefix = 'viking://resources/'

@@ -21,6 +21,8 @@ Next time something changes, choose **Edit text** and publish the new version. S
 
 ## Our team already has a source
 
+If you started with local sharing, choose **Connect a source** to [keep the same workspace](deployment.en.md#connect-a-source-locally). Existing readers keep their accounts.
+
 Ask your administrator to [deploy with OpenViking](deployment.en.md#prepare-openviking) and [connect an approved source](deployment.en.md#connect-a-source). Two colleagues in different roles can use their own accounts to read the same material. When the original changes, reopen it and check its version and source. When one participant leaves, revoke their source grant and check that the other can continue working.
 
 ## Share a quick note

@@ -1,10 +1,11 @@
-import { CheckCircle2, UserPlus, Users } from 'lucide-react'
+import { CheckCircle2, Network, UserPlus, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { http } from '../../app/http'
 import type { Session } from '../../shared/api'
 import { Heading } from '../../shared/ui'
 import { SharedFolder } from '../catalog/shared-folder'
+import { Connect } from './connect'
 import { Share } from './share'
 import { Invite } from './invite'
 import { Readers } from './readers'
@@ -23,6 +24,7 @@ export function Files({ session }: { session: Session }) {
   const [invite, setInvite] = useState<Invitation>()
   const [target, setTarget] = useState<FileTarget | undefined>(currentTarget)
   const [managing, setManaging] = useState(false)
+  const [connecting, setConnecting] = useState(false)
   const [draft, setDraft] = useState<Draft>()
 
   useEffect(() => {
@@ -51,6 +53,12 @@ export function Files({ session }: { session: Session }) {
       >
         {session.admin && (
           <div className="inline local-owner-actions">
+            {!session.sources && (
+              <button onClick={() => setConnecting(true)}>
+                <Network />
+                {t('local.connect')}
+              </button>
+            )}
             <button onClick={() => setManaging(true)}>
               <Users />
               {t('local.manage')}
@@ -118,6 +126,7 @@ export function Files({ session }: { session: Session }) {
           invite={(file) => setInvite({ user: '', target: file })}
         />
       )}
+      {connecting && <Connect close={() => setConnecting(false)} />}
       {managing && (
         <Readers
           close={() => setManaging(false)}

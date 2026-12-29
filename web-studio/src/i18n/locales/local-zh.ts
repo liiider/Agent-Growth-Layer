@@ -2,6 +2,19 @@ import type en from './local-en'
 
 export default {
   title: '本机共享目录',
+  connect: '连接已有来源',
+  keepWorkspace:
+    '继续使用当前工作区、文件和读者。选择一个已获准接入的服务，生成只含地址和空白密钥栏的配置。',
+  serviceAddress: '来源服务地址',
+  addressHelp: '仅填写 HTTPS 服务地址和可选端口，请去掉路径、账号和密钥。',
+  template: '下载 sources.env 模板',
+  placeTemplate:
+    '将 sources.env 放在 Start 启动文件旁。已有配置时，只追加新连接。',
+  fillTemplate:
+    '在本机用文本编辑器填写 SYNC 和 READ_ADMIN 的独立只读密钥。READ_TEAM 可填写一位读者自己的密钥。不要分享填好的文件。',
+  restart: '重新运行 Start，打开「来源管理」，选择接入范围并开始同步。',
+  assignReaders:
+    '共享目录的邀请只允许查阅共享文件。每位读者还需单独分配来源读取凭据，才可查阅同步资料。',
   owner: '工作区负责人',
   reader: '只读成员',
   intro: '从自己的资料开始，发布后邀请其他人查阅。',

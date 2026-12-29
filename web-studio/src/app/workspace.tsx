@@ -34,12 +34,19 @@ const pages = {
 
 type Page = keyof typeof pages
 
-function currentPage(admin: boolean, home: Page, hasShared: boolean): Page {
+function currentPage(session: Session, home: Page, hasShared: boolean): Page {
   const name = window.location.hash.slice(1)
   if (hasShared && name === 'shared') return 'shared'
-  if (admin && (name === 'sources' || name === 'agents' || name === 'members'))
+  if (
+    session.admin &&
+    (name === 'sources' ||
+      name === 'agents' ||
+      (name === 'members' && !session.local))
+  )
     return name
-  return !admin || name === 'catalog' ? 'catalog' : home
+  return (!session.admin && !session.local) || name === 'catalog'
+    ? 'catalog'
+    : home
 }
 
 export function WorkspaceShell({
@@ -48,28 +55,28 @@ export function WorkspaceShell({
   home = 'sources',
   controls,
   guide,
+  files,
 }: {
   session: Session
   onLogout?: () => Promise<void>
   home?: Page
   controls?: ReactNode
   guide?: ReactNode
+  files?: ReactNode
 }) {
   const { t } = useTranslation()
   const { shared } = useClient()
-  const [page, setPage] = useState(() =>
-    currentPage(session.admin, home, !!shared),
-  )
+  const [page, setPage] = useState(() => currentPage(session, home, !!shared))
   const [open, setOpen] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
     function changePage() {
-      setPage(currentPage(session.admin, home, !!shared))
+      setPage(currentPage(session, home, !!shared))
       setOpen(false)
     }
     window.addEventListener('hashchange', changePage)
     return () => window.removeEventListener('hashchange', changePage)
-  }, [session.admin, home, shared])
+  }, [session, home, shared])
   async function logout() {
     try {
       await onLogout?.()
@@ -87,6 +94,7 @@ export function WorkspaceShell({
         </div>
         <nav aria-label={t('nav.navigation')}>
           {(Object.keys(pages) as Page[]).map((key) => {
+            if (session.local && key === 'members') return null
             if (
               key === 'shared' ? !shared : !session.admin && key !== 'catalog'
             )
@@ -149,7 +157,7 @@ export function WorkspaceShell({
           {guide}
           <ErrorNote text={error} />
           {page === 'shared' ? (
-            shared && <SharedFolder reader={shared} />
+            (files ?? (shared && <SharedFolder reader={shared} />))
           ) : page === 'catalog' ? (
             <Catalog />
           ) : (

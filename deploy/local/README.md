@@ -22,6 +22,8 @@
 
 遇到问题请确认 Docker 正在运行，能访问 ghcr.io，端口 8767 空闲。如果脚本无法执行，先检查文件来源，再按组织的系统安全策略操作。[详细说明](https://github.com/liiider/Agent-Growth-Layer/blob/main/docs/deployment.md)
 
+**接入已有来源。** 使用 Docker Compose 2.24.0 或更新版本。点「连接已有来源」下载 `sources.env`，在本机填写独立只读密钥并放到启动文件旁。重新运行 Start，从「来源管理」授权。升级时单独保管并沿用此文件，切勿发给读者。[操作步骤](https://github.com/liiider/Agent-Growth-Layer/blob/main/docs/deployment.md#在本机接入来源)
+
 ## First launch
 
 1. Install [Docker Desktop](https://docs.docker.com/get-docker/) and finish setup with Linux containers, or use Docker Engine with Compose. Use a current Docker release (28+ recommended for [localhost port binding](https://docs.docker.com/engine/network/port-publishing/)). Extract the whole ZIP to a new folder you control.
@@ -43,3 +45,5 @@ The local app listens on 127.0.0.1 port 8767. One Docker host uses one `agl-loca
 The launchers require a local socket or named pipe. If prompted, check your [Docker context](https://docs.docker.com/engine/manage-resources/contexts/), select your local Docker Desktop or Engine and try again. The launchers do not change a remote context. If Desktop does not start, open it manually first.
 
 Check that Docker is running, ghcr.io is reachable and port 8767 is free. Follow your organization's security policy if a downloaded launcher cannot run. [Deployment guide](https://github.com/liiider/Agent-Growth-Layer/blob/main/docs/deployment.en.md)
+
+**Connect a source.** Use Docker Compose 2.24.0 or later. Choose **Connect a source**, download `sources.env` and fill in separate read-only keys locally beside Start. Run Start again and assign access in Sources. Keep this file private during upgrades. [Instructions](https://github.com/liiider/Agent-Growth-Layer/blob/main/docs/deployment.en.md#connect-a-source-locally)

@@ -12,7 +12,7 @@ from ..config import Member, Problem, Workspace
 from ..records import digest
 from ..server.auth import Sessions
 from ..server.config import WorkspaceStore
-from .bootstrap import FOLDER, MANAGER, SERVER, Account, client, store
+from .bootstrap import COLLECTOR, FOLDER, MANAGER, SERVER, Account, client, store
 from .devices import Devices, reader_origin
 
 INVITATION_TTL = 15 * 60
@@ -117,7 +117,13 @@ class LocalAccess:
             workspace.url != SERVER
             or workspace.directory != FOLDER
             or workspace.account != self.account.account
-            or workspace.sync
+            or (
+                workspace.sync
+                and (
+                    workspace.sync.collector != COLLECTOR
+                    or workspace.sync.credential_env != "AGL_COLLECTOR_KEY"
+                )
+            )
             or self.account.owner not in workspace.members
             or any(
                 member != Member(user=name, write=name == self.account.owner)
@@ -134,7 +140,7 @@ class LocalAccess:
             MANAGER,
             "default",
             "root",
-            "agl-collector",
+            COLLECTOR,
         }:
             raise Problem("invalid")
         return self.tickets.issue(user, site)
@@ -152,7 +158,7 @@ class LocalAccess:
         sessions.revoke_user(user)
         with client(self.account.manager_key.get_secret_value()) as admin:
             admin.acl_revoke(config.directory, "user:" + user)
-        workspace.change(revision, lambda data: data["members"].pop(user))
+        workspace.remove_member(revision, user)
 
     def accept(self, workspace: WorkspaceStore, user: str) -> str:
         """Only a valid invitation can create a read-only OpenViking user."""

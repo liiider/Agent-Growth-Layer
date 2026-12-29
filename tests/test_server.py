@@ -275,6 +275,10 @@ def test_dataset_picker_rejects_unbound_and_shared_keys(workspace, monkeypatch):
         monkeypatch.setenv("AGL_MANUAL_ADMIN_READER", ref)
         with pytest.raises(SetupError, match="AGL_MANUAL_ADMIN_READER"):
             create_app(workspace, origin=ORIGIN)
+    monkeypatch.setenv("AGL_MANUAL_READ_A", "test-ragflow-owner")
+    monkeypatch.setenv("AGL_MANUAL_READ_TEAM", "test-ragflow-owner")
+    with pytest.raises(SetupError, match="AGL_MANUAL_READ_TEAM"):
+        create_app(workspace, origin=ORIGIN)
 
 
 def test_restart_rejects_reserved_admin_reader_assigned_to_someone_else(

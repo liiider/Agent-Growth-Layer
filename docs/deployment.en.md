@@ -13,11 +13,22 @@
 
 [See the owner’s screen after publishing](local-en.png) · [Open a specific document and prepare a handoff](#direct-links-and-agent-handoffs)
 
-Studio listens on `127.0.0.1:8767` by default. OpenViking and the directory index stay inside the containers. The index uses local character bigrams. Semantic search, generative models and OCR are off. For enterprise source connections use the separate deployment below. See [startup help](../deploy/local/README.md#first-launch) if your browser doesn't open.
+Studio listens on `127.0.0.1:8767` by default. OpenViking and the directory index stay inside the containers. The index uses local character bigrams. Semantic search, generative models and OCR are off. You can [connect sources here](#connect-a-source-locally). See [startup help](../deploy/local/README.md#first-launch) if your browser doesn't open.
 
-**Upgrades.** Run Stop from the previous folder. Keep both Docker volumes. Extract the new ZIP elsewhere and run Start on the same Docker host with the same Compose project name. Files and readers remain. Unused invitations and ordinary sessions expire on restart.
+**Upgrades.** Run Stop from the previous folder. Keep both Docker volumes. Extract the new ZIP elsewhere, privately copy over your optional `sources.env` and run Start on the same Docker host with the same Compose project name. Files and readers remain. Unused invitations and ordinary sessions expire on restart.
 
 The launchers require a local socket or named pipe. If prompted, check your [Docker context](https://docs.docker.com/engine/manage-resources/contexts/), select your local Docker Desktop or Engine and try again. The launchers do not change a remote context. If Desktop does not start, open it manually first.
+
+### Connect a source locally
+
+Keep your existing users, folder and documents. The launcher uses [optional environment files in Docker Compose 2.24.0 or later](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/). Sharing files alone requires no source keys.
+
+1. As owner, choose **Connect a source** and enter the approved HTTPS origin. Save the generated `sources.env` beside Start. The browser generates a blank template and never asks for source keys.
+2. In a local text editor, fill in separate read-only keys for `SYNC` and `READ_ADMIN`. Optionally fill `READ_TEAM` with one reader's key. Add a separate variable for each additional reader, for example `AGL_HANDBOOK_READ_CHEN`. Keep the variable reference in `ADMIN_READER`. Single-quote values containing `$`. Restrict the file to trusted operators.
+3. Run Start again. In Sources, choose the connection, scope, retention and Agents. Assign each approved user their own credential. Invite new readers from the shared folder. Existing readers can reopen Studio to see their authorized catalog.
+4. The collector has private storage. A folder invitation alone gives no source access. Edit source access to remove a grant or Agent link separately. Revoking a reader in **Manage readers** also removes all their source mappings.
+
+Disable a source from Sources. Rotate credentials by editing the local file and running Start again. Keep the filled file out of any shared ZIP. If startup fails, check the address and use distinct keys. Teams with an existing server can [use their own OpenViking instance](#prepare-openviking).
 
 ### Share from a personal workspace
 

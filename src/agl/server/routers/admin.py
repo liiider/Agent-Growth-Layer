@@ -12,6 +12,7 @@ from ..config import reader_options
 from ..dependencies import Service, require_admin, success
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
+members = APIRouter(prefix="/admin", dependencies=[Depends(require_admin)])
 
 
 class MemberRequest(StrictModel):
@@ -44,6 +45,7 @@ def workspace(studio: Service) -> dict[str, Any]:
         {
             "revision": snapshot.revision,
             "name": config.workspace,
+            "local": studio.local is not None,
             "directory": config.directory,
             "interval": (
                 config.sync.interval_seconds if config.sync else studio.settings.interval_seconds
@@ -83,7 +85,7 @@ def status(studio: Service) -> dict[str, Any]:
     return success(studio.status())
 
 
-@router.post("/members")
+@members.post("/members")
 def add_member(body: MemberRequest, studio: Service) -> dict[str, Any]:
     def edit(data: dict[str, Any]) -> None:
         if body.name in data["members"]:
@@ -96,7 +98,7 @@ def add_member(body: MemberRequest, studio: Service) -> dict[str, Any]:
     return success()
 
 
-@router.delete("/members/{name}")
+@members.delete("/members/{name}")
 def remove_member(name: Identity, revision: str, studio: Service) -> dict[str, Any]:
     member = studio.workspace.members.get(name)
     if member is None:
@@ -104,13 +106,7 @@ def remove_member(name: Identity, revision: str, studio: Service) -> dict[str, A
     if member.user == studio.settings.admin_user:
         raise Problem("forbidden")
 
-    def edit(data: dict[str, Any]) -> None:
-        data["members"].pop(name)
-        if data["sync"]:
-            for feed in data["sync"]["sources"].values():
-                feed["readers"].pop(name, None)
-
-    studio.store.change(revision, edit)
+    studio.store.remove_member(revision, name)
     studio.sessions.revoke_user(member.user)
     return success()
 

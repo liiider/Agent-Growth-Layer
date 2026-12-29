@@ -130,8 +130,10 @@ export function FirstSource({
           </span>
           <div>
             <h2>{t('first.invite')}</h2>
-            <p>{t('first.start')}</p>
-            <a href="#members">{t('first.manage')}</a>
+            <p>{t(data.local ? 'local.assignReaders' : 'first.start')}</p>
+            <a href={data.local ? '#shared' : '#members'}>
+              {t(data.local ? 'local.manage' : 'first.manage')}
+            </a>
           </div>
         </div>
       </section>

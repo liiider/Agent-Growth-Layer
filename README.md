@@ -40,6 +40,8 @@
 
 **Coming back.** Readers can opt in to seven days on a personal browser and bookmark the page after signing in. Owners can open a file to edit the shared text, cancel invitations or revoke access under **Manage readers**. Stop keeps data in Docker volumes on your trusted computer. [Upgrades and startup help](docs/deployment.en.md#local-sharing)
 
+**Keep sources up to date.** Choose **Connect a source** and [set up an approved connection once](docs/deployment.en.md#connect-a-source-locally). Link it to multiple Agents. Existing files and readers stay in place. Assign source access separately.
+
 ## Try the sample workspace
 
 [Open Clearbrook Store](https://liiider.github.io/Agent-Growth-Layer/?lang=en) without an account, API keys or a server. The store uses fictional data and resets on reload.

@@ -35,6 +35,8 @@
 - 已有 OpenViking 时先下载启动包，按本人权限打开共享目录。需要持续接收其他系统资料时才准备同步身份与来源凭据。
 - 在需要帮助的页面写一句反馈，复制、下载或分享给邀请人。只需说明想做什么、卡在哪里。反馈由用户决定是否公开。
 
+**从本机试用进入团队接入。** 负责人可以[保留原工作区接入已批准来源](docs/deployment.md#在本机接入来源)。主机配置来源地址和分人只读凭据，本机 OpenViking 自动提供独立同步账号。共享文件和来源记录分开授权。已有企业 OpenViking 的团队仍可沿用原实例。
+
 **当前进入 [P5](#p5-真实企业试用) 准备。** [首次共享指南](docs/first-share.md)可以直接转给试用者。个人转入本机、读者登录、更新与撤权已有开发方实连记录。企业管理员独立部署和实际跨岗使用仍待参与团队完成。优先处理他们遇到的具体障碍。
 
 ### P1 集成 OpenViking
@@ -87,7 +89,7 @@ Agent 关联决定资料出现在哪个视图，不授予读取权限。成员�
 
 | 阶段 | 截至 2026-12-29 | 下一步与完成依据 |
 | --- | --- | --- |
-| E1 持续贡献上游 | [OpenViking 10 项、RAGFlow 3 项 PR](docs/upstream.md) 已提交，其中 [RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) 已合并 | 跟进已有评审，从实际接入问题中拆出可独立复现的通用改进。分别记录提交、合并和首次可用版本 |
+| E1 持续贡献上游 | [OpenViking 10 项、RAGFlow 3 项 PR](docs/upstream.md) 已提交，其中 RAGFlow [#24261](https://github.com/infiniflow/ragflow/pull/24261) 和 [#24343](https://github.com/infiniflow/ragflow/pull/24343) 已合并 | 跟进已有评审，从实际接入问题中拆出可独立复现的通用改进。分别记录提交、合并和首次可用版本 |
 | E2 共建上下文连接器规范 | 已在 [OpenViking RFC #3354](https://github.com/volcengine/OpenViking/discussions/3354#discussioncomment-20767659) 提交[空清单、撤权和续传案例](docs/context-connectors.md)，待维护者反馈 | 与维护者明确哪些清单可以比较、部分失败后如何续传。记录讨论结论和采用范围，保留未决问题 |
 | E3 申请生态合作 | 尚未提交 Partner Project 申请 | 准备与可用版本一致的项目介绍、安装步骤、实连案例和贡献记录，通过[官方渠道](https://github.com/volcengine/OpenViking#partner-projects)提交申请。以公开 Issue 记录申请，以官方确认记录合作成立 |
 

@@ -107,7 +107,8 @@ def create_app(path: Path, *, origin: str, local: "LocalAccess | None" = None) -
             site = local.site if local else ""
             if not site or "https://" + authority != site:
                 return failure("forbidden")
-            if path.startswith("/api/") and path not in READER_PATHS:
+            source_read = studio.workspace.sync and path in {"/api/v1/inbox", "/api/v1/record"}
+            if path.startswith("/api/") and path not in READER_PATHS and not source_read:
                 return failure("forbidden")
         request.state.reader_site = site
         if request.method not in ("GET", "HEAD") and (
@@ -133,11 +134,16 @@ def create_app(path: Path, *, origin: str, local: "LocalAccess | None" = None) -
     def health() -> dict[str, bool]:
         return {"healthy": True}
 
-    management = admin.router
+    routers = [session.router, catalog.router]
     if local:
-        from ..local.routes import router as management
+        from ..local.routes import router as local_router
 
-    for router in (session.router, management, catalog.router):
+        routers.append(local_router)
+    else:
+        routers.append(admin.members)
+    if not local or studio.links or studio.workspace.sync:
+        routers.append(admin.router)
+    for router in routers:
         app.include_router(router, prefix="/api/v1")
     if STATIC.is_dir():
         app.mount("/", StaticFiles(directory=STATIC, html=True), name="studio")

@@ -83,13 +83,19 @@ def configured_links() -> dict[str, Link]:
         refs = sorted(k for k, v in os.environ.items() if k.startswith(prefix + "READ_") and v)
         admin_ref = prefix + "ADMIN_READER"
         reader = os.getenv(admin_ref) or None
-        if reader:
-            if reader not in refs or os.getenv(reader) == os.getenv(sync):
-                raise SetupError(admin_ref)
+        if reader and reader not in refs:
+            raise SetupError(admin_ref)
+        # A new variable name cannot turn the owner or collector key into a reader key.
+        used = {os.environ[sync]}
+        for ref in sorted(refs, key=lambda name: name != reader):
+            field = admin_ref if ref == reader else ref
             try:
-                secret(reader)
+                credential = secret(ref)
             except Problem:
-                raise SetupError(admin_ref) from None
+                raise SetupError(field) from None
+            if credential in used:
+                raise SetupError(field)
+            used.add(credential)
         try:
             kind, url = value.split()
             link = Link.model_validate(
@@ -189,6 +195,17 @@ class WorkspaceStore:
         if settings.admin_user not in {member.user for member in config.members.values()}:
             raise SetupError("AGL_ADMIN_USER")
         self.current = Snapshot(config, digest(raw))
+
+    def remove_member(self, revision: str, name: str) -> None:
+        """Withdraw the member's source grants in the same snapshot as their membership."""
+
+        def edit(data: dict[str, Any]) -> None:
+            data["members"].pop(name)
+            if data["sync"]:
+                for feed in data["sync"]["sources"].values():
+                    feed["readers"].pop(name, None)
+
+        self.change(revision, edit)
 
     def change(self, revision: str, edit: Callable[[dict[str, Any]], None]) -> Snapshot:
         """Reject stale form submissions instead of losing a concurrent administrator's edits."""

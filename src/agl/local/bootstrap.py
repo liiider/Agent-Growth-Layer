@@ -21,6 +21,7 @@ from .index import DIMENSION, MODEL
 SERVER = "http://127.0.0.1:1933"
 INDEX = "http://127.0.0.1:1934/v1"
 MANAGER = "agl-manager"
+COLLECTOR = "agl-collector"
 FOLDER = "viking://resources/shared"
 DATA = Path("/var/lib/agl")
 
@@ -82,7 +83,7 @@ def owner_name(name: str) -> str:
         MANAGER,
         "root",
         "default",
-        "agl-collector",
+        COLLECTOR,
     }:
         return name
     return "owner-" + secrets.token_hex(5)
@@ -98,6 +99,16 @@ def client(key: str) -> Iterator[SyncHTTPClient]:
         yield sdk
     finally:
         sdk.close()
+
+
+def collector_key(directory: Path, account: Account) -> str:
+    """Give source history its own private user, never an invitation or shared-folder ACL."""
+    path = directory / "collector.key"
+    if not path.exists():
+        with client(account.manager_key.get_secret_value()) as admin:
+            result = admin.admin_register_user(account.account, COLLECTOR)
+        store(path, result["user_key"])
+    return path.read_text(encoding="utf-8")
 
 
 def provision(directory: Path, root: str, name: str) -> None:

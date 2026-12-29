@@ -1,7 +1,9 @@
 import { ArrowRight, FolderLock, Laptop, LogOut } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { request } from '../../app/http'
+import { http, request } from '../../app/http'
+import { WorkspaceShell } from '../../app/workspace'
+import { ClientContext } from '../../shared/client'
 import i18n from '../../i18n'
 import { Language } from '../../i18n/language'
 import { ApiError, message } from '../../shared/api'
@@ -107,6 +109,18 @@ export default function Local() {
   }
 
   if (session === undefined) return <Loading />
+  if (session?.sources && !invitation)
+    return (
+      <ClientContext.Provider value={http}>
+        <WorkspaceShell
+          session={session}
+          home="shared"
+          onLogout={signOut}
+          guide={<ErrorNote text={error} />}
+          files={<Files session={session} />}
+        />
+      </ClientContext.Provider>
+    )
   return (
     <div className="local-app">
       <header className="local-top">

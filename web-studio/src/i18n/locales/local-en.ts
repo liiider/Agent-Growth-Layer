@@ -1,5 +1,19 @@
 export default {
   title: 'Local shared folder',
+  connect: 'Connect a source',
+  keepWorkspace:
+    'Keep your workspace, files and readers. Choose an approved service to create a template with its address and blank key fields.',
+  serviceAddress: 'Source service address',
+  addressHelp:
+    'Enter only the HTTPS origin and optional port. Omit paths, accounts and keys.',
+  template: 'Download sources.env template',
+  placeTemplate:
+    'Put sources.env beside the Start launcher. If it exists, append only the new connection.',
+  fillTemplate:
+    'In a local text editor, enter separate read-only keys for SYNC and READ_ADMIN. Optionally add one reader’s own key for READ_TEAM. Keep the completed file private.',
+  restart: 'Run Start again. Open Sources, choose a scope and start syncing.',
+  assignReaders:
+    'An invitation covers shared files only. Assign a separate source credential to each reader who needs synced records.',
   owner: 'Workspace owner',
   reader: 'Read only',
   intro: 'Add your own document, then invite someone to read it.',
