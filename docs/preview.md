@@ -1,13 +1,15 @@
-**[用自己的资料试试](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try) · [Try your own files](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) · [Download offline HTML](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/agl-studio-demo.html) · [中文指南](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a14/docs/deployment.md) · [English guide](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a14/docs/deployment.en.md)**
+**[用自己的资料试试](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try) · [Try your own files](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) · [Download offline HTML](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-studio-demo.html) · [中文指南](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a15/docs/deployment.md) · [English guide](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a15/docs/deployment.en.md)**
 
-### V0.8 Preview · 0.8.0a14
+### V0.8 Preview · 0.8.0a15
 
-**[下载本机共享包 / Download local sharing ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/agl-local.zip)**
+**[下载本机共享包 / Download local sharing ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-local.zip)**
 
-- 完成 [Docker](https://docs.docker.com/get-docker/) 首次设置。完整解压后运行 Windows 的 `Start.cmd`、macOS 的 `Start.command`，Linux 用 `sh Start.command`。启动器会尝试唤起已安装的 Docker Desktop，只使用本机 Docker 连接。首次联网拉取 Studio 和 OpenViking。用自己的文件或文字发布第一份资料，邀请读者在本机或通过[可信 HTTPS 入口](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a14/docs/deployment.md#在其他设备查阅)在其他设备接受邀请。链接只能使用一次，15 分钟有效，授权范围包括整个目录和后续资料。
+- 完成 [Docker](https://docs.docker.com/get-docker/) 首次设置。完整解压后运行 Windows 的 `Start.cmd`、macOS 的 `Start.command`，Linux 用 `sh Start.command`。启动器会尝试唤起已安装的 Docker Desktop，只使用本机 Docker 连接。首次联网拉取 Studio 和 OpenViking。用自己的文件或文字发布第一份资料，邀请读者在本机或通过[可信 HTTPS 入口](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a15/docs/deployment.md#在其他设备查阅)在其他设备接受邀请。链接只能使用一次，15 分钟有效，授权范围包括整个目录和后续资料。
+- **从个人工作区继续。** 将在线或离线版保存的 `.agl.json` 拖进本机共享目录，按标题选一份资料。预览并发布最新正文，不上传整份存档、旧版和 Agent 关联。
 - 复制邀请说明和链接，读者接受后直达文件。已授权的读者可用不含登录凭据的文件链接重开，旧链接会提示更新。点「交给 Agent」可预览和复制所见正文、版本与出处，或下载 Markdown。不会自动发送给模型。
 - 读者可在自己的浏览器选择记住 7 天。负责人能编辑正文、用同名文件更新、取消邀请、收回权限或关闭外部入口。升级请先 Stop，保留数据卷，在同一台 Docker 主机用相同项目名启动新版。
-- Complete [Docker](https://docs.docker.com/get-docker/) setup. Extract the ZIP and open `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The launcher can start Docker Desktop and requires a local Docker connection. First launch downloads Studio and OpenViking. Publish text, then invite a reader locally or through [your trusted HTTPS address](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a14/docs/deployment.en.md#read-on-another-device). The 15-minute single-use link grants read access to the whole folder and future additions.
+- Complete [Docker](https://docs.docker.com/get-docker/) setup. Extract the ZIP and open `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command`. The launcher can start Docker Desktop and requires a local Docker connection. First launch downloads Studio and OpenViking. Publish text, then invite a reader locally or through [your trusted HTTPS address](https://github.com/liiider/Agent-Growth-Layer/blob/v0.8.0a15/docs/deployment.en.md#read-on-another-device). The 15-minute single-use link grants read access to the whole folder and future additions.
+- **Continue from a personal workspace.** Drop a saved `.agl.json` into local sharing. Pick one document, review the latest text and publish it. The full workspace, older versions and Agent links stay private.
 - Copy an invitation that opens a specific file. Signed-in readers can reuse a file link with no login credentials. Old links flag new revisions. **Prepare for an Agent** previews the opened text, version and source. Copy or download Markdown when ready. No model is called.
 - Readers can opt in to seven days on a personal browser. Owners can edit text, update a file in place, cancel invitations, revoke access or disable the reader address. To upgrade, stop the previous version, keep both Docker volumes and start the new version on the same host with the same project name.
 
@@ -28,13 +30,13 @@ Prepare a task and selected revisions for your Agent, copy or download the Markd
 ### Docker · Linux AMD64 / ARM64
 
 ```sh
-docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a14 agl demo --host 0.0.0.0
+docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a15 agl demo --host 0.0.0.0
 ```
 
-[Local demo](http://127.0.0.1:8766) · [Demo Compose file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/demo.yaml) · [Public image](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) · [Checksums](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/SHA256SUMS)
+[Local demo](http://127.0.0.1:8766) · [Demo Compose file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/demo.yaml) · [Public image](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) · [Checksums](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/SHA256SUMS)
 
 ### Connect an existing OpenViking workspace
 
-Enable API key authentication and directory ACLs in OpenViking. Extract the browser-generated startup ZIP or download [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/studio.env.example) and fill in `studio.env`. If you included a source, complete its credentials on the server. Run `docker compose up -d --wait`, sign in at [127.0.0.1:8765](http://127.0.0.1:8765) and choose **Open shared files**. Browsing the shared directory requires only your own access. Add a source for ongoing sync.
+Enable API key authentication and directory ACLs in OpenViking. Extract the browser-generated startup ZIP or download [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/studio.env.example) and fill in `studio.env`. If you included a source, complete its credentials on the server. Run `docker compose up -d --wait`, sign in at [127.0.0.1:8765](http://127.0.0.1:8765) and choose **Open shared files**. Browsing the shared directory requires only your own access. Add a source for ongoing sync.
 
 For hosts without registry access, extract the ZIP for your CPU and follow `START.md`. The Python 3.11+ wheel includes both `agl demo` and `agl serve`. Each Studio process serves one workspace. Local integration covers RAGFlow and Mem0 OSS with sample data. Dify and Langfuse have simulated coverage only.

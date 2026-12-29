@@ -9,7 +9,15 @@ export default {
   empty: 'No files yet. Choose a document or paste some text above.',
   readerEmpty: 'No files have been shared yet.',
   add: 'Drop a document here',
-  formats: 'Word (.docx), text PDF, CSV, Markdown or TXT · Up to 5 MB',
+  formats:
+    'Word (.docx), text PDF, CSV, Markdown, TXT or a personal workspace (.agl.json) · Up to 5 MB',
+  chooseDocument: 'Choose a document to share',
+  selectSaved: 'Choose a document from your workspace',
+  searchSaved: 'Find by title',
+  savedScope:
+    'Choose one document to review its latest text. Previous versions, other documents and Agent links stay private.',
+  savedVersion:
+    'From your personal workspace, “{{title}}” version {{version}}. Only the text you approve here will be published.',
   previewHelp:
     'Review the extracted text before publishing. Images and scans are skipped.',
   choose: 'Choose file',

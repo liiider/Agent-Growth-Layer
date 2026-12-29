@@ -34,6 +34,13 @@ export default {
       'Unsupported file “{{title}}”. Choose Word (.docx), PDF, CSV, Markdown or TXT.',
     readError: 'Could not read the file. Check its permissions and try again.',
     tooLarge: 'Choose a file and text up to 5 MB.',
+    invalidArchive:
+      'This workspace file is not valid. Choose a .agl.json saved in your personal workspace.',
+    archiveLimit:
+      'The workspace holds up to 100 files and 5 MB including revisions. Try fewer or smaller files.',
+    invalidTitle: 'Choose a single-line title of up to 255 characters.',
+    invalidAgent:
+      'Link up to 32 Agents. Use up to 48 letters, digits, periods, underscores or hyphens per name.',
   },
   nav: {
     expired: 'Your session expired. Sign in again.',

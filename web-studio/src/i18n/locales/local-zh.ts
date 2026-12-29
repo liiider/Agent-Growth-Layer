@@ -10,7 +10,15 @@ export default {
   empty: '这里还没有文件。选择上方的文件或粘贴文字即可开始。',
   readerEmpty: '暂时没有发布的文件。',
   add: '拖入一份资料',
-  formats: 'Word (.docx)、文字 PDF、CSV、Markdown 或 TXT · 最多 5 MB',
+  formats:
+    'Word (.docx)、文字 PDF、CSV、Markdown、TXT 或个人工作区 (.agl.json) · 最多 5 MB',
+  chooseDocument: '选择共享资料',
+  selectSaved: '从个人工作区选择一份资料',
+  searchSaved: '按标题查找',
+  savedScope:
+    '选择后先预览最新正文。历史版本、其他资料和 Agent 关联都不会共享。',
+  savedVersion:
+    '来自个人工作区「{{title}}」第 {{version}} 版。只会发布你在这里确认的正文。',
   previewHelp: '先预览正文再发布，不共享原文件、图片和扫描页。',
   choose: '选择文件',
   paste: '粘贴文字',

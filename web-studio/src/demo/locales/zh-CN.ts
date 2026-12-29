@@ -18,7 +18,7 @@ export default {
       '请先完成 Docker 的首次设置。启动器会尝试打开已安装的 Docker Desktop，联网下载镜像后自动打开工作区。首次启动可能需要几分钟。',
     firstShare: '3. 发布资料并邀请读者',
     firstShareHelp:
-      '拖入一份文件或粘贴文字，核对后发布。点「邀请读者查阅」，私发邀请。对方在这台电脑的另一个浏览器中接受后，可以读取整个共享目录和后续资料。',
+      '拖入文件或粘贴文字，也可从 .agl.json 里选一份。核对后发布，点「邀请读者查阅」，私发邀请。对方在本机另一个浏览器接受后，可以读取整个目录和后续资料。',
     stopLocal: '用 Stop 停止服务，资料会保留。下次再运行 Start 即可。',
     back: '返回部署选项',
     existing: '已有 OpenViking，连接现有服务',
@@ -205,15 +205,8 @@ export default {
     linkHelp: '用逗号分隔名称，可按 Agent 筛选和准备交接。不会自动发送资料。',
     noFiles: '当前层没有可读的 Markdown 或 TXT。',
     removed: '{{number}} 份资料已移出当前目录。',
-    invalidArchive:
-      '无法打开工作区文件。请使用在个人工作区保存的 .agl.json 文件。',
-    tooLarge:
-      '个人工作区最多容纳 100 份资料，含历史共 5 MB。请减少内容后重试。',
     progress: '正在读取 {{number}} / {{total}} · {{title}}',
     textOnly: '提取文字，图片和扫描页不识别',
-    invalidTitle: '请使用不超过 255 个字符的单行标题。',
-    invalidAgent:
-      '最多关联 32 个 Agent。名称限 48 个字符，可用中英文、数字、点、短横线和下划线。',
     restored: '已打开 {{number}} 份资料及其历史。',
     duplicate: '这批资料里有同名文件，请分别加入或先改名。',
     existing: '已有同名资料。请改名，或打开原记录并选择「记录新版」。',
@@ -228,7 +221,7 @@ export default {
     exportVersion: ' · 第 {{number}} 版',
     exported: '已请求下载当前筛选范围内的最新版正文。分享前请检查内容和授权。',
     saved:
-      '已请求下载，请确认保存成功。下次从「选择文件」打开 .agl.json 即可继续。',
+      '请确认 .agl.json 已保存。下次可在这里继续，或拖入本机共享目录，选一份资料发布。',
     pick: '选择文件',
     more: '添加文件',
     watch: '已连接本机文件夹。直接在原文件里编辑，当前页会接收新版本。',

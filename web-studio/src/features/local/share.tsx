@@ -1,11 +1,18 @@
 import { Files, ClipboardPen, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { documentTypes } from '../../shared/documents/formats'
-import { inputMessage, readDocument } from '../../shared/documents/reader'
+import { latest, readArchive } from '../../shared/documents/archive'
+import { fileTypes, maxSize } from '../../shared/documents/formats'
+import {
+  inputMessage,
+  readDocument,
+  readText,
+} from '../../shared/documents/reader'
 import { ErrorNote } from '../../shared/ui'
 import type { Draft } from './review'
 import { textName } from './review'
+import { SavedDocuments } from './saved-documents'
+import type { SavedDocument } from './saved-documents'
 
 export function Share({
   prepareDraft,
@@ -18,6 +25,7 @@ export function Share({
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [entries, setEntries] = useState<SavedDocument[]>()
 
   useEffect(() => () => active.current?.abort(), [])
 
@@ -33,6 +41,22 @@ export function Share({
     setError('')
     try {
       const file = files?.[0]
+      if (file && /\.json$/i.test(file.name)) {
+        if (file.size > maxSize) {
+          setError(t('documents.archiveLimit'))
+          return
+        }
+        const text = await readText(file)
+        if (controller.signal.aborted) return
+        const documents = readArchive(text).map((item) => ({
+          name: textName(item.title),
+          content: latest(item).text,
+          origin: { title: item.title, version: item.history.length },
+        }))
+        if (documents.length === 1) prepareDraft(documents[0])
+        else setEntries(documents)
+        return
+      }
       const content = file ? await readDocument(file, controller.signal) : ''
       if (file && (!content.trim() || content.includes('\0'))) {
         setError(t('documents.invalidText'))
@@ -74,7 +98,8 @@ export function Share({
       <input
         hidden
         type="file"
-        accept={documentTypes}
+        aria-label={t('local.chooseDocument')}
+        accept={fileTypes}
         ref={input}
         onChange={(event) => {
           if (event.target.files?.length) void prepare(event.target.files)
@@ -96,6 +121,13 @@ export function Share({
         </button>
       </div>
       <ErrorNote text={error} />
+      {entries && (
+        <SavedDocuments
+          entries={entries}
+          choose={prepareDraft}
+          close={() => setEntries(undefined)}
+        />
+      )}
     </section>
   )
 }

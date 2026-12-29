@@ -32,6 +32,13 @@ export default {
       '不支持「{{title}}」。请选择 Word (.docx)、PDF、CSV、Markdown 或 TXT。',
     readError: '未能读取资料，请检查文件访问权限后重试。',
     tooLarge: '请选择不超过 5 MB 的文件和正文。',
+    invalidArchive:
+      '无法打开工作区文件。请使用在个人工作区保存的 .agl.json 文件。',
+    archiveLimit:
+      '个人工作区最多容纳 100 份资料，含历史共 5 MB。请减少内容后重试。',
+    invalidTitle: '请使用不超过 255 个字符的单行标题。',
+    invalidAgent:
+      '最多关联 32 个 Agent。名称限 48 个字符，可用中英文、数字、点、短横线和下划线。',
   },
   nav: {
     expired: '登录已过期，请重新登录。',

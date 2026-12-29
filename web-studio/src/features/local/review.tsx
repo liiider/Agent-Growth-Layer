@@ -10,7 +10,12 @@ import { ErrorNote, Loading } from '../../shared/ui'
 import { useAudience } from './audience'
 
 type Version = { name: string; content: string; sha256: string }
-export type Draft = { name: string; content: string; previous?: Version }
+export type Draft = {
+  name: string
+  content: string
+  previous?: Version
+  origin?: { title: string; version: number }
+}
 export type Receipt = {
   path: string
   sha256: string
@@ -110,6 +115,9 @@ export function Review({
         <FileText size={19} />
         {t(previous ? 'local.reviewUpdate' : 'local.preview')}
       </h2>
+      {draft.origin && (
+        <p className="local-target">{t('local.savedVersion', draft.origin)}</p>
+      )}
       <label>
         {t('local.name')}
         <input

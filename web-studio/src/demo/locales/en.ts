@@ -17,7 +17,7 @@ export default {
       'Complete Docker setup first. The launcher can start Docker Desktop if installed. It downloads the images and opens your workspace. Allow a few minutes the first time.',
     firstShare: '3. Publish and invite a reader',
     firstShareHelp:
-      'Drop in a file or paste text, review it and publish. Choose Invite a reader and send the invitation privately. They can accept in another browser on this computer to read the whole folder and future additions.',
+      'Drop a file, paste text or choose one document from a .agl.json workspace. Review and publish. Use Invite a reader and send the link privately. Accepting it in another browser on this computer grants read access to the whole folder and future additions.',
     stopLocal:
       'Use Stop to pause the services and keep your files. Run Start to return.',
     back: 'Back to setup',
@@ -224,15 +224,8 @@ export default {
       'Separate names with commas to filter and prepare handoffs. Nothing is sent automatically.',
     noFiles: 'No readable Markdown or TXT files at this level.',
     removed: 'Files no longer in this folder · {{number}}',
-    invalidArchive:
-      'This workspace file is not valid. Choose a .agl.json saved in your personal workspace.',
-    tooLarge:
-      'The workspace holds up to 100 files and 5 MB including revisions. Try fewer or smaller files.',
     progress: 'Reading {{number}} of {{total}} · {{title}}',
     textOnly: 'Text only. Images and scanned pages are skipped.',
-    invalidTitle: 'Choose a single-line title of up to 255 characters.',
-    invalidAgent:
-      'Link up to 32 Agents. Use up to 48 letters, digits, periods, underscores or hyphens per name.',
     restored: 'Opened {{number}} document(s) with version history.',
     duplicate:
       'Some files in this batch have the same name. Rename them or add them separately.',
@@ -252,7 +245,7 @@ export default {
     exported:
       'Download requested for the latest text in this view. Check the content and permissions before sharing.',
     saved:
-      'Check that the download finished. Next time, use “Choose files” to reopen the .agl.json file.',
+      'Check the .agl.json download. Reopen it here or drop it into local sharing to publish one document.',
     pick: 'Choose files',
     more: 'Add files',
     watch:

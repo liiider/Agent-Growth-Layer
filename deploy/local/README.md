@@ -8,6 +8,8 @@
 4. 读者在本机另一个浏览器或隐私窗口打开链接。邀请只能用一次，15 分钟内有效，接受后直达这份资料，可查阅整个目录和后续更新。个人设备可勾选记住 7 天，登录后收藏页面。退出登录会清除记住的身份。
 5. 给已获授权的读者使用「复制文件链接」。链接含文件名和版本，不含登录凭据，打开时读取最新正文。点「交给 Agent」可复制或下载所见版本和出处，不会自动发送。
 
+**从个人工作区继续。** 在个人工作区点「保存到电脑」，把 `.agl.json` 拖进本机共享目录。按标题选一份资料，核对最新版正文和可见成员，再发布。存档留在你的电脑上，未选资料、历史版本和 Agent 关联不会进入共享目录。
+
 **在其他设备查阅**需自备可信 HTTPS 入口。请先按[跨设备指南](https://github.com/liiider/Agent-Growth-Layer/blob/main/docs/deployment.md#在其他设备查阅)配置转发，再到「邀请读者 → 其他设备」填写 HTTPS 根地址。只填写你控制的地址。只在本机使用时可跳过。
 
 打开文件点「编辑正文」发布新版，重新上传同名文件时也能核对更新。在「管理读者」可取消邀请、收回现有权限或关闭外部入口。已保存到其他设备的副本无法收回。
@@ -27,6 +29,8 @@
 3. As the owner, drop a document or paste text, check the preview and publish. Choose **Invite a reader**, assign a username and privately send the one-use, 15-minute invitation to that person.
 4. Open the link in another browser or private window on this computer. The reader lands on the shared file and can see the whole folder including future additions. On a personal device, opt in to seven days of access in this browser and bookmark the page after signing in. Signing out forgets that browser.
 5. For signed-in readers choose **Copy file link**. It includes the filename and version, carries no credentials and opens the latest text. **Prepare for an Agent** lets you copy or download the opened version and source. Nothing is sent automatically.
+
+**Bring a saved personal workspace.** Choose **Save workspace** in the personal workspace. Drop its `.agl.json` file into your local shared folder. Pick one document by title, then review its latest text and the list of readers before publishing. The archive stays on your computer. Other documents, older versions and Agent links stay private.
 
 **For another device**, first configure a trusted HTTPS proxy using the [cross-device guide](https://github.com/liiider/Agent-Growth-Layer/blob/main/docs/deployment.en.md#read-on-another-device). In **Invite reader → Another device**, enter the HTTPS root address you control. Local use requires no proxy.
 

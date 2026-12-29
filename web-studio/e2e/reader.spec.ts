@@ -148,3 +148,81 @@ test('负责人能一次复制带文件、使用说明和授权范围的私信',
   await dialog.getByRole('button', { name: '复制链接', exact: true }).click()
   expect(await page.locator('body').getAttribute('data-copied')).toBe(link)
 })
+
+test('个人工作区进入共享目录时只提交选中资料的最新版', async ({ page }) => {
+  const requests: string[] = []
+  const save: unknown[] = []
+  await page.route('**/api/v1/**', async (route) => {
+    const req = route.request()
+    requests.push(req.postData() ?? '')
+    const path = new URL(req.url()).pathname.slice('/api/v1/'.length)
+    let result: unknown
+    if (path === 'profile') result = { local: true }
+    else if (path === 'session')
+      result = { member: 'lin', admin: true, local: true, server: 'v0.6.0' }
+    else if (path === 'shared/list')
+      result = {
+        directory: 'viking://resources/shared',
+        items: [],
+        next_offset: null,
+      }
+    else if (path === 'local/readers')
+      result = { readers: ['chen'], pending: [], revision: 'current', site: '' }
+    else if (path === 'local/publish') {
+      save.push(req.postDataJSON())
+      result = { path: title, sha256: version, status: 'created' }
+    } else throw new Error('Unexpected request ' + path)
+    await route.fulfill({ json: { status: 'ok', result } })
+  })
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+  const picker = page.getByLabel('选择共享资料')
+  const file = (records: unknown[]) => ({
+    name: 'personal.agl.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ format: 'agl-personal/1', records })),
+  })
+  await picker.setInputFiles(file([{}]))
+  await expect(page.getByText(/无法打开工作区文件/)).toBeVisible()
+  const pack = file([
+    {
+      source: 'note',
+      title: '私人笔记',
+      agents: [],
+      history: [{ received: 1, text: '其他正文' }],
+    },
+    {
+      source: 'file',
+      title,
+      agents: ['private-bot'],
+      prepared: ['private-bot'],
+      history: [
+        { received: 1, text: '旧版正文' },
+        { received: 2, text: '选中正文' },
+      ],
+    },
+  ])
+  await picker.setInputFiles(pack)
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('button', { name: title })).toBeVisible()
+  await expect(dialog.getByText('旧版正文')).toHaveCount(0)
+  await dialog.getByRole('button', { name: title }).click()
+  await expect(page.getByLabel('共享文件名')).toHaveValue(title)
+  await expect(page.getByLabel('共享正文')).toHaveValue('选中正文')
+  await expect(page.getByText(/你和这些成员.*chen/)).toBeVisible()
+  expect(requests.join('')).not.toContain('选中正文')
+  await page.getByRole('button', { name: '发布到共享目录' }).click()
+  await expect(page.getByRole('button', { name: '邀请读者查阅' })).toBeVisible()
+  expect(save).toEqual([
+    { name: title, content: '选中正文', revision: 'current' },
+  ])
+  for (const term of [
+    '私人笔记',
+    '其他正文',
+    '旧版正文',
+    'private-bot',
+    'personal.agl.json',
+  ]) {
+    expect(requests.join('')).not.toContain(term)
+  }
+})

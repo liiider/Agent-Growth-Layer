@@ -1,12 +1,12 @@
 # Deploy AGL Studio
 
-[简体中文](deployment.md) · [V0.8 Preview downloads](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a14) · [Source configuration examples](../workspace.sync.example.json)
+[简体中文](deployment.md) · [V0.8 Preview downloads](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a15) · [Source configuration examples](../workspace.sync.example.json)
 
 [Try a note in your browser](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) or start a shared folder with separate accounts below. If your team [already runs OpenViking](#prepare-openviking), sign in before setting up any sync credentials.
 
 ## Local sharing
 
-1. Install [Docker Desktop](https://docs.docker.com/get-docker/) and finish setup with Linux containers, or use Docker Engine with Compose. [Docker 28 or newer](https://docs.docker.com/engine/network/port-publishing/) is recommended. Download [agl-local.zip](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/agl-local.zip) or choose the local package on the [startup page](https://liiider.github.io/Agent-Growth-Layer/?lang=en#deploy). Extract everything to a new folder.
+1. Install [Docker Desktop](https://docs.docker.com/get-docker/) and finish setup with Linux containers, or use Docker Engine with Compose. [Docker 28 or newer](https://docs.docker.com/engine/network/port-publishing/) is recommended. Download [agl-local.zip](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-local.zip) or choose the local package on the [startup page](https://liiider.github.io/Agent-Growth-Layer/?lang=en#deploy). Extract everything to a new folder.
 2. Open `Start.cmd` on Windows, open `Start.command` on macOS or run `sh Start.command` on Linux. If the engine is offline, the launcher tries to [start Docker Desktop](https://docs.docker.com/reference/cli/docker/desktop/start/). First launch downloads images from ghcr.io and signs you in with a private, two-minute link. Your owner identity uses your system username if compatible, or a generated identifier.
 3. Drop in a Word document, text PDF, CSV, Markdown or TXT, or paste text. Review the filename, audience and text before publishing. Only the text goes to your local OpenViking server. Invite a reader with their own username. Send the one-use link privately. They have 15 minutes to accept in another browser or private window on this computer and can read the entire folder and future additions. To share with a colleague on their own computer or phone, see [Read on another device](#read-on-another-device).
 4. Run `Stop.cmd` or `sh Stop.command` to stop. Run Start again to continue. Docker volumes keep your data in one `agl-local` project per Docker host by default. Use a trusted machine. Anyone with Docker control can read the data and sign in as the owner.
@@ -18,6 +18,10 @@ Studio listens on `127.0.0.1:8767` by default. OpenViking and the directory inde
 **Upgrades.** Run Stop from the previous folder. Keep both Docker volumes. Extract the new ZIP elsewhere and run Start on the same Docker host with the same Compose project name. Files and readers remain. Unused invitations and ordinary sessions expire on restart.
 
 The launchers require a local socket or named pipe. If prompted, check your [Docker context](https://docs.docker.com/engine/manage-resources/contexts/), select your local Docker Desktop or Engine and try again. The launchers do not change a remote context. If Desktop does not start, open it manually first.
+
+### Share from a personal workspace
+
+Choose **Save workspace** in the personal workspace. Drop its `.agl.json` file into your local shared folder. Pick one document by title, then review its latest text and the list of readers before publishing. The archive stays on your computer. Other documents, older versions and Agent links stay private. Single-document workspaces go straight to review. The file limit is 5 MB. Keep the plain-text archive private as it contains your history. Send only the invitation to your reader.
 
 ### Read on another device
 
@@ -46,7 +50,7 @@ When something changes, publish the new version and ask the reader to reopen the
 
 ## Try your own files
 
-1. [Open the personal workspace](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) or [download the offline HTML file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/agl-studio-demo.html), open it and choose **Try your own files**. Switch between English and Chinese at any time. Use approved, non-sensitive material.
+1. [Open the personal workspace](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) or [download the offline HTML file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-studio-demo.html), open it and choose **Try your own files**. Switch between English and Chinese at any time. Use approved, non-sensitive material.
 2. Choose or drop in Word (`.docx`), PDF, or UTF-8 `.csv`, `.md`, `.markdown` and `.txt` files. You can also paste text. Each import accepts up to 5 MB. The workspace holds up to 100 documents and 5 MB including history. Add an updated file with the same name or choose **Add revision** to keep both versions. Original files are unchanged.
 3. Choose **Prepare for an Agent**. Enter an optional task such as “List the changes my team should know about today.” The latest revision of the selected document is included by default. Review the title, source type, revision, timestamp and text. Copy the packet into your usual chat or download the Markdown attachment. Check you have permission to share it first.
 4. Link several documents to `support, after-sales` and filter by Agent. Include other linked documents from the current list, or only new and updated documents for that Agent. A successful copy or a download request marks a revision as prepared. You send it yourself. **Copy text** copies the version in view, including older versions. TXT export includes the latest version of each matching document.
@@ -64,13 +68,13 @@ Both options keep documents, revisions, Agent links and handoff progress in plai
 
 ## Try the sample first
 
-[Open the demo](https://liiider.github.io/Agent-Growth-Layer/?lang=en) or [download the offline HTML file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/agl-studio-demo.html). With Docker, run the same sample on [127.0.0.1:8766](http://127.0.0.1:8766).
+[Open the demo](https://liiider.github.io/Agent-Growth-Layer/?lang=en) or [download the offline HTML file](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-studio-demo.html). With Docker, run the same sample on [127.0.0.1:8766](http://127.0.0.1:8766).
 
 ```sh
-docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a14 agl demo --host 0.0.0.0
+docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a15 agl demo --host 0.0.0.0
 ```
 
-With Compose, download [demo.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/demo.yaml) and run `docker compose -f demo.yaml up -d --wait`. No environment file is needed. Run `docker compose -f demo.yaml stop` to stop the sample.
+With Compose, download [demo.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/demo.yaml) and run `docker compose -f demo.yaml up -d --wait`. No environment file is needed. Run `docker compose -f demo.yaml stop` to stop the sample.
 
 - As Alice, click **Publish revision**. Switch to Bob and open **Returns handbook**. Both see the 28-day revision. Only Alice can read customer preferences.
 - Switch back to Alice. Under **Members**, select Bob's `handbook` grant, set his reader to **No access** and save. Switch to Bob again. His access ends. **Reset sample** restores the initial state.
@@ -94,10 +98,10 @@ The default setup browses shared files without any source keys. If you included 
 
 Use Docker with Linux containers and a version of Compose that supports `up --wait`. Choose a new directory that only operators can write to.
 
-- **Online** — Save [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/studio.env.example) in that directory. Compose pulls the [public image](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a14` for AMD64 or ARM64.
-- **Bundled image** — Download the [AMD64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/agl-studio-0.8.0a14-linux-amd64.zip) or [ARM64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/agl-studio-0.8.0a14-linux-arm64.zip). Extract the ZIP into that directory.
+- **Online** — Save [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/compose.yaml) and [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/studio.env.example) in that directory. Compose pulls the [public image](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a15` for AMD64 or ARM64.
+- **Bundled image** — Download the [AMD64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-studio-0.8.0a15-linux-amd64.zip) or [ARM64 ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-studio-0.8.0a15-linux-arm64.zip). Extract the ZIP into that directory.
 
-Compare the downloaded files with [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/SHA256SUMS) using `sha256sum` or PowerShell's `Get-FileHash`.
+Compare the downloaded files with [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/SHA256SUMS) using `sha256sum` or PowerShell's `Get-FileHash`.
 
 For manual setup, copy `studio.env.example` to `studio.env` and replace the three values. The browser-generated ZIP already includes `studio.env`.
 
@@ -154,11 +158,11 @@ Each authorization scope needs its own set of variables. For a second connection
 
 ## Run the Python package
 
-Install the [wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a14/agent_growth_layer-0.8.0a14-py3-none-any.whl) in a Python 3.11+ environment. It bundles the web UI. The native process reads environment variables supplied by the shell or service manager. In a POSIX shell, replace the sample settings and run the following commands.
+Install the [wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agent_growth_layer-0.8.0a15-py3-none-any.whl) in a Python 3.11+ environment. It bundles the web UI. The native process reads environment variables supplied by the shell or service manager. In a POSIX shell, replace the sample settings and run the following commands.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install ./agent_growth_layer-0.8.0a14-py3-none-any.whl
+.venv/bin/python -m pip install ./agent_growth_layer-0.8.0a15-py3-none-any.whl
 export AGL_WORKSPACE="$PWD/workspace.json"
 export AGL_OV_URL=https://openviking.example.org
 export AGL_ACCOUNT=company
