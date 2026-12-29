@@ -27,6 +27,13 @@ export default {
   future: '以后加入这个目录的读者也能看到这份资料。',
   cancel: '取消',
   publish: '发布到共享目录',
+  inviteTarget:
+    '链接含文件名「{{name}}」，接受后优先打开这份资料。授权范围是整个目录。',
+  revision: '正文版本 · {{version}}',
+  newer: '这份资料已有新版，下面是当前正文。',
+  copyFile: '复制文件链接',
+  linkScope: '链接使用 {{site}}，含文件名。仅已登录且获授权的成员可以打开。',
+  linkCopied: '已复制文件链接。新读者请先使用邀请登录。',
   edit: '编辑正文',
   reviewUpdate: '确认新版内容',
   update: '发布新版',
@@ -64,8 +71,8 @@ export default {
     '把显示的 HTTPS 地址填到上方。共享时保持命令运行。可随时在「管理读者」关闭这个入口。',
   enableInvite: '启用地址并生成邀请',
   invalidSite: '请填写此工作区的 HTTPS 根地址。',
-  remoteCreated:
-    '请私下把链接发给 {{name}}。对方需在 {{minutes}} 分钟内，用可访问该 HTTPS 地址的设备打开。',
+  openRemote:
+    '请在收到邀请后尽快用能访问此站点的设备打开。链接自生成起 {{minutes}} 分钟内有效，限用一次，请勿转发。',
   stopSite: '关闭入口',
   stopSiteHelp:
     '使用该地址的读者将退出登录，对应的邀请也会失效。本机访问不受影响。请另行停止网络代理。',
@@ -82,8 +89,11 @@ export default {
   readAccess:
     '读者可以查看目录中的所有文件和后续新增资料，不能修改文件或邀请他人。',
   create: '生成邀请链接',
-  created:
-    '仅交给 {{name}}。请在 {{minutes}} 分钟内，使用本机另一个浏览器或隐私窗口打开。',
+  addressed: '{{name}}，邀请你以只读成员身份加入 AGL 共享目录。',
+  firstFile: '接受邀请后会打开「{{name}}」。',
+  openHere:
+    '请在运行 AGL 的电脑上用另一个浏览器或隐私窗口打开。链接自生成起 {{minutes}} 分钟内有效，限用一次，请勿转发。',
+  copyNote: '复制邀请说明和链接',
   link: '一次性登录链接',
   privacy:
     '拿到链接的人可以登录一次。重新生成会使旧邀请失效，接受新邀请会结束该读者原来的会话。',

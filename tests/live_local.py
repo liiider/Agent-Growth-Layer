@@ -79,6 +79,8 @@ def smoke():
         assert name in [row["path"] for row in listing["items"]]
         opened = result(reader.post("shared/open", json={"path": name}))
         assert opened["content"] == content
+        assert "reader_site" not in opened
+        assert saved["sha256"] == opened["sha256"]
         assert reader.post("local/publish", json=body).status_code == 403
         assert reader.post("local/invite", json={"user": "visitor"}).status_code == 403
         assert owner.post("local/publish", json=body).status_code == 409
@@ -99,6 +101,7 @@ def smoke():
         assert owner.post("local/publish", json=amendment).status_code == 409
         latest = result(reader.post("shared/open", json={"path": name}))
         assert latest["content"] == amendment["content"]
+        assert updated["sha256"] == latest["sha256"] != saved["sha256"]
         unchanged = result(
             owner.post("local/publish", json={**amendment, "expected_sha256": latest["sha256"]})
         )

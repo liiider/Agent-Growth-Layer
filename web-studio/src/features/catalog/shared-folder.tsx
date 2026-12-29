@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
   ArrowUp,
   ChevronRight,
@@ -23,15 +24,13 @@ function basename(path: string) {
   return path.slice(path.lastIndexOf('/') + 1)
 }
 
-type Edit = (path: string, content: string, sha256: string) => void
-
-function FileDialog({
+export function FileDialog({
   reader,
   path,
   close,
-  edit,
+  children,
 }: {
-  edit?: Edit
+  children?: (file: SharedFile) => ReactNode
   reader: SharedReader
   path: string
   close: () => void
@@ -74,18 +73,8 @@ function FileDialog({
                 </a>
               </div>
             )}
+            {children?.(file)}
             <pre tabIndex={0}>{file.content ?? t('shared.reference')}</pre>
-            {edit && file.sha256 && file.content !== null && (
-              <button
-                onClick={() => {
-                  if (!file.sha256 || file.content === null) return
-                  close()
-                  edit(path, file.content, file.sha256)
-                }}
-              >
-                {t('local.edit')}
-              </button>
-            )}
           </>
         )}
       </div>
@@ -99,9 +88,9 @@ export function Listing({
   location,
   change,
   empty,
-  edit,
+  open,
 }: {
-  edit?: Edit
+  open?: (name: string) => void
   reader: SharedReader
   location: Location
   change: (position: Location) => void
@@ -151,7 +140,7 @@ export function Listing({
               onClick={() =>
                 folder
                   ? change({ path: row.path, offset: 0 })
-                  : setSelected(row.path)
+                  : (open ?? setSelected)(row.path)
               }
             >
               {folder ? <Folder /> : <FileText />}
@@ -176,7 +165,6 @@ export function Listing({
         <FileDialog
           path={selected}
           reader={reader}
-          edit={edit}
           close={() => setSelected('')}
         />
       )}

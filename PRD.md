@@ -2,17 +2,17 @@
 
 **产品目标**是让企业管理员只需为每个来源配置一次。AGL 自动回填授权范围内的历史，持续接收变化。团队按来源或 Agent 管理记忆、知识、会话和执行记录，追溯原件和版本。新增 Agent 时，只需关联已有来源。
 
-2026-12-29 · [V0.8 Preview · 0.8.0a12](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a12) · [产品建设](#产品建设主线) · [开源生态](#开源生态主线) · [部署指南](docs/deployment.md) · [交付证据](docs/prd-coverage.md#v08-验收口径) · [架构](docs/architecture/README.md)
+2026-12-29 · [V0.8 Preview · 0.8.0a13](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a13) · [产品建设](#产品建设主线) · [开源生态](#开源生态主线) · [部署指南](docs/deployment.md) · [交付证据](docs/prd-coverage.md#v08-验收口径) · [架构](docs/architecture/README.md)
 
 **P4 管理界面与部署预览已交付。** 管理员在浏览器接入一份手册，分配给客服和售后。服务重启后，两人按各自身份读到同一原件的新版。管理员可以单独解除关联或撤回读取权。[本机实连](docs/prd-coverage.md#p4-管理界面与部署)使用虚构资料。
 
-**当前优先让用户自己开始。** [用自己的资料试试](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)、[体验跨岗交接](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN)、[在本机共享](docs/deployment.md#本机共享)和[连接已有系统](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#deploy)都能从 README 直接进入。前两条路径免注册，可用[单文件体验版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a12/agl-studio-demo.html)离线操作。中英文界面都能写下反馈发给邀请人，也可选用 [GitHub 公开反馈](https://github.com/liiider/Agent-Growth-Layer/issues/new?template=first-use.md)。先解决用户反馈的进入、查找、保存和接入问题，再由愿意试用的团队推进 [P5](#p5-真实企业试用)。
+**当前优先让用户自己开始。** [用自己的资料试试](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)、[体验跨岗交接](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN)、[在本机共享](docs/deployment.md#本机共享)和[连接已有系统](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#deploy)都能从 README 直接进入。前两条路径免注册，可用[单文件体验版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a13/agl-studio-demo.html)离线操作。中英文界面都能写下反馈发给邀请人，也可选用 [GitHub 公开反馈](https://github.com/liiider/Agent-Growth-Layer/issues/new?template=first-use.md)。先解决用户反馈的进入、查找、保存和接入问题，再由愿意试用的团队推进 [P5](#p5-真实企业试用)。
 
 ## 产品建设主线
 
 | 阶段 | 当前进度 | 交付目标 |
 | --- | --- | --- |
-| [P0 首次体验与接入](#p0-首次体验与接入) | **P0.4 读者续用和撤权已交付**。本机共享包可独立启动，支持通过受控 HTTPS 地址邀请读者 | 个人可用自己的内容完成一次查阅并带走结果。团队可自行启动、邀请、交接和管理读取范围 |
+| [P0 首次体验与接入](#p0-首次体验与接入) | **P0.5 文件直达与交接已交付**。独立启动，按读者身份查阅和交接当前资料 | 个人可用自己的内容完成一次查阅并带走结果。团队可自行启动、邀请、交接和管理读取范围 |
 | P1 集成 OpenViking | **已完成**。官方 SDK 已接入独立服务 | 管理员能配置并检查工作区。成员按权限浏览资源、记忆和会话，重新打开工作区后能查到获准保存的资料、原件和修订 |
 | P2 企业来源持续接入 | **核心已交付，按来源扩展**。记忆和知识已在本机实连，会话和执行记录仅有模拟结果 | 企业选择已有来源，配置一次后自动回填并接收变化。每个来源能独立查看进度、暂停、恢复和停用 |
 | [P3 多 Agent 共享与统一管理](#p3-多-agent-共享与统一管理) | **已交付**。命令行和界面共用同一套 Agent 视图，已完成[本机实连](docs/prd-coverage.md#p3-多-agent-共享) | 同一份手册供客服和售后按各自权限查阅。任一关联可单独移除，另一个入口继续收到修订 |
@@ -28,11 +28,12 @@
 - **P0.3 常用文件导入。** 主动选择或拖入 Word（`.docx`）、带文字层的 PDF、UTF-8 CSV，直接查找、更新和交接正文。在线与离线版均在本机读取。连接文件夹仍只读取顶层 Markdown 与 TXT。
 - **P0.3 本机首次共享。** [下载本机共享包](docs/deployment.md#本机共享)，启动独立 OpenViking。负责人确认资料正文后发布，读者在同一台电脑的独立浏览器会话中接受一次性邀请，用自己的普通账号只读整个目录。无需已有服务或模型密钥。
 - **P0.4 读者续用与撤权。** 负责人可选用一个[受控 HTTPS 入口](docs/deployment.md#在其他设备查阅)交给另一台设备使用，读者可主动记住浏览器 7 天。负责人能更新同名资料、取消邀请、收回权限和停用入口。默认保持本机访问。
+- **P0.5 文件直达与交接。** 从文件或发布回执复制邀请说明，读者接受后直接打开指定文件。普通文件链接不授予访问权，重开时读取最新版并提示变化。读者可在[交接预览](docs/deployment.md#直达文件和交接)里确认任务、版本、出处和正文，再复制或下载。
 - 暂时没有资料时，用虚构的商店练习发布、换人查阅、撤权和首次接入。个人资料与示例各自独立，均不自动带入正式环境。
 - 已有 OpenViking 时先下载启动包，按本人权限打开共享目录。需要持续接收其他系统资料时才准备同步身份与来源凭据。
 - 在需要帮助的页面写一句反馈，复制、下载或分享给邀请人。只需说明想做什么、卡在哪里。反馈由用户决定是否公开。
 
-**P0.5 下一步**是让读者直接打开交接的那一份资料。已有读者可以用不含登录凭据的文件链接回来，新读者接受邀请后可直接到达目标文件。读者明确选择后，才能把自己有权查看的当前版本和出处带给常用 Agent。不自动向外部服务发送内容。
+**接下来先消除启动障碍，再进入 [P5](#p5-真实企业试用)。** 让已安装 Docker Desktop 的用户少一次手动启动。试用团队用获准的资料独立完成首次共享、更新和撤权，记录最先卡住的操作。实际采用情况由团队反馈。
 
 ### P1 集成 OpenViking
 

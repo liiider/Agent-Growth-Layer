@@ -1,0 +1,150 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+const title = '值班 + 交接.md'
+const uri = 'viking://resources/shared/' + title
+const token = 'x'.repeat(43)
+const version = 'abcd'.repeat(16)
+
+async function mockClipboard(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        async writeText(text: string) {
+          document.body.dataset.copied = text
+        },
+      },
+    })
+  })
+}
+
+test('新读者接受邀请后直达资料，旧链接读取新版，交接不含登录链接', async ({
+  page,
+}) => {
+  let joined = false
+  const opened: string[] = []
+  await mockClipboard(page)
+  await page.route('**/api/v1/**', async (route) => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname.slice('/api/v1/'.length)
+    const identity = {
+      member: 'sam',
+      admin: false,
+      local: true,
+      server: 'v0.6.0',
+    }
+    let result: unknown
+    if (path === 'profile') result = { local: true }
+    else if (path === 'local/join') {
+      expect(request.postDataJSON().token).toBe(token)
+      joined = true
+      result = identity
+    } else if (!joined) {
+      return route.fulfill({
+        status: 401,
+        json: { status: 'error', error: { code: 'credentials' } },
+      })
+    } else if (path === 'session') result = identity
+    else if (path === 'shared/list') {
+      result = {
+        directory: 'viking://resources/shared',
+        items: [{ path: '其他资料.txt', type: 'file' }],
+        next_offset: null,
+      }
+    } else if (path === 'shared/open') {
+      opened.push(request.postDataJSON().path)
+      result = { uri, content: '周五交班时核对取件码。', sha256: version }
+    } else throw new Error('Unexpected route ' + path)
+    await route.fulfill({ json: { status: 'ok', result } })
+  })
+  const fragment = new URLSearchParams({
+    join: token,
+    file: title,
+    version: '111122223333',
+  })
+  await page.goto('/#' + fragment)
+  await expect(
+    page.getByRole('button', { name: '接受邀请并登录' }),
+  ).toBeVisible()
+  expect(page.url()).not.toContain(token)
+  expect(opened).toHaveLength(0)
+  await page.getByRole('button', { name: '接受邀请并登录' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('pre')).toHaveText('周五交班时核对取件码。')
+  await expect(dialog.getByRole('status')).toContainText('已有新版')
+  expect(opened).toEqual([title])
+  await expect(dialog.getByRole('button', { name: '编辑正文' })).toHaveCount(0)
+  await dialog.getByRole('button', { name: '复制文件链接' }).click()
+  const copied = await page.locator('body').getAttribute('data-copied')
+  expect(copied).toBeTruthy()
+  const fields = new URLSearchParams(new URL(copied!).hash.slice(1))
+  expect(fields.get('file')).toBe(title)
+  expect(fields.get('version')).toBe(version.slice(0, 12))
+  expect(fields.has('join') || fields.has('open')).toBe(false)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await dialog.getByRole('button', { name: '交给 Agent' }).click()
+  await dialog.getByLabel('希望 Agent 做什么').fill('整理交接清单')
+  await dialog.getByRole('button', { name: '复制交接内容' }).click()
+  const handoff = await page.locator('body').getAttribute('data-copied')
+  expect(handoff).toContain(uri)
+  expect(handoff).toContain('整理交接清单')
+  expect(handoff).toContain(version.slice(0, 12))
+  expect(handoff).toContain('周五交班时核对取件码。')
+  expect(handoff).not.toContain('其他资料.txt')
+  expect(handoff).not.toContain(token)
+  expect(
+    await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth),
+  ).toBe(true)
+})
+
+test('负责人能一次复制带文件、使用说明和授权范围的私信', async ({ page }) => {
+  const address = 'https://team.example.org'
+  await mockClipboard(page)
+  await page.route('**/api/v1/**', async (route) => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname.slice('/api/v1/'.length)
+    let result: unknown
+    if (path === 'profile') result = { local: true }
+    else if (path === 'session')
+      result = { member: 'owner', admin: true, local: true, server: 'v0.6.0' }
+    else if (path === 'shared/list')
+      result = {
+        directory: 'viking://resources/shared',
+        items: [{ path: title, type: 'file' }],
+        next_offset: null,
+      }
+    else if (path === 'shared/open')
+      result = {
+        uri,
+        content: '本次交接正文请勿自动外发。',
+        sha256: version,
+        reader_site: address,
+      }
+    else if (path === 'local/readers')
+      result = { readers: [], pending: [], revision: '1', site: address }
+    else if (path === 'local/invite') {
+      expect(request.postDataJSON()).toEqual({ user: 'chen', site: address })
+      result = { token, expires_in: 900, site: address }
+    } else throw new Error('Unexpected request ' + path)
+    await route.fulfill({ json: { status: 'ok', result } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: title }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: '邀请读者' }).click()
+  await dialog.getByLabel('读者用户名').fill('chen')
+  await dialog.getByRole('button', { name: '生成邀请链接' }).click()
+  const link = await dialog.getByLabel('一次性登录链接').inputValue()
+  expect(new URL(link).origin).toBe(address)
+  const params = new URLSearchParams(new URL(link).hash.slice(1))
+  expect(params.get('join')).toBe(token)
+  expect(params.get('file')).toBe(title)
+  expect(params.get('version')).toBe(version.slice(0, 12))
+  await dialog.getByRole('button', { name: '复制邀请说明和链接' }).click()
+  const note = await page.locator('body').getAttribute('data-copied')
+  for (const part of ['chen', title, '15 分钟', '所有文件', link])
+    expect(note).toContain(part)
+  expect(note).not.toContain('本次交接正文')
+  await dialog.getByRole('button', { name: '复制链接', exact: true }).click()
+  expect(await page.locator('body').getAttribute('data-copied')).toBe(link)
+})

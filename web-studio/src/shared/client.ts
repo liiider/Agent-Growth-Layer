@@ -19,6 +19,7 @@ export type SharedFile = {
   uri: string
   content: string | null
   sha256?: string
+  reader_site?: string
   original?: string
   version?: number
 }

@@ -89,8 +89,7 @@ dialog .local-editor {
   margin-top: 6px;
 }
 .local-editor textarea,
-.rehearsal textarea,
-.handoff textarea {
+.rehearsal textarea {
   display: block;
   background: white;
   border: 1px solid #d8dfe9;
@@ -179,7 +178,6 @@ dialog .local-editor {
   min-height: 36px;
   font-size: 13px;
 }
-.handoff,
 .rehearsal {
   overflow-wrap: anywhere;
   gap: 14px;
@@ -201,33 +199,6 @@ dialog .local-editor {
   width: 17px;
   min-height: 17px;
   flex: none;
-}
-.handoff-titles {
-  list-style: none;
-  margin: 6px 0;
-  padding: 0;
-  max-height: 80px;
-  overflow-y: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 1.6;
-}
-.handoff-titles li {
-  padding: 4px 8px;
-  border-radius: 6px;
-  color: #254789;
-  background: var(--tint);
-}
-.handoff pre {
-  margin-top: 8px;
-  font-size: 13px;
-  max-height: 23vh;
-}
-.handoff + footer small {
-  flex: 1 0 100%;
-  color: #086854;
 }
 .practice-roles {
   display: grid;
@@ -402,13 +373,11 @@ dialog .local-editor {
   .practice-roles button {
     padding: 10px;
   }
-  .handoff + footer button,
   .rehearsal + footer button {
     flex: 1 1 auto;
   }
   .local-editor input,
   .rehearsal textarea,
-  .handoff textarea,
   .local-editor textarea,
   .association input {
     font-size: 16px;

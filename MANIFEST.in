@@ -17,6 +17,8 @@ include docs/studio.png
 include docs/demo.png
 include docs/try-cn.png
 include docs/try-en.png
+include docs/local-cn.png
+include docs/local-en.png
 include PRD.md
 include docs/architecture/README.md
 include docs/prd-coverage.md

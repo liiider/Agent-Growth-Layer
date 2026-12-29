@@ -9,14 +9,21 @@ import type { Session } from '../../shared/api'
 import { Brand, ErrorNote, Loading } from '../../shared/ui'
 import { Feedback } from '../../shared/feedback'
 import { Files } from './files'
+import { currentTarget, documentFragment } from './links'
 import './local.css'
 
 function takeEntry() {
   const fragment = new URLSearchParams(window.location.hash.slice(1))
   const owner = fragment.get('open')
   const invitation = fragment.get('join')
-  if (owner || invitation)
-    history.replaceState(null, '', location.pathname + location.search)
+  if (owner || invitation) {
+    const fragment = documentFragment(currentTarget())
+    history.replaceState(
+      null,
+      '',
+      location.pathname + location.search + fragment,
+    )
+  }
   return { owner, invitation }
 }
 
@@ -38,6 +45,11 @@ export default function Local() {
       setError(i18n.t('local.expired'))
       setSession(null)
     }
+    function entryChanged() {
+      const params = new URLSearchParams(location.hash.slice(1))
+      if (params.has('join') || params.has('open')) location.reload()
+    }
+    window.addEventListener('hashchange', entryChanged)
     window.addEventListener('session-expired', expired)
     const owner = initial.owner
     initial.owner = null
@@ -54,6 +66,7 @@ export default function Local() {
     })
     return () => {
       abort.abort()
+      window.removeEventListener('hashchange', entryChanged)
       window.removeEventListener('session-expired', expired)
     }
   }, [])

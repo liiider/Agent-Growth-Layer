@@ -7,14 +7,18 @@ import { ApiError, message } from '../../shared/api'
 import { Dialog, ErrorNote, Loading } from '../../shared/ui'
 import { useAudience } from './audience'
 import { ReaderSite } from './site'
+import { documentFragment } from './links'
+import type { FileTarget } from './links'
 
 type Ticket = { token: string; expires_in: number; site: string }
 
 export function Invite({
   initial,
+  target,
   close,
 }: {
   initial: string
+  target?: FileTarget
   close: () => void
 }) {
   const { t } = useTranslation()
@@ -24,11 +28,25 @@ export function Invite({
   const [address, setAddress] = useState('')
   const anotherDevice = remote ?? !!audience?.site
   const [ticket, setTicket] = useState<Ticket>()
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<'link' | 'note'>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const link = ticket
-    ? (ticket.site || location.origin) + '/#join=' + ticket.token
+    ? (ticket.site || location.origin) +
+      '/' +
+      documentFragment(target, ticket.token)
+    : ''
+  const note = ticket
+    ? [
+        t('local.addressed', { name: user }),
+        target && t('local.firstFile', { name: target.name }),
+        t(ticket.site ? 'local.openRemote' : 'local.openHere', {
+          minutes: ticket.expires_in / 60,
+        }),
+        t('local.readAccess'),
+      ]
+        .filter(Boolean)
+        .join('\n')
     : ''
 
   async function create(event: FormEvent) {
@@ -74,10 +92,12 @@ export function Invite({
       setBusy(false)
     }
   }
-  async function copy() {
+  async function copy(kind: 'link' | 'note') {
+    setError('')
     try {
-      await navigator.clipboard.writeText(link)
-      setCopied(true)
+      const text = kind === 'note' ? note + '\n' + link : link
+      await navigator.clipboard.writeText(text)
+      setCopied(kind)
     } catch {
       setError(t('local.manual'))
     }
@@ -86,12 +106,7 @@ export function Invite({
     <Dialog title={t('local.invite')} onClose={close}>
       {ticket ? (
         <div className="form-body local-ticket">
-          <p>
-            {t(ticket.site ? 'local.remoteCreated' : 'local.created', {
-              name: user,
-              minutes: ticket.expires_in / 60,
-            })}
-          </p>
+          <p className="local-note">{note}</p>
           <label>
             {t('local.link')}
             <input
@@ -101,9 +116,13 @@ export function Invite({
               onFocus={(event) => event.target.select()}
             />
           </label>
-          <button className="primary" onClick={copy}>
-            {copied ? <Check /> : <Copy />}
-            {t(copied ? 'local.copied' : 'local.copy')}
+          <button className="primary" onClick={() => void copy('note')}>
+            {copied === 'note' ? <Check /> : <Copy />}
+            {t(copied === 'note' ? 'local.copied' : 'local.copyNote')}
+          </button>
+          <button onClick={() => void copy('link')}>
+            {copied === 'link' ? <Check /> : <Copy />}
+            {t(copied === 'link' ? 'local.copied' : 'local.copy')}
           </button>
           <small>{t('local.privacy')}</small>
           <ErrorNote text={error} />
@@ -115,6 +134,11 @@ export function Invite({
       ) : (
         <form className="form-body local-ticket" onSubmit={create}>
           <p>{t('local.inviteHelp')}</p>
+          {target && (
+            <p className="local-target">
+              {t('local.inviteTarget', { name: target.name })}
+            </p>
+          )}
           <label>
             {t('local.user')}
             <input

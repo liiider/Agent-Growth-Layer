@@ -126,6 +126,10 @@
 .form-body.local-ticket {
   gap: 14px;
 }
+.local-note {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .local-ticket button {
   width: 100%;
 }
@@ -246,7 +250,44 @@
   border-radius: 8px;
   padding: 12px;
 }
+.local-target,
+.document-version span {
+  padding: 9px 12px;
+  background: var(--tint);
+  color: #254789;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.document-tools {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.document-tools .inline,
+.document-version {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+.document-version code {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3b4a68;
+}
+.document-version span {
+  font-size: 13px;
+}
+.document-tools p {
+  color: #086854;
+}
 @media (max-width: 640px) {
+  .document-tools button {
+    flex: 1 1 45%;
+    min-height: 44px;
+    white-space: normal;
+  }
   .local-owner-actions {
     width: 100%;
   }

@@ -27,6 +27,15 @@ export default {
   future: 'Future readers of this folder will also see this file.',
   cancel: 'Cancel',
   publish: 'Publish to folder',
+  inviteTarget:
+    'The link includes the filename “{{name}}”. It opens that file first. Access covers the entire folder.',
+  revision: 'Text version · {{version}}',
+  newer:
+    'The file has changed since this link was created. You’re reading the latest text.',
+  copyFile: 'Copy file link',
+  linkScope:
+    'Links use {{site}} and include the filename. Only signed-in readers with access can open them.',
+  linkCopied: 'File link copied. New readers need an invitation first.',
   edit: 'Edit text',
   reviewUpdate: 'Review the new version',
   update: 'Publish new version',
@@ -67,8 +76,8 @@ export default {
     'Use the HTTPS address it prints. Keep the command running while sharing. You can turn off reader access here under Manage readers.',
   enableInvite: 'Enable address and create invitation',
   invalidSite: 'Enter the HTTPS root address of this workspace.',
-  remoteCreated:
-    'Send this link privately to {{name}}. They have {{minutes}} minutes to open it from a device that can reach your HTTPS address.',
+  openRemote:
+    'Open on a device that can reach this site. This link works once, expires {{minutes}} minutes after creation and is for you only.',
   stopSite: 'Disable address',
   stopSiteHelp:
     'This signs readers out on other devices and cancels invitations for this address. Local access stays available. Stop your network proxy separately.',
@@ -88,8 +97,11 @@ export default {
   readAccess:
     'Readers can see every file in this folder, including future additions. They cannot change files or invite others.',
   create: 'Create invitation',
-  created:
-    'For {{name}} only. Open in a separate browser or private window on this computer within {{minutes}} minutes.',
+  addressed: '{{name}}, you’re invited to read a shared folder in AGL.',
+  firstFile: 'Accept to open “{{name}}”.',
+  openHere:
+    'Use a separate browser or private window on the computer running AGL. This link works once, expires {{minutes}} minutes after creation and is for you only.',
+  copyNote: 'Copy invitation and link',
   link: 'Single-use sign-in link',
   privacy:
     'Anyone with this link can sign in once. Reissuing it cancels the previous invitation. Accepting a new invitation replaces that reader’s previous session.',

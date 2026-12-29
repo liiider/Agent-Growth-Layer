@@ -11,7 +11,11 @@ import { useAudience } from './audience'
 
 type Version = { name: string; content: string; sha256: string }
 export type Draft = { name: string; content: string; previous?: Version }
-type Receipt = { path: string; status: 'created' | 'updated' | 'unchanged' }
+export type Receipt = {
+  path: string
+  sha256: string
+  status: 'created' | 'updated' | 'unchanged'
+}
 
 export function textName(name: string) {
   const plain = name
@@ -29,7 +33,7 @@ export function Review({
 }: {
   initial: Draft
   cancel: () => void
-  onPublished: (name: string, status: Receipt['status']) => void
+  onPublished: (receipt: Receipt) => void
 }) {
   const { t } = useTranslation()
   const { audience, reload, failure } = useAudience()
@@ -86,7 +90,7 @@ export function Review({
         revision: audience.revision,
         expected_sha256: previous?.sha256,
       })
-      onPublished(saved.path, saved.status)
+      onPublished(saved)
     } catch (err) {
       if (err instanceof ApiError && err.code === 'conflict') {
         try {

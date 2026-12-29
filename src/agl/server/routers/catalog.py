@@ -37,6 +37,8 @@ def open_shared(body: SharedFile, conn: CurrentMember, studio: Service) -> dict[
         from ...local.sharing import open_document
 
         result = open_document(conn, body.path)
+        if conn.member.user == studio.local.account.owner and studio.local.site:
+            result["reader_site"] = studio.local.site
     else:
         result = open_item(conn, "shared", body.path, None)
     if studio.workspace is not conn.config:

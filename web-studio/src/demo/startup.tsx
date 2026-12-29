@@ -7,7 +7,7 @@ import template from '../../../deploy/compose.yaml?raw'
 import { connectors } from '../shared/api'
 import type { Kind } from '../shared/api'
 import { connectionFields } from '../shared/setup'
-import { download } from './download'
+import { download } from '../shared/download'
 import { Feedback } from '../shared/feedback'
 
 const compose = template.replaceAll('\r\n', '\n')

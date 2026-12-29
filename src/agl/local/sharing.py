@@ -37,6 +37,7 @@ def open_document(conn: Connection, name: str) -> dict[str, Any]:
 def publish(conn: Connection, body: Publication) -> dict[str, Any]:
     directory = conn.shared(writing=True)
     uri = directory + "/" + body.name
+    receipt = {"path": body.name, "uri": uri, "sha256": digest(body.content)}
     previous = None
     if body.expected_sha256 is not None:
         conn.check_audience(uri)
@@ -44,7 +45,7 @@ def publish(conn: Connection, body: Publication) -> dict[str, Any]:
         if digest(previous) != body.expected_sha256:
             raise Problem("conflict")
         if previous == body.content:
-            return {"path": body.name, "uri": uri, "status": "unchanged"}
+            return {**receipt, "status": "unchanged"}
     operation = guarded_write(uri, body.content, previous)
     result = conn.sdk.batch_write(
         directory, [operation], wait=True, options={"defer_processing": True, "use_snapshot": True}
@@ -54,4 +55,4 @@ def publish(conn: Connection, body: Publication) -> dict[str, Any]:
     status = "created" if previous is None else "updated"
     if result.get(status) != [uri]:
         raise Problem("unavailable")
-    return {"path": body.name, "uri": uri, "status": status}
+    return {**receipt, "status": status}

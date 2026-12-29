@@ -4,8 +4,9 @@
 
 1. 启动支持 Linux 容器的 Docker Desktop，或使用 Docker Engine 和 Compose。建议使用 Docker 28 或更新版本，详见[本机端口说明](https://docs.docker.com/engine/network/port-publishing/)。将整个 ZIP 解压到自己控制的新目录，保留所有文件。
 2. Windows 双击 `Start.cmd`，macOS 双击 `Start.command`，Linux 在本目录执行 `sh Start.command`。首次需要联网拉取 Studio 和 OpenViking 官方镜像。无需填写服务器地址、模型密钥或管理员密钥。
-3. 浏览器以负责人身份打开。拖入获准分享的文件或粘贴文字，检查正文，再发布到共享目录。点击「邀请读者」，给接收人分配单独的用户名。请只将链接私下交给该成员。
-4. 读者在本机另一个浏览器或隐私窗口打开链接。邀请只能用一次，15 分钟内有效，接受后可查阅整个目录和后续更新。个人设备可勾选记住 7 天，登录后收藏页面。退出登录会清除记住的身份。
+3. 浏览器以负责人身份打开。拖入获准分享的文件或粘贴文字，检查正文后发布。点「邀请读者查阅」，给接收人分配单独的用户名，复制邀请说明和链接，私发给对方。
+4. 读者在本机另一个浏览器或隐私窗口打开链接。邀请只能用一次，15 分钟内有效，接受后直达这份资料，可查阅整个目录和后续更新。个人设备可勾选记住 7 天，登录后收藏页面。退出登录会清除记住的身份。
+5. 给已获授权的读者使用「复制文件链接」。链接含文件名和版本，不含登录凭据，打开时读取最新正文。点「交给 Agent」可复制或下载所见版本和出处，不会自动发送。
 
 **在其他设备查阅**需自备可信 HTTPS 入口。请先按[跨设备指南](https://github.com/liiider/Agent-Growth-Layer/blob/main/docs/deployment.md#在其他设备查阅)配置转发，再到「邀请读者 → 其他设备」填写 HTTPS 根地址。只填写你控制的地址。只在本机使用时可跳过。
 
@@ -21,8 +22,9 @@
 
 1. Start Docker Desktop for Linux containers or Docker Engine with Compose. Use a current Docker release (28+ recommended for [localhost port binding](https://docs.docker.com/engine/network/port-publishing/)). Extract the whole ZIP to a new folder you control.
 2. Open `Start.cmd` on Windows, open `Start.command` on macOS or run `sh Start.command` on Linux. The first start pulls Studio and OpenViking from ghcr.io. No server URL or model key is needed.
-3. As the owner, drop a document or paste text, check the preview and publish. Invite a reader with a separate username. Give the one-use, 15-minute link only to that person.
-4. Open the link in another browser or private window on this computer. The reader can see the whole folder including future additions. On a personal device, opt in to seven days of access in this browser and bookmark the page after signing in. Signing out forgets that browser.
+3. As the owner, drop a document or paste text, check the preview and publish. Choose **Invite a reader**, assign a username and privately send the one-use, 15-minute invitation to that person.
+4. Open the link in another browser or private window on this computer. The reader lands on the shared file and can see the whole folder including future additions. On a personal device, opt in to seven days of access in this browser and bookmark the page after signing in. Signing out forgets that browser.
+5. For signed-in readers choose **Copy file link**. It includes the filename and version, carries no credentials and opens the latest text. **Prepare for an Agent** lets you copy or download the opened version and source. Nothing is sent automatically.
 
 **For another device**, first configure a trusted HTTPS proxy using the [cross-device guide](https://github.com/liiider/Agent-Growth-Layer/blob/main/docs/deployment.en.md#read-on-another-device). In **Invite reader → Another device**, enter the HTTPS root address you control. Local use requires no proxy.
 

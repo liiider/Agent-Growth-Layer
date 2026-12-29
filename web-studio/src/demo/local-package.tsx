@@ -7,7 +7,7 @@ import startWindows from '../../../deploy/local/Start.cmd?raw'
 import stopWindows from '../../../deploy/local/Stop.cmd?raw'
 import startUnix from '../../../deploy/local/Start.command?raw'
 import stopUnix from '../../../deploy/local/Stop.command?raw'
-import { download } from './download'
+import { download } from '../shared/download'
 
 const unix = (value: string) => strToU8(value.replaceAll('\r\n', '\n'))
 const windows = (value: string) => strToU8(value.replace(/\r?\n/g, '\r\n'))

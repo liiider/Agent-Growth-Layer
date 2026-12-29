@@ -1,0 +1,56 @@
+.form-body.handoff {
+  overflow-wrap: anywhere;
+  gap: 14px;
+}
+.handoff textarea {
+  display: block;
+  background: white;
+  border: 1px solid #d8dfe9;
+  border-radius: 8px;
+  resize: vertical;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 12px;
+  color: inherit;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.handoff-titles {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  max-height: 80px;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.handoff-titles li {
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #254789;
+  background: var(--tint);
+}
+.handoff pre {
+  margin-top: 8px;
+  font-size: 13px;
+  max-height: 23vh;
+}
+.handoff + footer small {
+  flex: 1 0 100%;
+  color: #086854;
+}
+
+@media (max-width: 640px) {
+  .handoff + footer button {
+    flex: 1 1 auto;
+  }
+  .handoff textarea {
+    font-size: 16px;
+  }
+}

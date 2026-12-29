@@ -1,5 +1,5 @@
 import { ArrowUp, CheckCircle2, RefreshCw, UserPlus, Users } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { http } from '../../app/http'
 import type { Session } from '../../shared/api'
@@ -9,34 +9,40 @@ import { Share } from './share'
 import { Invite } from './invite'
 import { Readers } from './readers'
 import { Review } from './review'
-import type { Draft } from './review'
+import type { Draft, Receipt } from './review'
+import { Document } from './document'
+import { currentTarget } from './links'
+import type { FileTarget } from './links'
+
+type Invitation = { user: string; target?: FileTarget }
 
 export function Files({ session }: { session: Session }) {
   const { t } = useTranslation()
   const [trail, setTrail] = useState([{ path: '', offset: 0 }])
   const [revision, refresh] = useState(0)
-  const [published, setPublished] = useState('')
-  const [invite, setInvite] = useState<string>()
+  const [published, setPublished] = useState<Receipt>()
+  const [invite, setInvite] = useState<Invitation>()
+  const [target, setTarget] = useState<FileTarget | undefined>(currentTarget)
   const [managing, setManaging] = useState(false)
   const [draft, setDraft] = useState<Draft>()
   const current = trail[trail.length - 1]
   const parent = trail[trail.length - 2]
 
-  function onPublished(
-    name: string,
-    status: 'created' | 'updated' | 'unchanged',
-  ) {
+  useEffect(() => {
+    const navigate = () => setTarget(currentTarget())
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+
+  function closeDocument() {
+    setTarget(undefined)
+    if (location.hash)
+      history.replaceState(null, '', location.pathname + location.search)
+  }
+
+  function onPublished(receipt: Receipt) {
     setDraft(undefined)
-    setPublished(
-      t(
-        status === 'created'
-          ? 'local.published'
-          : status === 'updated'
-            ? 'local.updated'
-            : 'local.unchanged',
-        { name },
-      ),
-    )
+    setPublished(receipt)
     setTrail([{ path: '', offset: 0 }])
     refresh((value) => value + 1)
   }
@@ -53,7 +59,7 @@ export function Files({ session }: { session: Session }) {
               <Users />
               {t('local.manage')}
             </button>
-            <button onClick={() => setInvite('')}>
+            <button onClick={() => setInvite({ user: '' })}>
               <UserPlus />
               {t('local.invite')}
             </button>
@@ -73,8 +79,28 @@ export function Files({ session }: { session: Session }) {
       {published && !draft && (
         <div className="local-receipt" role="status">
           <CheckCircle2 size={19} />
-          <span>{published}</span>
-          <button className="text-action" onClick={() => setInvite('')}>
+          <span>
+            {t(
+              published.status === 'created'
+                ? 'local.published'
+                : published.status === 'updated'
+                  ? 'local.updated'
+                  : 'local.unchanged',
+              { name: published.path },
+            )}
+          </span>
+          <button
+            className="text-action"
+            onClick={() =>
+              setInvite({
+                user: '',
+                target: {
+                  name: published.path,
+                  version: published.sha256.slice(0, 12),
+                },
+              })
+            }
+          >
             {t('local.shareNext')}
           </button>
         </div>
@@ -102,24 +128,33 @@ export function Files({ session }: { session: Session }) {
         location={current}
         empty={t(session.admin ? 'local.empty' : 'local.readerEmpty')}
         change={(position) => setTrail([...trail, position])}
-        edit={
-          session.admin && !draft
-            ? (name, content, sha256) =>
-                setDraft({ name, content, previous: { name, content, sha256 } })
-            : undefined
-        }
+        open={(name) => setTarget({ name })}
       />
+      {target && (
+        <Document
+          key={JSON.stringify(target)}
+          target={target}
+          owner={session.admin}
+          close={closeDocument}
+          edit={session.admin && !draft ? setDraft : undefined}
+          invite={(file) => setInvite({ user: '', target: file })}
+        />
+      )}
       {managing && (
         <Readers
           close={() => setManaging(false)}
           invite={(name) => {
             setManaging(false)
-            setInvite(name)
+            setInvite({ user: name })
           }}
         />
       )}
       {invite !== undefined && (
-        <Invite initial={invite} close={() => setInvite(undefined)} />
+        <Invite
+          initial={invite.user}
+          target={invite.target}
+          close={() => setInvite(undefined)}
+        />
       )}
     </>
   )

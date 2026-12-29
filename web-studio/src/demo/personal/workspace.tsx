@@ -24,7 +24,7 @@ import { fileTypes } from '../../shared/documents/formats'
 import { DeviceControl } from './device'
 import type { PersonalLibrary } from './device'
 import './workspace.css'
-import { download } from '../download'
+import { download } from '../../shared/download'
 
 function matches(item: Material, query: string, agent: string) {
   if (agent && !item.agents.includes(agent)) return false
