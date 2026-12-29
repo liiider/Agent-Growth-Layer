@@ -63,6 +63,8 @@ class Item:
     content: dict[str, Any] | None
     trace: str | None = None
     listing_hash: str | None = None
+    # Display only the name from the member's live listing. Keep revision bytes stable.
+    title: str | None = None
 
     @property
     def key(self) -> str:
@@ -145,6 +147,7 @@ class Reader(SourceClient):
         self.feed = feed
         self.detail = detail
         self.known: dict[str, str] = {}
+        self.listed: dict[str, str | None] = {}
         env = feed.credential_env if member is None else feed.readers[member]
         key = secret(env)
         if member is not None and key == os.environ.get(feed.credential_env):

@@ -128,6 +128,10 @@ export default {
     reference:
       'Only the reference is stored. Open the original using your own account.',
     binary: 'Binary file. Open it in the source system.',
+    shareNotice:
+      'Check that the Agent may receive this material. Only the preview is exported. Nothing is sent automatically.',
+    linkOnly:
+      'This handoff includes the reference and version only. The recipient needs access to the original.',
     detail: 'Record details',
     id: 'Original ID',
     original: 'Original',

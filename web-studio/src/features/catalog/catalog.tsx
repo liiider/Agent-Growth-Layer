@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import {
   ChevronRight,
+  Clipboard,
   ExternalLink,
   FileText,
   RefreshCw,
@@ -11,6 +12,7 @@ import {
 import { useClient } from '../../shared/client'
 import type { CatalogView } from '../../shared/client'
 import { message, timestamp } from '../../shared/api'
+import { HandoffDialog } from '../../shared/handoff'
 import type { Detail, Inbox, Item } from '../../shared/api'
 import {
   Dialog,
@@ -29,11 +31,10 @@ const labels: Record<string, string> = {
   score: 'catalog.score',
 }
 
-function content(detail: Detail) {
+function readableText(detail: Detail) {
   const body = detail.content
-  if (!body) return i18n.t('catalog.reference')
+  if (!body) return
   if (typeof body.text === 'string') return body.text
-  if (body.base64) return i18n.t('catalog.binary')
   if (
     body.memory &&
     typeof body.memory === 'object' &&
@@ -41,7 +42,12 @@ function content(detail: Detail) {
     typeof body.memory.memory === 'string'
   )
     return body.memory.memory
-  return JSON.stringify(body, null, 2)
+}
+
+function content(detail: Detail) {
+  if (!detail.content) return i18n.t('catalog.reference')
+  if (detail.content.base64) return i18n.t('catalog.binary')
+  return readableText(detail) ?? JSON.stringify(detail.content, null, 2)
 }
 
 function RecordDialog({
@@ -56,6 +62,7 @@ function RecordDialog({
   const { t } = useTranslation()
   const client = useClient()
   const [detail, setDetail] = useState<Detail>()
+  const [handoff, setHandoff] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
     const abort = new AbortController()
@@ -67,6 +74,29 @@ function RecordDialog({
       })
     return () => abort.abort()
   }, [client, item, agent])
+  if (handoff && detail) {
+    const text = readableText(detail)
+    return (
+      <HandoffDialog
+        records={[
+          {
+            title: detail.title || detail.object_id,
+            source: detail.source + ' · ' + detail.original,
+            version: t('catalog.version', { number: detail.version }),
+            received:
+              t('catalog.received') + ' ' + timestamp(detail.received_at),
+            content: text ?? '',
+          },
+        ]}
+        agent={agent}
+        close={close}
+      >
+        <p className="note">
+          {t(text ? 'catalog.shareNotice' : 'catalog.linkOnly')}
+        </p>
+      </HandoffDialog>
+    )
+  }
   return (
     <Dialog title={t('catalog.detail')} onClose={close} wide>
       <div className="form-body">
@@ -80,10 +110,20 @@ function RecordDialog({
               <span className="chip">
                 {labels[detail.kind] ? t(labels[detail.kind]) : detail.kind}
               </span>
-              <strong>{detail.source}</strong>
+              <strong>{detail.title || detail.source}</strong>
               <span>{t('catalog.version', { number: detail.version })}</span>
+              <button onClick={() => setHandoff(true)}>
+                <Clipboard />
+                {t('handoff.start')}
+              </button>
             </div>
             <dl>
+              {detail.title && (
+                <>
+                  <dt>{t('catalog.source')}</dt>
+                  <dd>{detail.source}</dd>
+                </>
+              )}
               <dt>{t('catalog.id')}</dt>
               <dd>{detail.object_id}</dd>
               <dt>{t('catalog.original')}</dt>
@@ -188,7 +228,13 @@ export function Catalog() {
     (item) =>
       (!source || item.source === source) &&
       (!agent || item.agents.includes(agent)) &&
-      [item.source, item.object_id, t(labels[item.kind]), ...item.agents]
+      [
+        item.source,
+        item.title,
+        item.object_id,
+        t(labels[item.kind]),
+        ...item.agents,
+      ]
         .join(' ')
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -269,7 +315,9 @@ export function Catalog() {
                     {item.kind === 'memory' ? <Brain /> : <FileText />}
                   </span>
                   <span>
-                    <strong title={item.object_id}>{item.object_id}</strong>
+                    <strong title={item.object_id}>
+                      {item.title || item.object_id}
+                    </strong>
                     <small>{item.source}</small>
                   </span>
                 </span>

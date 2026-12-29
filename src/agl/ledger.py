@@ -43,7 +43,13 @@ class Progress(StrictModel):
 
     def accept(self, item: Item, received: str) -> bool:
         old = self.entries.get(item.key)
-        if old and item.listing_hash and old.listing_hash == item.listing_hash and old.visible:
+        if (
+            old
+            and old.visible
+            and item.content is None
+            and item.listing_hash
+            and old.listing_hash == item.listing_hash
+        ):
             return False
         signature = item.fingerprint()
         history = old.history if old else []

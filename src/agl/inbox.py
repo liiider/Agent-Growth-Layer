@@ -48,6 +48,8 @@ def visible(
                 "received_at": latest.received_at,
                 "retention": feed.retention,
             }
+            if item.title:
+                result["title"] = item.title
             if key is not None:
                 # A list permission or an older, less redacted version is insufficient.
                 if item.fingerprint() != latest.fingerprint:

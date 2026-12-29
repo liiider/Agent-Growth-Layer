@@ -74,6 +74,7 @@ export type SyncStatus = {
 export type StatusMap = Record<string, SyncStatus>
 export type Item = {
   source: string
+  title?: string
   kind: string
   key: string
   object_id: string

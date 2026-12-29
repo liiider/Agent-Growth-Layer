@@ -69,7 +69,7 @@
 
 **边界。** 使用本机隔离环境和虚构资料。为让 RAGFlow 连接本机专用测试数据库，仅在无外网的测试后端启用开发选项 `ALLOW_ANY_HOST=1`，生产接入无需此设置。OpenViking 目录初始化与 Mem0 使用固定测试向量。没有检验企业 SSO、大规模负载、检索质量或业务收益。RAGFlow 接入依赖稳定文档编号和可观察的列表变化，轮询没有跨页快照保证。[配置及复现](../CONTRIBUTING.md#双源实连)。
 
-**已知限制。** [RAGFlow 评审](https://github.com/infiniflow/ragflow/pull/24261#pullrequestreview-6514371107)指出，一篇文档关联多个文件时，[列表查询](https://github.com/infiniflow/ragflow/blob/229eb4dcff41d67b3548c4960edbb5e2cf904054/internal/dao/document.go#L258-L294)可能返回多行相同文档编号。当前[接收逻辑](../src/agl/ledger.py)遇到重复编号会把扫描标为不完整。上面的实连只有一篇单文件手册。多文件情形尚未实测，后续需避免重复建档，同时保留对缺页的识别。
+**多文件关联。** [上游评审](https://github.com/infiniflow/ragflow/pull/24261#pullrequestreview-6514371107)指出，一篇文档关联多个文件时，[列表查询](https://github.com/infiniflow/ragflow/blob/229eb4dcff41d67b3548c4960edbb5e2cf904054/internal/dao/document.go#L258-L294)可能返回多行相同编号。2026-12-29 在隔离的 RAGFlow v1.1.0 测试库为两份虚构文档额外构造一条文件关联。真实 API 返回 3 行，[连接器](../src/agl/feeds/knowledge.py)接收 2 篇，另一读者分别打开两篇，内容指纹与同步端一致。构造关联用到测试库，AGL 只访问 HTTP API。[回归用例](../tests/test_intake.py)另覆盖跨页恢复、修订、重复页和同编号元数据冲突。偏移量分页无法提供并发写入时的一致快照。
 
 ### P3 多 Agent 共享
 
@@ -216,6 +216,7 @@
 - [OpenViking #10096](https://github.com/volcengine/OpenViking/pull/10096) 和 [#10097](https://github.com/volcengine/OpenViking/pull/10097) 分别通过目录选择和监听相关测试（含翻译检查）26 项、48 项，两个 Studio 分支均通过类型检查和构建。在 Edge 中用模拟响应选中第二页的目录，并确认已启用的计划首次同步失败时显示「失败」。
 - [RAGFlow #24343](https://github.com/infiniflow/ragflow/pull/24343) 在本机 v1.1.0 实例按创建时间筛选 3 份资料，每页 1 条。第一页为空，迭代器继续读到后两页的两份文档。按评审意见固定调用时选中的 ID 后，20 项独立 SDK 测试通过。
 - [RAGFlow #24362](https://github.com/infiniflow/ragflow/pull/24362) 在 SQLite 中用 3 份文档和 4 条文件关联逐页读取。相同时间的记录在原查询中未按 ID 排序，修订后升序和降序均通过，保留全部关联。在 Ubuntu 24.04 上运行上游构建脚本，DAO 包和两组原生测试均通过。
+- [RAGFlow #24421](https://github.com/infiniflow/ragflow/pull/24421) 在一次请求中排除不符合条件的行，再按文档编号去重元数据与流水线事件查询。回归样例的两组查询编号分别由 2 个和 3 个降至各 1 个，响应仍保留两条关联及原有总数。上游的 handler 包和原生测试通过。
 
 #### 2026-12-29 本机共享期间的独立贡献
 

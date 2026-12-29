@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 
 async function login(page: Page, key: string) {
   await page.getByLabel('个人密钥', { exact: true }).fill(key)
@@ -156,12 +157,30 @@ test('管理员接入手册和记忆，独立成员仅能查看授权资料', as
     'after-sales',
   )
   await expect(reader.getByText('memory', { exact: true })).toHaveCount(0)
-  await reader.getByRole('button', { name: /handbook/ }).click()
+  await reader.getByRole('button', { name: /政策.*handbook/ }).click()
   await expect(
     reader.getByText('收到商品后十四天内可以申请退货。'),
   ).toBeVisible()
   await checkWidth(reader)
   await reader.screenshot({ path: info.outputPath('detail-mobile.png') })
+  await reader.getByRole('button', { name: '交给 Agent' }).click()
+  const handoff = reader.getByRole('dialog')
+  await expect(
+    handoff.getByRole('heading', { name: '交给 Agent' }),
+  ).toBeVisible()
+  const pendingDownload = reader.waitForEvent('download')
+  await handoff.getByRole('button', { name: '下载 Markdown' }).click()
+  const file = await pendingDownload
+  const packet = await readFile(await file.path(), 'utf8')
+  for (const part of [
+    'after-sales',
+    '政策',
+    '第 1 版',
+    '/documents/returns-policy',
+    '收到商品后十四天内可以申请退货。',
+  ])
+    expect(packet).toContain(part)
+  expect(packet).not.toMatch(/test-bob|AGL_HANDBOOK|customer|memory/)
   await reader.getByRole('button', { name: '关闭' }).click()
   await page.getByRole('link', { name: '来源管理' }).click()
   await handbook.click()

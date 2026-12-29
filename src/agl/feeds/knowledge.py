@@ -100,6 +100,25 @@ def download(reader: Reader, path: str, row: dict[str, Any]) -> dict[str, Any]:
         return {"document": row, "base64": base64.b64encode(response.content).decode("ascii")}
 
 
+def document_rows(reader: Reader, path: str, **params: str) -> tuple[list[dict[str, Any]], int]:
+    result = reader.json(path, **params)
+    check_ragflow(result["code"])
+    data = result["data"]
+    total = data.get("total", data.get("total_datasets"))
+    if type(total) is not int or total < 0:
+        raise Problem("incomplete")
+    return rows(data["docs"]), total
+
+
+def check_links(reader: Reader, path: str, repeats: dict[str, int]) -> None:
+    """Distinguish multiple file links from a replayed page before withdrawing absent IDs."""
+    for key, count in repeats.items():
+        uid = unquote(key.removeprefix("document:"))
+        docs, total = document_rows(reader, path, id=uid, page="1", page_size="1")
+        if total != count or len(docs) != 1 or digest(canonical(docs[0])) != reader.listed[key]:
+            raise Problem("incomplete")
+
+
 def ragflow(reader: Reader, cursor: Cursor) -> Page:
     feed = reader.feed
     path = f"/api/v1/datasets/{feed.scope}/documents"
@@ -107,35 +126,50 @@ def ragflow(reader: Reader, cursor: Cursor) -> Page:
     params = {"page": str(page), "page_size": "20", "orderby": "create_time", "desc": "false"}
     if reader.detail and reader.detail.startswith("document:"):
         params["id"] = identifier(unquote(reader.detail.removeprefix("document:")))
-    result = reader.json(path, **params)
-    check_ragflow(result["code"])
-    data = result["data"]
-    docs = rows(data["docs"])
-    total = data.get("total", data.get("total_datasets"))
+    docs, total = document_rows(reader, path, **params)
     count = int(cursor.get("count", "0")) + len(docs)
     if (
-        type(total) is not int
-        or count > total
+        count > total
         or (not docs and total > 0)
         or ("total" in cursor and int(cursor["total"]) != total)
     ):
         raise Problem("incomplete")
+    # RAGFlow pages file associations. The ledger and member catalog contain documents.
+    repeats = {key: int(n) for key, n in cursor.items() if key.startswith("document:")}
     items = []
     for row in docs:
         if row.get("dataset_id", row.get("knowledgebase_id", feed.scope)) != feed.scope:
             raise Problem("source_format")
         uid = identifier(row["id"])
         key = item_key("document", uid)
+        token = digest(canonical(row))
+        if key in reader.listed:
+            if reader.listed[key] != token:
+                raise Problem("incomplete")
+            repeats[key] = repeats.get(key, 1) + 1
+            continue
+        reader.listed[key] = token
         original = path + "/" + quote(uid, safe="")
         updated = timestamp(row["update_time"], millis=True)
-        token = digest(canonical(row)) if updated and feed.retention == "sealed" else None
         content = None
-        if reader.wants(key) and (token is None or reader.known.get(key) != token):
+        if reader.wants(key) and (not updated or reader.known.get(key) != token):
             content = download(reader, original, row)
+        title = row.get("name")
         items.append(
-            Item("document", uid, feed.url + original, updated, content, listing_hash=token)
+            Item(
+                "document",
+                uid,
+                feed.url + original,
+                updated,
+                content,
+                listing_hash=token,
+                title=title if isinstance(title, str) and title.isprintable() else None,
+            )
         )
     after = {}
     if count < total:
         after = {"page": str(page + 1), "total": str(total), "count": str(count)}
+        after.update({key: str(n) for key, n in repeats.items()})
+    elif reader.detail == "*":
+        check_links(reader, path, repeats)
     return Page(items, after)

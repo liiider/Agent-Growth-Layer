@@ -64,6 +64,48 @@ def test_ragflow_opens_only_the_requested_document_under_the_member_grant(lab):
     ]
 
 
+def test_ragflow_linked_files_resume_as_one_document_per_id(lab):
+    # The fixture serves one association per page, including the repeated ID.
+    lab.docs.insert(1, lab.docs[0])
+    lab.fail_page = 3
+    failed = lab.run("sync", "once", "ragflow", code=1)["sources"]["ragflow"]
+    assert failed["confirmed"] == 1 and failed["error"] == "rate_limited"
+    lab.fail_page = None
+    complete = lab.run("sync", "once", "ragflow")["sources"]["ragflow"]
+    assert complete["stored"] == complete["available"] == 2
+    assert sum(path == DATASET + "/same" for _, path, _, _ in lab.calls) == 1
+    items = lab.run("inbox", "--source", "ragflow")["items"]
+    assert [row["object_id"] for row in items] == ["same", "next"]
+    assert all(row["title"] == "政策" for row in items)
+    assert lab.run("show", "ragflow", "document:same")["version"] == 1
+
+    lab.docs[:2] = [("same", 3000, b"revision")] * 2
+    lab.run("sync", "once", "ragflow")
+    detail = lab.run("show", "ragflow", "document:same")
+    assert detail["version"] == 2 and detail["content"]["text"] == "revision"
+
+
+def test_ragflow_repeated_page_cannot_withdraw_an_unseen_document(lab, monkeypatch):
+    first = lab.run("sync", "once", "ragflow")["sources"]["ragflow"]
+    respond = lab.respond
+
+    def replay(request):
+        if request.url.path == DATASET and request.url.params.get("page") == "2":
+            request.url = request.url.copy_set_param("page", "1")
+        return respond(request)
+
+    monkeypatch.setattr(lab, "respond", replay)
+    failed = lab.run("sync", "once", "ragflow", code=1)["sources"]["ragflow"]
+    assert failed["error"] == "incomplete" and not failed["withdrawn"]
+    assert failed["last_success"] == first["last_success"]
+
+
+def test_ragflow_conflicting_link_rows_are_not_merged(lab):
+    lab.docs.append(("same", 4000, b"changed"))
+    failed = lab.run("sync", "once", "ragflow", code=1)["sources"]["ragflow"]
+    assert failed["error"] == "incomplete" and failed["available"] == 0
+
+
 def test_ragflow_http_200_denial_and_authorized_empty_have_different_effects(lab):
     first = lab.run("sync", "once", "ragflow")["sources"]["ragflow"]
     lab.docs.clear()

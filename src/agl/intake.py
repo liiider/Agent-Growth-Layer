@@ -88,6 +88,8 @@ def scan(ledger: Ledger, state: Progress, raw: str | None) -> Progress:
             for key, entry in state.entries.items()
             if entry.visible and entry.listing_hash
         }
+        if ledger.feed.kind == "ragflow":
+            reader.listed = {key: reader.known.get(key) for key in state.confirmed}
         for page in pages(reader, state.cursor):
             ledger.require_active()
             state, raw = ledger.write_page(state, page, raw)
