@@ -137,6 +137,12 @@
 - [离线导入用例](../web-studio/e2e/documents.spec.ts)覆盖 Word 表格、同名更新、交接新版、CSV 原文和两页 PDF 搜索。无文字的 PDF 和损坏的 Word 会给出提示，先前版本保留。
 - [目录用例](../web-studio/e2e/folder.spec.ts)在同一文件夹放入上述三种文件，授权后只读取顶层非隐藏的 Markdown 或 TXT。新格式需要主动选择或拖入。
 
+#### 2026-12-29 个人试用版发布记录
+
+- [0.8.0a10](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a10) 的[持续集成](https://github.com/liiider/Agent-Growth-Layer/actions/runs/52321395504)和[发布流程](https://github.com/liiider/Agent-Growth-Layer/actions/runs/52321913059)已通过。本机通过 19 个浏览器用例和 50 个 Python 测试，Python 覆盖率 89%。
+- 用 Edge 在[在线版](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)导入两版同名 Word、文字 PDF 和 CSV，查找正文、演练交接、下载 Markdown。保存后在断网的[单文件版](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a10/agl-studio-demo.html)重开，能查阅两个版本。使用合成文件，导入和交接过程未观察到上传请求。
+- [公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer)已发布 Linux AMD64 与 ARM64。用在线版生成的启动包在本机匿名拉取 AMD64 镜像，首页和脚本返回 200，未登录访问管理接口返回 401。此处只检查启动，独立团队试用仍待开展。
+
 ### P5 待交付
 
 | 阶段 | 已有基础 | 何时登记为已交付 |
@@ -166,6 +172,12 @@
 #### 2026-12-28 RAGFlow 首项合并
 
 [RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) 已合并至上游，合并提交 [82722ef](https://github.com/infiniflow/ragflow/commit/82722ef34a35f18ab7c1aa94b8d0b854de9659ee)。此次改动只涉及文档和复现示例，尚未确认首个包含修订的正式版本。
+
+#### 2026-12-29 首次接入和分页
+
+- [OpenViking #10096](https://github.com/volcengine/OpenViking/pull/10096) 和 [#10097](https://github.com/volcengine/OpenViking/pull/10097) 分别通过目录选择和监听相关测试（含翻译检查）26 项、48 项，两个 Studio 分支均通过类型检查和构建。在 Edge 中用模拟响应选中第二页的目录，并确认已启用的计划首次同步失败时显示「失败」。
+- [RAGFlow #24343](https://github.com/infiniflow/ragflow/pull/24343) 在本机 v1.1.0 实例按创建时间筛选 3 份资料，每页 1 条。第一页为空，迭代器继续读到后两页的两份文档。按评审意见固定调用时选中的 ID 后，20 项独立 SDK 测试通过。
+- [RAGFlow #24362](https://github.com/infiniflow/ragflow/pull/24362) 在 SQLite 中用 3 份文档和 4 条文件关联逐页读取。相同时间的记录在原查询中未按 ID 排序，修订后升序和降序均通过，保留全部关联。在 Ubuntu 24.04 上运行上游构建脚本，DAO 包和两组原生测试均通过。
 
 ### E2 连接器同步约定
 

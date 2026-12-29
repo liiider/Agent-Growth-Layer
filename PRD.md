@@ -2,7 +2,7 @@
 
 **产品目标**是让企业管理员只需为每个来源配置一次。AGL 自动回填授权范围内的历史，持续接收变化。团队按来源或 Agent 管理记忆、知识、会话和执行记录，追溯原件和版本。新增 Agent 时，只需关联已有来源。
 
-2026-12-28 · [V0.8 Preview · 0.8.0a10](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a10) · [产品建设](#产品建设主线) · [开源生态](#开源生态主线) · [部署指南](docs/deployment.md) · [交付证据](docs/prd-coverage.md#v08-验收口径) · [架构](docs/architecture/README.md)
+2026-12-29 · [V0.8 Preview · 0.8.0a10](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a10) · [产品建设](#产品建设主线) · [开源生态](#开源生态主线) · [部署指南](docs/deployment.md) · [交付证据](docs/prd-coverage.md#v08-验收口径) · [架构](docs/architecture/README.md)
 
 **P4 管理界面与部署预览已交付。** 管理员在浏览器接入一份手册，分配给客服和售后。服务重启后，两人按各自身份读到同一原件的新版。管理员可以单独解除关联或撤回读取权。[本机实连](docs/prd-coverage.md#p4-管理界面与部署)使用虚构资料。
 
@@ -80,9 +80,9 @@ Agent 关联决定资料出现在哪个视图，不授予读取权限。成员�
 
 ## 开源生态主线
 
-| 阶段 | 截至 2026-12-28 | 下一步与完成依据 |
+| 阶段 | 截至 2026-12-29 | 下一步与完成依据 |
 | --- | --- | --- |
-| E1 持续贡献上游 | [OpenViking 6 项 PR](docs/upstream.md) 已提交，[RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) 已合并 | 跟进已有评审，从实际接入问题中拆出可独立复现的通用改进。分别记录提交、合并和首次可用版本 |
+| E1 持续贡献上游 | [OpenViking 8 项、RAGFlow 3 项 PR](docs/upstream.md) 已提交，其中 [RAGFlow #24261](https://github.com/infiniflow/ragflow/pull/24261) 已合并 | 跟进已有评审，从实际接入问题中拆出可独立复现的通用改进。分别记录提交、合并和首次可用版本 |
 | E2 共建上下文连接器规范 | 已在 [OpenViking RFC #3354](https://github.com/volcengine/OpenViking/discussions/3354#discussioncomment-20767659) 提交[空清单、撤权和续传案例](docs/context-connectors.md)，待维护者反馈 | 与维护者明确哪些清单可以比较、部分失败后如何续传。记录讨论结论和采用范围，保留未决问题 |
 | E3 申请生态合作 | 尚未提交 Partner Project 申请 | 准备与可用版本一致的项目介绍、安装步骤、实连案例和贡献记录，通过[官方渠道](https://github.com/volcengine/OpenViking#partner-projects)提交申请。以公开 Issue 记录申请，以官方确认记录合作成立 |
 
