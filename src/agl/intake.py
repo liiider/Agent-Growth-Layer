@@ -122,17 +122,43 @@ def manage(ledger: Ledger, action: str) -> dict[str, Any]:
     return report(ledger, state, mode)
 
 
-def one(config: Workspace, alias: str, action: str) -> dict[str, Any]:
+SYNC_ERRORS = (
+    Problem,
+    OpenVikingError,
+    httpx.HTTPError,
+    ValueError,
+    KeyError,
+    TypeError,
+    AttributeError,
+)
+
+
+def failure(exc: Exception) -> dict[str, Any]:
+    if isinstance(exc, OpenVikingError):
+        exc = sdk_problem(exc)
+    error = str(exc) if isinstance(exc, Problem) else "unavailable"
+    return {"error": error, "action": ACTIONS.get(error), "remaining": "unknown"}
+
+
+def collect(config: Workspace, names: list[str], action: str) -> dict[str, dict[str, Any]]:
+    """Use one collector for this request, isolating failures in each source ledger."""
+    reports: dict[str, dict[str, Any]] = {}
+    if not names:
+        return reports
     try:
         with connect(config, collector=True) as conn:
-            return manage(Ledger(conn, alias), action)
-    except Problem as exc:
-        error = str(exc)
-    except OpenVikingError as exc:
-        error = str(sdk_problem(exc))
-    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
-        error = "unavailable"
-    return {"error": error, "action": ACTIONS.get(error), "remaining": "unknown"}
+            for name in names:
+                try:
+                    reports[name] = manage(Ledger(conn, name), action)
+                except SYNC_ERRORS as exc:
+                    reports[name] = failure(exc)
+    except SYNC_ERRORS as exc:
+        return {name: failure(exc) for name in names}
+    return reports
+
+
+def one(config: Workspace, alias: str, action: str) -> dict[str, Any]:
+    return collect(config, [alias], action)[alias]
 
 
 def print_status(name: str, result: dict[str, Any]) -> None:
@@ -176,4 +202,4 @@ def synchronize(config: Workspace, action: str, source: str | None) -> dict[str,
     if action == "watch":
         watch(config, names)
         return {"sources": {}}
-    return {"sources": {name: one(config, name, action) for name in names}}
+    return {"sources": collect(config, names, action)}

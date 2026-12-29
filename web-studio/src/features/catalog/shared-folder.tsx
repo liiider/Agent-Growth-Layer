@@ -83,7 +83,7 @@ export function FileDialog({
 }
 
 type Location = { path: string; offset: number }
-export function Listing({
+function Listing({
   reader,
   location,
   change,
@@ -172,34 +172,54 @@ export function Listing({
   )
 }
 
-export function SharedFolder({ reader }: { reader: SharedReader }) {
+export function SharedFolder({
+  reader,
+  title,
+  empty,
+  open,
+}: {
+  reader: SharedReader
+  title?: string
+  empty?: string
+  open?: (name: string) => void
+}) {
   const { t } = useTranslation()
   const [trail, setTrail] = useState<Location[]>([{ path: '', offset: 0 }])
   const [revision, refresh] = useState(0)
   const current = trail[trail.length - 1]
   const parent = trail[trail.length - 2]
+  const controls = (
+    <div className="inline">
+      {parent && (
+        <button onClick={() => setTrail(trail.slice(0, -1))}>
+          <ArrowUp />
+          {parent.path === current.path ? t('shared.previous') : t('shared.up')}
+        </button>
+      )}
+      <button onClick={() => refresh(revision + 1)}>
+        <RefreshCw />
+        {t('shared.refresh')}
+      </button>
+    </div>
+  )
   return (
     <>
-      <Heading title={t('nav.shared')} intro={t('shared.intro')}>
-        <div className="inline">
-          {parent && (
-            <button onClick={() => setTrail(trail.slice(0, -1))}>
-              <ArrowUp />
-              {parent.path === current.path
-                ? t('shared.previous')
-                : t('shared.up')}
-            </button>
-          )}
-          <button onClick={() => refresh(revision + 1)}>
-            <RefreshCw />
-            {t('shared.refresh')}
-          </button>
+      {title ? (
+        <div className="local-section">
+          <h2>{title}</h2>
+          {controls}
         </div>
-      </Heading>
+      ) : (
+        <Heading title={t('nav.shared')} intro={t('shared.intro')}>
+          {controls}
+        </Heading>
+      )}
       <Listing
         key={JSON.stringify([current, revision])}
         reader={reader}
         location={current}
+        empty={empty}
+        open={open}
         change={(position) => setTrail([...trail, position])}
       />
     </>

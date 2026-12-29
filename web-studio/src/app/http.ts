@@ -52,7 +52,17 @@ export const http: WorkspaceClient = {
       'admin/members/' + encodeURIComponent(name) + '?revision=' + revision,
       'DELETE',
     ),
-  inbox: (signal) => request('inbox', 'GET', undefined, signal),
+  inbox(signal, { source, agent }) {
+    const query = new URLSearchParams()
+    if (source) query.set('source', source)
+    if (agent) query.set('agent', agent)
+    return request(
+      'inbox' + (query.size ? '?' + query : ''),
+      'GET',
+      undefined,
+      signal,
+    )
+  },
   record(source, key, agent, signal) {
     const query = new URLSearchParams({ source, key })
     if (agent) query.set('agent', agent)

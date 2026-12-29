@@ -9,6 +9,7 @@ import {
   Brain,
 } from 'lucide-react'
 import { useClient } from '../../shared/client'
+import type { CatalogView } from '../../shared/client'
 import { message, timestamp } from '../../shared/api'
 import type { Detail, Inbox, Item } from '../../shared/api'
 import {
@@ -136,33 +137,53 @@ export function Catalog() {
   const [data, setData] = useState<Inbox>()
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
-  const [agent, setAgent] = useState('')
-  const [source, setSource] = useState('')
+  const [view, setView] = useState({ source: '', agent: '' })
+  const { source, agent } = view
+  const [scope, setScope] = useState(view)
+  const [sources, setSources] = useState<string[]>([])
+  const [agents, setAgents] = useState<string[]>([])
   const [selected, setSelected] = useState<Item>()
-  const [revision, setRevision] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
     client
-      .inbox(controller.signal)
-      .then(setData)
+      .inbox(controller.signal, scope)
+      .then((result) => {
+        if (controller.signal.aborted) return
+        setData(result)
+        // Only an unfiltered member listing can populate all visible choices.
+        if (!scope.source && !scope.agent) {
+          setSources(
+            Array.from(new Set(result.items.map((item) => item.source))),
+          )
+          setAgents(
+            Array.from(new Set(result.items.flatMap((item) => item.agents))),
+          )
+        }
+      })
       .catch((err) => {
         if (!controller.signal.aborted) setError(message(err))
       })
     return () => controller.abort()
-  }, [client, revision])
+  }, [client, scope])
 
-  function refresh() {
+  function refresh(next: CatalogView) {
     setData(undefined)
     setError('')
-    setAgent('')
-    setSource('')
-    setRevision((value) => value + 1)
+    setScope({ ...next })
+  }
+
+  function select(next: CatalogView) {
+    setView(next)
+    // Narrow the current list immediately. Widening a scoped result needs a new read.
+    if (
+      (scope.source && scope.source !== next.source) ||
+      (scope.agent && scope.agent !== next.agent)
+    )
+      refresh(next)
   }
 
   const items = data?.items ?? []
-  const agents = Array.from(new Set(items.flatMap((item) => item.agents)))
-  const sources = Array.from(new Set(items.map((item) => item.source)))
   const filtered = items.filter(
     (item) =>
       (!source || item.source === source) &&
@@ -176,7 +197,7 @@ export function Catalog() {
   return (
     <>
       <Heading title={t('nav.catalog')} intro={t('catalog.intro')}>
-        <button onClick={refresh}>
+        <button onClick={() => refresh(view)}>
           <RefreshCw />
           {t('catalog.refresh')}
         </button>
@@ -191,7 +212,7 @@ export function Catalog() {
           <select
             aria-label={t('catalog.source')}
             value={source}
-            onChange={(event) => setSource(event.target.value)}
+            onChange={(event) => select({ source: event.target.value, agent })}
           >
             <option value="">{t('catalog.allSources')}</option>
             {sources.map((name) => (
@@ -201,7 +222,7 @@ export function Catalog() {
           <select
             aria-label="Agent"
             value={agent}
-            onChange={(event) => setAgent(event.target.value)}
+            onChange={(event) => select({ agent: event.target.value, source })}
           >
             <option value="">{t('catalog.allAgents')}</option>
             {agents.map((name) => (

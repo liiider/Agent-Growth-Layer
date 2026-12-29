@@ -29,6 +29,8 @@ export interface SharedReader {
   open(path: string, signal: AbortSignal): Promise<SharedFile>
 }
 
+export type CatalogView = { source: string; agent: string }
+
 export interface WorkspaceClient {
   shared?: SharedReader
   workspace(signal: AbortSignal): Promise<Workspace>
@@ -42,7 +44,7 @@ export interface WorkspaceClient {
   ): Promise<void>
   addMember(member: NewMember): Promise<void>
   removeMember(name: string, revision: string): Promise<void>
-  inbox(signal: AbortSignal): Promise<Inbox>
+  inbox(signal: AbortSignal, view: CatalogView): Promise<Inbox>
   record(
     source: string,
     key: string,

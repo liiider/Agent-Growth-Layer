@@ -35,6 +35,47 @@ def login(client, member="alice"):
     return response.json()["result"]
 
 
+def test_status_shares_one_collector_per_request_and_isolates_errors(workspace, lab, monkeypatch):
+    # No background workers should contribute requests to this count.
+    monkeypatch.setattr("agl.server.service.Studio.start", lambda self: None)
+    credentials = []
+    original = lab.ov
+
+    def track(request):
+        if request.url.path == "/health":
+            credentials.append(request.headers["X-API-Key"])
+        return original(request)
+
+    monkeypatch.setattr(lab, "ov", track)
+    with browser(workspace) as client:
+        login(client)
+        credentials.clear()
+        status = client.get("/api/v1/admin/status").json()["result"]
+        assert set(status) == {"mem0", "ragflow"}
+        assert credentials.count("test-collector") == 1
+        assert all(row["mode"] == "active" for row in status.values())
+
+        from agl.ledger import Ledger
+
+        load = Ledger.load
+
+        def broken(ledger):
+            if ledger.alias == "mem0":
+                raise Problem("conflict")
+            return load(ledger)
+
+        monkeypatch.setattr(Ledger, "load", broken)
+        partial = client.get("/api/v1/admin/status").json()["result"]
+        assert partial["mem0"]["error"] == "conflict"
+        assert partial["ragflow"]["mode"] == "active"
+
+        monkeypatch.delenv("COLLECTOR")
+        errors = client.get("/api/v1/admin/status").json()["result"]
+        assert set(errors) == set(status)
+        assert all(row["error"] and not row["running"] for row in errors.values())
+        assert "test-" not in json.dumps(errors)
+
+
 def test_sessions_do_not_share_ambient_keys_or_grant_admin(workspace, lab):
     with browser(workspace) as client:
         assert client.get("/health").json()["healthy"]

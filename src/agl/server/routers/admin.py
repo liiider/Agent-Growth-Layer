@@ -80,8 +80,7 @@ def list_datasets(
 
 @router.get("/status")
 def status(studio: Service) -> dict[str, Any]:
-    sync = studio.workspace.sync
-    return success({name: studio.status(name) for name in sync.sources} if sync else {})
+    return success(studio.status())
 
 
 @router.post("/members")

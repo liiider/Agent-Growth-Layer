@@ -39,6 +39,7 @@ include web-studio/package.json
 include web-studio/package-lock.json
 include web-studio/index.html
 include web-studio/build-demo.mjs
+include web-studio/build-studio.mjs
 include src/agl/server/sample/index.html
 include web-studio/tsconfig.json
 include web-studio/*.ts

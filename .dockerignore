@@ -12,6 +12,7 @@
 !deploy/local/Stop.command
 !web-studio/index.html
 !web-studio/build-demo.mjs
+!web-studio/build-studio.mjs
 !web-studio/package.json
 !web-studio/package-lock.json
 !web-studio/tsconfig.json

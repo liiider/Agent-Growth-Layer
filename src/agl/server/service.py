@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from ..config import Problem, Workspace
-from ..intake import one
+from ..intake import collect, one
 from .auth import Sessions
 from .config import ServerConfig, WorkspaceStore, check_link_bindings, configured_links
 
@@ -80,15 +80,17 @@ class Studio:
         for thread in self._threads:
             thread.join()
 
-    def status(self, name: str) -> dict[str, Any]:
-        worker = self._workers.get(name)
-        report = one(self.workspace, name, "status")
-        if worker and worker.failure and report.get("mode") == "active":
-            report.update(worker.failure, available=0)
-        return {
-            **report,
-            "running": bool(worker and worker.running.is_set()),
-        }
+    def status(self) -> dict[str, dict[str, Any]]:
+        config = self.workspace
+        if not config.sync:
+            return {}
+        reports = collect(config, list(config.sync.sources), "status")
+        for name, report in reports.items():
+            worker = self._workers.get(name)
+            if worker and worker.failure and report.get("mode") == "active":
+                report.update(worker.failure, available=0)
+            report["running"] = bool(worker and worker.running.is_set())
+        return reports
 
     def control(self, name: str, action: str) -> None:
         """Persist controls before notifying the worker. Never start a second scanner."""

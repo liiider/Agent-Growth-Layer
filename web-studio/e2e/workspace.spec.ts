@@ -144,6 +144,17 @@ test('管理员接入手册和记忆，独立成员仅能查看授权资料', as
   await expect(reader.getByRole('link', { name: '来源管理' })).toHaveCount(0)
   await reader.getByRole('button', { name: '展开导航' }).click()
   await reader.getByLabel('Agent', { exact: true }).selectOption('after-sales')
+  await reader.getByLabel('来源', { exact: true }).selectOption('handbook')
+  const scoped = reader.waitForRequest(
+    (request) => new URL(request.url()).pathname === '/api/v1/inbox',
+  )
+  await reader.getByRole('button', { name: '刷新目录' }).click()
+  const filters = new URL((await scoped).url()).searchParams
+  expect(filters.get('source')).toBe('handbook')
+  expect(filters.get('agent')).toBe('after-sales')
+  await expect(reader.getByLabel('Agent', { exact: true })).toHaveValue(
+    'after-sales',
+  )
   await expect(reader.getByText('memory', { exact: true })).toHaveCount(0)
   await reader.getByRole('button', { name: /handbook/ }).click()
   await expect(

@@ -1,0 +1,28 @@
+name: Historical v0.7
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["archive/v0.7/**", ".github/workflows/archive.yml"]
+  pull_request:
+    paths: ["archive/v0.7/**", ".github/workflows/archive.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: archive/v0.7
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[dev]"
+      - run: python -m starter doctor
+      - run: agl-pr --help
+      - run: python -m pytest tests/test_packaging_files.py tests/test_starter.py tests/test_pr_replay.py

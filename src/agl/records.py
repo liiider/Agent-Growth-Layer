@@ -88,6 +88,22 @@ def guarded_write(uri: str, content: str, previous: str | None) -> BatchWriteOpe
     return operation
 
 
+def write_shared(
+    conn: Connection, folder: str, uri: str, content: str, previous: str | None
+) -> str:
+    """Commit one guarded file and require a receipt for the expected operation."""
+    operation = guarded_write(uri, content, previous)
+    result = conn.sdk.batch_write(
+        folder, [operation], wait=True, options={"defer_processing": True, "use_snapshot": True}
+    )
+    if result.get("root_uri") != folder or result.get("conflicts"):
+        raise Problem("conflict")
+    status = "created" if previous is None else "updated"
+    if result.get(status) != [uri]:
+        raise Problem("unavailable")
+    return status
+
+
 def save(conn: Connection, source: Source, file: Path | None) -> dict[str, object]:
     folder = conn.shared(writing=True)
     workspace = conn.config.workspace
@@ -122,13 +138,5 @@ def save(conn: Connection, source: Source, file: Path | None) -> dict[str, objec
     record = Record(
         **source.model_dump(), workspace=workspace, content=content, history=[*history, change]
     )
-    operation = guarded_write(uri, record.model_dump_json(), raw)
-    result = conn.sdk.batch_write(
-        folder, [operation], wait=True, options={"defer_processing": True, "use_snapshot": True}
-    )
-    if result.get("root_uri") != folder or result.get("conflicts"):
-        raise Problem("conflict")
-    for action in ("created", "updated"):
-        if result.get(action) == [uri]:
-            return {**receipt, "status": action}
-    raise Problem("unavailable")
+    status = write_shared(conn, folder, uri, record.model_dump_json(), raw)
+    return {**receipt, "status": status}

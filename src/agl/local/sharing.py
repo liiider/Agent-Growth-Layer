@@ -6,7 +6,7 @@ from pydantic import AfterValidator, Field, field_validator
 
 from ..config import Problem, StrictModel, relative
 from ..connection import Connection
-from ..records import digest, guarded_write
+from ..records import digest, write_shared
 
 
 def document_name(name: str) -> str:
@@ -46,13 +46,5 @@ def publish(conn: Connection, body: Publication) -> dict[str, Any]:
             raise Problem("conflict")
         if previous == body.content:
             return {**receipt, "status": "unchanged"}
-    operation = guarded_write(uri, body.content, previous)
-    result = conn.sdk.batch_write(
-        directory, [operation], wait=True, options={"defer_processing": True, "use_snapshot": True}
-    )
-    if result.get("root_uri") != directory or result.get("conflicts"):
-        raise Problem("conflict")
-    status = "created" if previous is None else "updated"
-    if result.get(status) != [uri]:
-        raise Problem("unavailable")
+    status = write_shared(conn, directory, uri, body.content, previous)
     return {**receipt, "status": status}
