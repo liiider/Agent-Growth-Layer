@@ -122,6 +122,11 @@ export default {
     linkOnly:
       '本次仅交接原件引用和版本，不包含文件或系统记录正文。接收人仍需原系统权限。',
     detail: '记录详情',
+    copyLink: '复制资料链接',
+    copied: '已复制资料链接。链接不会授予权限。',
+    linkScope:
+      '链接使用 {{site}}，含来源代号和记录编号。请仅发给获授权的成员。',
+    changed: '链接标记为第 {{linked}} 版，当前显示第 {{current}} 版。',
     id: '原始编号',
     original: '原件位置',
     updated: '原件更新',
@@ -130,7 +135,7 @@ export default {
     received: '接收于',
     intro: '查看当前身份可读的资料、原件位置和修订记录。',
     refresh: '刷新目录',
-    search: '搜索编号、类型或来源',
+    search: '搜索名称、编号、类型或来源',
     allSources: '全部来源',
     partial: '部分范围尚未同步完成或无法核实，目录可能不完整。',
     noMatches: '没有符合条件的记录',

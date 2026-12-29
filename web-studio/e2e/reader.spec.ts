@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import { mockClipboard } from './clipboard'
 import { readFile } from 'node:fs/promises'
 
 const title = '值班 + 交接.md'
@@ -62,18 +62,6 @@ test('本机负责人就地准备来源，重开后仍能使用原文件与邀�
   await page.getByRole('link', { name: '打开共享目录' }).click()
   await expect(page.getByRole('button', { name: '邀请读者' })).toBeVisible()
 })
-
-async function mockClipboard(page: Page) {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: {
-        async writeText(text: string) {
-          document.body.dataset.copied = text
-        },
-      },
-    })
-  })
-}
 
 test('新读者接受邀请后直达资料，旧链接读取新版，交接不含登录链接', async ({
   page,

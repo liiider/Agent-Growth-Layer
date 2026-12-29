@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { mockClipboard } from './clipboard'
 
 async function login(page: Page, key: string) {
   await page.getByLabel('个人密钥', { exact: true }).fill(key)
@@ -136,6 +137,7 @@ test('管理员接入手册和记忆，独立成员仅能查看授权资料', as
   const reader = await browser.newPage({
     viewport: { width: 375, height: 812 },
   })
+  await mockClipboard(reader)
   await reader.goto('/')
   await login(reader, 'test-bob-ov')
   await expect(
@@ -157,12 +159,22 @@ test('管理员接入手册和记忆，独立成员仅能查看授权资料', as
     'after-sales',
   )
   await expect(reader.getByText('memory', { exact: true })).toHaveCount(0)
+  await reader.getByPlaceholder('搜索名称、编号、类型或来源').fill('政策')
   await reader.getByRole('button', { name: /政策.*handbook/ }).click()
   await expect(
     reader.getByText('收到商品后十四天内可以申请退货。'),
   ).toBeVisible()
   await checkWidth(reader)
   await reader.screenshot({ path: info.outputPath('detail-mobile.png') })
+  await reader.getByRole('button', { name: '复制资料链接' }).click()
+  const link = new URL(
+    (await reader.locator('body').getAttribute('data-copied'))!,
+  )
+  expect(link.origin).toBe(new URL(reader.url()).origin)
+  expect(link.pathname + link.search).toBe('/')
+  expect(link.hash).toBe(
+    '#catalog?source=handbook&key=document%3Areturns-policy&version=1',
+  )
   await reader.getByRole('button', { name: '交给 Agent' }).click()
   const handoff = reader.getByRole('dialog')
   await expect(
@@ -182,12 +194,37 @@ test('管理员接入手册和记忆，独立成员仅能查看授权资料', as
     expect(packet).toContain(part)
   expect(packet).not.toMatch(/test-bob|AGL_HANDBOOK|customer|memory/)
   await reader.getByRole('button', { name: '关闭' }).click()
+  // Opening the reader's link must use the recipient's session without loading unrelated sources.
+  const listings: string[] = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/v1/inbox')
+      listings.push(request.url())
+  })
+  await page.goto(link.href)
+  await expect(
+    dialog.getByText('收到商品后十四天内可以申请退货。'),
+  ).toBeVisible()
+  expect(listings).toEqual([])
+  await page.goto(link.href.replace('version=1', 'version=2'))
+  await expect(dialog.getByRole('status')).toHaveText(
+    '链接标记为第 2 版，当前显示第 1 版。',
+  )
+  await dialog.getByRole('button', { name: '关闭' }).click()
+  await expect(page.getByRole('heading', { name: '上下文目录' })).toBeVisible()
   await page.getByRole('link', { name: '来源管理' }).click()
   await handbook.click()
   await dialog.getByRole('button', { name: '停用' }).click()
   await dialog.getByRole('button', { name: '确认停用' }).click()
   await expect(dialog.getByText('已停用')).toBeVisible()
+  await reader.getByPlaceholder('搜索名称、编号、类型或来源').clear()
   await reader.getByRole('button', { name: '刷新目录' }).click()
   await expect(reader.getByText('暂无可读记录')).toBeVisible()
+  await reader.goto(link.href)
+  await expect(
+    reader.getByRole('dialog').getByText(/无法查看这条记录/),
+  ).toBeVisible()
+  await expect(
+    reader.getByText('收到商品后十四天内可以申请退货。'),
+  ).toHaveCount(0)
   await reader.close()
 })

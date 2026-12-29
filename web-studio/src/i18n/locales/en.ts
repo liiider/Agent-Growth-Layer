@@ -133,6 +133,12 @@ export default {
     linkOnly:
       'This handoff includes the reference and version only. The recipient needs access to the original.',
     detail: 'Record details',
+    copyLink: 'Copy record link',
+    copied: 'Link copied. It grants no access.',
+    linkScope:
+      'This link uses {{site}} and includes the source name and record ID. Share only with authorized members.',
+    changed:
+      'The link refers to version {{linked}}. You are viewing version {{current}}.',
     id: 'Original ID',
     original: 'Original',
     updated: 'Last updated',
@@ -142,7 +148,7 @@ export default {
     intro:
       'Browse documents, originals and revisions you have permission to read.',
     refresh: 'Refresh',
-    search: 'Search by ID, type or source',
+    search: 'Search by name, ID, type or source',
     allSources: 'All sources',
     partial:
       'Some sources are still syncing or could not be checked. This list may be incomplete.',

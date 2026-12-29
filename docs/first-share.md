@@ -1,6 +1,6 @@
 # 用一份资料开始交接
 
-[English](first-share.en.md) · [先自己试用](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try) · [下载本机共享包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-local.zip)
+[English](first-share.en.md) · [先自己试用](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try) · [下载本机共享包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/agl-local.zip)
 
 ## 我收到了邀请
 
@@ -13,7 +13,7 @@
 ## 我要邀请同事
 
 1. 选一份两个人都可以用的资料，例如下一班要用的交班须知。确认整个目录适合对方阅读。
-2. 负责人完成 [Docker 安装和首次设置](https://docs.docker.com/get-docker/)，完整解压[本机共享包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-local.zip)。Windows 双击 `Start.cmd`，macOS 双击 `Start.command`，Linux 在解压目录运行 `sh Start.command`。首次需要联网下载镜像。
+2. 负责人完成 [Docker 安装和首次设置](https://docs.docker.com/get-docker/)，完整解压[本机共享包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/agl-local.zip)。Windows 双击 `Start.cmd`，macOS 双击 `Start.command`，Linux 在解压目录运行 `sh Start.command`。首次需要联网下载镜像。
 3. 浏览器打开后拖入文件或粘贴文字。用过[个人工作区](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)也可以拖入自己保存的 `.agl.json`，[只选一份](select-cn.png)。核对正文和可见成员，再发布。
 4. 点「邀请读者查阅」，给对方指定独立用户名，选好设备后生成邀请。点「复制邀请说明和链接」，私发给对方。跨设备先[配置 HTTPS 入口](deployment.md#在其他设备查阅)。查阅时保持这台电脑和服务运行。
 
@@ -23,7 +23,11 @@
 
 已经在本机共享过文件时，点「连接已有来源」，[用原工作区继续](deployment.md#在本机接入来源)。已有读者无需重新注册。
 
-请管理员按[已有服务部署指南](deployment.md#准备已有服务)完成部署，再[接入一项批准的来源](deployment.md#接入第一个来源)。两位同事各用自己的身份处理同一份资料。等原件确有变动时，沿原入口查阅新版和出处。结束一人的试用时撤销其来源权限，确认另一人仍能继续工作。
+已有 OpenViking 时，请管理员按[部署指南](deployment.md#准备已有服务)启动 Studio，[接入一项批准的来源](deployment.md#接入第一个来源)，给两人分别分配读取权限。
+
+1. 交班人用文档名找到这次要用的手册，点「复制资料链接」，把链接和需要处理的事一起私发给接班人。
+2. 接班人用自己的账号打开当前版。需要 Agent 协助时，点「交给 Agent」检查内容和出处，再决定是否复制。普通资料链接不授予权限。
+3. 等原件确有变动，沿同一链接查看当前版和变化提示。结束一人的试用时撤销其来源权限，另一人仍可继续工作。
 
 ## 留一句反馈
 

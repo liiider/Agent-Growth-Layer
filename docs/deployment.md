@@ -1,12 +1,12 @@
 # 部署 AGL Studio
 
-[English](deployment.en.md) · [下载 V0.8 Preview](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a15) · [命令行](cli.md) · [各来源覆盖范围](intake.md)
+[English](deployment.en.md) · [下载 V0.8 Preview](https://github.com/liiider/Agent-Growth-Layer/releases/tag/v0.8.0a16) · [命令行](cli.md) · [各来源覆盖范围](intake.md)
 
 个人用一段文字就能[在线试用](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)。没有 OpenViking 时，可按下列步骤在本机用独立账号共享。已有实例的团队可[直接连接](#准备已有服务)，要持续接收其他系统的数据时再准备同步身份与来源凭据。
 
 ## 本机共享
 
-1. 安装并完成 [Docker Desktop](https://docs.docker.com/get-docker/) 首次设置，使用 Linux 容器，或使用 Docker Engine 和 Compose。建议使用 [Docker 28 或更新版本](https://docs.docker.com/engine/network/port-publishing/)。[下载 agl-local.zip](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-local.zip) 并完整解压，或在[启动页](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#deploy)选择本机共享包。
+1. 安装并完成 [Docker Desktop](https://docs.docker.com/get-docker/) 首次设置，使用 Linux 容器，或使用 Docker Engine 和 Compose。建议使用 [Docker 28 或更新版本](https://docs.docker.com/engine/network/port-publishing/)。[下载 agl-local.zip](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/agl-local.zip) 并完整解压，或在[启动页](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#deploy)选择本机共享包。
 2. Windows 双击 `Start.cmd`，macOS 双击 `Start.command`，Linux 在该目录执行 `sh Start.command`。若 Docker 未运行，启动器会尝试[启动 Docker Desktop](https://docs.docker.com/reference/cli/docker/desktop/start/)。首次需联网从 ghcr.io 下载镜像。启动器在默认浏览器中使用两分钟内有效的一次性链接，让你以负责人身份进入。系统用户名不兼容时会分配编号。
 3. 拖入 Word、文字 PDF、CSV、Markdown、TXT，或粘贴文字，确认文件名、可见成员和正文后发布。只把预览中的文字传给本机 OpenViking。「邀请读者」时给对方指定独立用户名，私下发送一次性链接。读者在 15 分钟内用本机另一个浏览器或隐私窗口接受邀请，即可读取整个目录和后续资料。需要从对方自己的电脑或手机打开时，见[在其他设备查阅](#在其他设备查阅)。
 4. 使用 `Stop.cmd` 或 `sh Stop.command` 停止。资料留在本机 Docker 卷，再次运行 Start 即可继续。每台 Docker 主机默认共用一个 `agl-local` 项目。只在可信设备使用，能控制 Docker 的人可读取数据并以负责人登录。
@@ -63,7 +63,7 @@
 
 ## 用自己的资料试用
 
-1. [在线打开](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)或下载[单文件 HTML](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-studio-demo.html)，离线打开后选「用自己的资料试试」。界面支持中英文，无需登录。请选用获准的非敏感资料。
+1. [在线打开](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN#try)或下载[单文件 HTML](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/agl-studio-demo.html)，离线打开后选「用自己的资料试试」。界面支持中英文，无需登录。请选用获准的非敏感资料。
 2. 直接选择或拖入 Word（`.docx`）、PDF 或 UTF-8 的 `.csv`、`.md`、`.markdown`、`.txt`，也可粘贴文字。每批最多 5 MB，工作区含历史共 5 MB、100 份资料。再次加入改过的同名文件或选择「记录新版」，都可以保留旧版。原文件始终保持不变。
 3. 点「交给 Agent」，可写下任务，例如“整理今天需要通知同事的变化”。默认只选当前资料的最新版，核对预览后复制到常用对话，或下载 Markdown 作为附件。文件含标题、来源类型、版本、记录时间和正文。发送给外部服务前请确认有权分享。
 4. 给多份资料关联 `support, after-sales`，选中一个 Agent，再打开交接。可以勾选当前列表中关联的其他资料，或只选该 Agent 新增、更新的资料。复制成功或请求下载后会记录该版本。进度只表示已准备，需自行发送。查旧版可用「复制正文」，导出 TXT 只含当前筛选列表的最新版。
@@ -81,13 +81,13 @@
 
 ## 先体验示例工作区
 
-[在线打开晴川商店](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN)，或下载 [agl-studio-demo.html](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-studio-demo.html) 后双击打开。也可使用以下命令，在 [127.0.0.1:8766](http://127.0.0.1:8766) 体验同一示例。
+[在线打开晴川商店](https://liiider.github.io/Agent-Growth-Layer/?lang=zh-CN)，或下载 [agl-studio-demo.html](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/agl-studio-demo.html) 后双击打开。也可使用以下命令，在 [127.0.0.1:8766](http://127.0.0.1:8766) 体验同一示例。
 
 ```sh
-docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a15 agl demo --host 0.0.0.0
+docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a16 agl demo --host 0.0.0.0
 ```
 
-使用 Compose 时只需下载 [demo.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/demo.yaml)，运行 `docker compose -f demo.yaml up -d --wait`。无需准备环境文件。运行 `docker compose -f demo.yaml stop` 可停止体验版。
+使用 Compose 时只需下载 [demo.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/demo.yaml)，运行 `docker compose -f demo.yaml up -d --wait`。无需准备环境文件。运行 `docker compose -f demo.yaml stop` 可停止体验版。
 
 - 用 Alice 发布新版退换货手册，打开第 2 版。切到 Bob，确认手册同样是 28 天，顾客偏好只对 Alice 开放。
 - 切回 Alice，在「成员权限」中选 Bob 的 `handbook`，将 Bob 的读取凭据改成「未授权」并保存。切换到 Bob 后手册不可读。重置示例可恢复初始状态。
@@ -111,10 +111,10 @@ docker run -p 127.0.0.1:8766:8765 ghcr.io/liiider/agent-growth-layer:0.8.0a15 ag
 
 准备一个独立、仅运维可写的目录，后续命令都在该目录执行。已有部署请先看[升级说明](#运维与升级)。
 
-- **在线部署**。下载 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/compose.yaml) 和 [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/studio.env.example) 到该目录。启动时 Compose 自动拉取适合 AMD64 或 ARM64 的[公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a15`。
-- **使用自带镜像的安装包**。下载 [AMD64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-studio-0.8.0a15-linux-amd64.zip)或 [ARM64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-studio-0.8.0a15-linux-arm64.zip)，解压到该目录。
+- **在线部署**。下载 [compose.yaml](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/compose.yaml) 和 [studio.env.example](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/studio.env.example) 到该目录。启动时 Compose 自动拉取适合 AMD64 或 ARM64 的[公开镜像](https://github.com/liiider/Agent-Growth-Layer/pkgs/container/agent-growth-layer) `ghcr.io/liiider/agent-growth-layer:0.8.0a16`。
+- **使用自带镜像的安装包**。下载 [AMD64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/agl-studio-0.8.0a16-linux-amd64.zip)或 [ARM64 安装包](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/agl-studio-0.8.0a16-linux-arm64.zip)，解压到该目录。
 
-下载 [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/SHA256SUMS)，用 `Get-FileHash` 或 `sha256sum` 核对所选文件。
+下载 [SHA256SUMS](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/SHA256SUMS)，用 `Get-FileHash` 或 `sha256sum` 核对所选文件。
 
 手动下载时，将 `studio.env.example` 复制为 `studio.env`，按实际情况替换三项。使用网页生成的启动包时已有 `studio.env`。
 
@@ -164,8 +164,12 @@ docker compose up -d --wait --force-recreate
 1. 登录后，在“成员权限”添加已有用户，填写成员代号和 OpenViking 用户 ID。此操作只建立映射，原系统授权由原系统管理。
 2. 在“来源管理”选择“接入来源”，确认 OpenViking 地址、账号与授权目录，选择预先登记的连接。填写稳定的来源代号，从列表选择 RAGFlow 数据集或手动填 ID。Mem0 需填写记忆所属用户 ID，Dify 需应用和终端用户 ID，Langfuse 需项目 ID 和历史起点。默认只登记引用。仅在允许复制时选择封存副本。
 3. 给手册关联 `support` 和 `after-sales`。分别选择每个人自己的读取凭据引用。确认页列出范围、保存方式和读者。选择“接入并同步”才会保存，接收数量或处理建议将显示在来源管理页。另一处记忆库可只关联 `support`，只分配给客服成员。
-4. 在“上下文目录”核对记录、原件位置和修订历史。成员用自己的浏览器登录，只看到自己有权访问的资料。原件链接需要原系统的独立授权。
+4. 在“上下文目录”按文档名或编号查找，核对原件位置和修订历史。成员用自己的浏览器登录，只看到自己有权访问的资料。原件链接需要原系统的独立授权。
 5. 选择来源查看范围、最近成功时间、覆盖限制和错误处理建议。可以立即同步、暂停、恢复或停用。暂停或停用都会阻止新请求并关闭该来源的查阅入口，已在途的请求不会被取消。
+
+**把一条记录交给同事。** 打开详情，点「复制资料链接」。链接含来源代号、记录编号和版本，请私下交给有权使用它的成员。链接不含正文、登录码或密钥，不能代替邀请。接收人登录后会直接看到自己当前可读的版本，和链接标记不同时会有提示。跨设备使用本机共享时，负责人先配置[读者入口](#在其他设备查阅)。
+
+**用在自己的任务里。** 用 Agent 筛选目录，打开资料后点「交给 Agent」。写下任务，核对来源和版本，按需要复制或下载 Markdown。只保留引用、二进制和没有可读正文的记录只交接出处及版本等信息。请先确认目标 Agent 获准接收这些信息。
 
 **关联与授权分开管理。** 在“Agent 关联”中解除售后关联，只会移除售后视图里的手册。要撤回某位成员的读取权，在“成员权限”中将该来源的凭据改为“未授权”，或在原系统撤权。移除工作区成员还会结束其会话。已经交付给浏览器的内容无法远程收回。
 
@@ -191,11 +195,11 @@ Compose 将端口绑定在宿主机回环地址。对团队开放时，通过企
 
 ## 从 wheel 启动或沿用旧工作区
 
-下载[含界面的 wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agent_growth_layer-0.8.0a15-py3-none-any.whl)。在 Python 3.11+ 的独立环境中安装。原生服务从进程环境读取设置，使用服务管理器或终端注入同名变量。以下为 PowerShell 首次启动示例。
+下载[含界面的 wheel](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/agent_growth_layer-0.8.0a16-py3-none-any.whl)。在 Python 3.11+ 的独立环境中安装。原生服务从进程环境读取设置，使用服务管理器或终端注入同名变量。以下为 PowerShell 首次启动示例。
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python -m pip install .\agent_growth_layer-0.8.0a15-py3-none-any.whl
+.\.venv\Scripts\python -m pip install .\agent_growth_layer-0.8.0a16-py3-none-any.whl
 $env:AGL_WORKSPACE = Join-Path $PWD 'workspace.json'
 $env:AGL_OV_URL = 'https://openviking.example.org'
 $env:AGL_ACCOUNT = 'company'
@@ -210,4 +214,4 @@ $env:AGL_ADMIN_USER = 'alice-ov'
 - 每个工作区仅运行一个服务进程。配置位于 Compose 的 `workspace` 卷或 `AGL_WORKSPACE` 指定的文件。进度、状态和历史保存在 OpenViking 同步账号的私有目录。备份两者和凭据引用对应的密钥。
 - 进程重启会结束内存会话，成员需重新登录。服务按已有进度继续，已停用的范围保持停用。浏览器不存储密钥，使用最长 8 小时的 HttpOnly 会话 Cookie。
 - 升级时保留相同的 Compose 项目名、配置卷和工作区身份，备份原配置，保留 `studio.env`。在原目录使用新版 Compose 文件，加载新版镜像后执行 `docker compose up -d --wait`。旧版从源码启动时项目名通常是 `deploy`，在其他目录升级可通过 `docker compose -p deploy` 继续使用原项目。用 `docker compose stop` 停止服务并保留配置。
-- 若登录失败，先核对网址、普通用户身份、账号和目录 ACL。若目录为空，再核对成员映射、来源状态以及读取凭据。RAGFlow 多文件关联同一文档可能返回重复编号，扫描会标记为不完整。见[覆盖与限制](prd-coverage.md#p2-双源实连)。
+- 若登录失败，先核对网址、普通用户身份、账号和目录 ACL。若目录为空，再核对成员映射、来源状态以及读取凭据。RAGFlow 同一文档可关联多个文件。关联计数或同编号元数据冲突时扫描会标记为不完整，先核对源端列表变化。见[覆盖与限制](prd-coverage.md#p2-双源实连)。

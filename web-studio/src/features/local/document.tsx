@@ -1,8 +1,9 @@
-import { Clipboard, Link2, Pencil, UserPlus } from 'lucide-react'
+import { Clipboard, Pencil, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { http } from '../../app/http'
 import { HandoffDialog } from '../../shared/handoff'
+import { ShareActions } from '../../shared/share-actions'
 import type { Reference } from '../../shared/packet'
 import { FileDialog } from '../catalog/shared-folder'
 import { fileLink } from './links'
@@ -24,19 +25,6 @@ export function Document({
 }) {
   const { t } = useTranslation()
   const [handoff, setHandoff] = useState<Reference>()
-  const [notice, setNotice] = useState('')
-  const [manual, setManual] = useState('')
-
-  async function copy(link: string) {
-    try {
-      await navigator.clipboard.writeText(link)
-      setNotice(t('local.linkCopied'))
-      setManual('')
-    } catch {
-      setManual(link)
-      setNotice(t('local.manual'))
-    }
-  }
 
   if (handoff) return <HandoffDialog records={[handoff]} close={close} />
 
@@ -55,11 +43,12 @@ export function Document({
               <code>{t('local.revision', { version })}</code>
               {changed && <span role="status">{t('local.newer')}</span>}
             </div>
-            <div className="inline">
-              <button onClick={() => void copy(link)}>
-                <Link2 />
-                {t('local.copyFile')}
-              </button>
+            <ShareActions
+              link={link}
+              label={t('local.copyFile')}
+              copied={t('local.linkCopied')}
+              scope={t('local.linkScope', { site: new URL(link).origin })}
+            >
               {owner && (
                 <button
                   onClick={() => {
@@ -96,19 +85,7 @@ export function Document({
                 <Clipboard />
                 {t('handoff.start')}
               </button>
-            </div>
-            <small>
-              {t('local.linkScope', { site: new URL(link).origin })}
-            </small>
-            {notice && <p role="status">{notice}</p>}
-            {manual && (
-              <input
-                aria-label={t('local.copyFile')}
-                readOnly
-                value={manual}
-                onFocus={(event) => event.target.select()}
-              />
-            )}
+            </ShareActions>
           </section>
         )
       }}

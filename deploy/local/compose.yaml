@@ -1,7 +1,7 @@
 name: agl-local
 
 x-studio: &studio
-  image: ${AGL_IMAGE:-ghcr.io/liiider/agent-growth-layer:0.8.0a15}
+  image: ${AGL_IMAGE:-ghcr.io/liiider/agent-growth-layer:0.8.0a16}
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]

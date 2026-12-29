@@ -13,6 +13,8 @@ import { useClient } from '../../shared/client'
 import type { CatalogView } from '../../shared/client'
 import { message, timestamp } from '../../shared/api'
 import { HandoffDialog } from '../../shared/handoff'
+import { ShareActions } from '../../shared/share-actions'
+import { recordLink, recordTarget } from './links'
 import type { Detail, Inbox, Item } from '../../shared/api'
 import {
   Dialog,
@@ -53,10 +55,12 @@ function content(detail: Detail) {
 function RecordDialog({
   item,
   agent,
+  linkedVersion,
   close,
 }: {
-  item: Item
+  item: Pick<Item, 'key' | 'source'>
   agent: string
+  linkedVersion?: number
   close: () => void
 }) {
   const { t } = useTranslation()
@@ -73,7 +77,7 @@ function RecordDialog({
         if (!abort.signal.aborted) setError(message(err))
       })
     return () => abort.abort()
-  }, [client, item, agent])
+  }, [client, item.key, item.source, agent])
   if (handoff && detail) {
     const text = readableText(detail)
     return (
@@ -97,6 +101,13 @@ function RecordDialog({
       </HandoffDialog>
     )
   }
+  const link = detail && client.shared ? recordLink(detail) : undefined
+  const prepare = (
+    <button onClick={() => setHandoff(true)}>
+      <Clipboard />
+      {t('handoff.start')}
+    </button>
+  )
   return (
     <Dialog title={t('catalog.detail')} onClose={close} wide>
       <div className="form-body">
@@ -112,11 +123,26 @@ function RecordDialog({
               </span>
               <strong>{detail.title || detail.source}</strong>
               <span>{t('catalog.version', { number: detail.version })}</span>
-              <button onClick={() => setHandoff(true)}>
-                <Clipboard />
-                {t('handoff.start')}
-              </button>
+              {!link && prepare}
             </div>
+            {linkedVersion && linkedVersion !== detail.version && (
+              <p role="status" className="note">
+                {t('catalog.changed', {
+                  linked: linkedVersion,
+                  current: detail.version,
+                })}
+              </p>
+            )}
+            {link && (
+              <ShareActions
+                link={link}
+                label={t('catalog.copyLink')}
+                copied={t('catalog.copied')}
+                scope={t('catalog.linkScope', { site: new URL(link).origin })}
+              >
+                {prepare}
+              </ShareActions>
+            )}
             <dl>
               {detail.title && (
                 <>
@@ -171,7 +197,22 @@ function RecordDialog({
   )
 }
 
-export function Catalog() {
+export function Catalog({ hash }: { hash: string }) {
+  const target = recordTarget(hash)
+  if (!target) return <CatalogList />
+  // A link opens just one record under the recipient's grants, across Agent views.
+  return (
+    <RecordDialog
+      key={hash}
+      item={target}
+      agent=""
+      linkedVersion={target.version}
+      close={() => location.replace('#catalog')}
+    />
+  )
+}
+
+function CatalogList() {
   const { t } = useTranslation()
   const client = useClient()
   const [data, setData] = useState<Inbox>()

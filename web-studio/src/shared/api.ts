@@ -88,6 +88,7 @@ export type Item = {
 
 export type Inbox = { items: Item[]; partial: boolean }
 export type Detail = Item & {
+  reader_site?: string
   content: Record<string, unknown> | null
   history: { version: number; updated_at: string | null; received_at: string }[]
 }

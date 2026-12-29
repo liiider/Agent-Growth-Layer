@@ -71,6 +71,8 @@
 
 [文件链接](../../web-studio/src/features/local/links.ts)在 URL 片段中只携带文件名和正文摘要前 12 位。一次性邀请另带登录码，进入页面后移除。读取仍由共享目录接口按登录身份执行。文件链接的摘要仅用于提示变化，写入检查使用完整摘要。[交接预览](../../web-studio/src/shared/handoff.tsx)在浏览器把已打开的正文、来源、版本和用户任务组成 Markdown，不调用外部模型。
 
+[来源记录链接](../../web-studio/src/features/catalog/links.ts)从当前站点或负责人配置的读者入口生成。URL 片段仅含来源代号、记录键和版本号。打开时只请求一次对应的 `/record`，沿用成员会话和来源授权，版本号只提示差异。链接不携带发送人的 Agent 筛选条件和读取权。接口按现有约定在查询参数中接收来源代号与记录键，运维应按内部标识管理访问日志。
+
 [共用工作区](../../web-studio/src/app/workspace.tsx)通过[工作区接口](../../web-studio/src/shared/client.ts)使用两种实现。正式版使用[同源 HTTP 客户端](../../web-studio/src/app/http.ts)，示例版使用[标签页内的虚构数据](../../web-studio/src/demo/client.ts)。示例单独构建，脚本和样式内嵌并按摘要授权，禁止向服务发起数据请求。GitHub Pages、HTML 下载与 [`agl demo`](../../src/agl/server/demo.py) 复用同一构建文件。体验进程只提供首页和健康检查，不加载配置卷、登录接口或同步任务。
 
 [个人工作区](../../web-studio/src/demo/personal/)与示例使用独立的内存状态。用户明确选择文件、粘贴文本或授权只读文件夹，浏览器按名称记录文本修订。[交接](../../web-studio/src/demo/personal/handoff.tsx)以选中资料为起点，用户可以把范围扩到当前筛选结果里关联该 Agent 的资料。只导出每份资料的最新版。成功复制或请求下载后，当前修订可标记已为该 Agent 准备。新修订的标记为空。[演练](../../web-studio/src/demo/personal/rehearsal.tsx)在对话框内共享一份独立的临时修订。

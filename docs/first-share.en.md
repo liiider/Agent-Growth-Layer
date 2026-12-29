@@ -1,6 +1,6 @@
 # Share one document with a colleague
 
-[简体中文](first-share.md) · [Try it on your own](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) · [Get the local ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-local.zip)
+[简体中文](first-share.md) · [Try it on your own](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try) · [Get the local ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/agl-local.zip)
 
 ## I received an invitation
 
@@ -13,7 +13,7 @@
 ## I want to invite a colleague
 
 1. Pick something both of you can use, such as a shift checklist. Make sure the whole folder is suitable for the reader.
-2. The owner needs [Docker](https://docs.docker.com/get-docker/) with Linux containers. Finish setup, then extract the [local ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a15/agl-local.zip). Open `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command` in the extracted folder. First launch needs internet access to download the images.
+2. The owner needs [Docker](https://docs.docker.com/get-docker/) with Linux containers. Finish setup, then extract the [local ZIP](https://github.com/liiider/Agent-Growth-Layer/releases/download/v0.8.0a16/agl-local.zip). Open `Start.cmd` on Windows or `Start.command` on macOS. On Linux run `sh Start.command` in the extracted folder. First launch needs internet access to download the images.
 3. Drop a document into the browser or paste text. If you saved your [personal workspace](https://liiider.github.io/Agent-Growth-Layer/?lang=en#try), drop its `.agl.json` file here and choose one document. Review the text and audience before publishing.
 4. Choose **Invite a reader**, assign a username and pick a device. For another device, [set up HTTPS first](deployment.en.md#read-on-another-device). Choose **Copy invitation and link** and send the message privately. Keep the host and services running while your colleague reads.
 
@@ -23,7 +23,11 @@ Next time something changes, choose **Edit text** and publish the new version. S
 
 If you started with local sharing, choose **Connect a source** to [keep the same workspace](deployment.en.md#connect-a-source-locally). Existing readers keep their accounts.
 
-Ask your administrator to [deploy with OpenViking](deployment.en.md#prepare-openviking) and [connect an approved source](deployment.en.md#connect-a-source). Two colleagues in different roles can use their own accounts to read the same material. When the original changes, reopen it and check its version and source. When one participant leaves, revoke their source grant and check that the other can continue working.
+If you already use OpenViking, ask your administrator to [deploy Studio](deployment.en.md#prepare-openviking), [connect an approved source](deployment.en.md#connect-a-source) and grant each person access separately.
+
+1. Find the handbook by name. Choose **Copy record link** and send it privately with the task your colleague needs to complete.
+2. Your colleague opens the current version with their own account. If they need an Agent, they can review the content and its source before copying it. The link grants no access.
+3. When the original changes, reopen the same link to see the current version and the change notice. When a colleague leaves, revoke their grant. Others should retain their access.
 
 ## Share a quick note
 

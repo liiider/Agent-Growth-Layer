@@ -34,8 +34,13 @@ const pages = {
 
 type Page = keyof typeof pages
 
-function currentPage(session: Session, home: Page, hasShared: boolean): Page {
-  const name = window.location.hash.slice(1)
+function currentPage(
+  session: Session,
+  home: Page,
+  hasShared: boolean,
+  hash: string,
+): Page {
+  const name = hash.slice(1).split('?')[0]
   if (hasShared && name === 'shared') return 'shared'
   if (
     session.admin &&
@@ -66,17 +71,18 @@ export function WorkspaceShell({
 }) {
   const { t } = useTranslation()
   const { shared } = useClient()
-  const [page, setPage] = useState(() => currentPage(session, home, !!shared))
+  const [hash, setHash] = useState(() => window.location.hash)
+  const page = currentPage(session, home, !!shared, hash)
   const [open, setOpen] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
     function changePage() {
-      setPage(currentPage(session, home, !!shared))
+      setHash(window.location.hash)
       setOpen(false)
     }
     window.addEventListener('hashchange', changePage)
     return () => window.removeEventListener('hashchange', changePage)
-  }, [session, home, shared])
+  }, [])
   async function logout() {
     try {
       await onLogout?.()
@@ -159,7 +165,7 @@ export function WorkspaceShell({
           {page === 'shared' ? (
             (files ?? (shared && <SharedFolder reader={shared} />))
           ) : page === 'catalog' ? (
-            <Catalog />
+            <Catalog hash={shared ? hash : ''} />
           ) : (
             <Admin page={page} />
           )}

@@ -11,6 +11,7 @@ import type { Session } from '../../shared/api'
 import { Brand, ErrorNote, Loading } from '../../shared/ui'
 import { Feedback } from '../../shared/feedback'
 import { Files } from './files'
+import { recordTarget } from '../catalog/links'
 import { currentTarget, documentFragment } from './links'
 import './local.css'
 
@@ -156,6 +157,9 @@ export default function Local() {
             </span>
           </div>
           <ErrorNote text={error} />
+          {recordTarget(location.hash) && (
+            <ErrorNote text={t('errors.not_visible')} />
+          )}
           <Files session={session} />
         </main>
       ) : (
