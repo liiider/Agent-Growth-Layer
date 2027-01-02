@@ -40,7 +40,7 @@ Agent 犯错
 在项目目录打开 PowerShell：
 
 ```powershell
-cd "D:\Agent Growth Layer"
+Get-Location # 确认当前目录为项目根目录
 ```
 
 启动服务：

@@ -46,7 +46,7 @@ Implemented the PRD Week 1 / V0.1 local-start baseline:
    - Remaining action: start Docker Desktop, then rerun `docker compose up --build`.
 
 5. Verification generated caches and SQLite data.
-   - Resolution: moved generated artifacts to `D:\temp\agent-growth-layer-generated-20260503-121353`.
+   - Resolution: moved generated artifacts to `<temporary-directory>\agent-growth-layer-generated-20260503-121353`.
    - Avoid repeating: keep `.gitignore` entries for caches and `data/`.
 
 ## Verification Performed

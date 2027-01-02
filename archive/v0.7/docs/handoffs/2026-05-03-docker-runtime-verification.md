@@ -20,13 +20,13 @@ tests or a local Uvicorn process.
 - Fixed `scripts/verify_local_mvp.py` to wait for asynchronous experience extraction.
 - Added `tests/test_local_mvp_verifier.py` to cover the polling behavior.
 - Stopped the Compose service after validation.
-- Moved generated artifacts to `D:\temp\agent-growth-layer-generated-20260503-173757`.
+- Moved generated artifacts to `<temporary-directory>\agent-growth-layer-generated-20260503-173757`.
 
 ## Issues Found
 
 1. The sandbox user cannot access Docker Desktop.
    - Non-escalated Docker commands run as `HOME-PC\CodexSandboxOffline`.
-   - That user cannot access the Docker API pipe or `C:\Users\MOREFINE\.docker\config.json`.
+   - That user cannot access the Docker API pipe or `%USERPROFILE%\.docker\config.json`.
    - Resolution: Docker commands for this project must run with escalation as the real user.
 
 2. The local MVP verifier assumed extraction finished immediately.

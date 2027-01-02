@@ -8,7 +8,7 @@ compare the screen output with the expected success text.
 Open PowerShell in the repository folder:
 
 ```powershell
-cd "D:\Agent Growth Layer"
+$repoRoot = (Get-Location).Path
 ```
 
 Make sure Docker Desktop is open.
@@ -213,10 +213,10 @@ Failure:
 Commands:
 
 ```powershell
-cd "D:\Agent Growth Layer\sdk\javascript"
+Set-Location (Join-Path $repoRoot "sdk\javascript")
 npm.cmd ci
 npm.cmd run build
-cd "D:\Agent Growth Layer"
+Set-Location $repoRoot
 ```
 
 Success:
@@ -267,7 +267,7 @@ python -m uvicorn server.main:app --host 127.0.0.1 --port 8000
 Open a second PowerShell window:
 
 ```powershell
-cd "D:\Agent Growth Layer"
+Set-Location $repoRoot
 python scripts\verify_llm_provider.py --base-url http://127.0.0.1:8000
 ```
 

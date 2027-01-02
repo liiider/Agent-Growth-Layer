@@ -19,7 +19,7 @@ Hardened the repository for external developer handoff:
    - Fix: used `npm.cmd install`.
    - Verification: `npm.cmd run build` passed after install.
 
-2. JS build failed after generated `node_modules` had been moved to `D:\temp`.
+2. JS build failed after generated `node_modules` had been moved to a temporary directory.
    - Cause: `package-lock.json` is not enough to run `tsc`; dependencies must be installed.
    - Fix: reran `npm.cmd install`, then `npm.cmd run build`.
    - Avoid repeating: run `npm.cmd install` before JS build in clean checkouts.
@@ -29,7 +29,7 @@ Hardened the repository for external developer handoff:
    - `docker compose up --build -d` fails because Docker Desktop daemon is not running:
      `dockerDesktopLinuxEngine` pipe is missing.
 
-4. Docker CLI also warns that `C:\Users\MOREFINE\.docker\config.json` is access denied when loading config.
+4. Docker CLI also warns that `%USERPROFILE%\.docker\config.json` is access denied when loading config.
    - This does not block `docker compose config`.
    - Runtime remains blocked by daemon availability.
 
@@ -93,8 +93,8 @@ Result: failed because Docker Desktop daemon is not running.
 
 Generated artifacts moved to:
 
-- `D:\temp\agent-growth-layer-js-generated-20260503-141752`
-- `D:\temp\agent-growth-layer-generated-20260503-141847`
+- `<temporary-directory>\agent-growth-layer-js-generated-20260503-141752`
+- `<temporary-directory>\agent-growth-layer-generated-20260503-141847`
 
 ## Current Status
 
